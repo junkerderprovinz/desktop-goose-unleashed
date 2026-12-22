@@ -42,7 +42,7 @@
     "license": "AGPL-3.0-only",
     "category": "Utility",
     "shortDescription": "A desktop goose that does your tasks between two pranks",
-    "longDescription": "A desktop goose (or a ghost) that pesters you with pranks and hands your tasks to the AI agent of your choice, asking before every action. Unofficial, not affiliated with Desktop Goose.",
+    "longDescription": "A desktop goose (or a ghost) that plays pranks on you and hands your tasks to the AI agent of your choice. When it wants to change a file or run a command, she holds it up and waits for your yes, unless it is one of the few agents that can't ask. Unofficial, not affiliated with Desktop Goose.",
     "macOS": {
       "signingIdentity": "-"
     },
