@@ -16,10 +16,10 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const policy = `frame-ancestors 'self' ${process.env.GOOSE_SITES ?? ''}`;
 
 const server = createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([\\/]\.\.)+/, '');
-  const page = path.endsWith('/') || path.endsWith('\\');
-  const file = join(root, page ? 'index.html' : path);
   try {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([\\/]\.\.)+/, '');
+    const page = path.endsWith('/') || path.endsWith('\\');
+    const file = join(root, page ? 'index.html' : path);
     let body = await readFile(file);
     if (page && withAgent) body = String(body).replace('<body>', '<body data-agent>');
     res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'content-security-policy': policy });

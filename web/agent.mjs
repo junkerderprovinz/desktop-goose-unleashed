@@ -10,6 +10,8 @@ const password = digest(process.env.GOOSE_PASSWORD ?? '');
 
 // The first message on a socket is the password, the second says what is wanted.
 export function admit(socket) {
+  // A broken frame closes the socket, and an error nobody listens for would end the server.
+  socket.on('error', () => {});
   socket.once('message', (given) => {
     if (!timingSafeEqual(digest(given), password)) return setTimeout(() => socket.close(LOCKED), 1000);
     socket.send('open');
