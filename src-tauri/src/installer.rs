@@ -37,8 +37,9 @@ pub fn listen(app: AppHandle) {
     let _ = APP.set(app);
     thread::spawn(|| unsafe {
         let lock = format!("wails-app-{}", crate::ID);
-        window(&format!("{lock}-sic"), &format!("{lock}-siw"), HWND_MESSAGE, DefWindowProcW);
+        // The installer looks for the lock first and takes the other window for granted.
         window("WailsWebviewWindow", "__wails_hidden_mainthread", ptr::null_mut(), quit);
+        window(&format!("{lock}-sic"), &format!("{lock}-siw"), HWND_MESSAGE, DefWindowProcW);
         let mut message = mem::zeroed();
         while GetMessageW(&mut message, ptr::null_mut(), 0, 0) > 0 {
             DispatchMessageW(&message);

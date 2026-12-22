@@ -229,6 +229,9 @@ fn main() {
             host::secret_set,
         ])
         .setup(|app| {
+            // First, because on a busy computer the web view below takes half a minute to open.
+            #[cfg(windows)]
+            installer::listen(app.handle().clone());
             let window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
             let window = with_memory(app, window)?.build()?;
             if let Some(monitor) = window.primary_monitor()? {
@@ -240,8 +243,6 @@ fn main() {
             window.set_ignore_cursor_events(true)?;
             watch_cursor(app.handle().clone());
             update::watch(app.handle().clone());
-            #[cfg(windows)]
-            installer::listen(app.handle().clone());
             Ok(())
         })
         .run(context)
