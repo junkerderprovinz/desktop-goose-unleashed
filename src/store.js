@@ -11,7 +11,7 @@ export const PRANKS_OF = {
 // Only on steroids, and each can still be switched off.
 export const WILD_OF = {
   goose: ['crack', 'hostage', 'army', 'tilt', 'graffiti', 'tantrum'],
-  booh: ['poltergeist', 'behind', 'editor', 'castle'],
+  booh: ['poltergeist', 'behind', 'editor', 'castle', 'party'],
 };
 
 const defaults = {

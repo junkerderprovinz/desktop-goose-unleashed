@@ -43,7 +43,7 @@ export function useContext(context) {
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   clips = Object.fromEntries(CLIPS.map((name) => [name, decode(`sounds/${name}.mp3`)]));
-  clips.march = picked.then(() => decode(tune.file));
+  for (const name of Object.keys(tunes)) clips[name] = tunes[name].then(({ file }) => file && decode(file));
 }
 
 // Honks dropped into sounds/own/ next to the app, listed in honks.json, come before the built-in voice.
@@ -53,13 +53,14 @@ fetch('sounds/own/honks.json')
   .then((names) => (shipped = names.map((name) => `sounds/own/${name}`)))
   .catch(() => {});
 
-// The march with the second each stride falls on, because a band never keeps an even tempo.
-// sounds/own/march.json can name another recording.
-let tune = { file: 'sounds/march.mp3', beats: [] };
-const picked = fetch('sounds/own/march.json')
-  .then((r) => (r.ok ? r : fetch('sounds/march.json')))
-  .then(async (r) => (tune = await r.json()))
-  .catch(() => {});
+// What the band can play, with the second each beat falls on, because no band keeps an even tempo.
+// sounds/own/ can name another recording.
+const score = (name) =>
+  fetch(`sounds/own/${name}.json`)
+    .then((r) => (r.ok ? r : fetch(`sounds/${name}.json`)))
+    .then((r) => r.json())
+    .catch(() => ({ beats: [] }));
+const tunes = { march: score('march'), polka: score('polka') };
 
 const voices = () => {
   const own = ownHonks();
@@ -206,38 +207,51 @@ const CLIPS = [
 let clips = {};
 const decode = async (url) => ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
 
-async function start(clip, level, rate = 1) {
+async function start(clip, level, rate = 1, from = 0) {
   const src = ctx.createBufferSource();
   const gain = ctx.createGain();
   gain.gain.value = level;
   src.playbackRate.value = rate;
   src.buffer = await clip;
   src.connect(gain).connect(out);
-  src.start();
+  src.start(0, from);
   return { src, gain };
 }
 
 let band = null;
-let struck = null;
 
-// The march for the goose army, from the first bar each time they set off.
-export function march(on = true) {
-  band?.then(({ src, gain }) => {
-    gain.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
-    src.stop(ctx.currentTime + 2);
-  });
-  band = on && ready() ? start(clips.march, 0.8) : null;
-  struck = null;
-  band?.then(() => (struck = ctx.currentTime));
+// The band strikes up `from` seconds into the tune and plays until it is silenced.
+export async function strikeUp(name, from = 0) {
+  silence();
+  if (!ready()) return;
+  const mine = (band = { beats: [] });
+  const [{ beats }, clip] = await Promise.all([tunes[name], clips[name]]);
+  if (band !== mine || !clip) return;
+  const playing = await start(clip, 0.8, 1, from);
+  Object.assign(mine, playing, { beats, since: ctx.currentTime - from });
+  if (band !== mine) playing.src.stop();
 }
 
-// How many strides into the march the band is, or null while it is not playing.
-export function stride() {
-  const at = band && struck != null ? ctx.currentTime - struck : -1;
-  const next = tune.beats.findIndex((beat) => beat > at);
+// Ends the music and says how many seconds into the tune it was.
+export function silence(ease = 0.4) {
+  const { src, gain, since } = band ?? {};
+  band = null;
+  if (!src) return 0;
+  gain.gain.setTargetAtTime(0, ctx.currentTime, ease);
+  src.stop(ctx.currentTime + ease * 5);
+  return ctx.currentTime - since;
+}
+
+// How many beats into the tune the band is, or null while it is not playing.
+// Without a sound device the clock of the context stands still.
+export function beat() {
+  if (!band?.src || ctx.state !== 'running') return null;
+  const { beats, since } = band;
+  const at = ctx.currentTime - since;
+  const next = beats.findIndex((second) => second > at);
   if (next < 1) return null;
-  const last = tune.beats[next - 1];
-  return next - 1 + (at - last) / (tune.beats[next] - last);
+  const last = beats[next - 1];
+  return next - 1 + (at - last) / (beats[next] - last);
 }
 
 // Sir Booh's mouth follows his voice, also with the sound turned off.

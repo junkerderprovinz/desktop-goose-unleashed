@@ -689,6 +689,21 @@ html, body {
 
 #stage > .dark { inset: 0; background: rgba(4, 5, 12, 0.94); animation: dim 0.35s ease-out; }
 @keyframes dim { from { opacity: 0; } }
+.party { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#stage > :is(.party, .dancer) { pointer-events: none; }
+.goose.booh:is(.dance, .dancer) .ghost { animation: none; transform-origin: 50% 88%; }
+.goose.booh:is(.dance, .dancer)::after { display: none; }
+.lamp { position: absolute; width: 64px; height: 92px; transition: translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@starting-style { .lamp { translate: -110px 0; } }
+.lamp.leaving { translate: -110px 0; }
+@starting-style { .lamp.right { translate: 110px 0; } }
+.lamp.right.leaving { translate: 110px 0; }
+.lamp button { display: block; padding: 0; border: 0; border-radius: 9px; background: none; cursor: pointer; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3)); }
+.lamp svg { display: block; width: 64px; }
+.lamp:not(.off) .off, .lamp.off .on { display: none; }
+.lamp.off button { filter: drop-shadow(0 0 14px rgba(255, 138, 31, 0.55)); }
+.lamp.off svg > :not(.neon) { filter: brightness(0.45) sepia(0.35); }
+.lamp.off .neon { fill: #ffb347; filter: drop-shadow(0 0 4px #ff8a1f) drop-shadow(0 0 9px #ff8a1f); }
 .eyes { display: flex; gap: 7px; width: 32px; }
 .eyes i { width: 12px; height: 17px; border-radius: 50%; background: #fff6c9; box-shadow: 0 0 14px 4px rgba(255, 226, 120, 0.6); animation: wink 1.9s infinite; }
 @keyframes wink {

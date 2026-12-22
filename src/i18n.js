@@ -119,6 +119,8 @@ const strings = {
     poltergeists: ['Tidied up.', 'It was like that before.', 'Not me. The other ghost.'],
     behindYou: 'BEHIND YOU',
     booLine: 'Booh booh booh',
+    innocent: ['What music?', 'I have been hanging here all evening.', 'It was already dark when I got here.', 'Party? At my age?'],
+    partied: ['Same time tomorrow?', 'Four hundred years old and still got it.', 'You saw nothing.'],
     editors: ['Autocorrect.', 'Your keyboard is haunted. Not my fault.', 'Saved. Just kidding.'],
     returns: ['Missed me?', 'Over here.', 'I was in the wall.', 'Did you look for me?'],
     visits: [
@@ -345,6 +347,8 @@ const strings = {
     poltergeists: ['Aufgeräumt.', 'Das war vorher schon so.', 'Ich nicht. Der andere Geist.'],
     behindYou: 'HINTER DIR',
     booLine: 'Booh booh booh',
+    innocent: ['Welche Musik?', 'Ich hänge hier schon den ganzen Abend so rum.', 'Es war schon dunkel, als ich kam.', 'Party? In meinem Alter?'],
+    partied: ['Morgen um dieselbe Zeit?', 'Vierhundert Jahre alt und immer noch in Form.', 'Du hast nichts gesehen.'],
     editors: ['Autokorrektur.', 'Deine Tastatur spukt. Nicht meine Schuld.', 'Gespeichert. Kleiner Scherz.'],
     returns: ['Hast du mich vermisst?', 'Hier drüben.', 'Ich war in der Wand.', 'Hast du mich gesucht?'],
     visits: [

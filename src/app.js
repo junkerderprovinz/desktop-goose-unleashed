@@ -9,6 +9,7 @@ import { ARROW, CHART, EGG, HAND, IBEAM, SHADES, STICK, footprint } from './thin
 import { nonsense } from './nonsense.js';
 import { toys } from './toys.js';
 import { wild as steroids } from './wild.js';
+import { party } from './party.js';
 
 const desktop = Boolean(window.__TAURI__);
 const invoke = desktop ? window.__TAURI__.core.invoke : () => {};
@@ -335,6 +336,7 @@ function facing() {
 }
 
 function ghostPose(now) {
+  if (g.pose) return g.pose;
   if (g.knocking) return gooseEl.classList.contains('knocking') ? 'knock2' : 'knock1';
   if (g.armoured) return g.act === 'walk' ? 'charge' : 'armour';
   if (g.act === 'carried') return `held${1 + beat(now, 180)}`;
@@ -352,14 +354,14 @@ function ghostPose(now) {
 }
 
 // The new picture fades in over the old one, which only goes once it is covered, so he never turns see-through.
-function showPose(ghost, pose) {
+function showPose(ghost, pose, cut = g.act === 'dance') {
   const was = ghost.dataset.pose ?? 'idle';
   if (was === pose) return;
   ghost.dataset.pose = pose;
   clearTimeout(ghost.fade);
   const flapping = (was.startsWith('fly') && pose.startsWith('fly')) || sound.mouth() === 'talk';
   // In armour the lance sits elsewhere in every picture, so a fade would show two of them.
-  const swap = [was, pose].some((p) => p === 'armour' || p === 'charge');
+  const swap = cut || [was, pose].some((p) => p === 'armour' || p === 'charge');
   const ms = swap ? 0 : was.startsWith('knock') && pose.startsWith('knock') ? 40 : flapping ? 110 : 320;
   for (const img of ghost.children) {
     if (img.matches('.hat')) continue;
@@ -1185,14 +1187,14 @@ const shared = {
   height: () => GH,
   isOpen: () => open,
   across, busy, quiet, wild, cluttered, clamp, nearSide, beyond, wayBackIn, randomSpot, locatePointer,
-  setAct, lunge, windowInFront, shout, fill, seat, deal, honk, startle, scare, thing, litter, take, putDown, beak, drawVisitor, fetchFromOutside, artLeft, stealPointer,
+  setAct, lunge, windowInFront, shout, fill, seat, deal, honk, startle, scare, thing, litter, take, putDown, beak, drawVisitor, showPose, fetchFromOutside, artLeft, stealPointer,
   art: () => art,
   dragging: () => drag?.thing,
   quietBubble: () => bubble.hidden && !open,
 };
 Object.assign(PRANKS, nonsense(shared));
 const TOYS = toys(shared);
-Object.assign(PRANKS, TOYS.pranks, steroids(shared));
+Object.assign(PRANKS, TOYS.pranks, steroids(shared), { party: () => party(shared) });
 
 // The window, or the frame in somebody else's page, lets clicks through everywhere except over these boxes.
 let sentHits = '';
@@ -1203,9 +1205,9 @@ function sendHits(now) {
     const r = el.getBoundingClientRect();
     return { x: r.left, y: r.top, w: r.width, h: r.height };
   };
-  const rects = gone ? [] : drag || document.querySelector('.window.settings')
+  const rects = gone ? [] : drag || document.querySelector('.window.settings, .tilting')
     ? [{ x: 0, y: 0, w: innerWidth, h: innerHeight }]
-    : [{ x: artLeft() + 12, y: g.y + (g.hanging ? GH : 6), w: GW - 24, h: GH - 6 }, ...[panel, menu, picker, ...stage.querySelectorAll(`${LOOSE}, .egg, .thing button, .thing.cage, .answers`)].filter((el) => el.checkVisibility()).map(box)];
+    : [{ x: artLeft() + 12, y: g.y + (g.hanging ? GH : 6), w: GW - 24, h: GH - 6 }, ...[panel, menu, picker, ...stage.querySelectorAll(`${LOOSE}, .egg, .thing button, .thing.cage, .lamp, .answers`)].filter((el) => el.checkVisibility()).map(box)];
   const robbed = document.body.classList.contains('robbed');
   const json = JSON.stringify([robbed, ...rects.map((r) => [r.x, r.y, r.w, r.h].map(Math.round))]);
   if (json === sentHits) return;

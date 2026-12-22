@@ -171,10 +171,10 @@ export function wild(s) {
         mine.pace = MARCH;
         let start = null;
         g.helmet = true;
-        sound.march();
+        sound.strikeUp('march');
         // They march in step with her, so every recruit shows the frame she shows.
         mine.each = () => {
-          const played = sound.stride();
+          const played = sound.beat();
           if (played != null) {
             start ??= Math.round(g.walked / STRIDE - played) * STRIDE;
             mine.pace = Math.max(20, MARCH + (start + played * STRIDE - g.walked) * 5);
@@ -192,7 +192,7 @@ export function wild(s) {
         s.shout(s.deal('marches'), { ms: 2600 });
         const far = dir > 0 ? innerWidth + RECRUITS * 92 + 40 : -s.width() - RECRUITS * 92 - 40;
         await walk(far, y);
-        sound.march(false);
+        sound.silence();
         g.helmet = false;
         await wait(300);
         g.x = dir > 0 ? innerWidth + 10 : -s.width() - 10;
@@ -200,7 +200,7 @@ export function wild(s) {
         await walk(back.x, back.y);
       },
       () => {
-        sound.march(false);
+        sound.silence();
         g.helmet = false;
         troop.forEach((r) => r.el.remove());
       },
