@@ -1,0 +1,9 @@
+.git
+.github
+!.github/assets/banner-raw.txt
+**/node_modules
+flatpak
+goose-work
+src-tauri
+src/settings
+src/sounds/own
