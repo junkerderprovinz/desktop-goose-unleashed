@@ -65,7 +65,7 @@ mod system {
             None => env::current_exe().map_err(|e| e.to_string())?,
         };
         let path = program.display().to_string().replace('\\', "\\\\\\\\").replace('"', "\\\\\"").replace('$', "\\\\$");
-        Ok(format!("env GDK_BACKEND=x11 \"{}\"", path.replace('`', "\\\\`").replace('%', "%%")))
+        Ok(format!("\"{}\"", path.replace('`', "\\\\`").replace('%', "%%")))
     }
 
     pub fn is_on() -> Outcome<bool> {

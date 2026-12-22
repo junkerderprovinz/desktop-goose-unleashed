@@ -134,6 +134,11 @@ fn watch_cursor(app: AppHandle) {
 fn main() {
     #[cfg(unix)]
     host::adopt_path();
+    // On Wayland an app may neither place its windows nor ask where the pointer is.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("GDK_BACKEND").is_none() {
+        std::env::set_var("GDK_BACKEND", "x11,*");
+    }
     // Whoever starts her a second time is looking for her, so the settings open instead.
     let single = tauri_plugin_single_instance::Builder::new()
         .callback(|app, _, _| drop(app.emit("again", ())))
@@ -171,8 +176,9 @@ fn main() {
                 window.set_position(*monitor.position())?;
                 window.set_size(*monitor.size())?;
             }
-            window.set_ignore_cursor_events(true)?;
+            // On Linux only a window that has been shown can let clicks through.
             window.show()?;
+            window.set_ignore_cursor_events(true)?;
             watch_cursor(app.handle().clone());
             Ok(())
         })
