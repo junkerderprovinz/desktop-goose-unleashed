@@ -6,7 +6,7 @@ How the goose works inside, how to run her from the source and where her sounds 
 
 - Browser, with a scripted demo agent: `npm install`, `npm run web`, then open http://localhost:5173/
 - Browser, with a real agent on the same machine: `npm run server`
-- Desktop (Windows): `npm install`, then `npm run dev`, or `npm run build` for `src-tauri/target/release/desktop-goose-ultimate.exe`
+- Desktop (Windows): `npm install`, then `npm run dev`, or `npm run build` for `src-tauri/target/release/desktop-goose-unleashed.exe`
 
 The desktop app starts the Claude Code CLI with the command from the settings in stream-json mode, with `--permission-prompt-tool stdio` so that every tool call comes back as a question. Set `GOOSE_AGENT` to start a different command line. Files the agent writes land in `goose-work` next to the exe.
 

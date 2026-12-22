@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Desktop Goose Ultimate",
+  "productName": "Desktop Goose Unleashed",
   "version": "0.0.1",
-  "identifier": "com.junkerderprovinz.desktopgooseultimate",
+  "identifier": "com.junkerderprovinz.desktopgooseunleashed",
   "build": {
     "frontendDist": "../src"
   },
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Desktop Goose Ultimate",
+        "title": "Desktop Goose Unleashed",
         "transparent": true,
         "decorations": false,
         "alwaysOnTop": true,
