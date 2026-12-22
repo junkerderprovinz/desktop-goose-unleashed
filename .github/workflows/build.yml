@@ -258,21 +258,50 @@ jobs:
           flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
             flatpak/.repo "$BUNDLE" "$ID"
 
-      # The agent lives outside the sandbox, so a program started from inside
-      # has to come up on the host.
-      - name: Install it and reach the host
-        run: |
-          flatpak install --user -y --noninteractive "./$BUNDLE"
-          flatpak info --user --show-permissions "$ID"
-          touch /tmp/on-the-host
-          dbus-run-session -- flatpak run --user --command=sh "$ID" -c \
-            'test ! -e /tmp/on-the-host && flatpak-spawn --host --watch-bus test -e /tmp/on-the-host'
-
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: desktop-goose-unleashed-linux-${{ matrix.arch }}-flatpak
           path: ${{ env.BUNDLE }}
           if-no-files-found: error
+
+  # The image that builds the Flatpak has no session to run it in.
+  flatpak-start:
+    name: Flatpak start (${{ matrix.arch }})
+    needs: flatpak
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            os: ubuntu-latest
+          - arch: arm64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      ID: io.github.junkerderprovinz.desktop_goose_unleashed
+      BUNDLE: desktop-goose-unleashed-linux-${{ matrix.arch }}.flatpak
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: desktop-goose-unleashed-linux-${{ matrix.arch }}-flatpak
+
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak xvfb gdb
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive "./$BUNDLE"
+          flatpak info --user --show-permissions "$ID"
+
+      - name: Reach the host
+        run: dbus-run-session -- bash .github/scripts/flatpak-reaches-host.sh "$ID"
+
+      - name: Start
+        if: ${{ !cancelled() }}
+        run: dbus-run-session -- bash .github/scripts/start-on-x11.sh flatpak run --user "$ID"
 
   container:
     name: Container (${{ matrix.arch }})
