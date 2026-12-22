@@ -8,7 +8,7 @@ set -euo pipefail
 log=$(mktemp)
 setsid xvfb-run -a -s '-screen 0 1280x800x24' "$@" > "$log" 2>&1 &
 run=$!
-trap 'kill -- "-$run" 2>/dev/null || true; wait "$run" || true' EXIT
+trap 'cat "$log"; kill -- "-$run" 2>/dev/null || true; wait "$run" || true' EXIT
 
 where_it_waits() {
   ps -eo pid,ppid,etimes,stat,wchan:24,args --forest | grep -v '\]$'
@@ -28,7 +28,6 @@ for ((i = 0; i < 90; i++)); do
 done
 
 if [ -z "$page" ]; then
-  cat "$log"
   where_it_waits
   echo "::error::no page is running after $i seconds"
   exit 1
@@ -41,7 +40,6 @@ app=$(ps -o ppid= -p "$page" | tr -d ' ')
 tr '\0' '\n' < "/proc/$app/environ" | grep -x GDK_BACKEND=x11
 
 sleep 10
-cat "$log"
 if grep -q panicked "$log" || ! kill -0 "$app" || ! kill -0 "$page"; then
   echo "::error::the app did not survive its start"
   exit 1
