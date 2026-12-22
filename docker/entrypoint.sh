@@ -32,7 +32,7 @@ if [ "$PUID" != 0 ]; then
   if [ -S /var/run/docker.sock ]; then
     groups="$groups,$(stat -c %g /var/run/docker.sock)"
   fi
-  find /config \( ! -user "$PUID" -o ! -group "$PGID" \) -exec chown -h "$PUID:$PGID" {} +
+  find /config -path /config/lost+found -prune -o \( ! -user "$PUID" -o ! -group "$PGID" \) -exec chown -h "$PUID:$PGID" {} +
   as_user="setpriv --reuid=$PUID --regid=$PGID --groups=$groups"
 fi
 
