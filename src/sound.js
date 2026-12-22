@@ -46,19 +46,20 @@ export function useContext(context) {
   for (const name of Object.keys(tunes)) clips[name] = tunes[name].then(({ file }) => file && decode(file));
 }
 
+// The desktop app answers a missing file with its start page and status 200, so only the parser can tell.
+const json = (url) => fetch(url).then((r) => r.json());
+
 // Honks dropped into sounds/own/ next to the app, listed in honks.json, come before the built-in voice.
 let shipped = [];
-fetch('sounds/own/honks.json')
-  .then((r) => (r.ok ? r.json() : []))
+json('sounds/own/honks.json')
   .then((names) => (shipped = names.map((name) => `sounds/own/${name}`)))
   .catch(() => {});
 
 // What the band can play, with the second each beat falls on, because no band keeps an even tempo.
 // sounds/own/ can name another recording.
 const score = (name) =>
-  fetch(`sounds/own/${name}.json`)
-    .then((r) => (r.ok ? r : fetch(`sounds/${name}.json`)))
-    .then((r) => r.json())
+  json(`sounds/own/${name}.json`)
+    .catch(() => json(`sounds/${name}.json`))
     .catch(() => ({ beats: [] }));
 const tunes = { march: score('march'), polka: score('polka') };
 
