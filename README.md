@@ -132,7 +132,7 @@ The dashboard, the files and the notes in these pictures are made up. The goose 
 - **Three moods.** Quiet stays in the corner and only speaks up when it's useful. Normal wanders about. On steroids there is a knife, a goose army with a drum, and a crack across your screen. Save your work first.
 - **Actual work.** Click your helper and type a task into the speech bubble. You see every step while she works.
 - **Computer trouble.** Disk full, fan howling, a service that won't start? Ask her. On Windows, macOS and Linux she looks into it, tells you what's wrong and waits for your yes before she fixes anything.
-- **She asks first.** Before she changes a file or runs a command, she waits for your yes. A few brains can't ask. She tells you which ones before you connect them.
+- **She asks first.** Before she changes a file or runs a command, she waits for your yes. You can also say yes to the whole task, or take her off the leash in the settings. A few brains can't ask. She tells you which ones before you connect them.
 - **Bring your own brain.** Claude Code, Codex, Gemini, Copilot, OpenClaw and others in your terminal, a cloud model with your key, or a local one through Ollama or LM Studio. Connect several and switch.
 - **A toolbox.** Any MCP server works, so she can reach your notes, your smart home or your repositories.
 - **Appointments.** She reads your calendar and shouts before a meeting. Ignore her and she comes back every five minutes. She'll nag you about water and breaks too, if you let her.
