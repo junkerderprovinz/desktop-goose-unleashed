@@ -4,3 +4,6 @@ src-tauri/gen/
 goose-work/
 src/settings/
 src/vendor/
+flatpak/.build/
+flatpak/.repo/
+flatpak/.state/

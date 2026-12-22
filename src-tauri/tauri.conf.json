@@ -4,10 +4,12 @@
   "version": "0.0.1",
   "identifier": "com.junkerderprovinz.desktopgooseunleashed",
   "build": {
-    "frontendDist": "../src"
+    "frontendDist": "../src",
+    "beforeBundleCommand": "node scripts/check-bundle.mjs"
   },
   "app": {
     "withGlobalTauri": true,
+    "macOSPrivateApi": true,
     "windows": [
       {
         "label": "main",
@@ -30,7 +32,31 @@
     }
   },
   "bundle": {
-    "active": false,
-    "icon": ["icons/icon.ico", "icons/icon.png"]
+    "active": true,
+    "targets": ["nsis", "app", "dmg", "deb", "appimage"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "publisher": "junkerderprovinz",
+    "homepage": "https://github.com/junkerderprovinz/desktop-goose-unleashed",
+    "license": "AGPL-3.0-only",
+    "category": "Utility",
+    "shortDescription": "A desktop goose that does your tasks between two pranks",
+    "longDescription": "A desktop goose (or a ghost) that pesters you with pranks and hands your tasks to the AI agent of your choice, asking before every action. Unofficial, not affiliated with Desktop Goose.",
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "languages": ["English", "German"]
+      }
+    },
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "linux": {
+      "deb": {
+        "depends": ["gstreamer1.0-plugins-good"]
+      },
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    }
   }
 }

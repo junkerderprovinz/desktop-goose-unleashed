@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+Comment={{comment}}
+# On Wayland an app may neither place its windows nor ask where the pointer is.
+Exec=env GDK_BACKEND=x11 {{exec}}
+Icon={{icon}}
+Terminal=false
+Categories={{categories}}
+StartupWMClass={{exec}}

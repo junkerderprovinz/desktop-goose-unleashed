@@ -6,7 +6,7 @@ How the goose works inside, how to run her from the source and where her sounds 
 
 - Browser, with a scripted demo agent: `npm install`, `npm run web`, then open http://localhost:5173/
 - Browser, with a real agent on the same machine: `npm run server`
-- Desktop (Windows): `npm install`, then `npm run dev`, or `npm run build` for `src-tauri/target/release/desktop-goose-unleashed.exe`
+- Desktop: `npm install`, then `npm run dev`, or `npm run build` for the program in `src-tauri/target/release`
 
 `npm test` runs the agent code against stand-ins for an agent, a model, a tool server and a calendar server.
 
@@ -43,6 +43,16 @@ Keys go into the keyring of the system, on a server into `goose-keys.json`. File
 Before each task the agent gets a short description of the machine it runs on (system, disks, installed tools, and whether it sits in a container). The desktop app does the same for the computer it runs on. In a container the agent sees only the container. Mount `/var/run/docker.sock` to let it manage the host's containers, or run the server on the host itself to let it work there.
 
 Whoever knows the password can give the agent tasks and approve them. Put HTTPS in front before it leaves your own machine, or the password travels in the clear.
+
+`compose.yaml` runs the same server in a container. It brings no agent along: `GOOSE_PACKAGES` names the npm packages that the container installs into its `/config` volume on the first start. The agents' sign-in, the keys and `goose-work` live in that volume too.
+
+## Packages
+
+`.github/workflows/build.yml` builds the installers, the Linux packages and the server image on every push, starts each of them once and keeps the files as artifacts. A tag `v*` runs `release.yml`, which puts them on the release. The tag needs its notes in `.github/release-notes/`, its version in `src-tauri/tauri.conf.json` and a release entry in the Flatpak's metainfo.
+
+`npx tauri build` makes the packages for your own system. It refuses while `src/sounds/own/` exists, because everything in `src/` goes into the app.
+
+On Linux the app has to run on X11 or XWayland, because Wayland neither lets it place its window nor tells it where the pointer is. The packages set `GDK_BACKEND=x11` for that.
 
 ## What she does
 

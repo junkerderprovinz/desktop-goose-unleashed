@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.junkerderprovinz.desktop_goose_unleashed</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+
+  <name>Desktop Goose Unleashed</name>
+  <summary>A desktop goose that does your tasks between two pranks</summary>
+  <developer id="io.github.junkerderprovinz">
+    <name>junkerderprovinz</name>
+  </developer>
+
+  <description>
+    <p>
+      A desktop goose that gets things done, between two pranks. She walks over
+      your screen, drags in notes, steals the mouse pointer and leaves muddy
+      footprints. Click her, type what you need, and she hands it to the AI
+      agent on your computer. She asks before every single action.
+    </p>
+    <p>
+      If you would rather have a ghost, Sir Booh does the same job and brings
+      his own mischief.
+    </p>
+    <p>
+      This is an unofficial project, written from scratch with its own code and
+      artwork. It has no connection to Desktop Goose by samperson.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.junkerderprovinz.desktop_goose_unleashed.desktop</launchable>
+  <provides>
+    <binary>desktop-goose-unleashed</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/junkerderprovinz/desktop-goose-unleashed</url>
+  <url type="bugtracker">https://github.com/junkerderprovinz/desktop-goose-unleashed/issues</url>
+  <url type="vcs-browser">https://github.com/junkerderprovinz/desktop-goose-unleashed</url>
+  <url type="contribute">https://github.com/junkerderprovinz/desktop-goose-unleashed/issues</url>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.0.1" date="2026-12-22" type="development"/>
+  </releases>
+</component>

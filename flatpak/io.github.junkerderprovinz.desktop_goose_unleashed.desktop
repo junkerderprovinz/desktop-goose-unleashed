@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop Goose Unleashed
+Comment=A desktop goose that does your tasks between two pranks
+Exec=desktop-goose-unleashed
+Icon=io.github.junkerderprovinz.desktop_goose_unleashed
+Terminal=false
+Categories=Utility;
+StartupWMClass=desktop-goose-unleashed

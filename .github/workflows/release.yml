@@ -1,0 +1,189 @@
+name: Release
+
+# Fires on the version tag, builds every download and the server image and
+# publishes the hand-written notes as the GitHub release with all files. The
+# release comes last, once everything has been built and the image is pushed,
+# and the image's `latest` tag follows it, so the release page and `docker pull`
+# name the same version. A failed build leaves no release; re-running the
+# failed jobs finishes it.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  # Builds without publishing, so a change to this chain can be tried before a
+  # tag depends on it.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/junkerderprovinz/desktop-goose-unleashed
+  # The Docker Hub copy is what the Unraid template pulls. It is skipped until
+  # the DOCKERHUB_USERNAME variable and the DOCKERHUB_TOKEN secret are set
+  # together.
+  HUB: ${{ vars.DOCKERHUB_USERNAME != '' && format('docker.io/{0}/desktop-goose-unleashed', vars.DOCKERHUB_USERNAME) || '' }}
+
+jobs:
+  glimstone:
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@0914273a43ac37d663d71be4605570114809b7cf # main
+
+  # Before the long builds rather than after them.
+  notes:
+    needs: glimstone
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check that the tag has its notes and its version
+        if: github.ref_type == 'tag'
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#v}"
+          fail() { echo "::error::$1"; exit 1; }
+          test -s ".github/release-notes/${GITHUB_REF_NAME}.md" \
+            || fail "there are no release notes at .github/release-notes/${GITHUB_REF_NAME}.md"
+          test "$(jq -r .version src-tauri/tauri.conf.json)" = "$version" \
+            || fail "src-tauri/tauri.conf.json does not say $version, and the installers take their version from it"
+          grep -q "<release version=\"$version\"" flatpak/*.metainfo.xml \
+            || fail "the Flatpak's metainfo has no release entry for $version"
+
+  build:
+    needs: notes
+    uses: ./.github/workflows/build.yml
+
+  # The image for this version, without `latest`, which image-latest moves once
+  # the release is out.
+  image:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: ${{ vars.DOCKERHUB_USERNAME != '' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: |
+            ${{ env.IMAGE }}
+            name=${{ env.HUB }},enable=${{ env.HUB != '' }}
+          # The default latest=auto tags every semver build that is not a
+          # pre-release, including one whose release never came out.
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha
+          labels: ${{ github.ref_type == 'tag' && format('org.opencontainers.image.version={0}', github.ref_name) || '' }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          # A dispatched run builds only.
+          push: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: |
+            type=gha,scope=amd64
+            type=gha,scope=arm64
+          provenance: true
+          sbom: true
+
+  publish:
+    needs: [build, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      # Decided once, by publish-release.sh.
+      latest: ${{ steps.publish.outputs.latest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: desktop-goose-unleashed-*
+          path: dist
+          merge-multiple: true
+
+      # The README buttons ask for exactly these names, and
+      # /releases/latest/download/ knows no other way to find a file.
+      - name: Check the files and sum them up
+        run: |
+          set -eu
+          cd dist
+          for file in \
+            windows-amd64-installer.exe windows-arm64-installer.exe macos-universal.dmg \
+            linux-amd64.AppImage linux-arm64.AppImage linux-amd64.deb linux-arm64.deb \
+            linux-amd64.flatpak linux-arm64.flatpak; do
+            test -s "desktop-goose-unleashed-$file" || { echo "::error::desktop-goose-unleashed-$file is missing"; exit 1; }
+          done
+          sha256sum desktop-goose-unleashed-* > checksums.txt
+          cat checksums.txt
+          ls -lh
+
+      # Only from a pushed tag; a dispatched run stops here. The checks before
+      # publishing, and the rule for "Latest", are in the script.
+      - name: Publish
+        id: publish
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-release.sh dist/*
+
+  # `latest` on the image means the newest released version. It follows the
+  # answer publish-release.sh gave for the release's "Latest" badge, so a
+  # version whose release never came out cannot take it and re-cutting an older
+  # one cannot drag it back. imagetools copies the manifest, nothing is rebuilt.
+  image-latest:
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: ${{ vars.DOCKERHUB_USERNAME != '' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Move latest to this release
+        env:
+          LATEST: ${{ needs.publish.outputs.latest }}
+        run: |
+          set -eu
+          # Empty means publish-release.sh never said, and a silent skip would
+          # leave the badge and the image tag on different versions.
+          case "$LATEST" in
+            true) ;;
+            false) echo "the release is not the newest one, so latest stays where it is"; exit 0 ;;
+            *) echo "::error::publish did not say whether $GITHUB_REF_NAME is the latest release, so the image tag is not moved blindly."; exit 1 ;;
+          esac
+          version="${GITHUB_REF_NAME#v}"
+          for image in "$IMAGE" ${HUB:+"$HUB"}; do
+            docker buildx imagetools create --tag "$image:latest" "$image:$version"
+            echo "$image:latest is $version"
+          done
