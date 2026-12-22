@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Fails unless the installed Flatpak can start a program on the host with its
 # variables handed over in a pipe, and may take the name that keeps it to one
-# instance.
+# instance. Run it in a dbus-run-session.
 #
-#   dbus-run-session -- flatpak-reaches-host.sh <app id>
+#   flatpak-reaches-host.sh <app id>
 set -euo pipefail
 
 host_only=$(mktemp)

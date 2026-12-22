@@ -24,6 +24,14 @@ function Expect([bool] $ok, [string] $what) {
     Write-Host "ok: $what"
 }
 
+function Autostart { (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -ErrorAction SilentlyContinue).$name }
+
+# The installer sets the autostart through Explorer, which some runners lack.
+if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) {
+    Start-Process explorer
+    Start-Sleep -Seconds 10
+}
+
 Run (Resolve-Path $Installer).Path @('/S')
 Expect (Test-Path $exe) $exe
 Expect (Test-Path "$dir\uninstall.exe") 'the uninstaller'
@@ -33,13 +41,17 @@ Expect ($entry.InstallLocation -eq $dir) "InstallLocation $dir, got $($entry.Ins
 Expect ($entry.DisplayVersion -eq $version) "DisplayVersion $version, got $($entry.DisplayVersion)"
 $action = (Get-ScheduledTask -TaskName $task).Actions[0]
 Expect ($action.Execute.Trim('"') -eq $exe -and $action.Arguments -eq '--update') "the task $task running $exe --update"
+Expect ((Autostart) -like "*$exe*") "the autostart of $exe, got $(Autostart)"
 
 $app = Start-Process -FilePath $exe -PassThru
+# Without the handle the exit code is gone once she has quit.
+$null = $app.Handle
 Start-Sleep -Seconds 20
 Expect (-not $app.HasExited) 'the goose still running after 20 seconds'
 
 Run "$dir\uninstall.exe" @('--uninstall', '/S')
-Expect $app.HasExited 'the goose closed'
+Expect ($app.HasExited -and $app.ExitCode -eq 0) "the goose quitting when asked, got exit code $($app.ExitCode)"
+Expect (-not (Autostart)) 'the autostart removed'
 Expect (-not (Test-Path $dir)) "$dir removed"
 Expect (-not (Test-Path $menu)) 'the Start menu entry removed'
 Expect (-not (Test-Path $key)) 'the uninstall entry removed'

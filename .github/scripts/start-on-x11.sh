@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Starts the desktop app on a virtual X screen and fails unless its page comes
-# up and the app is still alive ten seconds later, bound to X11.
+# up and the app is still alive ten seconds later, bound to X11. Run it in a
+# dbus-run-session, because a runner's own session answers slowly.
 #
-#   dbus-run-session -- start-on-x11.sh <command>...
+#   start-on-x11.sh <command>...
 set -euo pipefail
 
 log=$(mktemp)
@@ -29,7 +30,7 @@ echo "the page was there after $i seconds"
 
 # The page inherits what the app set for itself, which does not show in the
 # app's own environment.
-tr '\0' '\n' < "/proc/$page/environ" | grep -x GDK_BACKEND=x11 ||
+tr '\0' '\n' < "/proc/$page/environ" | grep -E '^GDK_BACKEND=x11(,|$)' ||
   { echo "::error::GDK_BACKEND is not x11, so the app would run on Wayland"; exit 1; }
 
 sleep 10
