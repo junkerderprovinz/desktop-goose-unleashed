@@ -1,10 +1,9 @@
 // While the light is off the band plays and Sir Booh dances. The moment it goes on, he has done nothing at all.
 import * as sound from './sound.js';
 
-// How long he holds out if nobody turns on the light, and how often he lets himself be caught.
+// How long he holds out if nobody turns on the light, and how long he plays innocent once somebody did.
 const STAMINA = 45_000;
-const NERVE = 3;
-const PATIENCE = 4500;
+const INNOCENCE = 500;
 // The pace of the dance while no band sets it.
 const BEATS_PER_SECOND = 2.04;
 const PHRASE = 8;
@@ -36,9 +35,10 @@ const MOVES = [
     const quick = Math.abs(Math.sin(b * TAU));
     return { x: side * 6, y: -22 * quick, turn: side * 13, pose: side > 0 ? 'knock1' : 'knock2', dir: side };
   },
+  // Once around in a good beat, then a wave until the next pair of beats.
   function twirl(b, hop) {
-    const front = Math.cos(b * Math.PI);
-    return { x: 70 * Math.sin((b / PHRASE) * TAU), y: -16 * hop, width: Math.max(0.2, Math.abs(front)), pose: front > 0 ? 'wave' : 'back', dir: 1 };
+    const k = Math.min(1, (b - Math.floor(b / 2) * 2) / 1.3);
+    return { x: 70 * Math.sin((b / PHRASE) * TAU), y: -16 * hop, ...(k < 1 ? { turns: 1 / 8 + smooth(k) } : { pose: 'wave', dir: 1 }) };
   },
   function sway(b, hop) {
     const lean = Math.sin(b * Math.PI * 0.5);
@@ -303,6 +303,11 @@ export function party(s) {
   let friends = [];
   const middle = () => ({ x: innerWidth / 2 - s.width() / 2, y: innerHeight * 0.6 });
 
+  function step(lag) {
+    const move = dance(beat, lag);
+    return move.turns == null ? move : { ...move, ...s.turned(move.turns) };
+  }
+
   function put(figure, move, dir, size) {
     figure.style.rotate = `${move.turn}deg`;
     figure.style.scale = `${dir * move.width * size} ${move.height * size}`;
@@ -320,7 +325,7 @@ export function party(s) {
       // Side by side they mostly mirror him, in a conga line they trail along behind.
       const side = i % 2 ? 1 : -1;
       const mirror = lead.line || lead.together ? 1 : side;
-      const move = lead.line ? dance(beat, 0.55 * (i + 1)) : lead;
+      const move = lead.line ? step(0.55 * (i + 1)) : lead;
       const x = spot.x + move.x + (lead.line ? 0 : side * rank * 165);
       friend.x += (x - friend.x) * (1 - Math.exp(-dt * 14));
       const { el } = friend;
@@ -340,7 +345,7 @@ export function party(s) {
     if (!show) return;
     danced += dt * 1000;
     beat = sound.beat() ?? beat + dt * BEATS_PER_SECOND;
-    const move = dance(beat);
+    const move = step();
     const ease = 1 - Math.exp(-dt * 5);
     const goal = middle();
     spot.x += (goal.x - spot.x) * ease;
@@ -358,7 +363,9 @@ export function party(s) {
     lamp.classList.toggle('off', off);
     sound.play('tap');
     if (off) {
+      // The switch may be flipped while he is still on his way to it.
       g.target = null;
+      s.errand.next();
       spot = { x: g.x, y: g.y, sway: 0 };
       s.setAct('dance');
       show = room(s.stage, lamp);
@@ -407,23 +414,18 @@ export function party(s) {
       };
 
       await flick();
-      for (let caught = 0; ; ) {
+      // He cannot help himself and is back at the switch two or three times before he behaves.
+      for (let relapses = 2 + Math.round(Math.random()); ; relapses--) {
         while (dark && danced < STAMINA) await wait(30);
-        if (dark) {
-          turn(false);
-          await wait(900);
-          s.shout(s.deal('partied'), { ms: 2600 });
+        const tired = dark;
+        if (tired) turn(false);
+        await wait(INNOCENCE);
+        if (tired || (relapses <= 0 && !dark)) {
+          s.shout(s.deal(tired ? 'partied' : 'innocent'), { ms: 2600 });
           break;
         }
-        caught++;
-        for (let waited = 0; !dark && waited < PATIENCE; waited += 30) await wait(30);
-        if (dark) continue;
-        if (caught === NERVE) {
-          s.shout(s.deal('innocent'), { ms: 2600 });
-          break;
-        }
-        mine.pace = 130;
-        await flick();
+        mine.pace = 2200;
+        if (!dark) await flick();
       }
       await wait(2600);
     },

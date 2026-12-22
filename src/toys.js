@@ -21,10 +21,10 @@ const HEADS = [
   [[101.1, 12.0, 21], [97.2, 10.1, 18], [92.6, 8.2, 15], [87.5, 6.5, 12], [82.3, 5.3, 9], [77.3, 4.5, 6], [73.3, 4.2, 4], [70.5, 4.0, 3]],
 ];
 // The same for Sir Booh in his 80 × 112 box, by picture.
-const GHOST_HEADS = { idle: [40.5, 17.5, 35], back: [35.5, 19.5, 25], blink: [41.5, 17.5, 35], wave: [40.5, 17.5, 35], boo: [43, 17, 40], giggle: [41, 19, 36], fly1: [60.5, 19, 16], fly2: [60.5, 19.5, 13], angry: [50, 18.5, 15], carry: [25, 22, -9], held1: [41, 18.5, 35], held2: [41.5, 18.5, 35], knock1: [29.5, 22.5, 35], knock2: [31.5, 22.5, 35] };
+const GHOST_HEADS = { idle: [40.5, 17.5, 35], back: [35.5, 19.5, 25], blink: [41.5, 17.5, 35], wave: [40.5, 17.5, 35], boo: [43, 17, 40], giggle: [41, 19, 36], fly1: [60.5, 19, 16], fly2: [60.5, 19.5, 13], angry: [50, 18.5, 15], carry: [25, 22, -9], held1: [41, 18.5, 35], held2: [41.5, 18.5, 35], knock1: [29.5, 22.5, 35], knock2: [31.5, 22.5, 35], front: [42, 17, 35], side: [40, 17, 35], rear: [36.5, 19, 25] };
 // Hats with a front and a back need a drawing of their own where he looks ahead or walks away.
 const SIDED = new Set(['santa', 'pumpkin', 'pickelhaube']);
-const GHOST_VIEWS = { back: 'back-', fly1: 'fly-', fly2: 'fly-', angry: 'fly-', carry: 'fly-' };
+const GHOST_VIEWS = { back: 'back-', rear: 'back-', fly1: 'fly-', fly2: 'fly-', angry: 'fly-', carry: 'fly-' };
 
 // Where her beak is when she pecks at the floor, so food ends up right under it.
 const BEAK = { x: 116, y: 138 };

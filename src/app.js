@@ -34,7 +34,7 @@ const stage = document.getElementById('stage');
 const jaw = document.createElement('div');
 jaw.className = 'sprite jaw';
 gooseEl.after(jaw);
-const GHOST = ['idle', 'back', 'wave', 'blink', 'boo', 'fly1', 'fly2', 'carry', 'angry', 'giggle', 'held1', 'held2', 'knock1', 'knock2', 'armour', 'charge'];
+const GHOST = ['idle', 'back', 'wave', 'blink', 'boo', 'fly1', 'fly2', 'carry', 'angry', 'giggle', 'held1', 'held2', 'knock1', 'knock2', 'armour', 'charge', 'front', 'side', 'rear'];
 const ART = {
   goose: '<div class="sprite"></div>',
   booh: `<div class="ghost">${GHOST.map((pose) => `<img class="${pose}" src="booh/${pose}.webp" alt="">`).join('')}</div>`,
@@ -335,6 +335,20 @@ function facing() {
   return down > 0.82 ? 'toward' : down < -0.82 ? 'away' : null;
 }
 
+// Sir Booh from all sides, starting at the front. Past his back the pictures come mirrored.
+const SIDES = ['front', 'idle', 'side', 'rear', 'back', 'rear', 'side', 'idle'];
+function turned(turns) {
+  const side = Math.round((turns - Math.floor(turns)) * SIDES.length) % SIDES.length;
+  return { pose: SIDES[side], dir: side > 4 ? -1 : 1 };
+}
+
+// Two turns on the spot, from the picture he stands in back to it.
+function pirouette(now) {
+  if (who !== 'booh' || g.act !== 'peck') return null;
+  const k = clamp(((now - g.since) / 1600 - 0.12) / 0.7, 0, 1);
+  return turned(1 / SIDES.length + 2 * k * k * (3 - 2 * k));
+}
+
 function ghostPose(now) {
   if (g.pose) return g.pose;
   if (g.knocking) return gooseEl.classList.contains('knocking') ? 'knock2' : 'knock1';
@@ -354,7 +368,7 @@ function ghostPose(now) {
 }
 
 // The new picture fades in over the old one, which only goes once it is covered, so he never turns see-through.
-function showPose(ghost, pose, cut = g.act === 'dance') {
+function showPose(ghost, pose, cut = g.act === 'dance' || g.act === 'peck') {
   const was = ghost.dataset.pose ?? 'idle';
   if (was === pose) return;
   ghost.dataset.pose = pose;
@@ -611,7 +625,9 @@ const PRANKS = {
 };
 
 function peck() {
-  setAct('peck', who === 'goose' ? 1300 : 1600);
+  const ms = who === 'goose' ? 1300 : 1600;
+  setAct('peck', ms);
+  g.pause = Math.max(g.pause, ms);
   if (who === 'booh') sound.play('whoosh');
 }
 
@@ -1134,7 +1150,8 @@ function draw(now) {
   gooseEl.classList.toggle('leaning', errand?.peek === 'side');
   gooseEl.style.setProperty('--dir', g.dir);
   // Sir Booh waves with the arm behind him, so he leans in the other way round.
-  const flip = who === 'booh' && errand?.peek === 'side' ? -1 : 1;
+  const spin = pirouette(now);
+  const flip = who === 'booh' && errand?.peek === 'side' ? -1 : spin?.dir ?? 1;
   art.style.scale = `${g.dir * g.size * flip} ${g.hanging ? -1 : g.size}`;
   if (who === 'goose') {
     // In the water her feet paddle out of sight, so she glides in a still pose.
@@ -1156,7 +1173,7 @@ function draw(now) {
     art.style.backgroundPosition = turn ? `${-g.turn * GW}px 0` : `${-col * GW}px ${-row * GH}px`;
   }
   if (who === 'booh') {
-    showPose(art, ghostPose(now));
+    showPose(art, spin?.pose ?? ghostPose(now));
     sound.loop('wind', g.act !== 'walk' ? 0 : rampage ? 2.2 : 1, 0.4);
   }
   if (!bubble.hidden) seat(bubble);
@@ -1187,7 +1204,7 @@ const shared = {
   height: () => GH,
   isOpen: () => open,
   across, busy, quiet, wild, cluttered, clamp, nearSide, beyond, wayBackIn, randomSpot, locatePointer,
-  setAct, lunge, windowInFront, shout, fill, seat, deal, honk, startle, scare, thing, litter, take, putDown, beak, drawVisitor, showPose, fetchFromOutside, artLeft, stealPointer,
+  setAct, lunge, windowInFront, shout, fill, seat, deal, honk, startle, scare, thing, litter, take, putDown, beak, drawVisitor, showPose, turned, fetchFromOutside, artLeft, stealPointer,
   art: () => art,
   dragging: () => drag?.thing,
   quietBubble: () => bubble.hidden && !open,

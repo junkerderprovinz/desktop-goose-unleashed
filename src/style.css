@@ -190,8 +190,8 @@ html, body {
 @keyframes pirouette {
   0%, 100% { translate: 0 0; transform: none; }
   14% { translate: 0 6px; transform: scale(1.08, 0.9); }
-  50% { translate: 0 -46px; transform: perspective(500px) rotateY(360deg) scale(1.06); }
-  80% { translate: 0 -30px; transform: perspective(500px) rotateY(720deg); }
+  50% { translate: 0 -46px; transform: scale(1.06); }
+  80% { translate: 0 -30px; transform: none; }
   92% { translate: 0 4px; transform: scale(1.1, 0.9); }
 }
 
@@ -984,7 +984,7 @@ html, body {
 .goose.booh .ghost img.hat[data-file="booh-back-pickelhaube"] { --hat-w: 46.2px; --hat-x: 38.7%; --hat-y: 43.7%; --hat-tilt: -25deg; }
 /* A hat takes the place of his halo. */
 .goose.booh .ghost.hatted :is(.idle, .back, .wave) { clip-path: inset(11.7% 0 0 0); }
-.goose.booh .ghost.hatted :is(.blink, .boo, .giggle, .angry, .held1, .held2, .knock1, .knock2) { clip-path: inset(26.6% 0 0 0); }
+.goose.booh .ghost.hatted :is(.blink, .boo, .giggle, .angry, .held1, .held2, .knock1, .knock2, .front, .side, .rear) { clip-path: inset(26.6% 0 0 0); }
 .goose.booh .ghost.hatted :is(.fly1, .fly2) { clip-path: inset(27% 0 0 0); }
 .goose.booh .ghost.hatted .carry { clip-path: inset(29.2% 0 0 0); }
 
