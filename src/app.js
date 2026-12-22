@@ -37,7 +37,7 @@ gooseEl.after(jaw);
 const GHOST = ['idle', 'back', 'wave', 'blink', 'boo', 'fly1', 'fly2', 'carry', 'angry', 'giggle', 'held1', 'held2', 'knock1', 'knock2', 'armour', 'charge', 'front', 'side', 'rear'];
 const ART = {
   goose: '<div class="sprite"></div>',
-  booh: `<div class="ghost">${GHOST.map((pose) => `<img class="${pose}" src="booh/${pose}.webp" alt="">`).join('')}</div>`,
+  booh: `<div class="ghost">${GHOST.map((pose) => `<img class="${pose}" src="booh/${pose === 'wave' ? 'waving' : pose}.webp" alt="">`).join('')}</div>`,
 };
 
 let who = null;
@@ -355,7 +355,7 @@ function ghostPose(now) {
   if (g.armoured) return g.act === 'walk' ? 'charge' : 'armour';
   if (g.act === 'carried') return `held${1 + beat(now, 180)}`;
   if (errand?.peek) return g.act === 'honk' ? 'wave' : 'idle';
-  if (errand?.waiting && g.act !== 'walk') return beat(now, 420) ? 'wave' : 'idle';
+  if (errand?.waiting && g.act !== 'walk') return now % 4200 < 2700 ? 'wave' : 'idle';
   if (errand?.held) return 'carry';
   const talking = sound.mouth();
   if (talking) return { boo: 'boo', laugh: 'giggle', talk: beat(now, 160) ? 'boo' : 'idle' }[talking];

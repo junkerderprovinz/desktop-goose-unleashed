@@ -140,7 +140,25 @@ html, body {
   -webkit-user-drag: none;
 }
 
-.goose.booh .ghost :is(.idle, .back, .wave) { inset: 0; width: 100%; height: 100%; }
+.goose.booh .ghost :is(.idle, .back) { inset: 0; width: 100%; height: 100%; }
+
+/* One swing of the arm in twelve pictures side by side. The arm reaches past the box of the other poses. */
+.goose.booh .ghost .wave {
+  left: -12.3px;
+  top: 0;
+  width: 92.8px;
+  height: 100%;
+  object-fit: cover;
+  animation: swing 0.42s steps(12, jump-none) infinite alternate paused;
+}
+
+.goose.booh .ghost[data-pose="wave"] .wave { animation-play-state: running; }
+
+@keyframes swing {
+  from { object-position: 0 0; }
+  to { object-position: 100% 0; }
+}
+
 .goose.booh .ghost:not([data-pose]) .idle { opacity: 1; }
 
 .goose.booh::after {
