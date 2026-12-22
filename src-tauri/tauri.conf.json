@@ -34,7 +34,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "app", "dmg", "deb", "appimage"],
+    "targets": ["app", "dmg", "deb", "appimage"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "publisher": "junkerderprovinz",
     "homepage": "https://github.com/junkerderprovinz/desktop-goose-unleashed",
@@ -42,12 +42,6 @@
     "category": "Utility",
     "shortDescription": "A desktop goose that does your tasks between two pranks",
     "longDescription": "A desktop goose (or a ghost) that pesters you with pranks and hands your tasks to the AI agent of your choice, asking before every action. Unofficial, not affiliated with Desktop Goose.",
-    "windows": {
-      "nsis": {
-        "installerIcon": "icons/icon.ico",
-        "languages": ["English", "German"]
-      }
-    },
     "macOS": {
       "signingIdentity": "-"
     },

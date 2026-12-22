@@ -25,12 +25,15 @@ env:
   HUB: ${{ vars.DOCKERHUB_USERNAME != '' && format('docker.io/{0}/desktop-goose-unleashed', vars.DOCKERHUB_USERNAME) || '' }}
 
 jobs:
+  pommelporter:
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@0914273a43ac37d663d71be4605570114809b7cf # main
+
   glimstone:
     uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@0914273a43ac37d663d71be4605570114809b7cf # main
 
   # Before the long builds rather than after them.
   notes:
-    needs: glimstone
+    needs: [pommelporter, glimstone]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -122,13 +125,16 @@ jobs:
           merge-multiple: true
 
       # The README buttons ask for exactly these names, and
-      # /releases/latest/download/ knows no other way to find a file.
+      # /releases/latest/download/ knows no other way to find a file. The app
+      # updates itself from the portable program and the zip.
       - name: Check the files and sum them up
         run: |
           set -eu
           cd dist
           for file in \
-            windows-amd64-installer.exe windows-arm64-installer.exe macos-universal.dmg \
+            windows-amd64-installer.exe windows-arm64-installer.exe \
+            windows-amd64-portable.exe windows-arm64-portable.exe \
+            macos-universal.dmg macos-universal.zip \
             linux-amd64.AppImage linux-arm64.AppImage linux-amd64.deb linux-arm64.deb \
             linux-amd64.flatpak linux-arm64.flatpak; do
             test -s "desktop-goose-unleashed-$file" || { echo "::error::desktop-goose-unleashed-$file is missing"; exit 1; }

@@ -50,7 +50,14 @@ Whoever knows the password can give the agent tasks and approve them. Put HTTPS 
 
 `.github/workflows/build.yml` builds the installers, the Linux packages and the server image on every push, starts each of them once and keeps the files as artifacts. A tag `v*` runs `release.yml`, which puts them on the release. The tag needs its notes in `.github/release-notes/`, its version in `src-tauri/tauri.conf.json` and a release entry in the Flatpak's metainfo.
 
-`npx tauri build` makes the packages for your own system. It refuses while `src/sounds/own/` exists, because everything in `src/` goes into the app.
+`npx tauri build` makes the packages for macOS and Linux. The Windows installer is [PommelPorter](https://github.com/junkerderprovinz/pommelporter), set up in `installer/`, and needs Go:
+
+```
+npm run build
+node scripts/installer.mjs installer.exe
+```
+
+Both refuse while `src/sounds/own/` exists, because everything in `src/` goes into the app.
 
 On Linux the app has to run on X11 or XWayland, because Wayland neither lets it place its window nor tells it where the pointer is. The packages set `GDK_BACKEND=x11` for that.
 

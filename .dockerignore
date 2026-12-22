@@ -6,4 +6,5 @@ flatpak
 goose-work
 src-tauri
 src/settings
+src/vendor
 src/sounds/own

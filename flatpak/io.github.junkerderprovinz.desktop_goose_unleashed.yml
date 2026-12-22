@@ -61,3 +61,4 @@ modules:
           - src-tauri/target
           - src/settings
           - src/sounds/own
+          - src/vendor
