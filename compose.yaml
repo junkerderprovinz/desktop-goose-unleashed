@@ -1,14 +1,14 @@
 # The goose in the browser, with an agent on the server, for any Linux server
 # with Docker. Choose a password and point PUID and PGID at your own user.
 #
-# No agent comes with the image. The container installs the npm packages named
-# in GOOSE_PACKAGES into ./appdata on its first start, where they outlive
-# updates. Sign in to an agent once, as the user from PUID and PGID:
+# No agent comes with the image. You connect the one you want in the goose's
+# settings. A cloud model or a local one needs nothing else. An agent that runs
+# in a terminal has to be in the container too: open a shell there as the user
+# from PUID and PGID, install the agent with npm and sign in to it once.
 #
-#     docker exec -it -u 1000:1000 desktop-goose-unleashed claude
+#     docker exec -it -u 1000:1000 desktop-goose-unleashed bash
 #
-# Then choose it in the goose's settings. A model with an API key needs no
-# agent, and its key goes into the settings too.
+# It ends up in ./appdata and outlives updates.
 
 services:
   desktop-goose-unleashed:
@@ -32,8 +32,6 @@ services:
       # Whoever knows it can give the agent tasks and approve them. Put HTTPS
       # in front before you open the port to anyone outside your network.
       GOOSE_PASSWORD: ""  # required
-      # Agents to install, separated by spaces.
-      GOOSE_PACKAGES: "@anthropic-ai/claude-code"
       # Pages that may show the goose with overlay.js, separated by spaces:
       # GOOSE_SITES: "https://dash.example.com"
       # Her own address, only for a reverse proxy that does not pass the Host

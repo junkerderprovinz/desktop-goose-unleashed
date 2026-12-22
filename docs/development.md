@@ -44,7 +44,7 @@ Before each task the agent gets a short description of the machine it runs on (s
 
 Whoever knows the password can give the agent tasks and approve them. Put HTTPS in front before it leaves your own machine, or the password travels in the clear.
 
-`compose.yaml` runs the same server in a container. It brings no agent along: `GOOSE_PACKAGES` names the npm packages that the container installs into its `/config` volume on the first start. The agents' sign-in, the keys and `goose-work` live in that volume too.
+`compose.yaml` runs the same server in a container. It brings no agent along. What `npm install -g` puts into the container lands in its `/config` volume, together with the agents' sign-in, the keys and `goose-work`.
 
 ## Packages
 

@@ -346,13 +346,15 @@ jobs:
           docker stop -t 5 goose
           test "$(docker inspect -f '{{.State.ExitCode}}' goose)" = 143
 
-      - name: Start the compose file and look for its agent
+      - name: Install an agent the way the README says and restart
         run: |
           set -eu
           sed -i 's/GOOSE_PASSWORD: ""/GOOSE_PASSWORD: honk/' compose.yaml
           docker rm -f goose
           docker compose up -d --pull never
-          timeout 240 sh -c 'until docker compose logs 2>&1 | grep -q "IS READY"; do sleep 2; done'
+          timeout 60 sh -c 'until docker compose logs 2>&1 | grep -q "IS READY"; do sleep 1; done'
+          docker exec -u 1000:1000 desktop-goose-unleashed npm install -g @anthropic-ai/claude-code
+          docker compose up -d --pull never --force-recreate
           docker exec -u 1000:1000 desktop-goose-unleashed claude --version
 
       - name: Show the log

@@ -41,13 +41,6 @@ fi
 # The agent's work folder is goose-work/ below the folder the server runs in.
 cd /config
 
-for package in ${GOOSE_PACKAGES:-}; do
-  $as_user npm ls -g "$package" > /dev/null 2>&1 && continue
-  echo "Installing $package"
-  $as_user npm install -g --no-audit --no-fund "$package" \
-    || echo "$package could not be installed. The goose starts without it and tries again next time." >&2
-done
-
 # The server runs as a child rather than in place of this script, so the
 # banner can be the last block of the startup log, printed once the server
 # answers. tini hands a stop to this script and the trap passes it on.
