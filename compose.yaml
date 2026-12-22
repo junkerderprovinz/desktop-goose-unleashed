@@ -1,15 +1,15 @@
 # The goose in the browser, with an agent on the server, for any Linux server
-# with Docker. Fill in the value marked "required" and point PUID and PGID at
+# with Docker. Fill in every value marked "required" and point PUID and PGID at
 # your own user.
 #
-# No agent comes with the image. The container fetches the npm package named in
-# GOOSE_AGENT_PACKAGE into ./appdata on its first start, where it outlives
-# updates. Sign in to it once, as the user from PUID and PGID:
+# No agent comes with the image. The container installs the npm packages named
+# in GOOSE_PACKAGES into ./appdata on its first start, where they outlive
+# updates. Sign in to an agent once, as the user from PUID and PGID:
 #
 #     docker exec -it -u 1000:1000 desktop-goose-unleashed claude
 #
-# For a different agent, change GOOSE_AGENT_PACKAGE and set GOOSE_AGENT to its
-# whole command line.
+# Then choose it in the goose's settings. A model with an API key needs no
+# agent, and its key goes into the settings too.
 
 services:
   desktop-goose-unleashed:
@@ -19,7 +19,8 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      # The agent, its sign-in and goose-work, where it leaves its files.
+      # The agent, its sign-in, the keys from the settings and goose-work, where
+      # the agent leaves its files.
       - "./appdata:/config"
       # Lets the agent manage the containers on this server. The socket gives
       # full control over the machine, so map it only if you want that.
@@ -32,8 +33,9 @@ services:
       # Whoever knows it can give the agent tasks and approve them. Put HTTPS
       # in front before you open the port to anyone outside your network.
       GOOSE_PASSWORD: ""  # required
-      GOOSE_AGENT_PACKAGE: "@anthropic-ai/claude-code"
-      # An API key instead of signing in:
-      # ANTHROPIC_API_KEY: ""
+      # The address you open her under. She takes no task from any other.
+      GOOSE_URL: "http://192.168.1.10:5173/"  # required
+      # Agents to install, separated by spaces.
+      GOOSE_PACKAGES: "@anthropic-ai/claude-code"
       # Pages that may show the goose with overlay.js, separated by spaces:
       # GOOSE_SITES: "https://dash.example.com"

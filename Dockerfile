@@ -41,13 +41,15 @@ COPY .github/assets/banner-raw.txt /usr/local/share/banner-raw.txt
 # The art is checked out with whatever line endings the build machine uses.
 RUN tr -d '\r' < /usr/local/share/banner-raw.txt > /usr/local/share/banner.txt \
   && chmod 0755 entrypoint.sh print-banner.sh
-# HOME and npm's global folder lie in the volume, so an agent and its sign-in outlive an update.
+# HOME, npm's global folder and the keys from the settings lie in the volume, so an
+# agent and its sign-in outlive an update.
 ENV PUID=99 \
     PGID=100 \
     UMASK=000 \
     HOST=0.0.0.0 \
     PORT=5173 \
     HOME=/config \
+    GOOSE_DATA=/config \
     NPM_CONFIG_PREFIX=/config/.npm-global \
     PATH=/config/.npm-global/bin:/config/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 VOLUME /config

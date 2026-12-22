@@ -19,6 +19,8 @@ if [ -z "${GOOSE_PASSWORD:-}" ]; then
   exit 1
 fi
 umask "$UMASK"
+# Unraid hands over an empty field as an empty variable, which is no address.
+[ -n "${GOOSE_URL:-}" ] || unset GOOSE_URL
 
 as_user=""
 if [ "$PUID" != 0 ]; then
@@ -36,14 +38,15 @@ if [ "$PUID" != 0 ]; then
   as_user="setpriv --reuid=$PUID --regid=$PGID --groups=$groups"
 fi
 
-# The agent writes to goose-work/ below the folder the server runs in.
+# The agent's work folder is goose-work/ below the folder the server runs in.
 cd /config
 
-if [ -n "${GOOSE_AGENT_PACKAGE:-}" ] && ! $as_user npm ls -g "$GOOSE_AGENT_PACKAGE" > /dev/null 2>&1; then
-  echo "Installing $GOOSE_AGENT_PACKAGE"
-  $as_user npm install -g --no-audit --no-fund "$GOOSE_AGENT_PACKAGE" \
-    || echo "$GOOSE_AGENT_PACKAGE could not be installed. The goose starts without it and tries again next time." >&2
-fi
+for package in ${GOOSE_PACKAGES:-}; do
+  $as_user npm ls -g "$package" > /dev/null 2>&1 && continue
+  echo "Installing $package"
+  $as_user npm install -g --no-audit --no-fund "$package" \
+    || echo "$package could not be installed. The goose starts without it and tries again next time." >&2
+done
 
 # The server runs as a child rather than in place of this script, so the
 # banner can be the last block of the startup log, printed once the server

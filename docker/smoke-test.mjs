@@ -1,5 +1,5 @@
 // Talks to a running container the way the page does. The container needs
-// GOOSE_AGENT=cat and GOOSE_PASSWORD=honk.
+// GOOSE_PASSWORD=honk.
 //
 //     docker exec -i -w /app <container> node --input-type=module < docker/smoke-test.mjs
 import assert from 'node:assert/strict';
@@ -13,13 +13,11 @@ assert.match(await page.text(), /<body data-agent>/);
 assert.equal((await fetch('http://localhost:5173/settings/settings.js')).status, 200);
 assert.equal((await fetch('http://localhost:5173/sounds/own/honks.json')).status, 404);
 
-const task = connect('http://localhost:5173');
-await once(task, 'open');
-task.send('honk');
-assert.equal(String((await once(task, 'message'))[0]), 'open');
-task.send('bread');
-assert.equal(String((await once(task, 'message'))[0]), 'bread');
-task.close(1000);
+const friend = connect('http://localhost:5173');
+await once(friend, 'open');
+friend.send('honk');
+assert.equal(String((await once(friend, 'message'))[0]), 'open');
+friend.close(1000);
 
 const guess = connect('http://localhost:5173');
 await once(guess, 'open');
