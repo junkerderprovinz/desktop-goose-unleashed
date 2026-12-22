@@ -136,6 +136,7 @@ The dashboard, the files and the notes in these pictures are made up. The goose 
 - **Bring your own brain.** Claude Code, Codex, Gemini, Copilot, OpenClaw and other agents in your terminal, a cloud model with your key, or a local one through Ollama or LM Studio. Connect several and switch.
 - **A toolbox.** Any MCP server works, so she can reach your notes, your smart home or your repositories.
 - **Appointments.** She reads your calendar and shouts before a meeting. Ignore her and she comes back every five minutes. She'll nag you about water and breaks too, if you let her.
+- **42 languages.** She honks in all of them, and the jokes came along.
 - **On your server too.** One line of HTML puts her on top of your dashboard, behind a password.
 
 <br>
