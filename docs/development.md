@@ -71,7 +71,7 @@ The installer quits a running goose through the two windows in `src-tauri/src/in
 
 Left alone, the goose pulls in notes and memes backwards from beyond the screen edge, peeks in from outside, pecks, lays eggs, leaves muddy footprints, steals the mouse pointer, shoves windows and fetches a stick. Each of these has a switch and a button to try it in the settings. She also loses feathers, naps, brings her goslings, watches her relatives fly past, walks on the ceiling, draws with a crayon, takes photos and asks questions whose No button runs away. Sir Booh shouts, spins, brings memes, peeks, turns off the lights, vanishes, writes on fogged glass, giggles behind the pointer and takes photos he never shows up on. The two visit each other. Every allowed prank comes up once before any of them repeats.
 
-A right click on the helper opens a menu to send it for a note or a meme, tidy up everything lying around and open the settings. The helper and its mode are chosen there. Quiet keeps the helper in its corner, normal lets it wander, and on steroids the goose charges at the mouse pointer with a knife in its beak. Sir Booh on steroids turns off the light for a secret party with a disco ball. Turn it back on and he plays innocent, only to sneak back to the switch two or three times before he gives up.
+A right click on the helper opens a menu to send it for a note or a meme, tidy up everything lying around and open the settings. The helper and its mode are chosen there. Quiet keeps the helper in its corner, normal lets it wander, and on steroids the goose charges at the mouse pointer with a knife in its beak. When she pushes the screen crooked on Windows, she tilts a picture of it, which stays in the program's memory and is gone once the screen is straight. Sir Booh on steroids turns off the light for a secret party with a disco ball. Turn it back on and he plays innocent, only to sneak back to the switch two or three times before he gives up.
 
 ## Settings
 
@@ -85,7 +85,7 @@ The logos in `settings/marks.json` come from [LobeHub Icons](https://github.com/
 
 ## Sounds
 
-The goose's voice is synthesized in `src/sound.js`, and `snore` and `slide` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
+The goose's voice is synthesized in `src/sound.js`, and `snore` and `slide` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
 
 | File | Sound |
 | --- | --- |
