@@ -22,7 +22,7 @@ RUN npm run settings
 
 FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 LABEL org.opencontainers.image.title="desktop-goose-unleashed" \
-      org.opencontainers.image.description="A desktop goose in the browser that hands your tasks to an AI agent on the server." \
+      org.opencontainers.image.description="A naughty goose that is your AI assistant" \
       org.opencontainers.image.source="https://github.com/junkerderprovinz/desktop-goose-unleashed" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 # The upgrade takes the security fixes published since the base image was built.

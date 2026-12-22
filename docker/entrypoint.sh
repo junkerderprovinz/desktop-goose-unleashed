@@ -15,7 +15,7 @@ case "$UMASK" in
   *) echo "UMASK must be three or four octal digits, such as 000 or 022" >&2; exit 1 ;;
 esac
 if [ -z "${GOOSE_PASSWORD:-}" ]; then
-  echo "Set GOOSE_PASSWORD. Whoever opens the goose can give the agent tasks, so she does not start without one." >&2
+  echo "Set GOOSE_PASSWORD. Whoever opens the goose can give her tasks, so she does not start without one." >&2
   exit 1
 fi
 umask "$UMASK"
@@ -54,7 +54,7 @@ until curl -fsS -o /dev/null "http://localhost:$PORT/" 2>/dev/null; do
 done
 
 if kill -0 "$pid" 2>/dev/null; then
-  /app/print-banner.sh "Desktop Goose Unleashed" "a goose with an agent on your server"
+  /app/print-banner.sh "Desktop Goose Unleashed" "your naughty AI assistant"
   printf '  \033[0;32m✓ DESKTOP GOOSE UNLEASHED IS READY\033[0m - Open the WebUI now (port %s)\n\n' "$PORT"
 fi
 
