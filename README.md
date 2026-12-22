@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h1 align="center">Desktop Goose Ultimate</h1>
+<h1 align="center">Desktop Goose Unleashed</h1>
 
 A desktop goose that gets things done, between two pranks. She walks over your screen, drags in notes, steals the mouse pointer and leaves muddy footprints. Click her, type what you need, and she hands it to the AI agent on your computer. She asks before every single action.
 
