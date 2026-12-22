@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Goose</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div id="backdrop">
+      <div class="icon"><span></span>Documents</div>
+      <div class="icon"><span></span>Photos</div>
+      <div class="icon bin"><span></span>Bin</div>
+      <div class="window">
+        <div class="bar"><i></i><i></i><i></i>notes.txt</div>
+        <p>Buy coffee. Call the plumber about the kitchen tap. Back up the photos before the weekend.</p>
+      </div>
+      <div class="taskbar"></div>
+    </div>
+    <div id="stage">
+      <div id="goose" class="goose" hidden></div>
+      <div id="bubble" class="bubble" hidden></div>
+      <section id="panel" class="panel" hidden></section>
+      <div id="menu" class="menu" hidden></div>
+      <section id="picker" class="picker" hidden></section>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

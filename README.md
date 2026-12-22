@@ -11,7 +11,7 @@ A desktop goose that gets things done, between two pranks. She walks over your s
 
 If you would rather have a ghost, Sir Booh does the same job and brings his own mischief.
 
-There is no release yet. The code is moving over from a prototype on the [`rel/1.0.0`](https://github.com/junkerderprovinz/desktop-goose-ultimate/tree/rel/1.0.0) branch. Windows comes first.
+There is no release yet. This branch is where the first one comes together, Windows first. [docs/development.md](docs/development.md) says how to run it from the source.
 
 ## Not the original
 

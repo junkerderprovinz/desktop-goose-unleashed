@@ -1,0 +1,149 @@
+// The settings, shared by the overlay and the settings window. Both run on the same
+// origin, so localStorage holds them and a channel tells the other side about a change.
+const KEY = 'goose-settings';
+
+// The nonsense each helper is capable of, in the order the settings show it.
+export const PRANKS_OF = {
+  goose: ['shout', 'note', 'meme', 'peek', 'peck', 'mouse', 'windows', 'mud', 'egg', 'fetch', 'feather', 'nap', 'goslings', 'flock', 'ceiling', 'scribble', 'photo', 'dialog', 'visit', 'ball', 'eggball', 'duck', 'puddle', 'brood', 'newspaper'],
+  booh: ['shout', 'meme', 'peek', 'peck', 'lights', 'vanish', 'fog', 'giggle', 'photo', 'dialog', 'visit'],
+};
+
+// Only on steroids, and each can still be switched off.
+export const WILD_OF = {
+  goose: ['crack', 'hostage', 'army', 'tilt', 'graffiti', 'tantrum'],
+  booh: ['poltergeist', 'behind', 'editor', 'castle'],
+};
+
+const defaults = {
+  helper: null,
+  name: '',
+  mode: 'normal',
+  rate: 'normal',
+  pranks: Object.fromEntries(['chase', ...PRANKS_OF.goose, ...PRANKS_OF.booh, ...WILD_OF.goose, ...WILD_OF.booh].map((id) => [id, true])),
+  sound: true,
+  volume: 60,
+  night: true,
+  nightHours: ['22:00', '07:00'],
+  brains: [{ id: 1, client: 'claude-code', command: 'claude' }],
+  brain: 1,
+  ask: 'always',
+  folder: 'goose-work',
+  tools: [],
+  calendars: [],
+  lead: 10,
+  stubborn: true,
+  digest: false,
+  digestAt: '08:00',
+  water: false,
+  breaks: false,
+  home: false,
+  homeAt: '17:30',
+  theme: 'system',
+  oled: false,
+  shape: 'soft',
+  accent: '',
+  tone: '',
+  toneStrength: 'soft',
+  language: 'system',
+  autostart: false,
+  fullscreen: true,
+  hats: { goose: 'none', booh: 'none' },
+  specialDays: true,
+  steps: true,
+  sleepy: true,
+};
+
+function load() {
+  const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
+  return { ...defaults, ...saved, pranks: { ...defaults.pranks, ...saved.pranks }, hats: { ...defaults.hats, ...saved.hats } };
+}
+
+export let settings = load();
+
+const channel = new BroadcastChannel('goose');
+const listeners = new Set();
+const pokes = new Set();
+
+channel.onmessage = ({ data }) => {
+  if (data === 'changed') reload();
+  else pokes.forEach((fn) => fn(data));
+};
+
+function reload() {
+  settings = load();
+  listeners.forEach((fn) => fn());
+}
+
+export function change(patch) {
+  localStorage.setItem(KEY, JSON.stringify({ ...settings, ...patch }));
+  channel.postMessage('changed');
+  reload();
+}
+
+// Quiet mode starts with every prank off, and whatever was on before comes back with the noise.
+export function setMode(mode) {
+  if (mode === settings.mode) return;
+  if (mode === 'quiet') {
+    const off = Object.fromEntries(Object.keys(settings.pranks).map((id) => [id, false]));
+    return change({ mode, pranks: off, loud: settings.pranks });
+  }
+  change({ mode, ...(settings.mode === 'quiet' && settings.loud ? { pranks: settings.loud, loud: null } : {}) });
+}
+
+export function onChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+export const poke = (what) => channel.postMessage(what);
+export const onPoke = (fn) => pokes.add(fn);
+
+const HONKS = 'goose-honks';
+export const ownHonks = () => JSON.parse(localStorage.getItem(HONKS)) ?? [];
+export const setOwnHonks = (dataUrls) => localStorage.setItem(HONKS, JSON.stringify(dataUrls));
+
+// Pictures are too big for localStorage, so they live in a small database with a pile for each helper.
+function shelf(helper, mode, work) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('goose-piles', 1);
+    open.onupgradeneeded = () => ['goose', 'booh'].forEach((name) => open.result.createObjectStore(name, { autoIncrement: true }));
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const store = open.result.transaction(helper, mode);
+      const request = work(store.objectStore(helper));
+      store.oncomplete = () => {
+        open.result.close();
+        resolve(request?.result);
+      };
+      store.onerror = () => reject(store.error);
+    };
+  });
+}
+
+export const ownMemes = (helper) => shelf(helper, 'readonly', (s) => s.getAll());
+export const addMemes = (helper, files) => shelf(helper, 'readwrite', (s) => files.forEach((f) => s.add(f)));
+export const clearMemes = (helper) => shelf(helper, 'readwrite', (s) => s.clear());
+
+const ACCENT = '#fcc419';
+
+function inkOn(hex) {
+  const [r, g, b] = hex.match(/\w\w/g).map((c) => (parseInt(c, 16) / 255) ** 2.2);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#1b1a17' : '#fff';
+}
+
+// Theme and accent of the overlay; the settings window adds the rest of the look.
+export function showTheme() {
+  const root = document.documentElement;
+  if (settings.theme === 'system') delete root.dataset.theme;
+  else root.dataset.theme = settings.theme;
+  const accent = settings.accent.startsWith('#') ? settings.accent : ACCENT;
+  root.style.setProperty('--tint', accent);
+  root.style.setProperty('--tint-ink', inkOn(accent));
+}
+
+const SPOKEN = ['en', 'de'];
+const system = (navigator.language || 'en').toLowerCase().split('-')[0];
+
+// The language picked, and the one the texts are in: English stands in for those without a translation.
+export const language = () => (settings.language === 'system' ? system : settings.language);
+export const spoken = () => (SPOKEN.includes(language()) ? language() : 'en');

@@ -1,0 +1,420 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { componentText, darkShowing, oledRefusal, watchDarkShowing } from '@glimstone/core';
+import { DOCKER_SVG, APPLE_SVG, LINUX_SVG, UNRAID_SVG, WINDOWS_SVG } from '@glimstone/core/appMarks';
+import { AccentChoice } from '@glimstone/react/AccentChoice';
+import { Button } from '@glimstone/react/Button';
+import { Card } from '@glimstone/react/Card';
+import { FieldRow } from '@glimstone/react/FieldRow';
+import { FieldRowGroup } from '@glimstone/react/FieldRowGroup';
+import { IconButton } from '@glimstone/react/IconButton';
+import { LanguagePicker } from '@glimstone/react/LanguagePicker';
+import { Notice } from '@glimstone/react/Notice';
+import { BrandMark, ReadmeButton } from '@glimstone/react/ReadmeButton';
+import { Selector } from '@glimstone/react/Selector';
+import { SettingsNav } from '@glimstone/react/SettingsNav';
+import { Slider } from '@glimstone/react/Slider';
+import { TextField } from '@glimstone/react/TextField';
+import { TimePicker, TimeRangePicker } from '@glimstone/react/TimePicker';
+import { Toggle } from '@glimstone/react/Toggle';
+import { ToneChoice } from '@glimstone/react/ToneChoice';
+import { PRANKS_OF, WILD_OF, addMemes, change, clearMemes, language, onChange, ownHonks, ownMemes, poke, setMode, setOwnHonks, settings, spoken } from '../src/store.js';
+import { BRAINS, CALENDARS, ConnectionsCard, TOOLS } from './Connections.jsx';
+import { Glyph } from './Glyph.jsx';
+import { t } from './text.js';
+
+const words = () => componentText(spoken());
+const useSettings = () => useSyncExternalStore(onChange, () => settings);
+const assets = new URL('..', import.meta.url).href;
+
+const Switch = ({ name }) => <Toggle checked={useSettings()[name]} onChange={(on) => change({ [name]: on })} />;
+const picks = (map, glyphs = {}) => Object.entries(map).map(([id, label]) => ({ id, label, glyph: glyphs[id] && <Glyph name={glyphs[id]} /> }));
+
+// Column and row in the sprite sheet of the overlay.
+const POSES = { idle: [0, 2], blink: [1, 2], honk: [2, 2], carry: [0, 1], knife: [2, 3] };
+
+function Art({ helper, pose }) {
+  if (helper === 'booh') {
+    const file = pose === 'idle' || pose === 'blink' ? 'idle' : 'wave';
+    return <img className={pose === 'knife' ? 'ghost-art big' : 'ghost-art'} src={`${assets}booh/${file}.webp`} alt="" />;
+  }
+  const [col, row] = POSES[pose];
+  return <span className="pose" style={{ backgroundImage: `url(${assets}goose.webp)`, backgroundPosition: `${-col * 92}px ${-row * 100}px` }} />;
+}
+
+// Tiles with a picture of which one is chosen; the arrow keys move the choice.
+function Tiles({ label, className, value, onPick, tiles }) {
+  const step = (e, at) => {
+    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const next = (at + by + tiles.length) % tiles.length;
+    onPick(tiles[next].id);
+    e.currentTarget.parentElement.children[next].focus();
+  };
+  return (
+    <div role="radiogroup" aria-label={label} className={className}>
+      {tiles.map(({ id, title, sub, art }, at) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={id === value}
+          tabIndex={id === value || (!value && at === 0) ? 0 : -1}
+          className="glim-choice glim-choice--stacked tile"
+          onClick={() => onPick(id)}
+          onKeyDown={(e) => step(e, at)}
+        >
+          <span className="art">{art}</span>
+          <span>
+            <span className="glim-choice-title">{title}</span>
+            <span className="glim-choice-sub">{sub}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function GeneralPage() {
+  const s = useSettings();
+  const pose = { quiet: 'blink', normal: 'carry', steroids: 'knife' };
+  return (
+    <>
+      <Card title={t().mode}>
+        <Tiles
+          label={t().mode}
+          className="modes"
+          value={s.mode}
+          onPick={setMode}
+          tiles={Object.entries(s.helper === 'booh' ? t().modesBooh : t().modes).map(([id, [title, sub]]) => ({ id, title, sub, art: <Art helper={s.helper} pose={pose[id]} /> }))}
+        />
+      </Card>
+      <Card title={t().helper}>
+        <Tiles
+          label={t().helper}
+          className="helpers"
+          value={s.helper}
+          onPick={(helper) => change({ helper })}
+          tiles={['goose', 'booh'].map((id) => ({ id, title: t()[id], sub: t()[`${id}Sub`], art: <Art helper={id} pose="idle" /> }))}
+        />
+        <FieldRow label={t().name} hint={t().nameHint}>
+          <TextField value={s.name} placeholder={t().namePlaceholder} maxLength={24} onChange={(e) => change({ name: e.target.value })} />
+        </FieldRow>
+      </Card>
+      <Card title={t().start}>
+        <FieldRowGroup>
+          <FieldRow label={t().autostart} hint={t().autostartHint}><Switch name="autostart" /></FieldRow>
+          <FieldRow label={t().fullscreen} hint={t().fullscreenHint}><Switch name="fullscreen" /></FieldRow>
+        </FieldRowGroup>
+      </Card>
+    </>
+  );
+}
+
+function Prank({ id, text = id }) {
+  const { pranks } = useSettings();
+  const [label, hint] = t().prank[text];
+  return (
+    <FieldRow label={label} hint={hint}>
+      {id !== 'chase' && <IconButton tip={t().show} glyph={<Glyph name="SendTest" />} onClick={() => poke(`prank:${id}`)} />}
+      <Toggle checked={pranks[id]} onChange={(on) => change({ pranks: { ...pranks, [id]: on } })} />
+    </FieldRow>
+  );
+}
+
+function MemeRow({ helper }) {
+  const [count, setCount] = useState(0);
+  const input = useRef(null);
+  const recount = async () => setCount((await ownMemes(helper)).length);
+  useEffect(() => void recount(), [helper]);
+  return (
+    <FieldRow label={t().ownMemes[helper]} hint={t().ownMemesHint[helper]}>
+      {count > 0 && <Button label={t().clearMemes.replace('{count}', count)} labelKey={null} onClick={() => clearMemes(helper).then(recount)} />}
+      <Button label={t().addMemes} labelKey="Upload" onClick={() => input.current.click()} />
+      <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => addMemes(helper, [...e.target.files]).then(recount)} />
+    </FieldRow>
+  );
+}
+
+function PranksPage() {
+  const s = useSettings();
+  const goose = s.helper !== 'booh';
+  return (
+    <>
+      <Card title={t().pranks}>
+        {s.mode === 'quiet' && (
+          <Notice tone="neutral" action={<Button label={t().quietAction} labelKey={null} onClick={() => setMode('normal')} />}>
+            {t().quietNotice}
+          </Notice>
+        )}
+        <FieldRowGroup>
+          <FieldRow label={t().rate} hint={t().rateHint}>
+            <Selector inline activation="manual" items={picks(t().rates)} value={s.rate} onChange={(rate) => change({ rate })} />
+          </FieldRow>
+          <Prank id="chase" />
+          {PRANKS_OF[goose ? 'goose' : 'booh'].filter((id) => id !== 'meme').map((id) => (
+            <Prank key={id} id={id} text={id === 'peck' && !goose ? 'twirl' : id} />
+          ))}
+          <Prank id="meme" />
+          <MemeRow helper={goose ? 'goose' : 'booh'} />
+        </FieldRowGroup>
+      </Card>
+      <Card title={t().wildPranks}>
+        <FieldRowGroup>
+          {WILD_OF[goose ? 'goose' : 'booh'].map((id) => (
+            <Prank key={id} id={id} />
+          ))}
+        </FieldRowGroup>
+      </Card>
+      <Card title={t().extras}>
+        <FieldRowGroup>
+          <FieldRow label={t().hat} hint={t().hatHint}>
+            <Selector inline activation="manual" items={picks(t().hats)} value={s.hats[s.helper ?? 'goose']} onChange={(hat) => change({ hats: { ...s.hats, [s.helper ?? 'goose']: hat } })} />
+          </FieldRow>
+          <FieldRow label={t().specialDays} hint={t().specialDaysHint}><Switch name="specialDays" /></FieldRow>
+          <FieldRow label={t().steps} hint={t().stepsHint}><Switch name="steps" /></FieldRow>
+          <FieldRow label={t().sleepy} hint={t().sleepyHint}><Switch name="sleepy" /></FieldRow>
+        </FieldRowGroup>
+      </Card>
+    </>
+  );
+}
+
+const dataUrl = (file) =>
+  new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+
+// Honks of the user's own, for anybody who has better ones lying around.
+function HonkRow() {
+  const [own, setOwn] = useState(ownHonks().length);
+  const [refused, setRefused] = useState(false);
+  const input = useRef(null);
+  const take = async (files) => {
+    const fits = files.every((f) => f.type.startsWith('audio/')) && files.reduce((sum, f) => sum + f.size, 0) <= 1024 * 1024;
+    setRefused(!fits);
+    if (!fits) return;
+    setOwnHonks(await Promise.all(files.map(dataUrl)));
+    setOwn(files.length);
+    poke('honk');
+  };
+  const drop = () => {
+    setOwnHonks([]);
+    setOwn(0);
+  };
+  return (
+    <FieldRow label={t().ownHonk} hint={t().ownHonkHint}>
+      {own > 0 && <Button label={t().dropHonk} labelKey={null} onClick={drop} />}
+      <Button label={refused ? t().badHonk : t().chooseHonk} labelKey="Upload" tone={refused ? 'warn' : undefined} onClick={() => input.current.click()} />
+      <input ref={input} type="file" accept="audio/*" multiple hidden onChange={(e) => e.target.files.length && take([...e.target.files])} />
+    </FieldRow>
+  );
+}
+
+function SoundPage() {
+  const s = useSettings();
+  return (
+    <Card title={t().sound}>
+      <FieldRowGroup>
+        <FieldRow label={t().soundOn}><Switch name="sound" /></FieldRow>
+        {s.sound && (
+          <>
+            <FieldRow label={t().volume}>
+              <Slider value={s.volume} min={0} max={100} step={5} format={(v) => `${v} %`} onChange={(volume) => change({ volume })} />
+            </FieldRow>
+            {s.helper !== 'booh' && <HonkRow />}
+            <FieldRow label={t().night} hint={t().nightHint}>
+              {s.night && <TimeRangePicker value={s.nightHours} minuteStep={15} text={words().timePicker} onChange={(nightHours) => change({ nightHours })} />}
+              <Switch name="night" />
+            </FieldRow>
+          </>
+        )}
+      </FieldRowGroup>
+    </Card>
+  );
+}
+
+function BrainPage() {
+  const s = useSettings();
+  const brains = (list) => change({ brains: list, brain: list.some((b) => b.id === s.brain) ? s.brain : list[0]?.id });
+  return (
+    <>
+      <ConnectionsCard
+        title={t().brain}
+        hint={t().brainHint}
+        kinds={BRAINS}
+        wording={t().brainWindow}
+        empty={t().noBrain}
+        art="brain"
+        list={s.brains}
+        onChange={brains}
+        active={s.brain}
+        onUse={(brain) => change({ brain })}
+        testable={(b) => Boolean(b.command) || b.address?.startsWith('http://localhost')}
+      />
+      <ConnectionsCard
+        title={t().tools}
+        hint={t().toolsHint}
+        kinds={TOOLS}
+        wording={t().toolWindow}
+        empty={t().noTools}
+        art="tools"
+        list={s.tools}
+        onChange={(tools) => change({ tools })}
+      />
+      <Card title={t().leash}>
+        <FieldRowGroup>
+          <FieldRow label={t().ask} hint={t().askHint}>
+            <Selector inline activation="manual" items={picks(t().asks)} value={s.ask} onChange={(ask) => change({ ask })} />
+          </FieldRow>
+          <FieldRow label={t().folder} hint={t().folderHint}>
+            <TextField mono value={s.folder} onChange={(e) => change({ folder: e.target.value })} />
+          </FieldRow>
+        </FieldRowGroup>
+      </Card>
+    </>
+  );
+}
+
+function CalendarPage() {
+  const s = useSettings();
+  return (
+    <>
+      <ConnectionsCard
+        title={t().calendars}
+        kinds={CALENDARS}
+        wording={t().calendarWindow}
+        empty={t().noCalendars}
+        art="calendar"
+        list={s.calendars}
+        onChange={(calendars) => change({ calendars })}
+      />
+      <Card title={t().remind}>
+        <FieldRowGroup>
+          <FieldRow label={t().lead}>
+            <Selector inline activation="manual" items={[5, 10, 15, 30].map((m) => ({ id: m, label: String(m) }))} value={s.lead} onChange={(lead) => change({ lead })} />
+          </FieldRow>
+          <FieldRow label={t().stubborn} hint={t().stubbornHint}><Switch name="stubborn" /></FieldRow>
+          <FieldRow label={t().digest} hint={t().digestHint}>
+            {s.digest && <TimePicker value={s.digestAt} minuteStep={15} text={words().timePicker} onChange={(digestAt) => change({ digestAt })} />}
+            <Switch name="digest" />
+          </FieldRow>
+        </FieldRowGroup>
+        <div className="foot">
+          <Button label={t().tryIt} labelKey="Notifications" onClick={() => poke('remind')} />
+        </div>
+      </Card>
+      <Card title={t().useful} hint={t().usefulHint}>
+        <FieldRowGroup>
+          <FieldRow label={t().water} hint={t().waterHint}><Switch name="water" /></FieldRow>
+          <FieldRow label={t().breaks} hint={t().breaksHint}><Switch name="breaks" /></FieldRow>
+          <FieldRow label={t().home} hint={t().homeHint}>
+            {s.home && <TimePicker value={s.homeAt} minuteStep={15} text={words().timePicker} onChange={(homeAt) => change({ homeAt })} />}
+            <Switch name="home" />
+          </FieldRow>
+        </FieldRowGroup>
+      </Card>
+    </>
+  );
+}
+
+function LookPage() {
+  const s = useSettings();
+  useSyncExternalStore(watchDarkShowing, darkShowing);
+  const { dark, light, system } = t().themes;
+  return (
+    <>
+      <Card title={t().display}>
+        {language() !== spoken() && <Notice>{t().learning}</Notice>}
+        <FieldRowGroup>
+          <FieldRow label={t().language}>
+            <LanguagePicker value={language()} onChange={(next) => change({ language: next })} width="hug" />
+          </FieldRow>
+          <FieldRow label={t().theme}>
+            <Selector inline activation="manual" items={picks(t().themes, { dark: 'Moon', light: 'Sun', system: 'ThemeSystem' })} value={s.theme} onChange={(theme) => change({ theme })} />
+          </FieldRow>
+          <FieldRow label={t().oled} hint={t().oledHint}>
+            <Toggle checked={s.oled} refused={oledRefusal(s.theme, { sentence: t().oledLight, dark, light, system })} onChange={(oled) => change({ oled })} />
+          </FieldRow>
+          <FieldRow label={words().tone.strength}>
+            <Selector
+              inline
+              activation="manual"
+              items={picks({ neutral: words().tone.neutral, soft: words().tone.soft, strong: words().tone.strong }, { neutral: 'ToneNeutral', soft: 'ToneSoft', strong: 'ToneStrong' })}
+              value={s.toneStrength}
+              onChange={(toneStrength) => change({ toneStrength })}
+            />
+          </FieldRow>
+          <FieldRow label={t().shape}>
+            <Selector inline activation="manual" items={picks(t().shapes, { round: 'CornerRound', soft: 'CornerSoft', square: 'CornerSquare' })} value={s.shape} onChange={(shape) => change({ shape })} />
+          </FieldRow>
+        </FieldRowGroup>
+      </Card>
+      <Card title={t().colours}>
+        <FieldRowGroup>
+          <FieldRow label={t().accent}>
+            <AccentChoice label={t().accent} value={s.accent || undefined} text={words().accentChoice} onChange={(accent) => change({ accent: accent ?? '' })} />
+          </FieldRow>
+          <FieldRow label={words().tone.label} hint={words().tone.hint}>
+            <ToneChoice label={words().tone.label} value={s.tone || undefined} text={words().toneChoice} onChange={(tone) => change({ tone: tone ?? '' })} />
+          </FieldRow>
+        </FieldRowGroup>
+      </Card>
+    </>
+  );
+}
+
+const Build = ({ brand, name, svg }) => <ReadmeButton brand={brand} parts={[{ name }]} mark={<BrandMark svg={svg} />} soonLabel={t().soon} />;
+
+function AppPage() {
+  return (
+    <>
+      <Card title={t().desktopApp}>
+        <div className="builds">
+          <Build brand="windows" name="Windows" svg={WINDOWS_SVG} />
+          <Build brand="linux" name="Linux" svg={LINUX_SVG} />
+          <Build brand="apple" name="macOS" svg={APPLE_SVG} />
+        </div>
+      </Card>
+      <Card title={t().serverApp}>
+        <div className="builds">
+          <Build brand="docker" name="Docker" svg={DOCKER_SVG} />
+          <Build brand="unraid" name="Unraid" svg={UNRAID_SVG} />
+        </div>
+      </Card>
+    </>
+  );
+}
+
+const PAGES = { general: GeneralPage, look: LookPage, pranks: PranksPage, sound: SoundPage, brain: BrainPage, calendar: CalendarPage, app: AppPage };
+const GROUPS = {
+  basics: { general: 'TabGeneral', look: 'TabLook' },
+  pest: { pranks: 'MotionWild', sound: 'FileAudio' },
+  work: { brain: 'Compute', calendar: 'Calendar' },
+  rest: { app: 'TabApp' },
+};
+let lastPage = 'general';
+
+export function Settings() {
+  const [page, setPage] = useState(lastPage);
+  const open = (id) => {
+    if (id) lastPage = id;
+    setPage(id);
+  };
+  const Page = PAGES[page];
+  return (
+    <SettingsNav
+      label={t().title}
+      value={page}
+      onChange={open}
+      groups={Object.entries(GROUPS).map(([id, pages]) => ({
+        title: t().groups[id],
+        items: Object.entries(pages).map(([p, glyph]) => ({ id: p, label: t().pages[p], glyph: <Glyph name={glyph} /> })),
+      }))}
+    >
+      <div className="pages">{Page && <Page />}</div>
+    </SettingsNav>
+  );
+}

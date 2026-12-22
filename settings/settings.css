@@ -1,0 +1,30 @@
+/* The components expect a page without the browser's own margins and frames. */
+@layer base {
+  h2, p { margin: 0; }
+  button, input, textarea { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; background: none; }
+}
+
+#settings { padding: 1.75rem 1.25rem 2rem; }
+
+.pages { display: grid; align-content: start; gap: 2rem; }
+
+.helpers, .modes { display: grid; gap: var(--space-6); }
+.helpers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--space-8); }
+.modes { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+
+.tile .art { display: flex; align-items: flex-end; justify-content: center; justify-self: center; height: 104px; }
+.tile[aria-checked="true"], .tile[aria-checked="true"]:is(:hover, :focus-visible) {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.tile[aria-checked="true"] .glim-choice-sub { color: inherit; }
+
+.pose { width: 92px; height: 100px; background-size: 736px 500px; }
+.ghost-art { height: 100px; }
+.ghost-art.big { height: 104px; rotate: -8deg; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-8); }
+.scene { display: block; height: 10rem; width: auto; max-width: 100%; }
+.form { display: grid; align-content: start; gap: var(--space-6); }
+.connections { display: grid; gap: var(--space-4); }
+.builds { display: flex; flex-wrap: wrap; gap: var(--space-4); }
