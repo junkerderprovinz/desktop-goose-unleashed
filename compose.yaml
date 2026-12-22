@@ -1,10 +1,10 @@
-# The goose in the browser, with an agent on the server, for any Linux server
-# with Docker. Choose a password and point PUID and PGID at your own user.
+# The goose as an AI assistant on your server, for any Linux server with
+# Docker. Choose a password and point PUID and PGID at your own user.
 #
-# No agent comes with the image. You connect the one you want in the goose's
-# settings. A cloud model or a local one needs nothing else. An agent that runs
-# in a terminal has to be in the container too: open a shell there as the user
-# from PUID and PGID, install the agent with npm and sign in to it once.
+# You pick her brain in the settings. A cloud model or a local one needs nothing
+# else. Claude Code, Codex and the others that run in a terminal have to be in
+# the container too: open a shell there as the user from PUID and PGID, install
+# the one you want with npm and sign in to it once.
 #
 #     docker exec -it -u 1000:1000 desktop-goose-unleashed bash
 #
@@ -18,10 +18,10 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      # The agent, its sign-in, the keys from the settings and goose-work, where
-      # the agent leaves its files.
+      # The brains you install, their sign-in, the keys from the settings and
+      # goose-work, where she leaves her files.
       - "./appdata:/config"
-      # Lets the agent manage the containers on this server. The socket gives
+      # Lets her manage the containers on this server. The socket gives
       # full control over the machine, so map it only if you want that.
       # - "/var/run/docker.sock:/var/run/docker.sock"
     environment:
@@ -29,7 +29,7 @@ services:
       PUID: "1000"
       PGID: "1000"
       UMASK: "022"
-      # Whoever knows it can give the agent tasks and approve them. Put HTTPS
+      # Whoever knows it can give her tasks and approve them. Put HTTPS
       # in front before you open the port to anyone outside your network.
       GOOSE_PASSWORD: ""  # required
       # Pages that may show the goose with overlay.js, separated by spaces:

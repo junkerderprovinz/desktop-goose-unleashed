@@ -22,7 +22,7 @@
 <br>
 She steals your mouse pointer, marches a goose army across your windows and lays an egg right where you were about to click. If geese aren't your thing, Sir Booh haunts the place instead. He has been dead for centuries and is in a splendid mood about it.<br>
 <br>
-And now she works for you. The goose is your AI helper: click her, type what you need done, and she takes care of it, whether that's tidying a folder, finding out why your computer is so slow or writing that script you keep putting off. She lives on your desktop or on your server. Sometimes she throws a tantrum first.
+And now she works for you. The goose is your AI assistant: click her, type what you need done, and she takes care of it, whether that's tidying a folder, finding out why your computer is so slow or writing that script you keep putting off. She lives on your desktop or on your server. Sometimes she throws a tantrum first.
 </p>
 
 <br>
@@ -130,10 +130,10 @@ The dashboard, the files and the notes in these pictures are made up. The goose 
 
 - **Forty kinds of nonsense.** She brings memes, takes naps, marches her goslings past your windows and asks you questions whose No button runs away. Sir Booh turns off the lights and writes on fogged glass. Every prank has its own switch and a button to try it.
 - **Three moods.** Quiet stays in the corner and only speaks up when it's useful. Normal wanders about. On steroids there is a knife, a goose army with a drum, and a crack across your screen. Save your work first.
-- **Actual work.** Click your helper and type a task into the speech bubble. You see every step while your agent works.
+- **Actual work.** Click your helper and type a task into the speech bubble. You see every step while she works.
 - **Computer trouble.** Disk full, fan howling, a service that won't start? Ask her. On Windows, macOS and Linux she looks into it, tells you what's wrong and waits for your yes before she fixes anything.
-- **She asks first.** Before your agent changes a file or runs a command, she holds it up and waits for your yes. A few agents can't ask. She tells you which ones before you connect them.
-- **Bring your own brain.** Claude Code, Codex, Gemini, Copilot, OpenClaw and other agents in your terminal, a cloud model with your key, or a local one through Ollama or LM Studio. Connect several and switch.
+- **She asks first.** Before she changes a file or runs a command, she waits for your yes. A few brains can't ask. She tells you which ones before you connect them.
+- **Bring your own brain.** Claude Code, Codex, Gemini, Copilot, OpenClaw and others in your terminal, a cloud model with your key, or a local one through Ollama or LM Studio. Connect several and switch.
 - **A toolbox.** Any MCP server works, so she can reach your notes, your smart home or your repositories.
 - **Appointments.** She reads your calendar and shouts before a meeting. Ignore her and she comes back every five minutes. She'll nag you about water and breaks too, if you let her.
 - **42 languages.** She honks in all of them, and the jokes came along.
@@ -145,7 +145,7 @@ The dashboard, the files and the notes in these pictures are made up. The goose 
 
 1. Download her for your system and start her.
 2. Pick the goose or Sir Booh.
-3. Right-click your helper, open **Settings** and connect an agent under **Brain**.
+3. Right-click your helper, open **Settings** and pick her brain under **Brain**.
 4. Click your helper and type a task.
 
 To get rid of her, right-click and choose **Quit**. She'll take it personally.
@@ -164,7 +164,7 @@ Start the container from [compose.yaml](compose.yaml) and set `GOOSE_PASSWORD`, 
 <script src="https://goose.example.com/overlay.js"></script>
 ```
 
-She brings no agent along. You connect the one you want. A cloud model or a local one such as Ollama only needs its key or address in her settings under **Brain**. An agent that runs in a terminal has to be in the container too. Open a shell there, install the agent with npm and sign in to it once:
+You pick her brain. A cloud model or a local one such as Ollama only needs its key or address in her settings under **Brain**. Claude Code, Codex and the others that run in a terminal have to be in the container too. Open a shell there, install the one you want with npm and sign in to it once:
 
 ```bash
 docker exec -it -u 1000:1000 desktop-goose-unleashed bash
@@ -172,7 +172,7 @@ docker exec -it -u 1000:1000 desktop-goose-unleashed bash
 
 Then pick it under **Brain**. It lives in her data folder and survives updates.
 
-Whoever knows the password can give the agent tasks and approve them, so put HTTPS in front before you open her to the outside. In the container she only reaches what you mount into it.
+Whoever knows the password can give her tasks and approve them, so put HTTPS in front before you open her to the outside. In the container she only reaches what you mount into it.
 
 ### Other Docker hosts
 
