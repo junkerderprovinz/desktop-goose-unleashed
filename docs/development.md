@@ -71,7 +71,7 @@ The installer quits a running goose through the two windows in `src-tauri/src/in
 
 Left alone, the goose pulls in notes and memes backwards from beyond the screen edge, peeks in from outside, pecks, lays eggs, leaves muddy footprints, steals the mouse pointer, shoves windows and fetches a stick. Each of these has a switch and a button to try it in the settings. She also loses feathers, naps, brings her goslings, watches her relatives fly past, walks on the ceiling, draws with a crayon, takes photos and asks questions whose No button runs away. Sir Booh shouts, spins, brings memes, peeks, turns off the lights, vanishes, writes on fogged glass, giggles behind the pointer and takes photos he never shows up on. The two visit each other. Every allowed prank comes up once before any of them repeats.
 
-A right click on the helper opens a menu to send it for a note or a meme, tidy up everything lying around and open the settings. The helper and its mode are chosen there. Quiet keeps the helper in its corner, normal lets it wander, and on steroids the goose charges at the mouse pointer with a knife in its beak.
+A right click on the helper opens a menu to send it for a note or a meme, tidy up everything lying around and open the settings. The helper and its mode are chosen there. Quiet keeps the helper in its corner, normal lets it wander, and on steroids the goose charges at the mouse pointer with a knife in its beak. Sir Booh on steroids turns off the light for a secret party with a disco ball. Turn it back on and he plays innocent, only to sneak back to the switch two or three times before he gives up.
 
 ## Settings
 
