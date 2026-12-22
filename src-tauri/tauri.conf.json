@@ -13,6 +13,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "Desktop Goose Unleashed",
         "transparent": true,
         "decorations": false,

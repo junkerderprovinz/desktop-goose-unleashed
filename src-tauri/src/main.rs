@@ -5,7 +5,7 @@ use std::thread;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 
 use host::Programs;
 
@@ -51,19 +51,28 @@ fn set_hit_rects(rects: Vec<Rect>, hits: State<Hits>) {
     *hits.0.lock().unwrap() = rects;
 }
 
+/// Keeps what a window stores where the uninstaller clears it when asked to.
+fn with_memory<'a, M: Manager<Wry>>(app: &M, window: WebviewWindowBuilder<'a, Wry, M>) -> tauri::Result<WebviewWindowBuilder<'a, Wry, M>> {
+    if !cfg!(windows) {
+        return Ok(window);
+    }
+    Ok(window.data_directory(app.path().data_dir()?.join("desktop-goose-unleashed.exe")))
+}
+
 // Async, because creating a window inside a synchronous command blocks the event loop on Windows.
 #[tauri::command]
 async fn open_settings(app: AppHandle, title: String) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("settings") {
         return window.set_focus().map_err(|e| e.to_string());
     }
-    WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App("settings/index.html".into()))
+    let window = WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App("settings/index.html".into()))
         .title(title)
         .inner_size(960.0, 760.0)
         .min_inner_size(420.0, 480.0)
         .center()
-        .additional_browser_args(BROWSER_ARGS)
-        .build()
+        .additional_browser_args(BROWSER_ARGS);
+    with_memory(&app, window)
+        .and_then(WebviewWindowBuilder::build)
         .map(|_| ())
         .map_err(|e| e.to_string())
 }
@@ -218,7 +227,8 @@ fn main() {
             host::secret_set,
         ])
         .setup(|app| {
-            let window = app.get_webview_window("main").unwrap();
+            let window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
+            let window = with_memory(app, window)?.build()?;
             if let Some(monitor) = window.primary_monitor()? {
                 window.set_position(*monitor.position())?;
                 window.set_size(*monitor.size())?;

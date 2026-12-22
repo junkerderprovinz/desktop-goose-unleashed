@@ -46,6 +46,9 @@ $app = Start-Process -FilePath $exe -PassThru
 $null = $app.Handle
 Start-Sleep -Seconds 20
 Expect (-not $app.HasExited) 'the goose still running after 20 seconds'
+# The uninstaller deletes this folder when asked to, and no other.
+$memory = "$env:APPDATA\desktop-goose-unleashed.exe\EBWebView"
+Expect (Test-Path $memory) "what she remembers in $memory"
 
 if (-not $desktop) { Run $exe @('--autostart', 'off') }
 Run "$dir\uninstall.exe" @('--uninstall', '/S')
