@@ -1,0 +1,58 @@
+# Builds the desktop app as a Flatpak from this checkout:
+#
+#     flatpak-builder --user --install --install-deps-from=flathub --force-clean \
+#       --state-dir=flatpak/.state flatpak/.build \
+#       flatpak/io.github.junkerderprovinz.desktop_goose_unleashed.yml
+id: io.github.junkerderprovinz.desktop_goose_unleashed
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node24
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: desktop-goose-unleashed
+finish-args:
+  - --share=ipc
+  - --share=network
+  # On Wayland an app may neither place its windows nor ask where the pointer
+  # is, so the goose runs under XWayland there.
+  - --socket=x11
+  - --env=GDK_BACKEND=x11
+  - --socket=pulseaudio
+  - --device=dri
+  # The agent is a program of the user's own, installed outside the sandbox and
+  # started with flatpak-spawn --host.
+  - --talk-name=org.freedesktop.Flatpak
+modules:
+  - name: desktop-goose-unleashed
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/node24/bin:/usr/lib/sdk/rust-stable/bin
+      # npm and cargo fetch what their lock files name and check it against them.
+      build-args:
+        - --share=network
+      env:
+        CARGO_HOME: /run/build/desktop-goose-unleashed/cargo
+        npm_config_cache: /run/build/desktop-goose-unleashed/npm
+    build-commands:
+      - npm ci --no-audit --no-fund
+      - npm run build
+      - install -Dm755 src-tauri/target/release/desktop-goose-unleashed $FLATPAK_DEST/bin/desktop-goose-unleashed
+      - install -Dm644 flatpak/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop
+      - install -Dm644 flatpak/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml
+      - install -Dm644 src-tauri/icons/icon.png $FLATPAK_DEST/share/icons/hicolor/512x512/apps/$FLATPAK_ID.png
+      - install -Dm644 src-tauri/icons/128x128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png
+      - install -Dm644 LICENSE $FLATPAK_DEST/share/licenses/$FLATPAK_ID/LICENSE
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - flatpak/.build
+          - flatpak/.repo
+          - flatpak/.state
+          - goose-work
+          - node_modules
+          - src-tauri/target
+          - src/settings
+          - src/sounds/own
