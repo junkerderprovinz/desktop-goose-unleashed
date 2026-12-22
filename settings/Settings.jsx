@@ -382,7 +382,7 @@ function LookPage() {
 }
 
 const FILES = `${REPO}/releases/latest/download/desktop-goose-unleashed-`;
-const DOCKER_RUN = 'docker run -d --name desktop-goose-unleashed -p 5173:5173 -v /path/to/appdata:/config -e GOOSE_PASSWORD=change-me -e GOOSE_URL=http://192.168.1.10:5173/ junkerderprovinz/desktop-goose-unleashed:latest';
+const DOCKER_RUN = 'docker run -d --name desktop-goose-unleashed -p 5173:5173 -v /path/to/appdata:/config -e GOOSE_PASSWORD=change-me junkerderprovinz/desktop-goose-unleashed:latest';
 
 // A link in the desktop app would replace the settings with the page it leads to.
 const follow = (e) => {

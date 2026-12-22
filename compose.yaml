@@ -1,6 +1,5 @@
 # The goose in the browser, with an agent on the server, for any Linux server
-# with Docker. Fill in every value marked "required" and point PUID and PGID at
-# your own user.
+# with Docker. Choose a password and point PUID and PGID at your own user.
 #
 # No agent comes with the image. The container installs the npm packages named
 # in GOOSE_PACKAGES into ./appdata on its first start, where they outlive
@@ -33,9 +32,10 @@ services:
       # Whoever knows it can give the agent tasks and approve them. Put HTTPS
       # in front before you open the port to anyone outside your network.
       GOOSE_PASSWORD: ""  # required
-      # The address you open her under. She takes no task from any other.
-      GOOSE_URL: "http://192.168.1.10:5173/"  # required
       # Agents to install, separated by spaces.
       GOOSE_PACKAGES: "@anthropic-ai/claude-code"
       # Pages that may show the goose with overlay.js, separated by spaces:
       # GOOSE_SITES: "https://dash.example.com"
+      # Her own address, only for a reverse proxy that does not pass the Host
+      # header on:
+      # GOOSE_URL: "https://goose.example.com/"

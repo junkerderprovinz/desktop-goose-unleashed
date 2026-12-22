@@ -35,7 +35,7 @@ Keys go into the keyring of the system, on a server into `goose-keys.json`. File
 | Variable | Meaning |
 | --- | --- |
 | `GOOSE_SITES` | Pages that may show the goose, such as `https://dash.example.com`. Browsers refuse all others. |
-| `GOOSE_URL` | The address the goose is opened under, `http://localhost:5173/` by default. The agent only answers pages from there. |
+| `GOOSE_URL` | The one address the agent answers. Without it a goose with a password answers under every address she is opened at, and one without only on `http://localhost:5173/`. A reverse proxy that does not pass the `Host` header on needs it. |
 | `GOOSE_PASSWORD` | The goose asks for it once per tab before she takes a task. The server needs one to listen anywhere but on `localhost`. |
 | `HOST`, `PORT` | Where the server listens, `localhost` and `5173` by default |
 | `GOOSE_DATA` | The folder for `goose-keys.json`, by default the one the server was started from |

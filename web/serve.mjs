@@ -37,7 +37,11 @@ if (withAgent && host !== 'localhost' && !process.env.GOOSE_PASSWORD) {
 
 if (withAgent) {
   // Any website can open a socket to localhost, so only the goose's own page gets through.
-  const verifyClient = ({ origin }) => origin === url.origin;
+  // A page may point its own name at this machine too, and then only the password keeps it out.
+  const { GOOSE_URL, GOOSE_PASSWORD } = process.env;
+  const anyAddress = GOOSE_PASSWORD && !GOOSE_URL;
+  const verifyClient = ({ origin, req }) =>
+    anyAddress ? URL.canParse(origin) && new URL(origin).host === req.headers.host : origin === url.origin;
   new WebSocketServer({ server, path: `${url.pathname}agent`, verifyClient }).on('connection', admit);
 }
 
