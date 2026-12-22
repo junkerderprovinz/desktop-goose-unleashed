@@ -12,14 +12,14 @@ export class Locked extends Error {}
 
 const base = (p) => String(p ?? '').split(/[\\/]/).pop();
 
-// Puts what an agent does into words. Known tools have a sentence, the others bring a title.
+// Puts what an agent does into words. Known tools have a sentence, the others bring a title
+// or show everything they were given.
 export function describe({ tool, input = {}, title, detail, path }) {
-  if (!tool) return { label: title || t('tool.other', { tool: base(path) }), detail: detail ?? null };
-  const label = t(`tool.${tool}`) === undefined ? t('tool.other', { tool }) : t(`tool.${tool}`, {
-    file: base(input.file_path ?? input.path),
-    url: String(input.url ?? '').replace(/^\w+:\/\//, '').split('/')[0],
-  });
-  return { label, detail: input.command ?? (tool === 'Write' ? input.content : null) ?? input.new_string ?? input.pattern ?? input.query ?? null };
+  if (!tool) return { label: title || t('tool.other', { tool: base(path) }), path, detail: detail ?? null };
+  const at = input.file_path ?? input.path;
+  const label = t(`tool.${tool}`, { file: base(at), url: String(input.url ?? '').replace(/^\w+:\/\//, '').split('/')[0] });
+  if (label === undefined) return { label: t('tool.other', { tool }), path: at, detail: JSON.stringify(input, null, 1) };
+  return { label, path: at, detail: input.command ?? (tool === 'Write' ? input.content : null) ?? input.new_string ?? input.pattern ?? input.query ?? input.url ?? null };
 }
 
 const brain = () => settings.brains.find((b) => b.id === settings.brain);

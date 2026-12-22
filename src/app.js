@@ -1336,7 +1336,7 @@ const steps = (list) =>
     .join('')}</ol>`;
 
 const confirmCard = (c) =>
-  `<div class="confirm"><strong>${t('confirmTitle')}</strong><p>${esc(c.label)}</p>${c.detail ? `<pre>${esc(c.detail)}</pre>` : ''}
+  `<div class="confirm"><strong>${t('confirmTitle')}</strong><p>${esc(c.label)}</p>${c.path ? `<p class="path">${esc(c.path)}</p>` : ''}${c.detail ? `<pre>${esc(c.detail)}</pre>` : ''}
    <div class="row"><button class="primary" data-act="allow">${t('allow')}</button><button data-act="deny">${t('deny')}</button></div></div>`;
 
 const askForm = () =>

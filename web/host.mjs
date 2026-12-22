@@ -20,6 +20,8 @@ function killTree(child) {
 
 function open({ line, dir, env, shell }) {
   const options = { cwd: dir, env: { ...process.env, ...env }, windowsHide: true, detached: !windows };
+  // What a command prints goes to the model, so the password of the page stays here.
+  delete options.env.GOOSE_PASSWORD;
   if (shell && windows) return spawn('powershell', ['-NoProfile', '-NonInteractive', '-Command', line], options);
   return spawn(line, { ...options, shell: true });
 }

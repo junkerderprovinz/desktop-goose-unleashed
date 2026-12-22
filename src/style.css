@@ -405,6 +405,11 @@ html, body {
 .confirm strong { color: var(--warn); }
 .confirm p { margin: 4px 0; }
 
+.confirm .path {
+  font: 12px/1.35 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
 .confirm pre {
   margin: 6px 0 0;
   padding: 6px 8px;

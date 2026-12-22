@@ -154,6 +154,14 @@ test('a command runs in the work folder and tells how it ended', async () => {
   assert.match(answered(), /quack\s+\[exit code 3\]/);
 });
 
+test('a command does not see the password of the server', async (t) => {
+  process.env.GOOSE_PASSWORD = 'quack';
+  t.after(() => delete process.env.GOOSE_PASSWORD);
+  script = [call('run_command', { command: 'node -p "process.env.GOOSE_PASSWORD"' }), { content: 'ok' }];
+  await play({ brain: local });
+  assert.match(answered(), /undefined\s+\[exit code 0\]/);
+});
+
 test('a model uses a tool from the toolbox', async () => {
   script = [call('sky__weather', { town: 'Ulm' }), { content: 'Take an umbrella.' }];
   const { heard } = await play({ brain: local, tools: [{ client: 'program', name: 'sky', command: `node "${file('fake-mcp.mjs')}"` }] });

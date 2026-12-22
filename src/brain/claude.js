@@ -1,9 +1,10 @@
 import { Problem } from './problem.js';
 
-// The user's own settings stay out, so that no hook of theirs approves an action unseen.
+// No settings files, because a hook from one could approve an action unseen, and one from the
+// work folder would run without a question.
 const ARGS =
   '-p --input-format stream-json --output-format stream-json --verbose --permission-mode default ' +
-  '--permission-prompt-tool stdio --setting-sources project,local --disallowedTools AskUserQuestion';
+  '--permission-prompt-tool stdio --setting-sources= --disallowedTools AskUserQuestion';
 
 const parse = (line) => {
   try {
