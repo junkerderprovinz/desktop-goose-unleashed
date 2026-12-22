@@ -5,11 +5,11 @@ use std::thread;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 use host::Programs;
 
-#[cfg(windows)]
+mod autostart;
 mod front;
 mod host;
 mod system;
@@ -30,6 +30,10 @@ struct Rect {
 impl Rect {
     fn contains(&self, x: f64, y: f64) -> bool {
         x >= self.x && x <= self.x + self.w && y >= self.y && y <= self.y + self.h
+    }
+
+    fn covers(&self, other: &Rect) -> bool {
+        self.contains(other.x, other.y) && self.contains(other.x + other.w, other.y + other.h)
     }
 }
 
@@ -67,25 +71,35 @@ struct Front {
 
 #[tauri::command]
 fn front_window(window: WebviewWindow) -> Option<Front> {
-    #[cfg(windows)]
-    return front::find().map(|(id, rect)| {
+    front::find().map(|(id, rect)| {
         let scale = window.scale_factor().unwrap_or(1.0);
         let rect = Rect { x: rect.x / scale, y: rect.y / scale, w: rect.w / scale, h: rect.h / scale };
         Front { id, rect }
-    });
-    #[cfg(not(windows))]
-    {
-        let _ = window;
-        None
-    }
+    })
 }
 
 #[tauri::command]
 fn move_window(id: i64, x: i32) {
-    #[cfg(windows)]
     front::shift(id, x);
+}
+
+#[tauri::command(async)]
+fn full_screen(window: WebviewWindow) -> Option<bool> {
+    let (at, size) = (window.outer_position().ok()?, window.outer_size().ok()?);
+    Some(front::fills(&Rect { x: at.x.into(), y: at.y.into(), w: size.width.into(), h: size.height.into() }))
+}
+
+// A see-through window on top still slows a game down, so on Windows it goes away altogether.
+// Tauri's own show would take the focus from whatever somebody is working in.
+#[tauri::command]
+fn step_aside(window: WebviewWindow, aside: bool) {
+    #[cfg(windows)]
+    if let Ok(handle) = window.hwnd() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE, SW_SHOWNOACTIVATE};
+        unsafe { ShowWindow(handle.0, if aside { SW_HIDE } else { SW_SHOWNOACTIVATE }) };
+    }
     #[cfg(not(windows))]
-    let _ = (id, x);
+    let _ = (window, aside);
 }
 
 #[tauri::command]
@@ -120,7 +134,13 @@ fn watch_cursor(app: AppHandle) {
 fn main() {
     #[cfg(unix)]
     host::adopt_path();
+    // Whoever starts her a second time is looking for her, so the settings open instead.
+    let single = tauri_plugin_single_instance::Builder::new()
+        .callback(|app, _, _| drop(app.emit("again", ())))
+        .dbus_id("io.github.junkerderprovinz.desktop_goose_unleashed")
+        .build();
     tauri::Builder::default()
+        .plugin(single)
         .manage(Hits::default())
         .manage(Programs::default())
         .invoke_handler(tauri::generate_handler![
@@ -128,6 +148,10 @@ fn main() {
             open_settings,
             front_window,
             move_window,
+            full_screen,
+            step_aside,
+            autostart::autostart_get,
+            autostart::autostart_set,
             quit,
             host::prepare,
             host::program_start,

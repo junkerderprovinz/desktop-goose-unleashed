@@ -103,12 +103,14 @@ function GeneralPage() {
           <TextField value={s.names[s.helper ?? 'goose']} placeholder={NAMES[s.helper ?? 'goose']} maxLength={24} onChange={(e) => change({ names: { ...s.names, [s.helper ?? 'goose']: e.target.value } })} />
         </FieldRow>
       </Card>
-      <Card title={t().start}>
-        <FieldRowGroup>
-          <FieldRow label={t().autostart} hint={t().autostartHint}><Switch name="autostart" /></FieldRow>
-          <FieldRow label={t().fullscreen} hint={t().fullscreenHint}><Switch name="fullscreen" /></FieldRow>
-        </FieldRowGroup>
-      </Card>
+      {window.__TAURI__ && (
+        <Card title={t().start}>
+          <FieldRowGroup>
+            <FieldRow label={t().autostart} hint={t().autostartHint}><Switch name="autostart" /></FieldRow>
+            <FieldRow label={t().fullscreen} hint={t().fullscreenHint}><Switch name="fullscreen" /></FieldRow>
+          </FieldRowGroup>
+        </Card>
+      )}
     </>
   );
 }

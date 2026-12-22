@@ -502,6 +502,31 @@ function follow() {
 }
 onChange(follow);
 
+// Nothing of hers shows while a film or a game fills the screen.
+let gone = false;
+async function makeRoom() {
+  const full = settings.fullscreen && Boolean(await invoke('full_screen'));
+  if (full === gone) return;
+  gone = full;
+  if (gone) dropEverything();
+  sound.mute(gone);
+  document.body.classList.toggle('gone', gone);
+  invoke('step_aside', { aside: gone });
+}
+if (desktop) setInterval(makeRoom, 1000);
+
+// The system has the last word, because somebody may have thrown her out of its own list.
+async function keepAutostart() {
+  let now = await invoke('autostart_get');
+  change({ autostart: now });
+  onChange(async () => {
+    if (settings.autostart === now) return;
+    now = settings.autostart;
+    await invoke('autostart_set', { on: now }).catch(() => change({ autostart: !now }));
+  });
+}
+if (desktop) keepAutostart();
+
 // The helper walks to the middle of the screen and stays until somebody answers.
 function insist(text, answers) {
   dropEverything();
@@ -519,7 +544,7 @@ function insist(text, answers) {
 }
 
 function remind(title, start) {
-  if (!who || open) return void setTimeout(() => remind(title, start), 60_000);
+  if (!who || open || gone) return void setTimeout(() => remind(title, start), 60_000);
   const min = Math.ceil((start - Date.now()) / 60_000);
   const what = title || t('untitled');
   const nag = () => settings.stubborn && setTimeout(() => remind(title, start), 5 * 60_000);
@@ -1172,7 +1197,7 @@ function sendHits(now) {
     const r = el.getBoundingClientRect();
     return { x: r.left, y: r.top, w: r.width, h: r.height };
   };
-  const rects = drag || document.querySelector('.window.settings')
+  const rects = gone ? [] : drag || document.querySelector('.window.settings')
     ? [{ x: 0, y: 0, w: innerWidth, h: innerHeight }]
     : [{ x: artLeft() + 12, y: g.y + (g.hanging ? GH : 6), w: GW - 24, h: GH - 6 }, ...[panel, menu, picker, ...stage.querySelectorAll(`${LOOSE}, .egg, .thing button, .thing.cage, .answers`)].filter((el) => el.checkVisibility()).map(box)];
   const robbed = document.body.classList.contains('robbed');
@@ -1188,7 +1213,7 @@ let last = performance.now();
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (who) {
+  if (who && !gone) {
     if (!drag || drag.thing) move(dt);
     draw(now);
     everyFrame.forEach((fn) => fn(now, dt));
@@ -1487,7 +1512,7 @@ document.addEventListener('pointerdown', (e) => {
 clock({
   pointer,
   tell(item, events) {
-    if (!who || open || errand?.waiting || errand?.held || drag) return false;
+    if (!who || open || gone || errand?.waiting || errand?.held || drag) return false;
     TELL[item.kind](item, events);
     return true;
   },
@@ -1496,5 +1521,6 @@ clock({
 if (settings.helper) setCharacter(settings.helper);
 else showPicker();
 if (location.hash === '#settings') openSettings();
+if (desktop) window.__TAURI__.event.listen('again', openSettings);
 setAct('idle');
 requestAnimationFrame(tick);

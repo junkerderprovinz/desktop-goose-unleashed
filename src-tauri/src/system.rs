@@ -75,7 +75,7 @@ fn os_name() -> String {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 fn os_name() -> String {
-    std::fs::read_to_string("/etc/os-release")
+    std::fs::read_to_string(outside(Path::new("/etc/os-release")))
         .ok()
         .and_then(|t| t.lines().find_map(|l| l.strip_prefix("PRETTY_NAME=").map(|v| v.trim_matches('"').to_string())))
         .unwrap_or_else(|| "Linux".into())
@@ -98,6 +98,15 @@ fn drives() -> Vec<String> {
     }
 }
 
+/// A Flatpak sees the system it runs on under /run/host.
+fn outside(path: &Path) -> PathBuf {
+    #[cfg(target_os = "linux")]
+    if crate::host::sandboxed() && ["/usr", "/etc"].iter().any(|own| path.starts_with(own)) {
+        return Path::new("/run/host").join(path.strip_prefix("/").unwrap());
+    }
+    path.to_path_buf()
+}
+
 fn on_path(tool: &str) -> Option<PathBuf> {
     let exts: Vec<String> = if cfg!(windows) {
         env(&["PATHEXT"]).unwrap_or(".EXE;.CMD;.BAT".into()).split(';').map(str::to_lowercase).collect()
@@ -105,6 +114,7 @@ fn on_path(tool: &str) -> Option<PathBuf> {
         vec![String::new()]
     };
     std::env::split_paths(&std::env::var_os("PATH")?).find_map(|dir| {
+        let dir = outside(&dir);
         exts.iter().map(|e| dir.join(format!("{tool}{e}"))).find(|p| p.is_file())
     })
 }

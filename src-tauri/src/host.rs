@@ -70,7 +70,7 @@ pub fn program_start(
     env: HashMap<String, String>,
     shell: bool,
 ) -> Result<(), String> {
-    let mut child = command(&line, shell)
+    let mut child = command(&line, shell, &env)
         .current_dir(dir)
         .envs(env)
         .stdin(Stdio::piped())
@@ -212,11 +212,13 @@ fn kill_tree(pid: u32) {
 
 #[cfg(unix)]
 fn kill_tree(pid: u32) {
-    let _ = Command::new("kill").args(["-TERM", "--", &format!("-{pid}")]).status();
+    // flatpak-spawn hands SIGINT on to everything it started outside, any other signal only to the shell there.
+    let signal = if sandboxed() { "-INT" } else { "-TERM" };
+    let _ = Command::new("kill").args([signal, "--", &format!("-{pid}")]).status();
 }
 
 #[cfg(windows)]
-fn command(line: &str, shell: bool) -> Command {
+fn command(line: &str, shell: bool, _env: &HashMap<String, String>) -> Command {
     use std::os::windows::process::CommandExt;
     let mut cmd = Command::new(if shell { "powershell" } else { "cmd" });
     if shell {
@@ -229,11 +231,30 @@ fn command(line: &str, shell: bool) -> Command {
 }
 
 #[cfg(unix)]
-fn command(line: &str, _shell: bool) -> Command {
+fn command(line: &str, _shell: bool, env: &HashMap<String, String>) -> Command {
     use std::os::unix::process::CommandExt;
     let mut cmd = Command::new("sh");
-    cmd.arg("-c").arg(line).process_group(0);
+    cmd.process_group(0);
+    if !sandboxed() {
+        cmd.arg("-c").arg(line);
+        return cmd;
+    }
+    let names = env.keys().map(String::as_str).chain(["PATH"]);
+    cmd.args(["-c", OUTSIDE, line]).args(names);
     cmd
+}
+
+// Runs $0 outside the Flatpak with the variables named after it. They go over a pipe,
+// because everybody on the computer may read the arguments of a program.
+#[cfg(unix)]
+const OUTSIDE: &str = r#"exec 4<&0
+for name; do printf '%s=%s\0' "$name" "$(printenv "$name")"; done |
+flatpak-spawn --host --watch-bus --env-fd=3 --directory="$PWD" sh -c "$0" 3<&0 <&4 4<&-"#;
+
+/// Whether this is a Flatpak, where the programs of the user are out of reach without flatpak-spawn.
+#[cfg(unix)]
+pub fn sandboxed() -> bool {
+    Path::new("/.flatpak-info").exists()
 }
 
 /// An app started from the dock or a menu gets a bare PATH, and agents installed with
@@ -241,11 +262,20 @@ fn command(line: &str, _shell: bool) -> Command {
 #[cfg(unix)]
 pub fn adopt_path() {
     const MARK: &str = "goose-path:";
-    let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into());
     let print = format!("printf '\n{MARK}%s\n' \"$PATH\"");
-    let Ok(out) = Command::new(shell).args(["-ilc", &print]).stdin(Stdio::null()).stderr(Stdio::null()).output() else { return };
+    let mut login = if sandboxed() {
+        // In a Flatpak SHELL names the one inside, so the list of users has to say which is the user's.
+        let mut cmd = Command::new("flatpak-spawn");
+        cmd.args(["--host", "sh", "-c", r#"exec "$(getent passwd "$(id -un)" | cut -d: -f7)" "$@""#, "sh"]);
+        cmd
+    } else {
+        Command::new(std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into()))
+    };
+    let Ok(out) = login.args(["-ilc", &print]).stdin(Stdio::null()).stderr(Stdio::null()).output() else { return };
     let said = String::from_utf8_lossy(&out.stdout);
     if let Some(path) = said.lines().find_map(|l| l.strip_prefix(MARK)).filter(|p| !p.is_empty()) {
-        std::env::set_var("PATH", path);
+        // The tools of a Flatpak itself are in /usr/bin, which not every system has.
+        let own = if sandboxed() { ":/usr/bin" } else { "" };
+        std::env::set_var("PATH", format!("{path}{own}"));
     }
 }

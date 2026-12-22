@@ -5,6 +5,7 @@ let ctx = null;
 let out = null;
 let noise = null;
 let volume = null;
+let muted = false;
 
 function night() {
   const [from, to] = settings.nightHours;
@@ -15,12 +16,17 @@ function night() {
 }
 
 function applyVolume() {
-  if (volume) volume.gain.value = settings.sound ? settings.volume / 120 : 0;
+  if (volume) volume.gain.value = settings.sound && !muted ? settings.volume / 120 : 0;
 }
 onChange(applyVolume);
 
+export function mute(on) {
+  muted = on;
+  applyVolume();
+}
+
 function ready() {
-  if (!settings.sound || night()) return false;
+  if (!settings.sound || muted || night()) return false;
   if (!ctx) useContext(new AudioContext());
   if (ctx.state === 'suspended') ctx.resume();
   return true;
