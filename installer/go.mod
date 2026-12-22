@@ -4,7 +4,7 @@ go 1.26.0
 
 tool github.com/tc-hib/go-winres
 
-require github.com/junkerderprovinz/pommelporter v1.3.3
+require github.com/junkerderprovinz/pommelporter v1.3.4
 
 require (
 	github.com/coder/websocket v1.8.14 // indirect
