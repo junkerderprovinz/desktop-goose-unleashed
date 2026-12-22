@@ -8,7 +8,7 @@ How the goose works inside, how to run her from the source and where her sounds 
 - Browser, with a real agent on the same machine: `npm run server`
 - Desktop (Windows): `npm install`, then `npm run dev`, or `npm run build` for `src-tauri/target/release/desktop-goose-unleashed.exe`
 
-The desktop app starts the Claude Code CLI with the command from the settings in stream-json mode, with `--permission-prompt-tool stdio` so that every tool call comes back as a question. Set `GOOSE_AGENT` to start a different command line. Files the agent writes land in `goose-work` next to the exe.
+The desktop app starts the Claude Code CLI with the command from the settings in stream-json mode, with `--permission-prompt-tool stdio` so that every tool call comes back as a question. Files the agent writes land in `goose-work` next to the exe.
 
 ## On a server
 
@@ -21,16 +21,16 @@ The desktop app starts the Claude Code CLI with the command from the settings in
 | Variable | Meaning |
 | --- | --- |
 | `GOOSE_SITES` | Pages that may show the goose, such as `https://dash.example.com`. Browsers refuse all others. |
-| `GOOSE_URL` | The address the goose is opened under, `http://localhost:5173/` by default. The agent only answers pages from there. With a password and without `GOOSE_URL`, it answers whatever address the goose was opened under. |
+| `GOOSE_URL` | The address the goose is opened under, `http://localhost:5173/` by default. The agent only answers pages from there. |
 | `GOOSE_PASSWORD` | The goose asks for it once per tab before she takes a task. The server needs one to listen anywhere but on `localhost`. |
 | `HOST`, `PORT` | Where the server listens, `localhost` and `5173` by default |
-| `GOOSE_AGENT` | A different command line for the agent |
+| `GOOSE_DATA` | The folder that keeps `goose-keys.json`, with the keys typed into the settings. The current folder by default. |
 
 Before each task the agent gets a short description of the machine it runs on (system, disks, installed tools, and whether it sits in a container), written to `goose-work/.goose-system.md`. The desktop app does the same for the computer it runs on. In a container the agent sees only the container. Mount `/var/run/docker.sock` to let it manage the host's containers, or run the server on the host itself to let it work there.
 
 Whoever knows the password can give the agent tasks and approve them. Put HTTPS in front before it leaves your own machine, or the password travels in the clear.
 
-`compose.yaml` runs the same server in a container. It brings no agent along: `GOOSE_AGENT_PACKAGE` names an npm package that the container installs into its `/config` volume on the first start. The agent's sign-in and `goose-work` live in that volume too.
+`compose.yaml` runs the same server in a container. It brings no agent along: `GOOSE_PACKAGES` names the npm packages that the container installs into its `/config` volume on the first start. The agents' sign-in, the keys and `goose-work` live in that volume too.
 
 ## Packages
 

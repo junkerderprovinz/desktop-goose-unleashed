@@ -54,7 +54,10 @@ jobs:
           cp src-tauri/target/release/bundle/nsis/*-setup.exe "$INSTALLER"
 
       - name: Test
-        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+        shell: bash
+        run: |
+          npm run --if-present test
+          cargo test --release --locked --manifest-path src-tauri/Cargo.toml
 
       # What a first install goes through: the installer, a start and the
       # uninstaller.
@@ -110,6 +113,11 @@ jobs:
           npx tauri build --ci --target universal-apple-darwin --bundles app,dmg
           cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg "$DMG"
 
+      - name: Test
+        run: |
+          npm run --if-present test
+          cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+
       - name: Install and start
         run: |
           set -eu
@@ -163,7 +171,7 @@ jobs:
       - name: Install Linux system deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils xvfb \
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev patchelf xdg-utils xvfb \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-tools
 
       - run: npm ci --no-audit --no-fund
@@ -181,7 +189,10 @@ jobs:
           cp src-tauri/target/release/bundle/deb/*.deb "$NAME.deb"
 
       - name: Test
-        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+        shell: bash
+        run: |
+          npm run --if-present test
+          cargo test --release --locked --manifest-path src-tauri/Cargo.toml
 
       - name: Start the AppImage
         env:
@@ -298,16 +309,16 @@ jobs:
           echo "$out"
           grep -q "Set GOOSE_PASSWORD" <<< "$out"
 
-      - name: Run it as nobody:users and give it a task
+      - name: Run it as nobody:users and try the password
         run: |
           set -eu
-          docker run -d --name goose -e GOOSE_PASSWORD=honk -e GOOSE_AGENT=cat -v "$PWD/config:/config" -p 5173:5173 "$IMAGE"
+          docker run -d --name goose -e GOOSE_PASSWORD=honk -v "$PWD/config:/config" -p 5173:5173 "$IMAGE"
           timeout 60 sh -c 'until docker logs goose 2>&1 | grep -q "IS READY"; do sleep 1; done'
           curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5173/
           docker exec -i -w /app goose node --input-type=module < docker/smoke-test.mjs
           pid="$(docker exec goose pgrep -f '^node /app/web/serve.mjs')"
           test "$(docker exec goose stat -c %u:%g "/proc/$pid")" = 99:100
-          test "$(stat -c %u:%g config/goose-work/.goose-system.md)" = 99:100
+          test "$(stat -c %u:%g config)" = 99:100
           docker stop -t 5 goose
           test "$(docker inspect -f '{{.State.ExitCode}}' goose)" = 143
 

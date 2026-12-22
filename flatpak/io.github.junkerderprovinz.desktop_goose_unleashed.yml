@@ -20,9 +20,14 @@ finish-args:
   - --env=GDK_BACKEND=x11
   - --socket=pulseaudio
   - --device=dri
-  # The agent is a program of the user's own, installed outside the sandbox and
+  # The agents are the user's own programs, installed outside the sandbox and
   # started with flatpak-spawn --host.
   - --talk-name=org.freedesktop.Flatpak
+  # An agent works on the user's files, and the app has to see its work folder
+  # at the same path. With the line above the sandbox is open anyway.
+  - --filesystem=host
+  # Where the keys from the settings are kept.
+  - --talk-name=org.freedesktop.secrets
 modules:
   - name: desktop-goose-unleashed
     buildsystem: simple
