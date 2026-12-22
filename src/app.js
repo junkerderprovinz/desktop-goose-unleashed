@@ -33,6 +33,7 @@ const stage = document.getElementById('stage');
 // The upper half of the beak once more, drawn over whatever she holds.
 const jaw = document.createElement('div');
 jaw.className = 'sprite jaw';
+jaw.hidden = true;
 gooseEl.after(jaw);
 const GHOST = ['idle', 'back', 'wave', 'blink', 'boo', 'fly1', 'fly2', 'carry', 'angry', 'giggle', 'held1', 'held2', 'knock1', 'knock2', 'armour', 'charge', 'front', 'side', 'rear'];
 const ART = {

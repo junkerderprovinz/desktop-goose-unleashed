@@ -227,7 +227,7 @@ html, body {
 
 .picker h2 { margin: 0 0 14px; font-size: 19px; }
 .picker p { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
-.picker .tiles { display: flex; gap: 14px; }
+.picker .tiles { display: flex; justify-content: center; gap: 14px; }
 
 .picker button {
   display: flex;
