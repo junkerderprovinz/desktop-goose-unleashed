@@ -1,0 +1,328 @@
+name: Build
+
+# Builds every download and the server image, starts each of them once and keeps
+# the downloads as artifacts. It publishes nothing: on a version tag release.yml
+# calls this and puts the files on the release.
+on:
+  push:
+    branches: ["**", "!renovate/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# The literal prefix, because github.workflow is the caller's name under
+# release.yml.
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            os: windows-latest
+          - arch: arm64
+            os: windows-11-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      INSTALLER: desktop-goose-unleashed-windows-${{ matrix.arch }}-installer.exe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm run settings
+
+      - name: Build
+        shell: bash
+        run: |
+          npx tauri build --ci --bundles nsis
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe "$INSTALLER"
+
+      - name: Test
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+
+      # What a first install goes through: the installer, a start and the
+      # uninstaller.
+      - name: Install, start and uninstall
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $setup = Start-Process -FilePath ".\$env:INSTALLER" -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "the installer exited with code $($setup.ExitCode)" }
+          $dir = Join-Path $env:LOCALAPPDATA 'Desktop Goose Unleashed'
+          $exe = Join-Path $dir 'desktop-goose-unleashed.exe'
+          if (-not (Test-Path $exe)) { throw "$exe is missing" }
+
+          $app = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 20
+          if ($app.HasExited) { throw "the goose exited with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
+          Start-Sleep -Seconds 3
+
+          Start-Process -FilePath (Join-Path $dir 'uninstall.exe') -ArgumentList '/S' -Wait
+          # The uninstaller hands over to a copy of itself and returns at once.
+          $deadline = (Get-Date).AddMinutes(1)
+          while ((Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
+          if (Test-Path $exe) { throw "the uninstaller left $exe behind" }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-goose-unleashed-windows-${{ matrix.arch }}
+          path: ${{ env.INSTALLER }}
+          if-no-files-found: error
+
+  macos:
+    name: macOS (universal)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      DMG: desktop-goose-unleashed-macos-universal.dmg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm run settings
+
+      - name: Build
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          npx tauri build --ci --target universal-apple-darwin --bundles app,dmg
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg "$DMG"
+
+      - name: Install and start
+        run: |
+          set -eu
+          mkdir mnt
+          hdiutil attach "$DMG" -nobrowse -mountpoint "$PWD/mnt"
+          cp -R "mnt/Desktop Goose Unleashed.app" "$RUNNER_TEMP/"
+          hdiutil detach mnt
+          app="$RUNNER_TEMP/Desktop Goose Unleashed.app"
+          bin="$app/Contents/MacOS/desktop-goose-unleashed"
+          codesign --verify --deep --strict "$app"
+          lipo "$bin" -verify_arch x86_64 arm64
+          "$bin" > start.log 2>&1 &
+          pid=$!
+          sleep 20
+          cat start.log
+          kill -0 "$pid"
+          kill "$pid"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-goose-unleashed-macos-universal
+          path: ${{ env.DMG }}
+          if-no-files-found: error
+
+  linux:
+    name: Linux (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Ubuntu with WebKitGTK 4.1, because a program linked against
+        # a newer glibc does not start on an older one.
+        include:
+          - arch: amd64
+            os: ubuntu-22.04
+          - arch: arm64
+            os: ubuntu-22.04-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      NAME: desktop-goose-unleashed-linux-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The AppImage carries the GStreamer plugins it finds here, and without
+      # the good ones the goose is mute.
+      - name: Install Linux system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils xvfb \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-tools
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm run settings
+
+      # The package gets a menu entry of its own, which linuxdeploy cannot read,
+      # so the AppImage is bundled without it.
+      - name: Build
+        run: |
+          npx tauri build --ci --no-bundle
+          npx tauri bundle --ci --bundles appimage
+          npx tauri bundle --ci --bundles deb --config src-tauri/linux/deb.conf.json
+          cp src-tauri/target/release/bundle/appimage/*.AppImage "$NAME.AppImage"
+          cp src-tauri/target/release/bundle/deb/*.deb "$NAME.deb"
+
+      - name: Test
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Start the AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: bash .github/scripts/start-on-x11.sh "./$NAME.AppImage"
+
+      - name: Install and start the package
+        run: |
+          dpkg --info "$NAME.deb"
+          sudo apt-get install -y "./$NAME.deb"
+          entry="$(dpkg -L desktop-goose-unleashed | grep '\.desktop$')"
+          cat "$entry"
+          bash .github/scripts/start-on-x11.sh $(sed -n 's/^Exec=//p' "$entry")
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ env.NAME }}
+          path: |
+            ${{ env.NAME }}.AppImage
+            ${{ env.NAME }}.deb
+          if-no-files-found: error
+
+  flatpak:
+    name: Flatpak (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            os: ubuntu-latest
+          - arch: arm64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    # The GNOME SDK and flatpak-builder, in the image Flathub keeps for this.
+    # bubblewrap needs the privileges a default container lacks.
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51@sha256:054452fe719c80961f921376e429917d9134e5068c3e011a0204a7a6f153cc3c
+      options: --privileged
+    env:
+      ID: io.github.junkerderprovinz.desktop_goose_unleashed
+      BUNDLE: desktop-goose-unleashed-linux-${{ matrix.arch }}.flatpak
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check the metainfo
+        run: appstreamcli validate --no-net --explain "flatpak/$ID.metainfo.xml"
+
+      # The image ships the SDK in its system installation, and updating it there
+      # fails across the overlay layers, so the build installs its own copy per user.
+      - name: Build
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --force-clean \
+            --state-dir=flatpak/.state --repo=flatpak/.repo flatpak/.build "flatpak/$ID.yml"
+
+      # The runtime comes from Flathub, which the bundle names, so installing
+      # the file pulls it in.
+      - name: Bundle
+        run: |
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+            flatpak/.repo "$BUNDLE" "$ID"
+
+      # The agent lives outside the sandbox, so a program started from inside
+      # has to come up on the host.
+      - name: Install it and reach the host
+        run: |
+          flatpak install --user -y --noninteractive "./$BUNDLE"
+          flatpak info --user --show-permissions "$ID"
+          touch /tmp/on-the-host
+          dbus-run-session -- flatpak run --user --command=sh "$ID" -c \
+            'test ! -e /tmp/on-the-host && flatpak-spawn --host --watch-bus test -e /tmp/on-the-host'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-goose-unleashed-linux-${{ matrix.arch }}-flatpak
+          path: ${{ env.BUNDLE }}
+          if-no-files-found: error
+
+  container:
+    name: Container (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            os: ubuntu-latest
+          - arch: arm64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      IMAGE: junkerderprovinz/desktop-goose-unleashed:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build and load it locally
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+      - name: It refuses to start without a password
+        run: |
+          if out="$(timeout 30 docker run --rm "$IMAGE" 2>&1)"; then
+            echo "it started" >&2
+            exit 1
+          fi
+          echo "$out"
+          grep -q "Set GOOSE_PASSWORD" <<< "$out"
+
+      - name: Run it as nobody:users and give it a task
+        run: |
+          set -eu
+          docker run -d --name goose -e GOOSE_PASSWORD=honk -e GOOSE_AGENT=cat -v "$PWD/config:/config" -p 5173:5173 "$IMAGE"
+          timeout 60 sh -c 'until docker logs goose 2>&1 | grep -q "IS READY"; do sleep 1; done'
+          curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5173/
+          docker exec -i -w /app goose node --input-type=module < docker/smoke-test.mjs
+          pid="$(docker exec goose pgrep -f '^node /app/web/serve.mjs')"
+          test "$(docker exec goose stat -c %u:%g "/proc/$pid")" = 99:100
+          test "$(stat -c %u:%g config/goose-work/.goose-system.md)" = 99:100
+          docker stop -t 5 goose
+          test "$(docker inspect -f '{{.State.ExitCode}}' goose)" = 143
+
+      - name: Start the compose file and look for its agent
+        run: |
+          set -eu
+          sed -i 's/GOOSE_PASSWORD: ""/GOOSE_PASSWORD: honk/' compose.yaml
+          docker rm -f goose
+          docker compose up -d --pull never
+          timeout 240 sh -c 'until docker compose logs 2>&1 | grep -q "IS READY"; do sleep 2; done'
+          docker exec -u 1000:1000 desktop-goose-unleashed claude --version
+
+      - name: Show the log
+        if: always()
+        run: |
+          docker logs goose || true
+          docker compose logs || true
+          docker image ls "$IMAGE"

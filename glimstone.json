@@ -1,0 +1,10 @@
+{
+  "targets": [
+    {
+      "name": "settings",
+      "mode": "npm",
+      "version": "5.2.3",
+      "package": "package.json"
+    }
+  ]
+}

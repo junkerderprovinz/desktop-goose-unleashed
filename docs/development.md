@@ -21,7 +21,7 @@ The desktop app starts the Claude Code CLI with the command from the settings in
 | Variable | Meaning |
 | --- | --- |
 | `GOOSE_SITES` | Pages that may show the goose, such as `https://dash.example.com`. Browsers refuse all others. |
-| `GOOSE_URL` | The address the goose is opened under, `http://localhost:5173/` by default. The agent only answers pages from there. |
+| `GOOSE_URL` | The address the goose is opened under, `http://localhost:5173/` by default. The agent only answers pages from there. With a password and without `GOOSE_URL`, it answers whatever address the goose was opened under. |
 | `GOOSE_PASSWORD` | The goose asks for it once per tab before she takes a task. The server needs one to listen anywhere but on `localhost`. |
 | `HOST`, `PORT` | Where the server listens, `localhost` and `5173` by default |
 | `GOOSE_AGENT` | A different command line for the agent |
@@ -29,6 +29,16 @@ The desktop app starts the Claude Code CLI with the command from the settings in
 Before each task the agent gets a short description of the machine it runs on (system, disks, installed tools, and whether it sits in a container), written to `goose-work/.goose-system.md`. The desktop app does the same for the computer it runs on. In a container the agent sees only the container. Mount `/var/run/docker.sock` to let it manage the host's containers, or run the server on the host itself to let it work there.
 
 Whoever knows the password can give the agent tasks and approve them. Put HTTPS in front before it leaves your own machine, or the password travels in the clear.
+
+`compose.yaml` runs the same server in a container. It brings no agent along: `GOOSE_AGENT_PACKAGE` names an npm package that the container installs into its `/config` volume on the first start. The agent's sign-in and `goose-work` live in that volume too.
+
+## Packages
+
+`.github/workflows/build.yml` builds the installers, the Linux packages and the server image on every push, starts each of them once and keeps the files as artifacts. A tag `v*` runs `release.yml`, which puts them on the release. The tag needs its notes in `.github/release-notes/`, its version in `src-tauri/tauri.conf.json` and a release entry in the Flatpak's metainfo.
+
+`npx tauri build` makes the packages for your own system. It refuses while `src/sounds/own/` exists, because everything in `src/` goes into the app.
+
+On Linux the app has to run on X11 or XWayland, because Wayland neither lets it place its window nor tells it where the pointer is. The packages set `GDK_BACKEND=x11` for that.
 
 ## What she does
 
