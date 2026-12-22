@@ -16,7 +16,7 @@ export const WILD_OF = {
 
 const defaults = {
   helper: null,
-  name: '',
+  names: { goose: '', booh: '' },
   mode: 'normal',
   rate: 'normal',
   pranks: Object.fromEntries(['chase', ...PRANKS_OF.goose, ...PRANKS_OF.booh, ...WILD_OF.goose, ...WILD_OF.booh].map((id) => [id, true])),
@@ -55,7 +55,7 @@ const defaults = {
 
 function load() {
   const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
-  return { ...defaults, ...saved, pranks: { ...defaults.pranks, ...saved.pranks }, hats: { ...defaults.hats, ...saved.hats } };
+  return { ...defaults, ...saved, pranks: { ...defaults.pranks, ...saved.pranks }, hats: { ...defaults.hats, ...saved.hats }, names: { ...defaults.names, ...saved.names } };
 }
 
 export let settings = load();
@@ -73,6 +73,10 @@ function reload() {
   settings = load();
   listeners.forEach((fn) => fn());
 }
+
+// What the helpers are called until somebody knows better.
+export const NAMES = { goose: 'Lady Honk', booh: 'Sir Booh' };
+export const nameOf = (helper = settings.helper) => settings.names[helper] || NAMES[helper];
 
 export function change(patch) {
   localStorage.setItem(KEY, JSON.stringify({ ...settings, ...patch }));

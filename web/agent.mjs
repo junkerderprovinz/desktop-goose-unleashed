@@ -1,56 +1,64 @@
-import { spawn } from 'node:child_process';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { createInterface } from 'node:readline';
-import { describe } from './system.mjs';
+import { greet, knock, models, work } from '../src/brain/index.js';
+import { host, keep } from './host.mjs';
 
-// The same line the desktop app starts, see AGENT_ARGS in src-tauri/src/main.rs.
-const LINE =
-  process.env.GOOSE_AGENT ??
-  'claude -p --input-format stream-json --output-format stream-json --verbose ' +
-    '--permission-mode default --permission-prompt-tool stdio --setting-sources project,local ' +
-    '--append-system-prompt-file .goose-system.md';
-
-const windows = process.platform === 'win32';
-const FINISHED = 1000;
 const LOCKED = 4401;
 
 const digest = (text) => createHash('sha256').update(text).digest();
 const password = digest(process.env.GOOSE_PASSWORD ?? '');
 
-// The agent runs under a shell, and killing only the shell would leave the agent running.
-function killTree(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  if (windows) spawn('taskkill', ['/PID', child.pid, '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-  else process.kill(-child.pid);
-}
-
-// One socket is one task. The first message is the password, the others are the lines
-// on the agent's stdin and stdout.
+// The first message on a socket is the password, the second says what is wanted.
 export function admit(socket) {
   socket.once('message', (given) => {
-    if (timingSafeEqual(digest(given), password)) {
-      socket.send('open');
-      runAgent(socket);
-    } else {
-      setTimeout(() => socket.close(LOCKED), 1000);
-    }
+    if (!timingSafeEqual(digest(given), password)) return setTimeout(() => socket.close(LOCKED), 1000);
+    socket.send('open');
+    socket.once('message', (wish) => serve(socket, JSON.parse(wish)));
   });
 }
 
-function runAgent(socket) {
-  mkdirSync('goose-work', { recursive: true });
-  writeFileSync('goose-work/.goose-system.md', describe(resolve('goose-work')));
-  const child = spawn(LINE, { shell: true, cwd: 'goose-work', detached: !windows, windowsHide: true, stdio: ['pipe', 'pipe', 'inherit'] });
-  createInterface({ input: child.stdout }).on('line', (line) => socket.send(line));
-  child.on('close', () => socket.close());
-  // An agent that quits early breaks the pipe, and its exit already tells the page.
-  child.stdin.on('error', () => {});
-  socket.on('message', (line) => child.stdin.write(`${line}\n`));
-  socket.on('close', (code) => {
-    child.stdin.end();
-    if (code === FINISHED) setTimeout(() => killTree(child), 5000).unref();
-    else killTree(child);
+// A key typed into the settings is tried before it is kept.
+const trying = ({ key }) => (key ? { ...host, secret: async () => key } : host);
+const withKey = async (brain) => ({ ...brain, key: brain.key || (await host.secret(brain.id)) });
+
+const wishes = {
+  greet: ({ brain, folder }) => greet(brain, folder, trying(brain)),
+  knock: ({ tool, folder }) => knock(tool, folder, trying(tool)),
+  models: async ({ brain }) => models(await withKey(brain), host),
+  keep: ({ id, value }) => keep(id, value),
+};
+
+async function serve(socket, { wish, ...params }) {
+  if (wish === 'work') return task(socket, params);
+  try {
+    socket.send(JSON.stringify({ result: (await wishes[wish](params)) ?? null }));
+  } catch (e) {
+    socket.send(JSON.stringify({ problem: e.id ?? 'said', params: e.params ?? { text: e.message } }));
+  }
+  socket.close(1000);
+}
+
+// The page hears every step as it happens, and answers the questions.
+function task(socket, params) {
+  const answers = new Map();
+  const tell = (event, ...args) => socket.send(JSON.stringify({ event, args }));
+  const running = work(params, host, {
+    step: (id, action) => tell('step', id, action),
+    stepDone: (id, how) => tell('stepDone', id, how),
+    say: (text) => tell('say', text),
+    confirm: (id, action) =>
+      new Promise((resolve) => {
+        answers.set(id, resolve);
+        tell('confirm', id, action);
+      }),
+    done: (how) => {
+      tell('done', how);
+      socket.close(1000);
+    },
   });
+  socket.on('message', (text) => {
+    const { id, ok } = JSON.parse(text);
+    answers.get(id)?.(ok === true);
+    answers.delete(id);
+  });
+  socket.on('close', () => running.stop());
 }

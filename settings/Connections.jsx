@@ -15,18 +15,22 @@ import { Notice } from '@glimstone/react/Notice';
 import { PasswordField } from '@glimstone/react/PasswordField';
 import { PickerWindow } from '@glimstone/react/PickerWindow';
 import { TextField } from '@glimstone/react/TextField';
+import { Select } from '@glimstone/react/Select';
+import { agent, Locked } from '../src/agent.js';
+import { AGENTS } from '../src/brain/catalog.js';
+import { t as said } from '../src/i18n.js';
 import { settings, spoken } from '../src/store.js';
 import { Glyph } from './Glyph.jsx';
 import { t } from './text.js';
 
 const words = () => componentText(spoken());
-const invoke = window.__TAURI__?.core.invoke;
+const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 const scenes = new URL('../scenes/', import.meta.url).href;
 const client = (id) => MCP_PROVIDERS.entries.find((e) => e.id === id);
 
-// What each kind of connection asks for. Keys and passwords never reach the store.
+// What each kind of connection asks for.
 const SECRET = ['key', 'password'];
-const program = (id, command, label = client(id).name, mark = client(id).mark) => ({ id, label, mark, group: 'installed', fields: { command } });
+const program = (id, label = client(id).name, mark = client(id).mark) => ({ id, label, mark, group: 'installed', fields: { command: AGENTS[id].command } });
 const cloud = (id, label, mark, sub) => ({ id, label, mark, sub, group: 'key', fields: { key: '', model: '' } });
 const local = (id, label, mark, address) => ({ id, label, mark, group: 'local', fields: { address, model: '' } });
 
@@ -36,26 +40,25 @@ const server = (id, label, mark) => ({ id, label, mark, group: 'address', fields
 export const BRAINS = {
   groups: ['installed', 'key', 'local'],
   items: [
-    program('claude-code', 'claude'),
-    program('codex', 'codex'),
-    program('copilot-cli', 'copilot'),
-    program('gemini', 'gemini'),
-    program('amp', 'amp', 'Amp', MARKS.amp),
-    program('antigravity', 'agy'),
-    program('cline', 'cline'),
-    program('continue', 'cn'),
-    program('cursor', 'cursor-agent'),
-    program('goose', 'goose'),
-    program('hermes', 'hermes', 'Hermes Agent', MARKS.hermes),
-    program('kilocode', 'kilo', 'Kilo Code', MARKS.kilocode),
-    program('kimi', 'kimi'),
-    program('vibe', 'vibe'),
-    program('openclaw', 'openclaw', 'OpenClaw', MARKS.openclaw),
-    program('opencode', 'opencode'),
-    program('openhands', 'openhands', 'OpenHands', MARKS.openhands),
-    program('pi', 'pi', 'Pi', MARKS.pi),
-    program('qwen', 'qwen'),
-    { ...program('own', '', 'CLI', <Glyph name="Code" />), last: true },
+    program('claude-code'),
+    program('codex'),
+    program('copilot-cli'),
+    program('gemini'),
+    program('amp', 'Amp', MARKS.amp),
+    program('antigravity'),
+    program('cline'),
+    program('cursor'),
+    program('goose'),
+    program('hermes', 'Hermes Agent', MARKS.hermes),
+    program('kilocode', 'Kilo Code', MARKS.kilocode),
+    program('kimi'),
+    program('vibe'),
+    program('openclaw', 'OpenClaw', MARKS.openclaw),
+    program('opencode'),
+    program('openhands', 'OpenHands', MARKS.openhands),
+    program('pi', 'Pi', MARKS.pi),
+    program('qwen'),
+    { ...program('own', 'CLI', <Glyph name="Code" />), last: true },
     cloud('anthropic', 'Claude', MCP_MARKS.claude, 'Anthropic'),
     cloud('deepseek', 'DeepSeek', MARKS.deepseek),
     cloud('google', 'Gemini', MCP_MARKS.gemini, 'Google'),
@@ -111,19 +114,74 @@ export const TOOLS = {
 };
 
 const filled = (value) => value.trim() !== '' && value !== 'https://';
-const OPTIONAL = ['model', 'name', 'key'];
+const optional = (kind, field) => ['name', 'key'].includes(field) ? kind.group !== 'key' : field === 'model' && kind.group !== 'key';
+
+function sorry(error, name) {
+  if (error instanceof Locked) return t().locked;
+  return error.id ? said(`problem.${error.id}`, { name, ...error.params }) : String(error.message ?? error);
+}
+
+// Offers what the connection has. Where it keeps no list, the name is typed.
+function ModelField({ item, needed, onChange }) {
+  const [found, setFound] = useState([]);
+  const { address, key, client: kind } = item;
+  useEffect(() => {
+    let gone = false;
+    const later = setTimeout(async () => {
+      const list = await agent.models(item).catch(() => []);
+      if (!gone) setFound(list);
+    }, 500);
+    return () => {
+      gone = true;
+      clearTimeout(later);
+    };
+  }, [address, key, kind]);
+  const placeholder = needed ? t().modelPick : t().modelPlaceholder;
+  if (!found.length) return <TextField value={item.model} placeholder={needed ? undefined : placeholder} onChange={(e) => onChange(e.target.value)} />;
+  const names = [...new Set([...found, item.model].filter(Boolean))].sort();
+  const options = names.map((value) => ({ value, label: value }));
+  if (!needed) options.unshift({ value: '', label: placeholder });
+  return <Select options={options} value={needed && !item.model ? null : item.model} placeholder={placeholder} onChange={onChange} />;
+}
+
+// What somebody should know about an agent's manners before connecting it.
+function Manners({ kind, name }) {
+  const agent = AGENTS[kind.id];
+  if (!agent) return null;
+  const loose = kind.id === 'own' ? 'own' : agent.asks;
+  return (
+    <>
+      {loose !== 'all' && <Notice tone={loose === 'never' ? 'warn' : undefined}>{fill(t().loose[loose], { name })}</Notice>}
+      {agent.tools === false && <Notice>{fill(t().loose.noTools, { name })}</Notice>}
+    </>
+  );
+}
 
 function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
   const [kind, setKind] = useState(edited ? kinds.items.find((i) => i.id === edited.client) : null);
   const [form, setForm] = useState(edited ? { ...kind.fields, ...edited } : {});
+  const [trouble, setTrouble] = useState('');
   const pick = (id) => {
     const next = kinds.items.find((i) => i.id === id);
     setKind(next);
     setForm({ name: '', ...next.fields });
   };
-  const set = (name) => (e) => setForm({ ...form, [name]: e.target.value });
-  const missing = kind && Object.keys(kind.fields).some((f) => !OPTIONAL.includes(f) && !filled(form[f]));
-  const save = () => onSave(Object.fromEntries(Object.entries({ ...form, client: kind.id }).filter(([k]) => !SECRET.includes(k))));
+  const put = (name, value) => setForm({ ...form, [name]: value });
+  const kept = (field) => Boolean(edited) && SECRET.includes(field);
+  const missing = kind && Object.keys(kind.fields).some((f) => !optional(kind, f) && !kept(f) && !filled(form[f]));
+  const label = kind && (wording.kinds?.[kind.id]?.[0] ?? kind.label);
+  // The window waits for the key to be kept, so it closes only after that.
+  const save = () => {
+    onSave({ ...form, client: kind.id }).then(onClose, (e) => setTrouble(sorry(e, label)));
+    return false;
+  };
+  const field = (name) => {
+    if (SECRET.includes(name)) {
+      return <PasswordField value={form[name] ?? ''} placeholder={edited && t().keyKept} autoComplete="off" text={words().passwordField} onChange={(e) => put(name, e.target.value)} />;
+    }
+    if (name === 'model') return <ModelField item={{ ...form, client: kind.id }} needed={!optional(kind, name)} onChange={(model) => put(name, model)} />;
+    return <TextField mono value={form[name] ?? ''} onChange={(e) => put(name, e.target.value)} />;
+  };
   return (
     <PickerWindow
       title={wording.title}
@@ -141,18 +199,16 @@ function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
         <div className="form">
           <FieldRowGroup>
             <FieldRow label={t().name}>
-              <TextField value={form.name ?? ''} placeholder={wording.kinds?.[kind.id]?.[0] ?? kind.label} maxLength={40} onChange={set('name')} />
+              <TextField value={form.name ?? ''} placeholder={label} maxLength={40} onChange={(e) => put('name', e.target.value)} />
             </FieldRow>
-            {Object.keys(kind.fields).map((field) => (
-              <FieldRow key={field} label={t().fields[field][0]} hint={t().fields[field][1]}>
-                {SECRET.includes(field) ? (
-                  <PasswordField value={form[field] ?? ''} autoComplete="off" text={words().passwordField} onChange={set(field)} />
-                ) : (
-                  <TextField mono={field !== 'model'} value={form[field] ?? ''} placeholder={field === 'model' ? t().modelPlaceholder : undefined} onChange={set(field)} />
-                )}
+            {Object.keys(kind.fields).map((name) => (
+              <FieldRow key={name} label={t().fields[name][0]} hint={t().fields[name][1]}>
+                {field(name)}
               </FieldRow>
             ))}
           </FieldRowGroup>
+          <Manners kind={kind} name={label} />
+          {trouble && <Notice tone="fail">{trouble}</Notice>}
           {(kind.id === 'google' || kind.id === 'outlook') && <Notice>{t().signIn}</Notice>}
         </div>
       )}
@@ -160,17 +216,7 @@ function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
   );
 }
 
-async function check(item) {
-  if (item.command) {
-    if (!invoke) throw new Error(t().onlyInApp);
-    return invoke('probe', { command: item.command });
-  }
-  const res = await fetch(`${item.address}/models`, { signal: AbortSignal.timeout(4000) });
-  if (!res.ok) throw new Error(String(res.status));
-  return t().someoneHome;
-}
-
-function Row({ item, kind, label, active, onUse, onEdit, onRemove, testable }) {
+function Row({ item, kind, label, active, onUse, onEdit, onRemove, onTest }) {
   const [test, setTest] = useState({});
   const [asked, setAsked] = useState(false);
   const row = useRef(null);
@@ -186,9 +232,9 @@ function Row({ item, kind, label, active, onUse, onEdit, onRemove, testable }) {
   const run = async () => {
     setTest({ busy: true });
     try {
-      setTest({ tone: 'ok', title: await check(item), state: 'ok' });
+      setTest({ tone: 'ok', title: await onTest(item), state: 'ok' });
     } catch (e) {
-      setTest({ tone: 'danger', title: e.message === t().onlyInApp ? e.message : t().nobodyHome, state: 'fail' });
+      setTest({ tone: 'danger', title: sorry(e, item.name || label), state: 'fail' });
     }
   };
   const { state = 'unchecked', ...face } = test;
@@ -204,7 +250,7 @@ function Row({ item, kind, label, active, onUse, onEdit, onRemove, testable }) {
         actions={onUse && !active ? [{ id: 'use', label: t().use, labelKey: 'Compute', onClick: onUse }] : []}
         test={face}
         text={{ test: t().test, edit: t().edit, remove: asked ? t().reallyRemove : t().remove }}
-        onTest={testable(item) ? run : undefined}
+        onTest={onTest && run}
         onEdit={onEdit}
         onRemove={remove}
       />
@@ -212,13 +258,19 @@ function Row({ item, kind, label, active, onUse, onEdit, onRemove, testable }) {
   );
 }
 
-export function ConnectionsCard({ title, hint, kinds, wording, empty, art, list, onChange, active, onUse, testable = () => false }) {
+export function ConnectionsCard({ title, hint, kinds, wording, empty, art, list, onChange, active, onUse, onTest }) {
   const [open, setOpen] = useState(null);
   const connect = <Button label={t().add} labelKey="Add" onClick={() => setOpen({})} />;
-  const save = (item) => {
+  // Keys and passwords go into the safe of the system and never reach the store.
+  const save = async ({ key, password, ...item }) => {
     const { edited } = open;
     const id = edited?.id ?? Date.now();
+    if (key || password) await agent.keep(id, key || password);
     onChange(edited ? list.map((x) => (x.id === id ? { ...item, id } : x)) : [...list, { ...item, id }]);
+  };
+  const remove = (id) => {
+    agent.keep(id, '').catch(() => {});
+    onChange(list.filter((x) => x.id !== id));
   };
   return (
     <Card title={title} hint={hint}>
@@ -241,8 +293,8 @@ export function ConnectionsCard({ title, hint, kinds, wording, empty, art, list,
                   active={item.id === active}
                   onUse={onUse && (() => onUse(item.id))}
                   onEdit={() => setOpen({ edited: item })}
-                  onRemove={() => onChange(list.filter((x) => x.id !== item.id))}
-                  testable={testable}
+                  onRemove={() => remove(item.id)}
+                  onTest={onTest}
                 />
               );
             })}

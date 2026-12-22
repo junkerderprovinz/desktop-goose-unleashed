@@ -19,7 +19,7 @@
 }
 .tile[aria-checked="true"] .glim-choice-sub { color: inherit; }
 
-.pose { width: 92px; height: 100px; background-size: 736px 500px; }
+.pose { width: 92px; height: 100px; background-size: 736px 1000px; }
 .ghost-art { height: 100px; }
 .ghost-art.big { height: 104px; rotate: -8deg; }
 

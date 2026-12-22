@@ -8,11 +8,21 @@ How the goose works inside, how to run her from the source and where her sounds 
 - Browser, with a real agent on the same machine: `npm run server`
 - Desktop (Windows): `npm install`, then `npm run dev`, or `npm run build` for `src-tauri/target/release/desktop-goose-unleashed.exe`
 
-The desktop app starts the Claude Code CLI with the command from the settings in stream-json mode, with `--permission-prompt-tool stdio` so that every tool call comes back as a question. Set `GOOSE_AGENT` to start a different command line. Files the agent writes land in `goose-work` next to the exe.
+`npm test` runs the agent code against stand-ins for an agent, a model and a tool server.
+
+## How she talks to agents
+
+`src/brain/` holds everything that talks to an agent, and `catalog.js` lists them. The desktop app runs it in the page, with `src/host.js` and `src-tauri/src/host.rs` doing what a page cannot. The server runs the same code in Node, with `web/host.mjs`.
+
+- `claude.js` speaks stream-json with Claude Code. A hook makes it ask before every tool call.
+- `acp.js` speaks the [Agent Client Protocol](https://agentclientprotocol.com) with all other command line agents. The protocol leaves it to the agent when to ask, so the catalog names the strictest mode of each one, and she refuses an agent that will not enter it.
+- `chat.js` gives models behind an OpenAI-compatible API four tools (list, read, write, run) and whatever is in the toolbox.
+
+Keys go into the keyring of the system, on a server into `goose-keys.json`. Files land in `goose-work` in your home folder, on a server in the folder it was started from.
 
 ## On a server
 
-`npm run server` starts the same CLI once per task and passes its lines through a WebSocket. One line puts the goose over any other page, and clicks beside her still reach that page:
+`npm run server` starts the agent on the server, once per task. One line puts the goose over any other page, and clicks beside her still reach that page:
 
 ```html
 <script src="http://localhost:5173/overlay.js"></script>
@@ -24,9 +34,9 @@ The desktop app starts the Claude Code CLI with the command from the settings in
 | `GOOSE_URL` | The address the goose is opened under, `http://localhost:5173/` by default. The agent only answers pages from there. |
 | `GOOSE_PASSWORD` | The goose asks for it once per tab before she takes a task. The server needs one to listen anywhere but on `localhost`. |
 | `HOST`, `PORT` | Where the server listens, `localhost` and `5173` by default |
-| `GOOSE_AGENT` | A different command line for the agent |
+| `GOOSE_DATA` | The folder for `goose-keys.json`, by default the one the server was started from |
 
-Before each task the agent gets a short description of the machine it runs on (system, disks, installed tools, and whether it sits in a container), written to `goose-work/.goose-system.md`. The desktop app does the same for the computer it runs on. In a container the agent sees only the container. Mount `/var/run/docker.sock` to let it manage the host's containers, or run the server on the host itself to let it work there.
+Before each task the agent gets a short description of the machine it runs on (system, disks, installed tools, and whether it sits in a container). The desktop app does the same for the computer it runs on. In a container the agent sees only the container. Mount `/var/run/docker.sock` to let it manage the host's containers, or run the server on the host itself to let it work there.
 
 Whoever knows the password can give the agent tasks and approve them. Put HTTPS in front before it leaves your own machine, or the password travels in the clear.
 

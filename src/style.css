@@ -283,6 +283,13 @@ html, body {
   min-width: 0;
 }
 
+.panel .title small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .panel button.x {
   padding: 0 6px;
   background: none;

@@ -17,7 +17,8 @@ import { TextField } from '@glimstone/react/TextField';
 import { TimePicker, TimeRangePicker } from '@glimstone/react/TimePicker';
 import { Toggle } from '@glimstone/react/Toggle';
 import { ToneChoice } from '@glimstone/react/ToneChoice';
-import { PRANKS_OF, WILD_OF, addMemes, change, clearMemes, language, onChange, ownHonks, ownMemes, poke, setMode, setOwnHonks, settings, spoken } from '../src/store.js';
+import { agent } from '../src/agent.js';
+import { NAMES, PRANKS_OF, WILD_OF, addMemes, change, clearMemes, language, nameOf, onChange, ownHonks, ownMemes, poke, setMode, setOwnHonks, settings, spoken } from '../src/store.js';
 import { BRAINS, CALENDARS, ConnectionsCard, TOOLS } from './Connections.jsx';
 import { Glyph } from './Glyph.jsx';
 import { t } from './text.js';
@@ -95,10 +96,10 @@ function GeneralPage() {
           className="helpers"
           value={s.helper}
           onPick={(helper) => change({ helper })}
-          tiles={['goose', 'booh'].map((id) => ({ id, title: t()[id], sub: t()[`${id}Sub`], art: <Art helper={id} pose="idle" /> }))}
+          tiles={['goose', 'booh'].map((id) => ({ id, title: nameOf(id), sub: t()[`${id}Sub`], art: <Art helper={id} pose="idle" /> }))}
         />
         <FieldRow label={t().name} hint={t().nameHint}>
-          <TextField value={s.name} placeholder={t().namePlaceholder} maxLength={24} onChange={(e) => change({ name: e.target.value })} />
+          <TextField value={s.names[s.helper ?? 'goose']} placeholder={NAMES[s.helper ?? 'goose']} maxLength={24} onChange={(e) => change({ names: { ...s.names, [s.helper ?? 'goose']: e.target.value } })} />
         </FieldRow>
       </Card>
       <Card title={t().start}>
@@ -252,7 +253,7 @@ function BrainPage() {
         onChange={brains}
         active={s.brain}
         onUse={(brain) => change({ brain })}
-        testable={(b) => Boolean(b.command) || b.address?.startsWith('http://localhost')}
+        onTest={async (brain) => (await agent.greet(brain)) || t().someoneHome}
       />
       <ConnectionsCard
         title={t().tools}
@@ -263,6 +264,7 @@ function BrainPage() {
         art="tools"
         list={s.tools}
         onChange={(tools) => change({ tools })}
+        onTest={async (tool) => t().toolsFound.replace('{n}', (await agent.knock(tool)).length)}
       />
       <Card title={t().leash}>
         <FieldRowGroup>

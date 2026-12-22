@@ -1,194 +1,146 @@
+import { greet, knock, models, work } from './brain/index.js';
+import { Problem } from './brain/problem.js';
+import { host, keep } from './host.js';
 import { t } from './i18n.js';
-import { settings } from './store.js';
+import { nameOf, settings } from './store.js';
 
 // The close code web/agent.mjs uses for a wrong password.
 const LOCKED = 4401;
 
-// One task, spoken in the stream-json protocol of the agent CLI. The bridge carries the
-// lines: to a real process in the desktop app, to a scripted stand-in in the browser.
-export class Session {
-  constructor(bridge, ui) {
-    this.bridge = bridge;
-    this.ui = ui;
-    this.finished = false;
-  }
-
-  async start(prompt) {
-    await this.bridge.start({ line: (l) => this.onLine(l), exit: () => this.onExit() });
-    this.bridge.send({ type: 'control_request', request_id: 'init', request: { subtype: 'initialize' } });
-    this.bridge.send({ type: 'user', message: { role: 'user', content: prompt } });
-  }
-
-  onLine(line) {
-    let m;
-    try {
-      m = JSON.parse(line);
-    } catch {
-      return;
-    }
-    if (m.type === 'assistant') {
-      for (const c of m.message?.content ?? []) {
-        if (c.type === 'tool_use') this.ui.step(c.id, describe(c.name, c.input));
-        if (c.type === 'text' && c.text.trim()) this.ui.say(c.text.trim());
-      }
-    } else if (m.type === 'user' && Array.isArray(m.message?.content)) {
-      for (const c of m.message.content) if (c.type === 'tool_result') this.ui.stepDone(c.tool_use_id, c.is_error);
-    } else if (m.type === 'control_request' && m.request?.subtype === 'can_use_tool') {
-      this.ask(m);
-    } else if (m.type === 'result') {
-      this.finished = true;
-      this.ui.done(m.result ?? '', m.is_error);
-      this.bridge.close();
-    }
-  }
-
-  async ask(m) {
-    const { tool_name: tool, input, tool_use_id: id } = m.request;
-    const ok = await this.ui.confirm(tool, input, describe(tool, input), id);
-    const response = ok
-      ? { behavior: 'allow', updatedInput: input }
-      : { behavior: 'deny', message: 'The user declined this action. Do not try it another way.' };
-    this.bridge.send({ type: 'control_response', response: { subtype: 'success', request_id: m.request_id, response } });
-  }
-
-  onExit() {
-    if (!this.finished) this.ui.done(t('ended'), true);
-    this.finished = true;
-  }
-
-  stop() {
-    this.finished = true;
-    this.bridge.stop();
-  }
-}
+export class Locked extends Error {}
 
 const base = (p) => String(p ?? '').split(/[\\/]/).pop();
 
-export function describe(tool, input = {}) {
+// Puts what an agent does into words. Known tools have a sentence, the others bring a title.
+export function describe({ tool, input = {}, title, detail, path }) {
+  if (!tool) return { label: title || t('tool.other', { tool: base(path) }), detail: detail ?? null };
   const label = t(`tool.${tool}`) === undefined ? t('tool.other', { tool }) : t(`tool.${tool}`, {
     file: base(input.file_path ?? input.path),
     url: String(input.url ?? '').replace(/^\w+:\/\//, '').split('/')[0],
   });
-  const detail = input.command ?? (tool === 'Write' ? input.content : null) ?? input.pattern ?? input.query ?? null;
-  return { label, detail };
+  return { label, detail: input.command ?? (tool === 'Write' ? input.content : null) ?? input.new_string ?? input.pattern ?? input.query ?? null };
 }
 
-export function tauriBridge() {
-  const { invoke } = window.__TAURI__.core;
-  const { listen } = window.__TAURI__.event;
-  let run = 0;
-  let handlers = null;
-  listen('agent-line', (e) => e.payload.run === run && handlers?.line(e.payload.line));
-  listen('agent-exit', (e) => e.payload.run === run && handlers?.exit());
-  listen('agent-stderr', (e) => e.payload.run === run && console.warn(e.payload.line));
-  return {
-    demo: false,
-    async start(h) {
-      handlers = h;
-      ({ run } = await invoke('agent_start', { command: settings.brains.find((b) => b.id === settings.brain).command }));
-    },
-    send: (o) => invoke('agent_send', { line: JSON.stringify(o) }),
-    close: () => invoke('agent_close'),
-    stop: () => invoke('agent_stop'),
-  };
+const brain = () => settings.brains.find((b) => b.id === settings.brain);
+const task = (prompt) => ({ prompt, name: nameOf(), brain: brain(), ask: settings.ask, folder: settings.folder, tools: settings.tools });
+
+// A key typed into the settings is tried before it is kept.
+const trying = (item) => (item.key ? { ...host, secret: async () => item.key } : host);
+
+const here = {
+  start: async (prompt, ui) => work(task(prompt), host, ui),
+  greet: (item) => greet(item, settings.folder, trying(item)),
+  knock: (item) => knock(item, settings.folder, trying(item)),
+  models: async (item) => models({ ...item, key: item.key || (await host.secret(item.id)) }, host),
+  keep,
+};
+
+// The brain sits behind web/agent.mjs. Every wish opens a socket of its own, with the password first.
+function socket() {
+  const own = new WebSocket(new URL('agent', location.href.replace(/^http/, 'ws')));
+  return new Promise((resolve, reject) => {
+    own.onopen = () => own.send(sessionStorage.getItem('goose-password') ?? '');
+    own.onclose = (e) => reject(e.code === LOCKED ? new Locked() : new Problem('noServer'));
+    own.onmessage = () => resolve(own);
+  });
 }
 
-export class Locked extends Error {}
-
-// Talks to the agent that web/serve.mjs starts. One socket is one task, and it opens with the password.
-export function socketBridge(password) {
-  let socket = null;
-  return {
-    demo: false,
-    start(h) {
-      const own = new WebSocket(new URL('agent', location.href.replace(/^http/, 'ws')));
-      socket = own;
-      return new Promise((resolve, reject) => {
-        own.onopen = () => own.send(password());
-        own.onclose = (e) => reject(e.code === LOCKED ? new Locked() : new Error(own.url));
-        own.onmessage = () => {
-          own.onmessage = (e) => own === socket && h.line(e.data);
-          own.onclose = () => own === socket && h.exit();
-          resolve();
-        };
-      });
-    },
-    send: (o) => socket.send(JSON.stringify(o)),
-    close: () => socket.close(1000),
-    stop: () => socket.close(),
-  };
+async function wish(what) {
+  const own = await socket();
+  return new Promise((resolve, reject) => {
+    own.onclose = () => reject(new Problem('noServer'));
+    own.onmessage = ({ data }) => {
+      const { result, problem, params } = JSON.parse(data);
+      if (problem) reject(new Problem(problem, params));
+      else resolve(result);
+    };
+    own.send(JSON.stringify(what));
+  });
 }
 
-// Plays three tasks the way the real CLI reports them, permission requests included,
+const far = {
+  async start(prompt, ui) {
+    const own = await socket();
+    let over = false;
+    own.onclose = () => !over && ui.done({ problem: 'ended' });
+    own.onmessage = async ({ data }) => {
+      const { event, args } = JSON.parse(data);
+      if (event === 'done') over = true;
+      const ok = await ui[event](...args);
+      if (event === 'confirm' && !over) own.send(JSON.stringify({ id: args[0], ok }));
+    };
+    own.send(JSON.stringify({ wish: 'work', ...task(prompt) }));
+    return {
+      stop() {
+        over = true;
+        own.close();
+      },
+    };
+  },
+  greet: (item) => wish({ wish: 'greet', brain: item, folder: settings.folder }),
+  knock: (item) => wish({ wish: 'knock', tool: item, folder: settings.folder }),
+  models: (item) => wish({ wish: 'models', brain: item }),
+  keep: (id, value) => wish({ wish: 'keep', id, value }),
+};
+
+async function nobody() {
+  throw new Problem('noServer');
+}
+
+// Plays three tasks the way a real agent reports them, questions included,
 // so the browser preview shows the same flow without an agent behind it.
-export function demoBridge() {
-  let h = null;
-  let answer = null;
-  let gone = false;
-  let n = 0;
-  const later = (ms) => new Promise((r) => setTimeout(r, ms));
-  const emit = (o) => !gone && h.line(JSON.stringify(o));
+const demo = {
+  demo: true,
+  async start(prompt, ui) {
+    let gone = false;
+    let n = 0;
+    const later = (ms) => new Promise((r) => setTimeout(r, ms));
+    const use = async (tool, input, needsOk) => {
+      const id = `demo-${++n}`;
+      await later(600);
+      if (gone) return false;
+      ui.step(id, { tool, input });
+      if (needsOk) await later(400);
+      const ok = !needsOk || (!gone && (await ui.confirm(id, { tool, input })));
+      await later(ok ? 900 : 200);
+      if (!gone) ui.stepDone(id, { failed: !ok });
+      return ok;
+    };
 
-  const say = async (text) => {
-    await later(700);
-    emit({ type: 'assistant', message: { content: [{ type: 'text', text }] } });
-  };
-  const use = async (name, input, needsOk) => {
-    const id = `demo-${++n}`;
-    await later(600);
-    emit({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name, input }] } });
-    let ok = true;
-    if (needsOk) {
-      await later(400);
-      emit({ type: 'control_request', request_id: id, request: { subtype: 'can_use_tool', tool_name: name, input, tool_use_id: id } });
-      ok = await new Promise((r) => (answer = r));
+    async function play(p) {
+      if (/einkauf|shopping|liste|list to/.test(p)) {
+        const ok = await use('Write', { file_path: 'goose-work/shopping-list.txt', content: 'milk\nbread\napples\ncoffee\n' }, true);
+        return t(ok ? 'demoText.shoppingDone' : 'demoText.shoppingNo');
+      }
+      if (/räum|aufräum|tidy|clean/.test(p)) {
+        await use('Glob', { pattern: '*' }, false);
+        await later(700);
+        if (!gone) ui.say(t('demoText.tidyLook'));
+        const moved = await use('PowerShell', { command: 'New-Item -ItemType Directory archive; Move-Item screenshot-*.png archive' }, true);
+        const deleted = await use('PowerShell', { command: 'Remove-Item empty.txt' }, true);
+        return t('demoText.tidyDone', {
+          moved: t(moved ? 'demoText.moved' : 'demoText.notMoved'),
+          deleted: t(deleted ? 'demoText.deleted' : 'demoText.notDeleted'),
+        });
+      }
+      if (/liegt|ordner|folder|what is in/.test(p)) {
+        await use('Glob', { pattern: '*' }, false);
+        return t('demoText.list');
+      }
+      return t('demoText.other');
     }
-    await later(ok ? 900 : 200);
-    emit({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: !ok }] } });
-    return ok;
-  };
-  const finish = async (text) => {
-    await later(500);
-    emit({ type: 'result', subtype: 'success', is_error: false, result: text });
-  };
 
-  async function play(prompt) {
-    const p = prompt.toLowerCase();
-    if (/einkauf|shopping|liste|list to/.test(p)) {
-      const ok = await use('Write', { file_path: 'goose-work/shopping-list.txt', content: 'milk\nbread\napples\ncoffee\n' }, true);
-      return finish(t(ok ? 'demoText.shoppingDone' : 'demoText.shoppingNo'));
-    }
-    if (/räum|aufräum|tidy|clean/.test(p)) {
-      await use('Glob', { pattern: '*' }, false);
-      await say(t('demoText.tidyLook'));
-      const moved = await use('PowerShell', { command: 'New-Item -ItemType Directory archive; Move-Item screenshot-*.png archive' }, true);
-      const deleted = await use('PowerShell', { command: 'Remove-Item empty.txt' }, true);
-      return finish(t('demoText.tidyDone', {
-        moved: t(moved ? 'demoText.moved' : 'demoText.notMoved'),
-        deleted: t(deleted ? 'demoText.deleted' : 'demoText.notDeleted'),
-      }));
-    }
-    if (/liegt|ordner|folder|what is in/.test(p)) {
-      await use('Glob', { pattern: '*' }, false);
-      return finish(t('demoText.list'));
-    }
-    return finish(t('demoText.other'));
-  }
+    play(prompt.toLowerCase()).then(async (text) => {
+      await later(500);
+      if (!gone) ui.done({ text });
+    });
+    return { stop: () => (gone = true) };
+  },
+  greet: nobody,
+  knock: nobody,
+  models: async () => [],
+  keep: async () => {},
+};
 
-  return {
-    demo: true,
-    async start(handlers) {
-      h = handlers;
-      gone = false;
-    },
-    send(o) {
-      if (o.type === 'control_request') emit({ type: 'control_response', response: { subtype: 'success', request_id: o.request_id } });
-      if (o.type === 'user') play(o.message.content);
-      if (o.type === 'control_response') answer?.(o.response.response.behavior === 'allow');
-    },
-    close() {},
-    stop() {
-      gone = true;
-    },
-  };
-}
+// The one door between the page and whoever does the thinking.
+export const agent = window.__TAURI__ ? here : 'agent' in document.body.dataset ? far : demo;

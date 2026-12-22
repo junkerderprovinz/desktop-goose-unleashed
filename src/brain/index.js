@@ -1,0 +1,102 @@
+import { acp } from './acp.js';
+import { AGENTS } from './catalog.js';
+import { chat } from './chat.js';
+import { claude } from './claude.js';
+import { connect } from './mcp.js';
+import { words } from './paths.js';
+import { Problem, within } from './problem.js';
+
+export { models } from './chat.js';
+
+const PATIENCE = 60_000;
+
+// host is the machine the work happens on:
+//   prepare(folder)                 makes the work folder, returns { dir, about, windows }
+//   spawn({ line, dir, env, shell }, { line, err, exit })  resolves to { send, close, stop }
+//   request({ url, method, headers, body })  resolves to { status, headers, text }
+//   read(path), write(path, text), list(path)
+//   secret(id)                      the key kept for a connection
+//
+// ui hears about the work: step(id, action), stepDone(id, { failed, unasked }), say(text),
+// confirm(id, action), which resolves to true or false, and done({ text }) or done({ problem }).
+
+async function ready(entry, host) {
+  return { ...entry, key: (await host.secret(entry.id)) ?? '' };
+}
+
+// Windows starts npx and its kind only through its shell.
+async function pack(tool, host, windows) {
+  const name = (tool.name || tool.client).replace(/[^\w-]+/g, '-');
+  if (!tool.command) return { ...(await ready(tool, host)), name };
+  const [command, ...args] = windows ? ['cmd', '/c', ...words(tool.command)] : words(tool.command);
+  return { name, command, args };
+}
+
+function start(kind, { brain, folder, name, tools = [], ...rest }, host, ui) {
+  const profile = AGENTS[brain.client] ?? { protocol: 'chat' };
+  const driver = { claude, chat }[profile.protocol] ?? acp;
+  const cleanup = [];
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+    cleanup.splice(0).forEach((fn) => fn());
+  };
+  const onStop = (fn) => (stopped ? fn() : cleanup.push(fn));
+  const result = (async () => {
+    try {
+      const place = await host.prepare(folder);
+      if (name) place.about += `\nThe user calls you ${name}.\n`;
+      const names = new Set();
+      const packed = [];
+      for (const tool of tools) {
+        const one = await pack(tool, host, place.windows);
+        while (names.has(one.name)) one.name += '-2';
+        names.add(one.name);
+        packed.push(one);
+      }
+      return await driver[kind]({ ...rest, brain: await ready(brain, host), tools: packed, profile, place, host, ui, onStop, stop });
+    } finally {
+      stop();
+    }
+  })();
+  return { result, stop, stopped: () => stopped };
+}
+
+// Hands a task { brain, name, ask, folder, tools, prompt } to its brain. The returned stop() ends it.
+export function work(task, host, ui) {
+  const job = start('work', task, host, ui);
+  let over = false;
+  job.result.then(
+    (text) => !over && ui.done({ text }),
+    (e) => !over && ui.done({ problem: e.id ?? 'said', ...(e.id ? e.params : { text: String(e.message ?? e) }) }),
+  );
+  return {
+    stop() {
+      over = true;
+      job.stop();
+    },
+  };
+}
+
+// Finds out whether a brain is there, without giving it anything to do.
+export async function greet(brain, folder, host) {
+  const job = start('greet', { brain, folder }, host);
+  try {
+    return await within(PATIENCE, job.result, new Problem('noAnswer', { address: brain.command || brain.address }));
+  } finally {
+    job.stop();
+  }
+}
+
+// Opens a tool server and returns the names of what it offers.
+export async function knock(tool, folder, host) {
+  const gone = new Problem('toolGone', { name: tool.name || tool.command || tool.address });
+  const { dir, windows } = await host.prepare(folder);
+  const opening = connect(await pack(tool, host, windows), host, dir);
+  opening.then((box) => box.close(), () => {});
+  try {
+    return (await within(PATIENCE, opening, gone)).tools.map((t) => t.name);
+  } catch {
+    throw gone;
+  }
+}

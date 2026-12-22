@@ -1,8 +1,9 @@
-// Prototype: a goose that walks over the desktop and hands tasks to an agent.
+// A goose, or a ghost, that walks over the desktop and hands tasks to an agent.
 import { t } from './i18n.js';
-import { Locked, Session, tauriBridge, socketBridge, demoBridge } from './agent.js';
+import { Locked, agent, describe } from './agent.js';
+import { BRAIN_NAMES } from './brain/catalog.js';
 import * as sound from './sound.js';
-import { PRANKS_OF, WILD_OF, change, onChange, onPoke, ownMemes, settings, showTheme, spoken } from './store.js';
+import { PRANKS_OF, WILD_OF, change, nameOf, onChange, onPoke, ownMemes, settings, showTheme, spoken } from './store.js';
 import { ARROW, CHART, EGG, HAND, IBEAM, SHADES, STICK, footprint } from './things.js';
 import { nonsense } from './nonsense.js';
 import { toys } from './toys.js';
@@ -12,7 +13,6 @@ const desktop = Boolean(window.__TAURI__);
 const invoke = desktop ? window.__TAURI__.core.invoke : () => {};
 // Laid over somebody else's page by overlay.js.
 const guest = new URLSearchParams(location.search).has('overlay');
-const bridge = desktop ? tauriBridge() : 'agent' in document.body.dataset ? socketBridge(() => sessionStorage.getItem('goose-password') ?? '') : demoBridge();
 document.documentElement.lang = spoken();
 showTheme();
 document.body.classList.add(desktop ? 'desktop' : 'web');
@@ -59,8 +59,8 @@ function showPicker() {
   menu.hidden = true;
   picker.innerHTML =
     `<h2>${t('pickTitle')}</h2><div class="tiles">` +
-    `<button data-c="goose"><span class="art">${ART.goose}</span>${t('goose')}</button>` +
-    `<button data-c="booh"><span class="art"><img src="booh/idle.webp" alt=""></span>${t('booh')}</button>` +
+    `<button data-c="goose"><span class="art">${ART.goose}</span>${esc(nameOf('goose'))}</button>` +
+    `<button data-c="booh"><span class="art"><img src="booh/idle.webp" alt=""></span>${esc(nameOf('booh'))}</button>` +
     `</div><p>${t('pickHint')}</p>`;
   picker.hidden = false;
 }
@@ -1199,32 +1199,39 @@ function closePanel() {
   renderPanel();
 }
 
+const brainName = () => {
+  const brain = settings.brains.find((b) => b.id === settings.brain);
+  return brain?.name || BRAIN_NAMES[brain?.client] || t('thatBrain');
+};
+
 const ui = {
-  step(id, d) {
-    task.log.push({ kind: 'step', id, ...d, status: 'run' });
+  step(id, action) {
+    task.log.push({ kind: 'step', id, ...describe(action), status: 'run' });
     renderPanel();
   },
-  stepDone(id, failed) {
+  stepDone(id, { failed, unasked }) {
     const s = task.log.find((e) => e.id === id);
-    if (s) s.status = failed ? 'skip' : 'ok';
+    if (s) Object.assign(s, { status: failed ? 'skip' : 'ok', unasked });
     renderPanel();
   },
   say(text) {
     task.log.push({ kind: 'say', text });
     renderPanel();
   },
-  confirm(tool, input, d, id) {
+  confirm(id, action) {
     return new Promise((resolve) => {
       const s = task.log.find((e) => e.id === id) ?? task.log.findLast((e) => e.kind === 'step' && e.status === 'run');
       if (s) s.status = 'wait';
-      task.confirm = { ...d, tool, resolve, step: s };
+      task.confirm = { ...describe(action), resolve, step: s };
       setAct('ask');
       sound.play('ask');
       renderPanel();
     });
   },
-  done(result, failed) {
+  done({ text, problem, ...params }) {
     if (!task || task.phase === 'done') return;
+    const failed = Boolean(problem);
+    const result = failed ? t(`problem.${problem}`, { name: brainName(), ...params }) : text;
     const said = task.log.at(-1);
     if (said?.kind === 'say' && said.text === result) task.log.pop();
     Object.assign(task, { phase: 'done', result, failed, confirm: null });
@@ -1239,16 +1246,12 @@ async function send(text) {
   if (!text) return;
   task = { phase: 'work', prompt: text, log: [], confirm: null };
   renderPanel();
-  const brain = settings.brains.find((b) => b.id === settings.brain);
-  if (desktop && brain?.client !== 'claude-code') {
-    return ui.done(brain ? t('noWires', { name: brain.name || brain.client }) : t('noBrain'), true);
-  }
-  session = new Session(bridge, ui);
+  if (!agent.demo && !settings.brains.length) return ui.done({ problem: 'noBrain' });
   try {
-    await session.start(text);
+    session = await agent.start(text, ui);
   } catch (e) {
     if (e instanceof Locked) lockPanel(text);
-    else ui.done(t('noStart', { msg: String(e) }), true);
+    else ui.done({ problem: e.id ?? 'said', ...(e.params ?? { text: e.message }) });
   }
 }
 
@@ -1272,7 +1275,7 @@ const mark = { run: '<span class="spin"></span>', wait: '?', ok: '✓', skip: '�
 
 const steps = (list) =>
   `<ol class="steps">${list
-    .map((s) => `<li class="${s.status}"><i>${mark[s.status]}</i><span>${esc(s.label)}${s.status === 'skip' ? ` <em>${t('skipped')}</em>` : ''}</span></li>`)
+    .map((s) => `<li class="${s.status}"><i>${mark[s.status]}</i><span>${esc(s.label)}${s.status === 'skip' ? ` <em>${t('skipped')}</em>` : ''}${s.unasked ? ` <em>${t('unasked')}</em>` : ''}</span></li>`)
     .join('')}</ol>`;
 
 const confirmCard = (c) =>
@@ -1292,7 +1295,7 @@ const lockForm = () =>
 const head = (title) =>
   `<header><span class="title">${title}</span><button class="x" data-act="close" aria-label="${t('close')}">×</button></header>`;
 
-const demoNote = () => (bridge.demo ? `<p class="demo">${t('demo')}</p>` : '');
+const demoNote = () => (agent.demo ? `<p class="demo">${t('demo')}</p>` : '');
 
 const footer = () =>
   task.phase === 'work'
@@ -1304,7 +1307,7 @@ const resultText = () => `<p class="said ${task.failed ? 'err' : ''}">${esc(task
 // The big bubble shows the whole task as a running log.
 function talk() {
   if (task.phase === 'lock') return head(t('password')) + lockForm();
-  if (task.phase === 'ask') return head(t('ask')) + askForm() + demoNote();
+  if (task.phase === 'ask') return head(`<small>${esc(nameOf())}</small>${t('ask')}`) + askForm() + demoNote();
   const state = task.confirm ? t('waiting') : task.phase === 'done' ? t(task.failed ? 'failed' : 'done') : t('working');
   const log = task.log
     .map((e) => (e.kind === 'say' ? `<p class="said">${esc(e.text)}</p>` : steps([e])))
@@ -1355,7 +1358,7 @@ panel.addEventListener('click', (e) => {
   if (act === 'allow' || act === 'deny') answer(act === 'allow');
   if (act === 'stop') {
     session?.stop();
-    ui.done(t('ended'), true);
+    ui.done({ problem: 'ended' });
   }
   if (act === 'new') {
     task = { phase: 'ask' };
@@ -1366,7 +1369,7 @@ panel.addEventListener('click', (e) => {
 
 function renderMenu(x, y) {
   menu.innerHTML =
-    `<p>${esc(settings.name) || t('character')}</p>` +
+    `<p>${esc(nameOf())}</p>` +
     (quiet() ? '' : `<button data-m="meme">${t('bringMeme')}</button>`) +
     (who === 'goose' && !quiet() ? `<button data-m="note">${t('bringNote')}</button><button data-m="stick">${t('throwStick')}</button>` : '') +
     (lyingAround().length ? `<button data-m="tidy">${t('tidy')}</button>` : '') +

@@ -83,8 +83,8 @@ fn os_name() -> String {
 
 fn shell() -> String {
     if cfg!(windows) {
-        let ps = if on_path("pwsh").is_some() { "PowerShell 7 (pwsh)" } else { "Windows PowerShell 5.1" };
-        format!("{ps}, commands run through cmd.exe")
+        let extra = if on_path("pwsh").is_some() { ", PowerShell 7 is there as pwsh" } else { "" };
+        format!("Windows PowerShell 5.1{extra}")
     } else {
         env(&["SHELL"]).unwrap_or_else(|| "/bin/sh".into())
     }
