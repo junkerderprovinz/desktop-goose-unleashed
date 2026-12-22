@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'מותר לי?',
   allow: 'כן, קדימה',
   deny: 'עדיף שלא',
+  allowAll: 'כן להכול',
   done: 'בוצע',
   failed: 'זה לא הצליח',
   password: 'מה הסיסמה?',

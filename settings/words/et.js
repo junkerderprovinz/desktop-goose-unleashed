@@ -141,7 +141,9 @@ export default {
   leash: 'Rihm',
   ask: 'Küsi enne',
   askHint: 'Hanedel on koristamisest oma arusaam.',
-  asks: { always: 'Iga kord', changes: 'Enne muudatusi' },
+  asks: { always: 'Iga kord', changes: 'Enne muudatusi', never: 'Mitte kunagi' },
+  reallyNever: 'Tõesti mitte kunagi?',
+  neverHint: 'Siis teeb ta kõik kohe ära, ka kustutamise.',
   folder: 'Mänguaed',
   folderHint: 'Uued failid maanduvad siia. Kui ülesanne nõuab, tohib ta sealt välja.',
 

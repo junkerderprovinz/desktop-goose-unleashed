@@ -141,7 +141,9 @@ export default {
   leash: 'Koppel',
   ask: 'Fråga först',
   askHint: 'Gäss har sin egen syn på städning.',
-  asks: { always: 'Varje gång', changes: 'Före ändringar' },
+  asks: { always: 'Varje gång', changes: 'Före ändringar', never: 'Aldrig' },
+  reallyNever: 'Verkligen aldrig?',
+  neverHint: 'Då händer allt direkt, även radering.',
   folder: 'Lekhage',
   folderHint: 'Nya filer hamnar här. Hon får gå utanför när en uppgift kräver det.',
 

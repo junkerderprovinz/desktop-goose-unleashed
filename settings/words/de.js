@@ -141,7 +141,9 @@ export default {
   leash: 'Leine',
   ask: 'Vorher fragen',
   askHint: 'Gänse haben ihre eigene Vorstellung von Aufräumen.',
-  asks: { always: 'Jedes Mal', changes: 'Vor Änderungen' },
+  asks: { always: 'Jedes Mal', changes: 'Vor Änderungen', never: 'Nie' },
+  reallyNever: 'Wirklich nie?',
+  neverHint: 'Dann macht sie alles sofort, auch Löschen.',
   folder: 'Laufstall',
   folderHint: 'Hier landen neue Dateien. Wenn eine Aufgabe es braucht, darf sie auch raus.',
 

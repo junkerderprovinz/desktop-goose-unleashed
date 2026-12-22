@@ -141,7 +141,9 @@ export default {
   leash: 'Bånd',
   ask: 'Spør først',
   askHint: 'Gjess har sin egen idé om rydding.',
-  asks: { always: 'Hver gang', changes: 'Før endringer' },
+  asks: { always: 'Hver gang', changes: 'Før endringer', never: 'Aldri' },
+  reallyNever: 'Virkelig aldri?',
+  neverHint: 'Da skjer alt med en gang, også sletting.',
   folder: 'Lekegrind',
   folderHint: 'Nye filer havner her. Hun får gå utenfor når en oppgave krever det.',
 

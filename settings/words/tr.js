@@ -141,7 +141,9 @@ export default {
   leash: 'Tasma',
   ask: 'Önce sor',
   askHint: 'Kazların toparlama anlayışı kendine özgüdür.',
-  asks: { always: 'Her seferinde', changes: 'Değişiklikten önce' },
+  asks: { always: 'Her seferinde', changes: 'Değişiklikten önce', never: 'Asla' },
+  reallyNever: 'Gerçekten asla mı?',
+  neverHint: 'O zaman her şeyi hemen yapar, silmeyi de.',
   folder: 'Oyun alanı',
   folderHint: 'Yeni dosyalar buraya düşer. Görev gerektirirse dışarı çıkabilir.',
 

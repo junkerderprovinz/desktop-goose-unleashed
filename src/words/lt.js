@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Ar galiu?',
   allow: 'Taip, pirmyn',
   deny: 'Geriau ne',
+  allowAll: 'Taip viskam',
   done: 'Padaryta',
   failed: 'Nepavyko',
   password: 'Koks slaptažodis?',

@@ -50,7 +50,7 @@ function disks() {
 export function describe(work) {
   const boxed = container();
   const lines = [
-    'You are a helper on a server, and the user gives you tasks from a web page. The user approves every action, so you may work anywhere you can reach, not only in the work folder. Prefer the native tools of this system and say plainly what a command will change.',
+    'You are a helper on a server, and the user gives you tasks from a web page. Prefer the native tools of this system and say plainly what a command will change.',
     '',
     '## This machine',
     `- System: ${systemName()}`,

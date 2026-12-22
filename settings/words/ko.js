@@ -141,7 +141,9 @@ export default {
   leash: '목줄',
   ask: '먼저 묻기',
   askHint: '거위의 ‘정리’는 개념이 좀 달라요.',
-  asks: { always: '매번', changes: '바꾸기 전에' },
+  asks: { always: '매번', changes: '바꾸기 전에', never: '안 묻기' },
+  reallyNever: '정말 안 물어요?',
+  neverHint: '그러면 뭐든 바로 해요. 삭제도요.',
   folder: '놀이터',
   folderHint: '새 파일은 여기에 생겨요. 일에 필요하면 밖에 나가기도 해요.',
 

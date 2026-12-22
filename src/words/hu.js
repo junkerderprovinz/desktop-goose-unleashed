@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Szabad?',
   allow: 'Igen, mehet',
   deny: 'Inkább ne',
+  allowAll: 'Igen mindenre',
   done: 'Kész',
   failed: 'Ez nem jött össze',
   password: 'Mi a jelszó?',

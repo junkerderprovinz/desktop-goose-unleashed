@@ -141,7 +141,9 @@ export default {
   leash: 'Dây xích',
   ask: 'Hỏi trước',
   askHint: 'Ngỗng hiểu chữ “dọn dẹp” theo kiểu riêng.',
-  asks: { always: 'Lần nào cũng hỏi', changes: 'Trước khi sửa' },
+  asks: { always: 'Lần nào cũng hỏi', changes: 'Trước khi sửa', never: 'Không bao giờ' },
+  reallyNever: 'Không hỏi thật à?',
+  neverHint: 'Khi đó việc gì cũng làm ngay, kể cả xóa.',
   folder: 'Chuồng chơi',
   folderHint: 'File mới rơi vào đây. Việc cần thì cô ấy được ra ngoài.',
 

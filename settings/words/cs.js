@@ -141,7 +141,9 @@ export default {
   leash: 'Vodítko',
   ask: 'Nejdřív se ptát',
   askHint: 'Husy mají o uklízení vlastní představu.',
-  asks: { always: 'Pokaždé', changes: 'Před změnami' },
+  asks: { always: 'Pokaždé', changes: 'Před změnami', never: 'Nikdy' },
+  reallyNever: 'Opravdu nikdy?',
+  neverHint: 'Pak udělá všechno hned, i mazání.',
   folder: 'Ohrádka',
   folderHint: 'Sem padají nové soubory. Když to úkol vyžaduje, smí i ven.',
 

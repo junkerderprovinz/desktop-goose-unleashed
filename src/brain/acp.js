@@ -89,7 +89,7 @@ export const acp = {
         ui.step(call.toolCallId, action(call));
       }
       if (known?.status !== call.status && (call.status === 'completed' || call.status === 'failed')) {
-        const unasked = CHANGES.includes(call.kind) && !allowed.has(call.toolCallId) && call.status === 'completed';
+        const unasked = ask !== 'never' && CHANGES.includes(call.kind) && !allowed.has(call.toolCallId) && call.status === 'completed';
         ui.stepDone(call.toolCallId, { failed: call.status === 'failed', unasked });
       }
       return call;

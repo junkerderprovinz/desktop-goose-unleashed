@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { componentText, copyText, darkShowing, oledRefusal, watchDarkShowing } from '@glimstone/core';
+import { componentText, copyText, darkShowing, oledRefusal, watchArmed, watchDarkShowing } from '@glimstone/core';
 import { APPLE_SVG, DOCKER_SVG, FLATPAK_SVG, LINUX_SVG, TRUENAS_SVG, UNRAID_SVG, WINDOWS_SVG, ZIP_SVG } from '@glimstone/core/appMarks';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
 import { Button } from '@glimstone/react/Button';
@@ -242,6 +242,31 @@ function SoundPage() {
   );
 }
 
+// Letting her off the leash takes a second press, like everything that cannot be undone. The
+// question stands on a button of its own, because a narrow window folds the choices into a list.
+function AskRow() {
+  const { ask } = useSettings();
+  const [armed, setArmed] = useState(false);
+  const question = useRef(null);
+  useEffect(() => {
+    if (armed) return watchArmed(question.current, () => setArmed(false));
+  }, [armed]);
+  const choose = (next) => {
+    setArmed(next === 'never' && ask !== 'never');
+    if (next !== 'never') change({ ask: next });
+  };
+  const free = () => {
+    setArmed(false);
+    change({ ask: 'never' });
+  };
+  return (
+    <FieldRow label={t().ask} hint={ask === 'never' ? t().neverHint : t().askHint}>
+      {armed && <span ref={question}><Button label={t().reallyNever} labelKey={null} tone="accent" onClick={free} /></span>}
+      <Selector inline activation="manual" items={picks(t().asks)} value={ask} onChange={choose} />
+    </FieldRow>
+  );
+}
+
 function BrainPage() {
   const s = useSettings();
   const brains = (list) => change({ brains: list, brain: list.some((b) => b.id === s.brain) ? s.brain : list[0]?.id });
@@ -273,9 +298,7 @@ function BrainPage() {
       />
       <Card title={t().leash}>
         <FieldRowGroup>
-          <FieldRow label={t().ask} hint={t().askHint}>
-            <Selector inline activation="manual" items={picks(t().asks)} value={s.ask} onChange={(ask) => change({ ask })} />
-          </FieldRow>
+          <AskRow />
           <FieldRow label={t().folder} hint={t().folderHint}>
             <TextField mono value={s.folder} onChange={(e) => change({ folder: e.target.value })} />
           </FieldRow>

@@ -141,7 +141,9 @@ export default {
   leash: 'Lesă',
   ask: 'Întreabă întâi',
   askHint: 'Gâștele au propria idee despre ordine.',
-  asks: { always: 'De fiecare dată', changes: 'Înainte de schimbări' },
+  asks: { always: 'De fiecare dată', changes: 'Înainte de schimbări', never: 'Niciodată' },
+  reallyNever: 'Chiar niciodată?',
+  neverHint: 'Atunci face totul pe loc, chiar și ștergeri.',
   folder: 'Țarc',
   folderHint: 'Aici ajung fișierele noi. Poate ieși dacă o sarcină o cere.',
 

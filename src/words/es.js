@@ -7,6 +7,7 @@ export default {
   confirmTitle: '¿Puedo hacer esto?',
   allow: 'Sí, adelante',
   deny: 'Mejor no',
+  allowAll: 'Sí a todo',
   done: 'Hecho',
   failed: 'No ha salido bien',
   password: '¿Cuál es la contraseña?',

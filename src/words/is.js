@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Má ég þetta?',
   allow: 'Já, gerðu það',
   deny: 'Helst ekki',
+  allowAll: 'Já við öllu',
   done: 'Búið',
   failed: 'Þetta tókst ekki',
   password: 'Hvað er lykilorðið?',

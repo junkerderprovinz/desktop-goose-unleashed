@@ -141,7 +141,9 @@ export default {
   leash: 'Uhala',
   ask: 'Galdetu lehenik',
   askHint: 'Antzarek txukuntzeaz beren ideia dute.',
-  asks: { always: 'Beti', changes: 'Aldatu aurretik' },
+  asks: { always: 'Beti', changes: 'Aldatu aurretik', never: 'Inoiz ez' },
+  reallyNever: 'Benetan inoiz ez?',
+  neverHint: 'Orduan dena berehala egiten du, ezabatzea ere bai.',
   folder: 'Jolas-esparrua',
   folderHint: 'Fitxategi berriak hona doaz. Zeregin batek eskatuz gero, atera daiteke.',
 

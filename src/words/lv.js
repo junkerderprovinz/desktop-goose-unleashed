@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Vai drīkstu?',
   allow: 'Jā, aiziet',
   deny: 'Labāk ne',
+  allowAll: 'Jā visam',
   done: 'Gatavs',
   failed: 'Neizdevās',
   password: 'Kāda ir parole?',

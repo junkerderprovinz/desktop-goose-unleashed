@@ -141,7 +141,9 @@ export default {
   leash: 'Povodec',
   ask: 'Najprej vprašaj',
   askHint: 'Gosi imajo o pospravljanju svoje mnenje.',
-  asks: { always: 'Vsakič', changes: 'Pred spremembami' },
+  asks: { always: 'Vsakič', changes: 'Pred spremembami', never: 'Nikoli' },
+  reallyNever: 'Res nikoli?',
+  neverHint: 'Potem naredi vse takoj, tudi brisanje.',
   folder: 'Ogradica',
   folderHint: 'Tu pristanejo nove datoteke. Če naloga zahteva, sme tudi ven.',
 

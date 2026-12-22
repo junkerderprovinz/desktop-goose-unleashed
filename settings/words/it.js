@@ -141,7 +141,9 @@ export default {
   leash: 'Guinzaglio',
   ask: 'Chiedi prima',
   askHint: 'Le oche hanno una loro idea di riordino.',
-  asks: { always: 'Ogni volta', changes: 'Prima di modificare' },
+  asks: { always: 'Ogni volta', changes: 'Prima di modificare', never: 'Mai' },
+  reallyNever: 'Davvero mai?',
+  neverHint: 'Allora fa tutto subito, anche cancellare.',
   folder: 'Recinto',
   folderHint: 'Qui finiscono i file nuovi. Può uscirne se un compito lo richiede.',
 

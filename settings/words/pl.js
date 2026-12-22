@@ -141,7 +141,9 @@ export default {
   leash: 'Smycz',
   ask: 'Najpierw pytaj',
   askHint: 'Gęsi mają własne pojęcie o sprzątaniu.',
-  asks: { always: 'Za każdym razem', changes: 'Przed zmianami' },
+  asks: { always: 'Za każdym razem', changes: 'Przed zmianami', never: 'Nigdy' },
+  reallyNever: 'Naprawdę nigdy?',
+  neverHint: 'Wtedy robi wszystko od razu, nawet usuwa.',
   folder: 'Kojec',
   folderHint: 'Tu lądują nowe pliki. Jeśli zadanie tego wymaga, może wyjść poza niego.',
 

@@ -7,6 +7,7 @@ export default {
   confirmTitle: '我能这么干吗？',
   allow: '行，干吧',
   deny: '还是算了',
+  allowAll: '全都行',
   done: '完成',
   failed: '没搞定',
   password: '密码是什么？',

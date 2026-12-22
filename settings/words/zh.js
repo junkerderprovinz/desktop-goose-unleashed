@@ -141,7 +141,9 @@ export default {
   leash: '牵绳',
   ask: '先问再做',
   askHint: '鹅对“收拾”有自己的理解。',
-  asks: { always: '每次都问', changes: '改动之前' },
+  asks: { always: '每次都问', changes: '改动之前', never: '从不' },
+  reallyNever: '真的从不问？',
+  neverHint: '那它什么都马上做，删除也一样。',
   folder: '活动围栏',
   folderHint: '新文件放这里。任务需要时她也可以出去。',
 

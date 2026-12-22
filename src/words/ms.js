@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Boleh saya buat?',
   allow: 'Ya, teruskan',
   deny: 'Tak payahlah',
+  allowAll: 'Ya untuk semua',
   done: 'Siap',
   failed: 'Tak jadi pula',
   password: 'Apa kata laluannya?',

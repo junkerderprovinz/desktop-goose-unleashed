@@ -141,7 +141,9 @@ export default {
   leash: 'Laisse',
   ask: 'Demander avant',
   askHint: 'Les oies ont leur propre idée du rangement.',
-  asks: { always: 'À chaque fois', changes: 'Avant de modifier' },
+  asks: { always: 'À chaque fois', changes: 'Avant de modifier', never: 'Jamais' },
+  reallyNever: 'Vraiment jamais ?',
+  neverHint: 'Alors tout se fait tout de suite, même supprimer.',
   folder: 'Parc à oie',
   folderHint: 'Les nouveaux fichiers atterrissent ici. Elle peut en sortir si une tâche l’exige.',
 

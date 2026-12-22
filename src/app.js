@@ -1315,6 +1315,7 @@ const ui = {
     renderPanel();
   },
   confirm(id, action) {
+    if (task.trusted) return true;
     return new Promise((resolve) => {
       const s = task.log.find((e) => e.id === id) ?? task.log.findLast((e) => e.kind === 'step' && e.status === 'run');
       if (s) s.status = 'wait';
@@ -1379,7 +1380,7 @@ const steps = (list) =>
 
 const confirmCard = (c) =>
   `<div class="confirm"><strong>${t('confirmTitle')}</strong><p>${esc(c.label)}</p>${c.path ? `<p class="path">${esc(c.path)}</p>` : ''}${c.detail ? `<pre>${esc(c.detail)}</pre>` : ''}
-   <div class="row"><button class="primary" data-act="allow">${t('allow')}</button><button data-act="deny">${t('deny')}</button></div></div>`;
+   <div class="row"><button class="primary" data-act="allow">${t('allow')}</button><button data-act="deny">${t('deny')}</button><button data-act="trust">${t('allowAll')}</button></div></div>`;
 
 const askForm = () =>
   `<form><textarea name="q" rows="2" aria-label="${t('ask')}"></textarea>
@@ -1454,7 +1455,8 @@ panel.addEventListener('click', (e) => {
     dropEverything();
     TOYS.toys[b.dataset.toy]();
   }
-  if (act === 'allow' || act === 'deny') answer(act === 'allow');
+  if (act === 'trust') task.trusted = true;
+  if (['allow', 'trust', 'deny'].includes(act)) answer(act !== 'deny');
   if (act === 'stop') {
     session?.stop();
     ui.done({ problem: 'ended' });

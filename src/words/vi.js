@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Cho làm chứ?',
   allow: 'Ừ, làm đi',
   deny: 'Thôi đừng',
+  allowAll: 'Ừ hết',
   done: 'Xong',
   failed: 'Không được rồi',
   password: 'Mật khẩu là gì?',

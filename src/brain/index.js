@@ -32,6 +32,11 @@ async function pack(tool, host, windows) {
   return { name, command, args };
 }
 
+const APPROVED = 'The user approves every action, so you may work anywhere you can reach, not only in the work folder.';
+const FREE =
+  'Nobody checks your actions before they happen. You may work anywhere you can reach, but do only what the task calls for, ' +
+  'and nothing that cannot be undone unless the task asks for exactly that.';
+
 function start(kind, { brain, folder, name, tools = [], ...rest }, host, ui) {
   const profile = AGENTS[brain.client] ?? { protocol: 'chat' };
   const driver = { claude, chat }[profile.protocol] ?? acp;
@@ -45,6 +50,7 @@ function start(kind, { brain, folder, name, tools = [], ...rest }, host, ui) {
   const result = (async () => {
     try {
       const place = await host.prepare(folder);
+      place.about += `\n${rest.ask === 'never' ? FREE : APPROVED}\n`;
       if (name) place.about += `\nThe user calls you ${name}.\n`;
       const names = new Set();
       const packed = [];
@@ -64,7 +70,7 @@ function start(kind, { brain, folder, name, tools = [], ...rest }, host, ui) {
 
 // Hands a task { brain, name, ask, folder, tools, prompt } to its brain. The returned stop() ends it.
 export function work(task, host, ui) {
-  const job = start('work', task, host, ui);
+  const job = start('work', task, host, task.ask === 'never' ? { ...ui, confirm: async () => true } : ui);
   let over = false;
   job.result.then(
     (text) => !over && ui.done({ text }),

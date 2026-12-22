@@ -141,7 +141,9 @@ export default {
   leash: 'Correa',
   ask: 'Preguntar antes',
   askHint: 'Las ocas tienen su propia idea de ordenar.',
-  asks: { always: 'Siempre', changes: 'Antes de cambiar' },
+  asks: { always: 'Siempre', changes: 'Antes de cambiar', never: 'Nunca' },
+  reallyNever: '¿Nunca de verdad?',
+  neverHint: 'Entonces lo hace todo al momento, borrar incluido.',
   folder: 'Corralito',
   folderHint: 'Aquí caen los archivos nuevos. Puede salir si la tarea lo pide.',
 

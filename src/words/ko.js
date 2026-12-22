@@ -7,6 +7,7 @@ export default {
   confirmTitle: '해도 돼요?',
   allow: '응, 해',
   deny: '하지 마',
+  allowAll: '전부 해',
   done: '완료',
   failed: '실패했어요',
   password: '비밀번호는?',

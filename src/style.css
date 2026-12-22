@@ -406,6 +406,7 @@ html, body {
 
 .confirm strong { color: var(--warn); }
 .confirm p { margin: 4px 0; }
+.confirm .row { flex-wrap: wrap; }
 
 .confirm .path {
   font: 12px/1.35 ui-monospace, Consolas, monospace;

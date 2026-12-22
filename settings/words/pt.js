@@ -141,7 +141,9 @@ export default {
   leash: 'Trela',
   ask: 'Perguntar antes',
   askHint: 'Os gansos têm a sua própria ideia de arrumação.',
-  asks: { always: 'Sempre', changes: 'Antes de mudar' },
+  asks: { always: 'Sempre', changes: 'Antes de mudar', never: 'Nunca' },
+  reallyNever: 'Nunca mesmo?',
+  neverHint: 'Então faz tudo logo, até apagar.',
   folder: 'Parque',
   folderHint: 'Os ficheiros novos caem aqui. Pode sair se a tarefa o pedir.',
 

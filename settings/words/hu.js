@@ -141,7 +141,9 @@ export default {
   leash: 'Póráz',
   ask: 'Előbb kérdezzen',
   askHint: 'A libáknak saját elképzelésük van a rendrakásról.',
-  asks: { always: 'Minden alkalommal', changes: 'Módosítás előtt' },
+  asks: { always: 'Minden alkalommal', changes: 'Módosítás előtt', never: 'Soha' },
+  reallyNever: 'Tényleg soha?',
+  neverHint: 'Akkor mindent azonnal megcsinál, a törlést is.',
   folder: 'Járóka',
   folderHint: 'Az új fájlok ide kerülnek. Ha a feladat kéri, kimehet belőle.',
 

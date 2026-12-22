@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Am voie?',
   allow: 'Da, dă-i drumul',
   deny: 'Mai bine nu',
+  allowAll: 'Da la toate',
   done: 'Gata',
   failed: 'N-a mers',
   password: 'Care e parola?',

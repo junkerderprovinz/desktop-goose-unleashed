@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'J’ai le droit ?',
   allow: 'Oui, vas-y',
   deny: 'Plutôt pas',
+  allowAll: 'Oui à tout',
   done: 'C’est fait',
   failed: 'Ça n’a pas marché',
   password: 'C’est quoi, le mot de passe ?',

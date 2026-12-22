@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'やってもいい？',
   allow: 'いいよ',
   deny: 'やめとく',
+  allowAll: '全部いいよ',
   done: '完了',
   failed: 'うまくいかなかった',
   password: 'パスワードは？',

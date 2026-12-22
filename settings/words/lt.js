@@ -141,7 +141,9 @@ export default {
   leash: 'Pavadis',
   ask: 'Pirma klausti',
   askHint: 'Žąsys tvarkymąsi supranta savaip.',
-  asks: { always: 'Kaskart', changes: 'Prieš pakeitimus' },
+  asks: { always: 'Kaskart', changes: 'Prieš pakeitimus', never: 'Niekada' },
+  reallyNever: 'Tikrai niekada?',
+  neverHint: 'Tada viską daro iškart, net trina.',
   folder: 'Aptvaras',
   folderHint: 'Nauji failai atsiduria čia. Jei užduočiai reikia, ji gali išeiti.',
 

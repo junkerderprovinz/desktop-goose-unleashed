@@ -141,7 +141,9 @@ export default {
   leash: 'Leash',
   ask: 'Ask first',
   askHint: 'Geese have their own idea of tidying up.',
-  asks: { always: 'Every time', changes: 'Before changes' },
+  asks: { always: 'Every time', changes: 'Before changes', never: 'Never' },
+  reallyNever: 'Really never?',
+  neverHint: 'Then everything happens right away, deleting included.',
   folder: 'Playpen',
   folderHint: 'New files land here. She may leave it when a task needs it.',
 

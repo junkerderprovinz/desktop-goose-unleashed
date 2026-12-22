@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Egin dezaket?',
   allow: 'Bai, egin',
   deny: 'Hobe ez',
+  allowAll: 'Bai denari',
   done: 'Eginda',
   failed: 'Ez du funtzionatu',
   password: 'Zein da pasahitza?',

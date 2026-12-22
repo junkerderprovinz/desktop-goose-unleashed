@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Saanko tehdä näin?',
   allow: 'Joo, anna mennä',
   deny: 'Mieluummin ei',
+  allowAll: 'Joo kaikkeen',
   done: 'Valmis',
   failed: 'Ei onnistunut',
   password: 'Mikä on salasana?',

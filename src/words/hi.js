@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'इजाज़त है?',
   allow: 'हाँ, करो',
   deny: 'रहने दो',
+  allowAll: 'सबके लिए हाँ',
   done: 'हो गया',
   failed: 'बात नहीं बनी',
   password: 'पासवर्ड क्या है?',

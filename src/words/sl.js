@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Smem to narediti?',
   allow: 'Ja, kar daj',
   deny: 'Raje ne',
+  allowAll: 'Ja na vse',
   done: 'Narejeno',
   failed: 'To ni uspelo',
   password: 'Kakšno je geslo?',

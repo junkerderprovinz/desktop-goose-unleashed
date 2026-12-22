@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Можно мне это?',
   allow: 'Да, давай',
   deny: 'Лучше не надо',
+  allowAll: 'Да на всё',
   done: 'Готово',
   failed: 'Не вышло',
   password: 'Какой пароль?',

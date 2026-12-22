@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Smijem li ovo?',
   allow: 'Da, samo daj',
   deny: 'Bolje ne',
+  allowAll: 'Da za sve',
   done: 'Gotovo',
   failed: 'Ovo nije uspjelo',
   password: 'Koja je lozinka?',

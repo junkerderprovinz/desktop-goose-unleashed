@@ -141,7 +141,9 @@ export default {
   leash: 'Taumur',
   ask: 'Spyrja fyrst',
   askHint: 'Gæsir hafa sínar eigin hugmyndir um tiltekt.',
-  asks: { always: 'Alltaf', changes: 'Fyrir breytingar' },
+  asks: { always: 'Alltaf', changes: 'Fyrir breytingar', never: 'Aldrei' },
+  reallyNever: 'Í alvöru aldrei?',
+  neverHint: 'Þá gerist allt strax, líka eyðing.',
   folder: 'Leikgrind',
   folderHint: 'Nýjar skrár lenda hér. Hún má fara út fyrir þegar verkið krefst þess.',
 

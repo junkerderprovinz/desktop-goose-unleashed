@@ -141,7 +141,9 @@ export default {
   leash: 'Corretja',
   ask: 'Preguntar abans',
   askHint: 'Les oques tenen una idea molt seva d’endreçar.',
-  asks: { always: 'Cada cop', changes: 'Abans de canvis' },
+  asks: { always: 'Cada cop', changes: 'Abans de canvis', never: 'Mai' },
+  reallyNever: 'De debò mai?',
+  neverHint: 'Llavors ho fa tot de seguida, també esborrar.',
   folder: 'Corralet',
   folderHint: 'Els fitxers nous van aquí. En pot sortir si una tasca ho demana.',
 

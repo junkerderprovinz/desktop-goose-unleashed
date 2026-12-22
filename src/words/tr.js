@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Bunu yapabilir miyim?',
   allow: 'Evet, yap',
   deny: 'Yapma',
+  allowAll: 'Hepsine evet',
   done: 'Bitti',
   failed: 'Olmadı',
   password: 'Parola ne?',

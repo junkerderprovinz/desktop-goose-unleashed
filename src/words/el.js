@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Να το κάνω;',
   allow: 'Ναι, προχώρα',
   deny: 'Καλύτερα όχι',
+  allowAll: 'Ναι σε όλα',
   done: 'Έγινε',
   failed: 'Δεν βγήκε',
   password: 'Ποιος είναι ο κωδικός;',

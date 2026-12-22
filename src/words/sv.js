@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Får jag göra det här?',
   allow: 'Ja, kör på',
   deny: 'Helst inte',
+  allowAll: 'Ja till allt',
   done: 'Klart',
   failed: 'Det där gick inte',
   password: 'Vad är lösenordet?',

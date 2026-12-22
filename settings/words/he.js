@@ -141,7 +141,9 @@ export default {
   leash: 'רצועה',
   ask: 'לשאול קודם',
   askHint: 'לאווזים יש רעיון משלהם לגבי סדר.',
-  asks: { always: 'כל פעם', changes: 'לפני שינויים' },
+  asks: { always: 'כל פעם', changes: 'לפני שינויים', never: 'אף פעם' },
+  reallyNever: 'באמת אף פעם?',
+  neverHint: 'ואז הכול קורה מיד, גם מחיקה.',
   folder: 'לול משחקים',
   folderHint: 'קבצים חדשים נוחתים פה. מותר לה לצאת כשהמשימה דורשת.',
 

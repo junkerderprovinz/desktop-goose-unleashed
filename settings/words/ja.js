@@ -141,7 +141,9 @@ export default {
   leash: 'リード',
   ask: '先に確認',
   askHint: 'ガチョウの「片付け」は独特です。',
-  asks: { always: '毎回', changes: '変更の前' },
+  asks: { always: '毎回', changes: '変更の前', never: '確認しない' },
+  reallyNever: '本当に確認しない？',
+  neverHint: '何でもすぐ実行します。削除もです。',
   folder: '遊び場',
   folderHint: '新しいファイルはここに置かれます。仕事で必要なら外に出ることもあります。',
 

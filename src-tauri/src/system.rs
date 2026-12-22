@@ -11,7 +11,7 @@ const TOOLS: &[&str] = &[
 /// Describes the machine the agent works on, in the words it reads before every task.
 pub fn describe(work: &Path) -> String {
     let mut lines = vec![
-        "You are a desktop helper and act on the computer the user is sitting at. The user approves every action, so you may work anywhere on this machine, not only in the work folder. Prefer the native tools of this system and say plainly what a command will change.".to_string(),
+        "You are a desktop helper and act on the computer the user is sitting at. Prefer the native tools of this system and say plainly what a command will change.".to_string(),
         String::new(),
         "## This computer".to_string(),
         format!("- System: {}", os_name()),

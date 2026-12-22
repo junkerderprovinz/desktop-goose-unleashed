@@ -141,7 +141,9 @@ export default {
   leash: 'Hihna',
   ask: 'Kysy ensin',
   askHint: 'Hanhilla on oma käsityksensä siivoamisesta.',
-  asks: { always: 'Joka kerta', changes: 'Ennen muutoksia' },
+  asks: { always: 'Joka kerta', changes: 'Ennen muutoksia', never: 'Ei koskaan' },
+  reallyNever: 'Eikö oikeasti koskaan?',
+  neverHint: 'Silloin kaikki tapahtuu heti, myös poistaminen.',
   folder: 'Leikkikehä',
   folderHint: 'Uudet tiedostot päätyvät tänne. Hän saa poistua, jos tehtävä vaatii.',
 

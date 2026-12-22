@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'اجازه هست؟',
   allow: 'آره، انجام بده',
   deny: 'بهتره نه',
+  allowAll: 'آره به همه',
   done: 'تمام شد',
   failed: 'نشد که نشد',
   password: 'رمز چیست؟',

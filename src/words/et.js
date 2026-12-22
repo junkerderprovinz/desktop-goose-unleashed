@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Kas tohib?',
   allow: 'Jah, lase käia',
   deny: 'Pigem mitte',
+  allowAll: 'Jah kõigele',
   done: 'Valmis',
   failed: 'Ei õnnestunud',
   password: 'Mis on parool?',

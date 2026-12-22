@@ -141,7 +141,9 @@ export default {
   leash: 'Lijn',
   ask: 'Eerst vragen',
   askHint: 'Ganzen hebben zo hun eigen idee van opruimen.',
-  asks: { always: 'Elke keer', changes: 'Bij wijzigingen' },
+  asks: { always: 'Elke keer', changes: 'Bij wijzigingen', never: 'Nooit' },
+  reallyNever: 'Echt nooit?',
+  neverHint: 'Dan gebeurt alles meteen, ook verwijderen.',
   folder: 'Ren',
   folderHint: 'Nieuwe bestanden komen hier. Als een taak het vraagt, mag ze eruit.',
 

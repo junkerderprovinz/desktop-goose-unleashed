@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Må jeg godt det her?',
   allow: 'Ja, bare gør det',
   deny: 'Helst ikke',
+  allowAll: 'Ja til det hele',
   done: 'Færdig',
   failed: 'Det gik ikke',
   password: 'Hvad er adgangskoden?',

@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'هل تسمح لي؟',
   allow: 'نعم، تفضّل',
   deny: 'الأفضل لا',
+  allowAll: 'نعم للكل',
   done: 'تم',
   failed: 'لم تنجح',
   password: 'ما كلمة المرور؟',

@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Ho puc fer?',
   allow: 'Sí, endavant',
   deny: 'Millor que no',
+  allowAll: 'Sí a tot',
   done: 'Fet',
   failed: 'No ha anat bé',
   password: 'Quina és la contrasenya?',

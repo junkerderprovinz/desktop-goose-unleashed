@@ -141,7 +141,9 @@ export default {
   leash: 'Snor',
   ask: 'Spørg først',
   askHint: 'Gæs har deres egen idé om oprydning.',
-  asks: { always: 'Hver gang', changes: 'Før ændringer' },
+  asks: { always: 'Hver gang', changes: 'Før ændringer', never: 'Aldrig' },
+  reallyNever: 'Virkelig aldrig?',
+  neverHint: 'Så gør den alt med det samme, også at slette.',
   folder: 'Kravlegård',
   folderHint: 'Nye filer lander her. Hun må gå udenfor, når en opgave kræver det.',
 

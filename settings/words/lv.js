@@ -141,7 +141,9 @@ export default {
   leash: 'Pavada',
   ask: 'Vispirms prasīt',
   askHint: 'Zosīm ir savs priekšstats par kārtību.',
-  asks: { always: 'Katru reizi', changes: 'Pirms izmaiņām' },
+  asks: { always: 'Katru reizi', changes: 'Pirms izmaiņām', never: 'Nekad' },
+  reallyNever: 'Tiešām nekad?',
+  neverHint: 'Tad viss notiek uzreiz, arī dzēšana.',
   folder: 'Aploks',
   folderHint: 'Jaunie faili nonāk šeit. Ja uzdevumam vajag, viņa drīkst iziet ārā.',
 

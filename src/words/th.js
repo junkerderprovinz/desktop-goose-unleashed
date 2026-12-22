@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'ทำได้ไหม',
   allow: 'ได้ ทำเลย',
   deny: 'อย่าดีกว่า',
+  allowAll: 'ได้หมดเลย',
   done: 'เสร็จ',
   failed: 'ไม่สำเร็จ',
   password: 'รหัสผ่านคืออะไร',

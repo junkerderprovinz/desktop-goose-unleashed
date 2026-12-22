@@ -7,6 +7,7 @@ export default {
   confirmTitle: 'Smím tohle udělat?',
   allow: 'Ano, do toho',
   deny: 'Radši ne',
+  allowAll: 'Ano všemu',
   done: 'Hotovo',
   failed: 'Tohle nevyšlo',
   password: 'Jaké je heslo?',

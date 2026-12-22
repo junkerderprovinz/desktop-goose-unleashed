@@ -141,7 +141,9 @@ export default {
   leash: 'Tali',
   ask: 'Tanya dulu',
   askHint: 'Angsa ada faham sendiri pasal mengemas.',
-  asks: { always: 'Setiap kali', changes: 'Sebelum ubah' },
+  asks: { always: 'Setiap kali', changes: 'Sebelum ubah', never: 'Jangan sekali' },
+  reallyNever: 'Betul tak payah tanya?',
+  neverHint: 'Semuanya dibuat terus, termasuk memadam.',
   folder: 'Kandang main',
   folderHint: 'Fail baru jatuh di sini. Dia boleh keluar kalau tugas perlukan.',
 

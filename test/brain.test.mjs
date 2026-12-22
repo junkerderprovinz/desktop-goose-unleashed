@@ -71,6 +71,14 @@ test('reading in the work folder passes when only changes are asked about', asyn
   assert.equal((await play({ brain: fake({ kind: 'edit' }), ask: 'changes' })).asked, 1);
 });
 
+test('an ACP agent off the leash works without a question, and nothing is marked', async () => {
+  const { heard, asked: questions, how } = await play({ brain: fake({}), ask: 'never' }, () => false);
+  assert.equal(questions, 0);
+  assert.equal(JSON.parse(how.text).picked, 'once');
+  assert.deepEqual(heard.at(-1), ['stepDone', 'c1', { failed: false, unasked: false }]);
+  assert.equal((await play({ brain: fake({ unasked: true }), ask: 'never' })).heard.at(-1)[2].unasked, false);
+});
+
 test('a question shows what an ACP agent is up to, however it tells', async () => {
   const detail = async (shown) => (await play({ brain: fake({ shown }) })).heard.find(([name]) => name === 'confirm')[2].detail;
   const text = (t) => ({ type: 'content', content: { type: 'text', text: t } });
@@ -146,6 +154,28 @@ test('a model reads in the work folder unasked, and outside of it only after a y
   writeFileSync(join(folder, 'in.txt'), 'inside');
   script = [call('read_file', { path: 'in.txt' }), call('read_file', { path: '../out.txt' }), { content: '' }];
   assert.equal((await play({ brain: local, ask: 'changes' })).asked, 1);
+});
+
+test('a model off the leash writes and leaves the work folder without a question', async () => {
+  const outside = join(folder, '..', 'goose-out.txt');
+  writeFileSync(outside, 'outside');
+  script = [call('write_file', { path: 'free.txt', content: 'milk' }), call('read_file', { path: outside }), { content: '' }];
+  assert.equal((await play({ brain: local, ask: 'never' }, () => false)).asked, 0);
+  rmSync(outside);
+  assert.equal(readFileSync(join(folder, 'free.txt'), 'utf8'), 'milk');
+  assert.equal(answered(), 'outside');
+});
+
+test('a brain hears whether the user approves its actions', async () => {
+  const told = async (ask) => {
+    script = [{ content: '' }];
+    await play({ brain: local, ask });
+    return asked.at(-1).messages[0].content;
+  };
+  assert.match(await told('changes'), /approves/);
+  const free = await told('never');
+  assert.doesNotMatch(free, /approves/);
+  assert.match(free, /Nobody checks/);
 });
 
 test('a command runs in the work folder and tells how it ended', async () => {
