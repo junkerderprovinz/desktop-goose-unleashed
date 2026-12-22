@@ -209,26 +209,29 @@ export function wild(s) {
 
   // She leans on the edge of the screen until everything on it tilts. A click puts it straight again.
   function tilt() {
+    const target = backdrop() || stage;
+    let screen;
     perform(async (mine, { wait, walk }) => {
       const side = s.nearSide();
       await walk(side < 0 ? 4 : innerWidth - s.width() - 4, floor() - s.height());
       g.dir = side;
       mine.shoving = true;
       s.setAct('walk');
-      const angle = side * between(3, 6);
-      const target = backdrop() || stage;
+      const picture = await s.screenshot();
+      await wait(0);
+      if (picture) {
+        screen = picture;
+        stage.prepend(screen);
+      }
       target.style.transformOrigin = side < 0 ? '0% 100%' : '100% 100%';
       target.classList.add('tilting');
-      target.style.rotate = `${-angle}deg`;
+      await wait(30);
+      target.style.rotate = `${-side * between(3, 6)}deg`;
       sound.play('scrape', 0.7);
       await wait(1400);
       mine.shoving = false;
       s.setAct('idle');
       s.shout(s.deal('tilts'), { ms: 2400 });
-      const straight = () => {
-        target.style.rotate = '';
-        setTimeout(() => target.classList.remove('tilting'), 900);
-      };
       await new Promise((go) => {
         const done = () => {
           document.removeEventListener('pointerdown', done, true);
@@ -238,12 +241,14 @@ export function wild(s) {
         const timer = setTimeout(done, 12000);
         document.addEventListener('pointerdown', done, true);
       });
-      straight();
-      s.shout(s.deal('straightened'), { ms: 2200 });
-      await wait(1200);
-    }, () => {
-      const target = backdrop() || stage;
+      await wait(0);
       target.style.rotate = '';
+      s.shout(s.deal('straightened'), { ms: 2200 });
+      await wait(900);
+    }, () => {
+      target.style.rotate = '';
+      target.classList.remove('tilting');
+      screen?.remove();
     });
   }
 

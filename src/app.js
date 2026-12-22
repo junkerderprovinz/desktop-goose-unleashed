@@ -1204,7 +1204,7 @@ const shared = {
   height: () => GH,
   isOpen: () => open,
   across, busy, quiet, wild, cluttered, clamp, nearSide, beyond, wayBackIn, randomSpot, locatePointer,
-  setAct, lunge, windowInFront, shout, fill, seat, deal, honk, startle, scare, thing, litter, take, putDown, beak, drawVisitor, showPose, turned, fetchFromOutside, artLeft, stealPointer,
+  setAct, lunge, windowInFront, shout, fill, seat, deal, honk, screenshot, startle, scare, thing, litter, take, putDown, beak, drawVisitor, showPose, turned, fetchFromOutside, artLeft, stealPointer,
   art: () => art,
   dragging: () => drag?.thing,
   quietBubble: () => bubble.hidden && !open,
@@ -1245,6 +1245,20 @@ function tick(now) {
   }
   if (desktop || guest) sendHits(now);
   requestAnimationFrame(tick);
+}
+
+// A picture of the real screen to play with, where the system hands one out.
+async function screenshot() {
+  const bytes = await Promise.resolve(invoke('screenshot')).catch(() => {});
+  if (!bytes) return null;
+  const width = new DataView(bytes).getUint32(0, true);
+  const picture = new ImageData(new Uint8ClampedArray(bytes, 4), width);
+  const canvas = document.createElement('canvas');
+  canvas.className = 'screen';
+  canvas.width = width;
+  canvas.height = picture.height;
+  canvas.getContext('2d').putImageData(picture, 0, 0);
+  return canvas;
 }
 
 function openPanel() {

@@ -1013,6 +1013,9 @@ html, body {
 
 .goose.recruit { position: absolute; left: 0; top: 0; pointer-events: none; }
 
+.screen { position: absolute; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+/* Behind the tilted picture, where the real screen would show at the corners. */
+body:has(.screen) { background: #0b0d10; }
 .tilting { transition: rotate 0.9s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .quaking { animation: quake 0.09s linear infinite alternate; }
 @keyframes quake { from { translate: -4px 2px; } to { translate: 5px -3px; } }

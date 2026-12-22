@@ -14,6 +14,7 @@ mod front;
 mod host;
 #[cfg(windows)]
 mod installer;
+mod screen;
 mod system;
 mod update;
 
@@ -205,6 +206,7 @@ fn main() {
             move_window,
             full_screen,
             step_aside,
+            screen::screenshot,
             autostart::autostart_get,
             autostart::autostart_set,
             open_url,
