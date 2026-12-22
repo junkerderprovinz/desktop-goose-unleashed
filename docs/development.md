@@ -77,7 +77,7 @@ A right click on the helper opens a menu to send it for a note or a meme, tidy u
 
 The settings window lives in `settings/` and is built from the GlimStone components into `src/settings/` (`npm run settings`, which the other scripts run first). `src/store.js` keeps the values in localStorage and tells the overlay about every change.
 
-The texts exist in English and German, every other language shows English for now. The version on the info page comes from `package.json`.
+She speaks the 42 languages of GlimStone. Each one is a file in `src/words` for what she says and one in `settings/words` for the settings. A new one also goes into `SPOKEN` in `src/store.js`, and `npm test` names every text it still lacks. The version on the info page comes from `package.json`.
 
 The goose and Sir Booh each have their own pile of memes. Pictures added to one stay in an IndexedDB on the computer, and own honks stay in localStorage. Honks put into `src/sounds/own/` together with a `honks.json` that lists their file names are used when none are stored.
 

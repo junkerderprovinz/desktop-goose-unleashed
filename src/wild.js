@@ -1,6 +1,7 @@
 // The pranks that only come out on steroids. `s` is what app.js shares, see nonsense.js.
 import * as sound from './sound.js';
-import { t } from './i18n.js';
+import { letters, t } from './i18n.js';
+import { direction } from './store.js';
 
 const between = (lo, hi) => lo + Math.random() * Math.max(0, hi - lo);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -428,7 +429,7 @@ export function wild(s) {
     let words;
     perform(
       async (mine, { wait }) => {
-        words = add('shaky', `<span>${[...t('behindYou')].map((c, i) => `<i style="animation-delay:${-i * 87}ms">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</span>`);
+        words = add('shaky', `<span dir="${direction()}">${t('behindYou').split(' ').map((word) => letters(word).map((c, i) => `<i style="animation-delay:${-i * 87}ms">${c}</i>`).join('')).join(' ')}</span>`);
         sound.play('moan', 0.5);
         await wait(2600);
         const side = g.x < innerWidth / 2 ? 1 : -1;

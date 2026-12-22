@@ -100,6 +100,7 @@ html, body {
 .bubble svg, .panel svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .bubble path, .panel path { fill: #fff; stroke: #23211d; stroke-width: 2.5; stroke-linejoin: round; }
 .bubble span { position: relative; }
+:is(.bubble, .thing) * { unicode-bidi: plaintext; }
 
 .bubble .answers { position: relative; display: flex; justify-content: center; gap: 8px; margin-top: 10px; pointer-events: auto; }
 :is(.bubble, .panel) button {
@@ -112,6 +113,7 @@ html, body {
   cursor: pointer;
 }
 .bubble button:first-child, .panel button.primary { background: var(--tint); color: var(--tint-ink); }
+.panel form button { white-space: nowrap; }
 :is(.bubble, .panel) button:hover { filter: brightness(0.94); }
 
 @keyframes pop {
@@ -427,7 +429,8 @@ html, body {
 }
 
 .panel .log .said {
-  margin: 4px 0 6px 24px;
+  margin: 4px 0 6px;
+  margin-inline-start: 24px;
   color: var(--muted);
   font-size: 14px;
 }
@@ -736,7 +739,7 @@ html, body {
 .menu button {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
   font: inherit;
   color: inherit;
   border: 0;
@@ -1048,7 +1051,7 @@ body:has(.screen) { background: #0b0d10; }
 @keyframes blast { to { scale: 22; opacity: 0; border-width: 1px; } }
 
 .thing.ransom { width: 240px; padding: 14px; background: #fbf8ef; box-shadow: var(--shade); rotate: -3deg; cursor: pointer; line-height: 1.6; }
-.thing.ransom b { display: inline-block; margin-right: 10px; white-space: nowrap; }
+.thing.ransom b { display: inline-block; margin-inline-end: 10px; white-space: nowrap; }
 .thing.ransom i { display: inline-block; margin: 1px; padding: 0 3px; font: 700 normal 18px var(--f); background: var(--c); color: #1d1b1b; rotate: var(--r); }
 
 #stage > .shaky { inset: 0; display: grid; place-items: center; transition: opacity 1.6s; }

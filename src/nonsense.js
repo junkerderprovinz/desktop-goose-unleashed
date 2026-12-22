@@ -1,6 +1,7 @@
 // The longer pranks. `s` is what app.js shares: the helper, the stage and the things it can do there.
 import * as sound from './sound.js';
 import { t } from './i18n.js';
+import { nameOf } from './store.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const between = (lo, hi) => lo + Math.random() * Math.max(0, hi - lo);
@@ -245,7 +246,7 @@ export function nonsense(s) {
     if (stage.querySelector('.dialog')) return;
     const [question, yes, no, reply, food] = s.deal(g.who === 'goose' ? 'dialogs' : 'dialogsBooh');
     const el = s.litter('scrap dialog', '<header></header><p></p><div class="choices"><button type="button"></button><button type="button"></button></div>');
-    el.querySelector('header').textContent = t(g.who);
+    el.querySelector('header').textContent = nameOf(g.who);
     el.querySelector('p').textContent = question;
     const [agree, refuse] = el.querySelectorAll('.choices button');
     agree.textContent = yes;
@@ -351,7 +352,7 @@ export function nonsense(s) {
         line = s.thing('scrawl', '<svg><path/></svg>');
         const path = line.querySelector('path');
         const evil = s.wild();
-        const shape = SHAPES[evil ? 'pentagram' : s.deal('shapes')];
+        const shape = SHAPES[evil ? 'pentagram' : pick(Object.keys(SHAPES).filter((name) => name !== 'pentagram'))];
         const size = Math.min(130, innerHeight * 0.17, innerWidth * 0.17);
         const middle = [between(size + 170, innerWidth - size - 60), between(size + 130, innerHeight - size - 90)];
         const spot = (i) => {

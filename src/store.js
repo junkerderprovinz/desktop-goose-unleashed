@@ -148,9 +148,15 @@ export function showTheme() {
   root.style.setProperty('--tint-ink', inkOn(accent));
 }
 
-const SPOKEN = ['en', 'de'];
-const system = (navigator.language || 'en').toLowerCase().split('-')[0];
+const SPOKEN = [
+  'en', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'pl', 'ru', 'uk', 'cs', 'sv', 'da', 'fi', 'no', 'tr', 'el', 'hu', 'ro', 'ja', 'ko',
+  'zh', 'ar', 'he', 'th', 'vi', 'bg', 'sk', 'sl', 'hr', 'sr', 'lt', 'lv', 'et', 'is', 'ca', 'gl', 'eu', 'id', 'ms', 'hi', 'fa',
+];
+const code = (navigator.language || 'en').toLowerCase().split('-')[0];
+// Browsers name the two ways of writing Norwegian.
+const system = code === 'nb' || code === 'nn' ? 'no' : code;
 
 // The language picked, and the one the texts are in: English stands in for those without a translation.
 export const language = () => (settings.language === 'system' ? system : settings.language);
 export const spoken = () => (SPOKEN.includes(language()) ? language() : 'en');
+export const direction = () => (['ar', 'he', 'fa'].includes(spoken()) ? 'rtl' : 'ltr');

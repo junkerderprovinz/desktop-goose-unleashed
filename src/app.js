@@ -1,10 +1,10 @@
 // A goose, or a ghost, that walks over the desktop and hands tasks to an agent.
-import { t } from './i18n.js';
+import { letters, t } from './i18n.js';
 import { Locked, agent, describe } from './agent.js';
 import { BRAIN_NAMES } from './brain/catalog.js';
 import { clock, today } from './clock.js';
 import * as sound from './sound.js';
-import { PRANKS_OF, WILD_OF, change, nameOf, onChange, onPoke, ownMemes, settings, showTheme, spoken } from './store.js';
+import { PRANKS_OF, WILD_OF, change, direction, nameOf, onChange, onPoke, ownMemes, settings, showTheme, spoken } from './store.js';
 import { ARROW, CHART, EGG, HAND, IBEAM, SHADES, STICK, footprint } from './things.js';
 import { nonsense } from './nonsense.js';
 import { toys } from './toys.js';
@@ -15,7 +15,6 @@ const desktop = Boolean(window.__TAURI__);
 const invoke = desktop ? window.__TAURI__.core.invoke : () => {};
 // Laid over somebody else's page by overlay.js.
 const guest = new URLSearchParams(location.search).has('overlay');
-document.documentElement.lang = spoken();
 showTheme();
 document.body.classList.add(desktop ? 'desktop' : 'web');
 document.body.classList.toggle('guest', guest);
@@ -416,11 +415,19 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const shuffle = (list) => list.map((item) => [Math.random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
 
 // Deals one of the texts under a key, and repeats none before all of them were used.
-const hands = {};
+let hands = {};
 function deal(key) {
   if (!hands[key]?.length) hands[key] = shuffle(t(key));
   return hands[key].pop();
 }
+
+// The stage itself never turns around: everything on it is placed from the left.
+function showLanguage() {
+  if (document.documentElement.lang !== spoken()) hands = {};
+  document.documentElement.lang = spoken();
+  for (const el of [panel, menu, picker]) el.dir = direction();
+}
+showLanguage();
 
 function startRampage() {
   if (rampage || errand || open) return;
@@ -502,7 +509,7 @@ const corner = () => ({ x: innerWidth - GW - 24, y: innerHeight - GH - (desktop 
 let mode = settings.mode;
 function follow() {
   showTheme();
-  document.documentElement.lang = spoken();
+  showLanguage();
   picker.hidden = Boolean(settings.helper);
   if (settings.helper && settings.helper !== who) {
     dropEverything();
@@ -1063,7 +1070,8 @@ const RANSOM_MS = 9000;
 function ransom(held, giveBack) {
   g.target = null;
   const letter = (c) => `<i style="--r:${(Math.random() * 16 - 8).toFixed(0)}deg;--c:${pick(['#f6e27a', '#fff', '#f4b3c2', '#b9e2f5', '#d9d9d9'])};--f:${pick(['serif', 'sans-serif', 'monospace', 'cursive'])}">${c}</i>`;
-  const note = thing('ransom', t('ransom').split(' ').map((word) => `<b>${[...word].map(letter).join('')}</b>`).join(' '));
+  const note = thing('ransom', t('ransom').split(' ').map((word) => `<b>${letters(word).map(letter).join('')}</b>`).join(' '));
+  note.dir = direction();
   note.style.left = `${clamp(g.x + (g.dir > 0 ? GW + 10 : -250), 10, innerWidth - 260)}px`;
   note.style.top = `${clamp(g.y + 10, 40, innerHeight - 200)}px`;
   gooseEl.before(note);
