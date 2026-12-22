@@ -48,7 +48,7 @@ Whoever knows the password can give the agent tasks and approve them. Put HTTPS 
 
 ## Packages
 
-`.github/workflows/build.yml` builds the installers, the Linux packages and the server image on every push, starts each of them once and keeps the files as artifacts. A tag `v*` runs `release.yml`, which puts them on the release. The tag needs its notes in `.github/release-notes/`, its version in `src-tauri/tauri.conf.json` and a release entry in the Flatpak's metainfo.
+`.github/workflows/build.yml` builds the installers, the Linux packages and the server image on every push, starts each of them once and keeps the files as artifacts. A tag `v*` runs `release.yml`, which puts them on the release. The tag needs its notes in `.github/release-notes/`, its version in `package.json` and a release entry in the Flatpak's metainfo.
 
 `npx tauri build` makes the packages for macOS and Linux. The Windows installer is [PommelPorter](https://github.com/junkerderprovinz/pommelporter), set up in `installer/`, and needs Go:
 
@@ -59,7 +59,13 @@ node scripts/installer.mjs installer.exe
 
 Both refuse while `src/sounds/own/` exists, because everything in `src/` goes into the app.
 
-On Linux the app has to run on X11 or XWayland, because Wayland neither lets it place its window nor tells it where the pointer is. The packages set `GDK_BACKEND=x11` for that.
+On Linux the app has to run on X11 or XWayland, because Wayland neither lets it place its window nor tells it where the pointer is. The app and its packages set `GDK_BACKEND` for that.
+
+## Updates
+
+`src-tauri/src/update.rs` asks GitHub for the latest release once a day, checks the file against `checksums.txt` and puts it in place for the next start. That works for the portable program on Windows, the AppImage and the app on macOS. The copy PommelPorter installs is replaced by its scheduled task, which starts the program with `--update`, or by an administrator through **Update now**. A deb, a Flatpak and the container only say that something newer is out.
+
+The installer quits a running goose through the two windows in `src-tauri/src/installer.rs` and sets the start with the computer with `--autostart on` or `off`.
 
 ## What she does
 
@@ -71,7 +77,7 @@ A right click on the helper opens a menu to send it for a note or a meme, tidy u
 
 The settings window lives in `settings/` and is built from the GlimStone components into `src/settings/` (`npm run settings`, which the other scripts run first). `src/store.js` keeps the values in localStorage and tells the overlay about every change.
 
-Helper, modes, nonsense, sound, language and look work. The texts exist in English and German, every other language shows English for now. Of the models only Claude Code is wired up; the others, the calendars, the MCP servers, the useful reminders, autostart and hiding in full screen only store what was chosen. Keys and passwords are not stored at all.
+The texts exist in English and German, every other language shows English for now. The version on the info page comes from `package.json`.
 
 The goose and Sir Booh each have their own pile of memes. Pictures added to one stay in an IndexedDB on the computer, and own honks stay in localStorage. Honks put into `src/sounds/own/` together with a `honks.json` that lists their file names are used when none are stored.
 

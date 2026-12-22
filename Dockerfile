@@ -16,6 +16,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY settings ./settings
 COPY src ./src
+# The info page names the installer's version from here.
+COPY installer/go.mod ./installer/
 RUN npm run settings
 
 FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202

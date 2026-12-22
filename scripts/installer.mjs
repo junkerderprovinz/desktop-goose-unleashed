@@ -11,7 +11,9 @@ const root = join(import.meta.dirname, '..');
 const cwd = join(root, 'installer');
 const out = resolve(process.argv[2]);
 const arch = process.arch === 'arm64' ? 'arm64' : 'amd64';
-const { version, productName } = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
+const { version } = read('package.json');
+const { productName } = read('src-tauri/tauri.conf.json');
 const go = (...args) => execFileSync('go', args, { cwd, stdio: 'inherit' });
 
 rmSync(join(cwd, 'payload'), { recursive: true, force: true });

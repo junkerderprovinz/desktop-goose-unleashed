@@ -10,7 +10,7 @@ $exe = "$dir\desktop-goose-unleashed.exe"
 $menu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\$name.lnk"
 $key = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$name"
 $task = "$name Update"
-$version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+$version = (Get-Content package.json -Raw | ConvertFrom-Json).version
 
 function Run([string] $file, [string[]] $arguments) {
     $said = New-TemporaryFile

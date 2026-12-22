@@ -47,8 +47,8 @@ jobs:
           fail() { echo "::error::$1"; exit 1; }
           test -s ".github/release-notes/${GITHUB_REF_NAME}.md" \
             || fail "there are no release notes at .github/release-notes/${GITHUB_REF_NAME}.md"
-          test "$(jq -r .version src-tauri/tauri.conf.json)" = "$version" \
-            || fail "src-tauri/tauri.conf.json does not say $version, and the installers take their version from it"
+          test "$(jq -r .version package.json)" = "$version" \
+            || fail "package.json does not say $version, and the app and its installers take their version from it"
           grep -q "<release version=\"$version\"" flatpak/*.metainfo.xml \
             || fail "the Flatpak's metainfo has no release entry for $version"
 
