@@ -71,6 +71,26 @@ test('reading in the work folder passes when only changes are asked about', asyn
   assert.equal((await play({ brain: fake({ kind: 'edit' }), ask: 'changes' })).asked, 1);
 });
 
+test('a question shows what an ACP agent is up to, however it tells', async () => {
+  const detail = async (shown) => (await play({ brain: fake({ shown }) })).heard.find(([name]) => name === 'confirm')[2].detail;
+  const text = (t) => ({ type: 'content', content: { type: 'text', text: t } });
+  assert.equal(await detail({ rawInput: { command: ['rm', 'list.txt'] } }), 'rm list.txt');
+  assert.equal(await detail({ content: [{ type: 'diff', path: 'list.txt', newText: 'milk' }] }), 'milk');
+  assert.equal(await detail({ content: [text('rm list.txt'), text('in the work folder')] }), 'rm list.txt\nin the work folder');
+  assert.equal(await detail({ rawInput: { path: 'list.txt', content: 'milk', lines: [1, 2] } }), 'path: list.txt\ncontent: milk\nlines: [1,2]');
+});
+
+test('reading outside of the work folder is asked about, and so is reading who knows where', async () => {
+  const outside = (key) => fake({ kind: 'read', nowhere: true, shown: { rawInput: { [key]: join(tmpdir(), 'secret.txt') } } });
+  assert.equal((await play({ brain: outside('file_path'), ask: 'changes' })).asked, 1);
+  assert.equal((await play({ brain: outside('target'), ask: 'changes' })).asked, 1);
+});
+
+test('an ACP agent that stops after a no has not failed', async () => {
+  assert.deepEqual((await play({ brain: fake({ sulks: true }) }, () => false)).how, { text: '' });
+  assert.equal((await play({ brain: fake({ sulks: true, unasked: true, kind: 'read' }) })).how.problem, 'ended');
+});
+
 test('an ACP agent that is too old or not signed in says so', async () => {
   assert.equal((await play({ brain: fake({ version: '1.0.81' }, { atLeast: '1.0.105' }) })).how.problem, 'tooOld');
   assert.equal((await play({ brain: fake({ version: '1.1.0' }, { atLeast: '1.0.105' }) })).how.problem, undefined);

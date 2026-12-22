@@ -1279,9 +1279,11 @@ const ui = {
   done({ text, problem, ...params }) {
     if (!task || task.phase === 'done') return;
     const failed = Boolean(problem);
-    const result = failed ? t(`problem.${problem}`, { name: brainName(), ...params }) : text;
+    const result = failed ? t(`problem.${problem}`, { name: brainName(), ...params }) : text || t(task.refused ? 'leftIt' : 'justDone');
     const said = task.log.at(-1);
     if (said?.kind === 'say' && said.text === result) task.log.pop();
+    // Not every agent reports the end of each step.
+    task.log.filter((e) => e.status === 'run' || e.status === 'wait').forEach((e) => (e.status = failed ? 'skip' : 'ok'));
     Object.assign(task, { phase: 'done', result, failed, confirm: null });
     setAct(failed ? 'idle' : 'honk', 700);
     sound.play(failed ? 'fail' : 'done');
@@ -1311,7 +1313,8 @@ function lockPanel(prompt) {
 
 function answer(ok) {
   const c = task.confirm;
-  if (c.step) c.step.status = 'run';
+  if (c.step) c.step.status = ok ? 'run' : 'skip';
+  task.refused = !ok;
   task.confirm = null;
   setAct('idle');
   renderPanel();

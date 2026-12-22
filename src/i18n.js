@@ -181,6 +181,8 @@ const strings = {
     quit: 'Quit',
     skipped: 'skipped',
     unasked: 'without asking',
+    justDone: 'Done.',
+    leftIt: 'Fine. Then I leave it.',
     thatBrain: 'that brain',
     problem: {
       noBrain: 'I have no brain yet. You will find one in the settings.',
@@ -404,6 +406,8 @@ const strings = {
     quit: 'Beenden',
     skipped: 'ausgelassen',
     unasked: 'ohne zu fragen',
+    justDone: 'Fertig.',
+    leftIt: 'Gut. Dann lass ich es halt.',
     thatBrain: 'dieses Gehirn',
     problem: {
       noBrain: 'Ich habe noch kein Gehirn. In den Einstellungen liegt eins.',

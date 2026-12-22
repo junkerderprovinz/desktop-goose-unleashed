@@ -25,9 +25,9 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     turn = id;
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Let me ' } });
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'write.' } });
-    update({ sessionUpdate: 'tool_call', toolCallId: 'c1', title: 'Write list.txt', kind: fake.kind ?? 'edit', status: 'pending', locations: [{ path: `${seen.cwd}/list.txt` }] });
+    update({ sessionUpdate: 'tool_call', toolCallId: 'c1', title: 'Write list.txt', kind: fake.kind ?? 'edit', status: 'pending', locations: fake.nowhere ? [] : [{ path: `${seen.cwd}/list.txt` }] });
     if (fake.unasked) return finish(true);
-    out({ id: 900, method: 'session/request_permission', params: { sessionId: 's', toolCall: { toolCallId: 'c1' }, options: [
+    out({ id: 900, method: 'session/request_permission', params: { sessionId: 's', toolCall: { toolCallId: 'c1', ...fake.shown }, options: [
       { optionId: 'ever', name: 'Always', kind: 'allow_always' },
       { optionId: 'once', name: 'Yes', kind: 'allow_once' },
       { optionId: 'no', name: 'No', kind: 'reject_once' },
@@ -38,6 +38,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
 
 function finish(ok, picked) {
   update({ sessionUpdate: 'tool_call_update', toolCallId: 'c1', status: ok ? 'completed' : 'failed' });
+  if (fake.sulks) return out({ id: turn, result: { stopReason: 'cancelled' } });
   update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: JSON.stringify({ mode, picked, servers: seen.mcpServers }) } });
   out({ id: turn, result: { stopReason: 'end_turn' } });
 }

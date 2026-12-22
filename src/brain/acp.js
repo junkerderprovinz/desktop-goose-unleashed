@@ -23,11 +23,19 @@ function servers(tools, abilities) {
   });
 }
 
+const lines = (raw) =>
+  Object.entries(raw)
+    .map(([name, value]) => `${name}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
+    .join('\n');
+
+// Each agent has its own way of telling what it is about to do, and nobody can say yes to a bare "Bash".
 function action(call) {
   const diff = call.content?.find((c) => c.type === 'diff');
+  const said = call.content?.map((c) => c.content?.text).filter(Boolean).join('\n');
   const raw = call.rawInput ?? {};
   const command = Array.isArray(raw.command) ? raw.command.join(' ') : raw.command;
-  return { title: call.title, kind: call.kind, detail: command ?? diff?.newText ?? null, path: diff?.path ?? call.locations?.[0]?.path };
+  const path = diff?.path ?? call.locations?.[0]?.path ?? raw.path ?? raw.file_path ?? raw.filePath;
+  return { title: call.title, kind: call.kind, detail: command ?? diff?.newText ?? (said || lines(raw) || null), path };
 }
 
 async function open({ brain, profile, place, host, onStop }, handlers) {
@@ -64,6 +72,7 @@ export const acp = {
     const calls = new Map();
     const allowed = new Set();
     let said = '';
+    let refused = false;
     let talk;
 
     const flush = () => {
@@ -101,9 +110,11 @@ export const acp = {
       const call = track(params.toolCall);
       const what = action(call);
       const paths = [what.path, ...(call.locations ?? []).map((l) => l.path)].filter(Boolean);
-      const harmless = ask === 'changes' && HARMLESS.includes(call.kind) && paths.every((p) => inside(place.dir, p));
+      const known = paths.length > 0 || call.kind === 'think';
+      const harmless = ask === 'changes' && HARMLESS.includes(call.kind) && known && paths.every((p) => inside(place.dir, p));
       const ok = harmless || (await ui.confirm(call.toolCallId, what));
       if (ok) allowed.add(call.toolCallId);
+      refused = !ok;
       const pick = (...kinds) => kinds.map((k) => params.options.find((o) => o.kind === k)).find(Boolean);
       // With "always" the agent would stop asking, so that answer is only the last resort for a yes.
       const option = ok ? pick('allow_once', 'allow_always') : pick('reject_once', 'reject_always');
@@ -120,7 +131,7 @@ export const acp = {
         sessionId: session.sessionId,
         prompt: [{ type: 'text', text: place.about }, { type: 'text', text: prompt }],
       });
-      if (stopReason !== 'end_turn' && !said.trim()) throw new Problem('ended');
+      if (stopReason !== 'end_turn' && !refused && !said.trim()) throw new Problem('ended');
       return said.trim();
     } catch (e) {
       if (e.code === SIGN_IN) throw new Problem('signIn');
