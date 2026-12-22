@@ -1,7 +1,14 @@
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+const read = (path) => readFileSync(join(import.meta.dirname, '..', path), 'utf8');
+const versions = {
+  __VERSION__: JSON.parse(read('package.json')).version,
+  __ICAL__: JSON.parse(read('node_modules/ical.js/package.json')).version,
+  __INSTALLER__: read('installer/go.mod').match(/pommelporter v(\S+)/)[1],
+};
 
 // The overlay runs without a build of its own, so the one library it needs is copied next to it.
 function vendor() {
@@ -20,6 +27,7 @@ export default defineConfig({
   root: import.meta.dirname,
   base: './',
   plugins: [vendor(), react()],
+  define: Object.fromEntries(Object.entries(versions).map(([name, version]) => [name, JSON.stringify(version)])),
   build: {
     outDir: '../src/settings',
     emptyOutDir: true,

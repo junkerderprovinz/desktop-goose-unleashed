@@ -3,7 +3,7 @@ import { spoken } from '../src/store.js';
 const en = {
   title: 'Settings',
   groups: { basics: 'Basics', pest: 'Nuisance', work: 'Work', rest: 'Everything else' },
-  pages: { general: 'General', look: 'Look', pranks: 'Nonsense', sound: 'Noise', brain: 'Brain', calendar: 'Calendar', app: 'App' },
+  pages: { general: 'General', look: 'Look', pranks: 'Nonsense', sound: 'Noise', brain: 'Brain', calendar: 'Calendar', app: 'App', info: 'Info' },
 
   helper: 'Who is bothering you?',
   gooseSub: 'A goose. Loud, wet, convinced she is right.',
@@ -213,12 +213,44 @@ const en = {
   desktopApp: 'On your computer',
   serverApp: 'On your server',
   soon: 'Still in the egg',
+  serverAppHint: 'On a server she sits on top of your dashboard and works in the container.',
+  desktopAppHint: 'Every download is the newest release.',
+  source: 'Source code',
+  copyCommand: 'Copy command',
+  dockerHint: 'A click copies the command that starts it. Put your own password, address and folder in:',
+  copy: 'Copy',
+  copied: 'Copied',
+  icalHint: 'Reads your calendars.',
+  cannotSelf: {
+    packed: 'This copy came as a package, so new versions come as a package too.',
+    server: 'A container cannot replace itself, it gets new versions with the next image.',
+  },
+  help: {
+    title: 'Help',
+    report: "Problems, wishes or suggestions? You're welcome to open an issue on GitHub, or come say hi on Discord.",
+    repoButton: 'GitHub',
+    discordButton: 'Discord',
+  },
+  about: {
+    title: 'About',
+    body: 'A one-knight crusade: good-looking open-source tools that did not exist in the shape I wanted, built until nothing is missing. It is free, with no accounts, no telemetry, no ads and no paid tier. No asterisk anywhere. Forged on evenings and weekends, with heart and stubbornness.',
+    coffee: "If the goose has earned a place on your desktop or server, toss a coin to your knight: it helps cover the costs and keeps the project alive. It also makes this knight's heart beat a little faster. Three ways below, whichever suits you.",
+    coffeeButton: 'Buy me a coffee',
+    paypalButton: 'PayPal',
+    cryptoButton: 'Crypto',
+  },
+  give: {
+    appeal: 'Toss a coin to your knight: it covers part of the costs and keeps the project alive. Everything I build costs nothing and shows no ads.',
+    coffee: 'The payment runs through Buy Me a Coffee. You do not need an account.',
+    crypto: { title: 'Donate with crypto', intro: 'Pick a currency and a network, then scan the code or copy the address.', networks: 'Networks' },
+    untagged: 'No destination tag and no memo needed.',
+  },
 };
 
 const de = {
   title: 'Einstellungen',
   groups: { basics: 'Grundlagen', pest: 'Plagegeist', work: 'Arbeit', rest: 'Drumherum' },
-  pages: { general: 'Allgemein', look: 'Aussehen', pranks: 'Unfug', sound: 'Krach', brain: 'Gehirn', calendar: 'Kalender', app: 'App' },
+  pages: { general: 'Allgemein', look: 'Aussehen', pranks: 'Unfug', sound: 'Krach', brain: 'Gehirn', calendar: 'Kalender', app: 'App', info: 'Info' },
 
   helper: 'Wer soll dich nerven?',
   gooseSub: 'Eine Gans. Laut, nass und immer im Recht.',
@@ -428,6 +460,38 @@ const de = {
   desktopApp: 'Auf deinem Rechner',
   serverApp: 'Auf deinem Server',
   soon: 'Noch im Ei',
+  serverAppHint: 'Auf einem Server sitzt sie über deinem Dashboard und arbeitet im Container.',
+  desktopAppHint: 'Jeder Download ist die neueste Version.',
+  source: 'Quellcode',
+  copyCommand: 'Befehl kopieren',
+  dockerHint: 'Ein Klick kopiert den Befehl zum Starten. Passwort, Adresse und Ordner setzt du selbst ein:',
+  copy: 'Kopieren',
+  copied: 'Kopiert',
+  icalHint: 'Liest deine Kalender.',
+  cannotSelf: {
+    packed: 'Diese Kopie kam als Paket, neue Versionen kommen deshalb auch als Paket.',
+    server: 'Ein Container kann sich nicht selbst ersetzen, neue Versionen kommen mit dem nächsten Image.',
+  },
+  help: {
+    title: 'Hilfe',
+    report: 'Probleme, Wünsche oder Verbesserungsvorschläge? Mach gern ein Issue auf GitHub auf, oder schau auf Discord vorbei.',
+    repoButton: 'GitHub',
+    discordButton: 'Discord',
+  },
+  about: {
+    title: 'Über',
+    body: 'Ein einzelner Ritter, ein Feldzug: ansehnliche quelloffene Werkzeuge, die es in der Form, die ich wollte, nicht gab, gebaut, bis nichts mehr fehlt. Alles kostenlos, ohne Konten, ohne Telemetrie, ohne Werbung, ohne Bezahlstufen. Nirgends ein Sternchen. An Abenden und Wochenenden geschmiedet, mit Herz und Dickkopf.',
+    coffee: 'Wenn sich die Gans einen Platz auf deinem Rechner oder Server verdient hat: wirf deinem Ritter eine Münze zu. Sie hilft, die Kosten zu decken, und hält das Projekt am Leben. Und sie lässt das Herz dieses Ritters etwas höher schlagen. Drei Wege stehen unten, nimm den, der dir passt.',
+    coffeeButton: 'Kaffee spendieren',
+    paypalButton: 'PayPal',
+    cryptoButton: 'Krypto',
+  },
+  give: {
+    appeal: 'Wirf deinem Ritter eine Münze zu: Sie deckt einen Teil der Kosten und hält das Projekt am Leben. Alles, was ich baue, kostet nichts und zeigt keine Werbung.',
+    coffee: 'Die Zahlung läuft direkt bei Buy Me a Coffee. Ein Konto brauchst du nicht.',
+    crypto: { title: 'Mit Krypto spenden', intro: 'Wähle eine Währung und ein Netzwerk, dann scanne den Code oder kopiere die Adresse.', networks: 'Netzwerke' },
+    untagged: 'Kein Destination Tag und kein Memo nötig.',
+  },
 };
 
 const texts = { en, de };

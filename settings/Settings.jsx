@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { componentText, darkShowing, oledRefusal, watchDarkShowing } from '@glimstone/core';
-import { DOCKER_SVG, APPLE_SVG, LINUX_SVG, UNRAID_SVG, WINDOWS_SVG } from '@glimstone/core/appMarks';
+import { componentText, copyText, darkShowing, oledRefusal, watchDarkShowing } from '@glimstone/core';
+import { APPLE_SVG, DOCKER_SVG, FLATPAK_SVG, LINUX_SVG, TRUENAS_SVG, UNRAID_SVG, WINDOWS_SVG, ZIP_SVG } from '@glimstone/core/appMarks';
 import { AccentChoice } from '@glimstone/react/AccentChoice';
 import { Button } from '@glimstone/react/Button';
 import { Card } from '@glimstone/react/Card';
@@ -22,7 +22,9 @@ import { Problem } from '../src/brain/problem.js';
 import { NAMES, PRANKS_OF, WILD_OF, addMemes, change, clearMemes, language, nameOf, onChange, ownHonks, ownMemes, poke, setMode, setOwnHonks, settings, spoken } from '../src/store.js';
 import { BRAINS, CALENDARS, ConnectionsCard, TOOLS } from './Connections.jsx';
 import { Glyph } from './Glyph.jsx';
+import { InfoPage } from './Info.jsx';
 import { t } from './text.js';
+import { REPO, VERSION, desktop, openUrl } from './updates.js';
 
 const words = () => componentText(spoken());
 const useSettings = () => useSyncExternalStore(onChange, () => settings);
@@ -103,7 +105,7 @@ function GeneralPage() {
           <TextField value={s.names[s.helper ?? 'goose']} placeholder={NAMES[s.helper ?? 'goose']} maxLength={24} onChange={(e) => change({ names: { ...s.names, [s.helper ?? 'goose']: e.target.value } })} />
         </FieldRow>
       </Card>
-      {window.__TAURI__ && (
+      {desktop && (
         <Card title={t().start}>
           <FieldRowGroup>
             <FieldRow label={t().autostart} hint={t().autostartHint}><Switch name="autostart" /></FieldRow>
@@ -379,34 +381,73 @@ function LookPage() {
   );
 }
 
-const Build = ({ brand, name, svg }) => <ReadmeButton brand={brand} parts={[{ name }]} mark={<BrandMark svg={svg} />} soonLabel={t().soon} />;
+const FILES = `${REPO}/releases/latest/download/desktop-goose-unleashed-`;
+const DOCKER_RUN = 'docker run -d --name desktop-goose-unleashed -p 5173:5173 -v /path/to/appdata:/config -e GOOSE_PASSWORD=change-me -e GOOSE_URL=http://192.168.1.10:5173/ junkerderprovinz/desktop-goose-unleashed:latest';
 
-function AppPage() {
+// A link in the desktop app would replace the settings with the page it leads to.
+const follow = (e) => {
+  if (!desktop) return;
+  e.preventDefault();
+  openUrl(e.currentTarget.href);
+};
+
+const Build = ({ svg, ...props }) => <ReadmeButton mark={<BrandMark svg={svg} />} markClass={`glim-${props.brand}-mark`} soonLabel={t().soon} onLinkClick={follow} {...props} />;
+
+function PerChip({ brand, name, svg, x64, arm }) {
   return (
-    <>
-      <Card title={t().desktopApp}>
-        <div className="builds">
-          <Build brand="windows" name="Windows" svg={WINDOWS_SVG} />
-          <Build brand="linux" name="Linux" svg={LINUX_SVG} />
-          <Build brand="apple" name="macOS" svg={APPLE_SVG} />
-        </div>
-      </Card>
-      <Card title={t().serverApp}>
-        <div className="builds">
-          <Build brand="docker" name="Docker" svg={DOCKER_SVG} />
-          <Build brand="unraid" name="Unraid" svg={UNRAID_SVG} />
-        </div>
-      </Card>
-    </>
+    <Build
+      brand={brand}
+      svg={svg}
+      parts={[
+        { name, sub: 'x64', href: FILES + x64 },
+        { name: 'ARM64', label: `${name} ARM64`, href: FILES + arm },
+      ]}
+    />
   );
 }
 
-const PAGES = { general: GeneralPage, look: LookPage, pranks: PranksPage, sound: SoundPage, brain: BrainPage, calendar: CalendarPage, app: AppPage };
+function DockerBuild() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    setCopied(await copyText(DOCKER_RUN));
+    setTimeout(setCopied, 1800, false);
+  };
+  return <Build brand="docker" svg={DOCKER_SVG} parts={[{ name: 'Docker', sub: copied ? t().copied : t().copyCommand, onClick: copy }]} hint={`${t().dockerHint} ${DOCKER_RUN}`} note={copied} />;
+}
+
+// Shows the form of the app this one is not.
+function AppPage() {
+  if (desktop) {
+    return (
+      <Card title={t().serverApp} hint={t().serverAppHint}>
+        <div className="glim-readme-btn-rows">
+          <Build brand="unraid" svg={UNRAID_SVG} parts={[{ name: 'Unraid' }]} />
+          <Build brand="truenas" svg={TRUENAS_SVG} parts={[{ name: 'TrueNAS' }]} />
+          <DockerBuild />
+          <Build brand="zip" svg={ZIP_SVG} parts={[{ name: t().source, sub: 'ZIP', href: `${REPO}/archive/refs/tags/v${VERSION}.zip` }]} />
+        </div>
+      </Card>
+    );
+  }
+  return (
+    <Card title={t().desktopApp} hint={t().desktopAppHint}>
+      <div className="glim-readme-btn-rows">
+        <PerChip brand="windows" name="Windows" svg={WINDOWS_SVG} x64="windows-amd64-installer.exe" arm="windows-arm64-installer.exe" />
+        <Build brand="apple" svg={APPLE_SVG} parts={[{ name: 'macOS', sub: 'Apple & Intel', href: `${FILES}macos-universal.dmg` }]} />
+        <PerChip brand="linux" name="AppImage" svg={LINUX_SVG} x64="linux-amd64.AppImage" arm="linux-arm64.AppImage" />
+        <PerChip brand="linux" name="Debian" svg={LINUX_SVG} x64="linux-amd64.deb" arm="linux-arm64.deb" />
+        <PerChip brand="flatpak" name="Flatpak" svg={FLATPAK_SVG} x64="linux-amd64.flatpak" arm="linux-arm64.flatpak" />
+      </div>
+    </Card>
+  );
+}
+
+const PAGES = { general: GeneralPage, look: LookPage, pranks: PranksPage, sound: SoundPage, brain: BrainPage, calendar: CalendarPage, app: AppPage, info: InfoPage };
 const GROUPS = {
   basics: { general: 'TabGeneral', look: 'TabLook' },
   pest: { pranks: 'MotionWild', sound: 'FileAudio' },
   work: { brain: 'Compute', calendar: 'Calendar' },
-  rest: { app: 'TabApp' },
+  rest: { app: 'TabApp', info: 'TabInfo' },
 };
 let lastPage = 'general';
 

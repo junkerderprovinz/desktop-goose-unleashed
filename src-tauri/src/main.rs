@@ -12,12 +12,18 @@ use host::Programs;
 mod autostart;
 mod front;
 mod host;
+#[cfg(windows)]
+mod installer;
 mod system;
+mod update;
 
 // Windows of one app share a browser process only when they ask for the same arguments,
 // so this repeats the line of the main window in tauri.conf.json.
 const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
     --autoplay-policy=no-user-gesture-required";
+
+/// The name on the session bus, for the start with the computer and for the installer.
+const ID: &str = "io.github.junkerderprovinz.desktop_goose_unleashed";
 
 #[derive(Deserialize, Serialize, Clone, Copy)]
 struct Rect {
@@ -102,6 +108,23 @@ fn step_aside(window: WebviewWindow, aside: bool) {
     let _ = (window, aside);
 }
 
+#[tauri::command(async)]
+fn open_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err(format!("{url} is not a web page"));
+    }
+    let mut why = String::new();
+    for mut opener in open::commands(url) {
+        #[cfg(target_os = "linux")]
+        host::leave_appimage(&mut opener);
+        match opener.spawn() {
+            Ok(_) => return Ok(()),
+            Err(e) => why = e.to_string(),
+        }
+    }
+    Err(why)
+}
+
 #[tauri::command]
 fn quit(app: AppHandle, programs: State<Programs>) {
     host::stop_all(&programs);
@@ -131,7 +154,24 @@ fn watch_cursor(app: AppHandle) {
     });
 }
 
+/// The installer and the update task start the program with arguments for a job without a window.
+fn job(version: &str) -> Option<Result<(), String>> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    Some(match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["--autostart", on] => autostart::autostart_set(on == "on"),
+        #[cfg(windows)]
+        ["--update"] => update::installed::update(version, false),
+        #[cfg(windows)]
+        ["--update", "now"] => update::installed::update(version, true),
+        _ => return None,
+    })
+}
+
 fn main() {
+    let context = tauri::generate_context!();
+    if let Some(done) = job(&context.package_info().version.to_string()) {
+        std::process::exit(done.is_err().into());
+    }
     #[cfg(unix)]
     host::adopt_path();
     // On Wayland an app may neither place its windows nor ask where the pointer is.
@@ -142,12 +182,13 @@ fn main() {
     // Whoever starts her a second time is looking for her, so the settings open instead.
     let single = tauri_plugin_single_instance::Builder::new()
         .callback(|app, _, _| drop(app.emit("again", ())))
-        .dbus_id("io.github.junkerderprovinz.desktop_goose_unleashed")
+        .dbus_id(ID)
         .build();
     tauri::Builder::default()
         .plugin(single)
         .manage(Hits::default())
         .manage(Programs::default())
+        .manage(update::Updates::default())
         .invoke_handler(tauri::generate_handler![
             set_hit_rects,
             open_settings,
@@ -157,6 +198,12 @@ fn main() {
             step_aside,
             autostart::autostart_get,
             autostart::autostart_set,
+            open_url,
+            update::update_stand,
+            update::update_check,
+            update::update_install,
+            update::update_restart,
+            update::update_auto,
             quit,
             host::prepare,
             host::program_start,
@@ -180,8 +227,11 @@ fn main() {
             window.show()?;
             window.set_ignore_cursor_events(true)?;
             watch_cursor(app.handle().clone());
+            update::watch(app.handle().clone());
+            #[cfg(windows)]
+            installer::listen(app.handle().clone());
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("failed to start");
 }

@@ -27,4 +27,3 @@
 .scene { display: block; height: 10rem; width: auto; max-width: 100%; }
 .form { display: grid; align-content: start; gap: var(--space-6); }
 .connections { display: grid; gap: var(--space-4); }
-.builds { display: flex; flex-wrap: wrap; gap: var(--space-4); }

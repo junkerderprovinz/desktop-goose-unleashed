@@ -6,4 +6,18 @@ export function Glyph({ name }) {
   return <svg width="16" height="16" viewBox={viewBox} fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
-setGlyphResolver((key) => (glyphs[key] ? <Glyph name={key} /> : undefined));
+// What the components call the buttons they bring along.
+const THEIRS = {
+  'common.close': 'Close',
+  'common.copy': 'Copy',
+  'version.check': 'Sync',
+  'version.guide': 'Manual',
+  'version.restart': 'Refresh',
+  'version.update': 'Download',
+  'version.whatsNew': 'WhatsNew',
+};
+
+setGlyphResolver((key) => {
+  const name = THEIRS[key] ?? key;
+  return glyphs[name] && <Glyph name={name} />;
+});

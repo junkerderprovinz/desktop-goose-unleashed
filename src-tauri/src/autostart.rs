@@ -43,22 +43,20 @@ mod system {
     use std::{env, fs, io};
 
     use super::Outcome;
-    use crate::host;
-
-    const NAME: &str = "io.github.junkerderprovinz.desktop_goose_unleashed";
+    use crate::{host, ID};
 
     // A Flatpak sees a folder of its own as the place for settings, but the desktop reads the real one.
     fn file() -> Outcome<PathBuf> {
         let config = env::var_os(if host::sandboxed() { "HOST_XDG_CONFIG_HOME" } else { "XDG_CONFIG_HOME" });
         let home = || env::var_os("HOME").map(|home| PathBuf::from(home).join(".config"));
         let config = config.map(PathBuf::from).or_else(home).ok_or("no home folder")?;
-        Ok(config.join("autostart").join(format!("{NAME}.desktop")))
+        Ok(config.join("autostart").join(format!("{ID}.desktop")))
     }
 
     // An AppImage runs from a mount that is gone after a restart, so its own file is started.
     fn line() -> Outcome<String> {
         if host::sandboxed() {
-            return Ok(format!("flatpak run {NAME}"));
+            return Ok(format!("flatpak run {ID}"));
         }
         let program = match env::var_os("APPIMAGE") {
             Some(image) => PathBuf::from(image),

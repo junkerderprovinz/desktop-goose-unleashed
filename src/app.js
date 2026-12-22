@@ -566,6 +566,12 @@ function bringPlan(events) {
   fetchFromOutside(() => litter('scrap note', plan), { urgent: true });
 }
 
+// A new version lies in place and only waits for a restart.
+function molt() {
+  if (!who || busy() || gone || drag) return void setTimeout(molt, 60_000);
+  insist(t('molted'), [[t('restart'), '', () => invoke('update_restart')], [t('later')]]);
+}
+
 const TELL = {
   event: ({ title, minutes }) => remind(title, Date.now() + minutes * 60_000),
   digest: (_, events) => bringPlan(events),
@@ -1524,6 +1530,9 @@ clock({
 if (settings.helper) setCharacter(settings.helper);
 else showPicker();
 if (location.hash === '#settings') openSettings();
-if (desktop) window.__TAURI__.event.listen('again', openSettings);
+if (desktop) {
+  window.__TAURI__.event.listen('again', openSettings);
+  window.__TAURI__.event.listen('update', ({ payload }) => payload.kind === 'ready' && molt());
+}
 setAct('idle');
 requestAnimationFrame(tick);
