@@ -233,16 +233,16 @@ const en = {
   },
   about: {
     title: 'About',
-    body: 'A one-knight crusade: good-looking open-source tools that did not exist in the shape I wanted, built until nothing is missing. It is free, with no accounts, no telemetry, no ads and no paid tier. No asterisk anywhere. Forged on evenings and weekends, with heart and stubbornness.',
-    coffee: "If the goose has earned a place on your desktop or server, toss a coin to your knight: it helps cover the costs and keeps the project alive. It also makes this knight's heart beat a little faster. Three ways below, whichever suits you.",
+    body: "I forge Desktop Goose Unleashed all on my own, in my spare time, at a desk that has seen better castles. I'm a simple knight without a full treasury, and my apps don't earn me a single coin. Every line of code, every translation and every bug I fix comes out of my free hours.",
+    coffee: 'If Desktop Goose Unleashed serves you well, toss a coin to your knight. It really helps, keeps the fire in the forge burning and pays for the coffee or the cola. Depends on my mood.',
     coffeeButton: 'Buy me a coffee',
     paypalButton: 'PayPal',
     cryptoButton: 'Crypto',
   },
   give: {
-    appeal: 'Toss a coin to your knight: it covers part of the costs and keeps the project alive. Everything I build costs nothing and shows no ads.',
+    appeal: 'Toss a coin to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads.',
     coffee: 'The payment runs through Buy Me a Coffee. You do not need an account.',
-    crypto: { title: 'Donate with crypto', intro: 'Pick a currency and a network, then scan the code or copy the address.', networks: 'Networks' },
+    crypto: { title: 'Donate with crypto', appeal: 'Toss a currency to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads.', intro: 'Pick a currency and a network, then scan the code or copy the address.', networks: 'Networks' },
     untagged: 'No destination tag and no memo needed.',
   },
 };
@@ -480,16 +480,16 @@ const de = {
   },
   about: {
     title: 'Über',
-    body: 'Ein einzelner Ritter, ein Feldzug: ansehnliche quelloffene Werkzeuge, die es in der Form, die ich wollte, nicht gab, gebaut, bis nichts mehr fehlt. Alles kostenlos, ohne Konten, ohne Telemetrie, ohne Werbung, ohne Bezahlstufen. Nirgends ein Sternchen. An Abenden und Wochenenden geschmiedet, mit Herz und Dickkopf.',
-    coffee: 'Wenn sich die Gans einen Platz auf deinem Rechner oder Server verdient hat: wirf deinem Ritter eine Münze zu. Sie hilft, die Kosten zu decken, und hält das Projekt am Leben. Und sie lässt das Herz dieses Ritters etwas höher schlagen. Drei Wege stehen unten, nimm den, der dir passt.',
+    body: 'Desktop Goose Unleashed schmiede ich ganz allein, in meiner Freizeit, an einem Schreibtisch, der schon bessere Burgen gesehen hat. Ich bin ein einfacher Ritter ohne volle Schatzkammer und meine Apps bringen mir keinen einzigen Taler ein. Jede Zeile Code, jede Übersetzung und jeder gefixte Fehler entsteht in meinen freien Stunden.',
+    coffee: 'Leistet dir Desktop Goose Unleashed treue Dienste, dann wirf deinem Ritter eine Münze zu. Das hilft mir wirklich, hält das Feuer in der Schmiede am Brennen und zahlt den Kaffee oder die Spezi. Je nach Laune.',
     coffeeButton: 'Kaffee spendieren',
     paypalButton: 'PayPal',
     cryptoButton: 'Krypto',
   },
   give: {
-    appeal: 'Wirf deinem Ritter eine Münze zu: Sie deckt einen Teil der Kosten und hält das Projekt am Leben. Alles, was ich baue, kostet nichts und zeigt keine Werbung.',
+    appeal: 'Wirf deinem Ritter eine Münze zu. Das hilft mir wirklich und hält das Feuer in der Schmiede am Brennen. Alles, was ich baue, kostet nichts und zeigt keine Werbung.',
     coffee: 'Die Zahlung läuft direkt bei Buy Me a Coffee. Ein Konto brauchst du nicht.',
-    crypto: { title: 'Mit Krypto spenden', intro: 'Wähle eine Währung und ein Netzwerk, dann scanne den Code oder kopiere die Adresse.', networks: 'Netzwerke' },
+    crypto: { title: 'Mit Krypto spenden', appeal: 'Wirf deinem Ritter eine Währung zu. Das hilft mir wirklich und hält das Feuer in der Schmiede am Brennen. Alles, was ich baue, kostet nichts und zeigt keine Werbung.', intro: 'Wähle eine Währung und ein Netzwerk, dann scanne den Code oder kopiere die Adresse.', networks: 'Netzwerke' },
     untagged: 'Kein Destination Tag und kein Memo nötig.',
   },
 };

@@ -52,7 +52,7 @@ function CryptoWindow({ onClose }) {
         setCopied(await copyText(address));
         setTimeout(setCopied, 1500, false);
       }}
-      text={{ ...t().give.crypto, appeal: t().give.appeal, copyLabel: copied ? t().copied : t().copy, closeLabel: t().window.close }}
+      text={{ ...t().give.crypto, copyLabel: copied ? t().copied : t().copy, closeLabel: t().window.close }}
     />
   );
 }
