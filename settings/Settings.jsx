@@ -18,6 +18,7 @@ import { TimePicker, TimeRangePicker } from '@glimstone/react/TimePicker';
 import { Toggle } from '@glimstone/react/Toggle';
 import { ToneChoice } from '@glimstone/react/ToneChoice';
 import { agent } from '../src/agent.js';
+import { Problem } from '../src/brain/problem.js';
 import { NAMES, PRANKS_OF, WILD_OF, addMemes, change, clearMemes, language, nameOf, onChange, ownHonks, ownMemes, poke, setMode, setOwnHonks, settings, spoken } from '../src/store.js';
 import { BRAINS, CALENDARS, ConnectionsCard, TOOLS } from './Connections.jsx';
 import { Glyph } from './Glyph.jsx';
@@ -280,6 +281,13 @@ function BrainPage() {
   );
 }
 
+async function countEvents(calendar) {
+  const now = Date.now();
+  const { events, troubles } = await agent.agenda([calendar], now, now + 7 * 24 * 60 * 60_000);
+  if (troubles.length) throw new Problem(troubles[0].problem, troubles[0].params);
+  return t().eventsFound.replace('{n}', events.length);
+}
+
 function CalendarPage() {
   const s = useSettings();
   return (
@@ -292,6 +300,7 @@ function CalendarPage() {
         art="calendar"
         list={s.calendars}
         onChange={(calendars) => change({ calendars })}
+        onTest={countEvents}
       />
       <Card title={t().remind}>
         <FieldRowGroup>

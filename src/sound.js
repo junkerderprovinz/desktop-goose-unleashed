@@ -1,18 +1,16 @@
 // The voices are synthesized, everything else is a CC0 recording in sounds/.
-import { onChange, ownHonks, settings } from './store.js';
+import { minutesOf, onChange, ownHonks, settings } from './store.js';
 
 let ctx = null;
 let out = null;
 let noise = null;
 let volume = null;
 
-const minutes = (time) => time.split(':').reduce((h, m) => h * 60 + Number(m), 0);
-
 function night() {
   const [from, to] = settings.nightHours;
   if (!settings.night || !from || !to) return false;
   const now = new Date().getHours() * 60 + new Date().getMinutes();
-  const [a, b] = [minutes(from), minutes(to)];
+  const [a, b] = [minutesOf(from), minutesOf(to)];
   return a <= b ? now >= a && now < b : now >= a || now < b;
 }
 

@@ -29,12 +29,13 @@ const scenes = new URL('../scenes/', import.meta.url).href;
 const client = (id) => MCP_PROVIDERS.entries.find((e) => e.id === id);
 
 // What each kind of connection asks for.
-const SECRET = ['key', 'password'];
+const SECRET = ['key', 'password', 'link'];
 const program = (id, label = client(id).name, mark = client(id).mark) => ({ id, label, mark, group: 'installed', fields: { command: AGENTS[id].command } });
 const cloud = (id, label, mark, sub) => ({ id, label, mark, sub, group: 'key', fields: { key: '', model: '' } });
 const local = (id, label, mark, address) => ({ id, label, mark, group: 'local', fields: { address, model: '' } });
 
 const account = (id, label, mark) => ({ id, label, mark, group: 'account', fields: { user: '', password: '' } });
+const link = (id, label, mark) => ({ id, label, mark, group: 'address', fields: { link: '' } });
 const server = (id, label, mark) => ({ id, label, mark, group: 'address', fields: { address: 'https://', user: '', password: '' } });
 
 export const BRAINS = {
@@ -85,23 +86,23 @@ export const BRAINS = {
 export const CALENDARS = {
   groups: ['account', 'address'],
   items: [
-    { id: 'google', label: 'Google', mark: MARKS.google, group: 'account', fields: {} },
-    { id: 'outlook', label: 'Outlook', mark: MARKS.outlook, group: 'account', fields: {} },
     account('icloud', 'iCloud', STORAGE_MARKS.icloud),
     account('fastmail', 'Fastmail', MARKS.fastmail),
     account('gmx', 'GMX', MARKS.gmx),
     account('infomaniak', 'Infomaniak', MARKS.infomaniak),
     account('yahoo', 'Yahoo', MARKS.yahoo),
     account('zoho', 'Zoho', STORAGE_MARKS.zoho),
+    link('google', 'Google', MARKS.google),
+    link('outlook', 'Outlook', MARKS.outlook),
     server('baikal', 'Baïkal', MARKS.baikal),
     server('nextcloud', 'Nextcloud', STORAGE_MARKS.nextcloud),
     server('owncloud', 'ownCloud', STORAGE_MARKS.owncloud),
-    { id: 'proton', label: 'Proton', mark: MARKS.proton, group: 'address', fields: { address: 'https://' } },
+    link('proton', 'Proton', MARKS.proton),
     server('radicale', 'Radicale', MARKS.radicale),
     server('sogo', 'SOGo', MARKS.sogo),
     server('synology', 'Synology', MARKS.synology),
     server('caldav', 'CalDAV', <Glyph name="Server" />),
-    { id: 'link', label: 'ICS', mark: <Glyph name="Link" />, group: 'address', fields: { address: 'https://' }, last: true },
+    { ...link('link', 'ICS', <Glyph name="Link" />), last: true },
   ],
 };
 
@@ -207,9 +208,9 @@ function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
               </FieldRow>
             ))}
           </FieldRowGroup>
+          {'link' in kind.fields && <Notice tone="neutral">{wording.kinds[kind.id][1]}</Notice>}
           <Manners kind={kind} name={label} />
           {trouble && <Notice tone="fail">{trouble}</Notice>}
-          {(kind.id === 'google' || kind.id === 'outlook') && <Notice>{t().signIn}</Notice>}
         </div>
       )}
     </PickerWindow>
@@ -262,10 +263,11 @@ export function ConnectionsCard({ title, hint, kinds, wording, empty, art, list,
   const [open, setOpen] = useState(null);
   const connect = <Button label={t().add} labelKey="Add" onClick={() => setOpen({})} />;
   // Keys and passwords go into the safe of the system and never reach the store.
-  const save = async ({ key, password, ...item }) => {
+  const save = async ({ key, password, link, ...item }) => {
+    const secret = key || password || link;
     const { edited } = open;
     const id = edited?.id ?? Date.now();
-    if (key || password) await agent.keep(id, key || password);
+    if (secret) await agent.keep(id, secret);
     onChange(edited ? list.map((x) => (x.id === id ? { ...item, id } : x)) : [...list, { ...item, id }]);
   };
   const remove = (id) => {

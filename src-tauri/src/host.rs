@@ -122,6 +122,8 @@ pub fn stop_all(programs: &Programs) {
 pub fn request(url: String, method: String, headers: HashMap<String, String>, body: Option<String>) -> Result<Reply, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .http_status_as_error(false)
+        .allow_non_standard_methods(true)
+        .max_redirects(0)
         .timeout_connect(Some(Duration::from_secs(20)))
         .build()
         .into();

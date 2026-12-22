@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { greet, knock, models, work } from '../src/brain/index.js';
+import { agenda } from '../src/calendar.js';
 import { host, keep } from './host.mjs';
 
 const LOCKED = 4401;
@@ -24,6 +25,7 @@ const wishes = {
   greet: ({ brain, folder }) => greet(brain, folder, trying(brain)),
   knock: ({ tool, folder }) => knock(tool, folder, trying(tool)),
   models: async ({ brain }) => models(await withKey(brain), host),
+  agenda: ({ calendars, from, to }) => agenda(calendars, from, to, host),
   keep: ({ id, value }) => keep(id, value),
 };
 

@@ -13,7 +13,7 @@ const PATIENCE = 60_000;
 // host is the machine the work happens on:
 //   prepare(folder)                 makes the work folder, returns { dir, about, windows }
 //   spawn({ line, dir, env, shell }, { line, err, exit })  resolves to { send, close, stop }
-//   request({ url, method, headers, body })  resolves to { status, headers, text }
+//   request({ url, method, headers, body })  resolves to { status, headers, text } and follows no redirect
 //   read(path), write(path, text), list(path)
 //   secret(id)                      the key kept for a connection
 //

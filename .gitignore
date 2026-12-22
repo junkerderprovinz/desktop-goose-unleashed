@@ -3,3 +3,4 @@ src-tauri/target/
 src-tauri/gen/
 goose-work/
 src/settings/
+src/vendor/

@@ -74,6 +74,9 @@ function reload() {
   listeners.forEach((fn) => fn());
 }
 
+// How many minutes after midnight a time like 07:30 is.
+export const minutesOf = (time) => time.split(':').reduce((h, m) => h * 60 + Number(m), 0);
+
 // What the helpers are called until somebody knows better.
 export const NAMES = { goose: 'Lady Honk', booh: 'Sir Booh' };
 export const nameOf = (helper = settings.helper) => settings.names[helper] || NAMES[helper];

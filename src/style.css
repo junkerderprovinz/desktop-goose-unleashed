@@ -518,6 +518,9 @@ html, body {
 }
 
 .scrap p { margin: 0; overflow-wrap: anywhere; }
+.scrap h3 { margin: 0 0 8px; font-size: 26px; line-height: 1.15; }
+.scrap ul { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.scrap li + li { margin-top: 6px; }
 
 .thing button {
   position: absolute;

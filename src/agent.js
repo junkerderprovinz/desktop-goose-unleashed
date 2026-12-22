@@ -1,5 +1,6 @@
 import { greet, knock, models, work } from './brain/index.js';
 import { Problem } from './brain/problem.js';
+import { agenda } from './calendar.js';
 import { host, keep } from './host.js';
 import { t } from './i18n.js';
 import { nameOf, settings } from './store.js';
@@ -31,6 +32,7 @@ const here = {
   start: async (prompt, ui) => work(task(prompt), host, ui),
   greet: (item) => greet(item, settings.folder, trying(item)),
   knock: (item) => knock(item, settings.folder, trying(item)),
+  agenda: (calendars, from, to) => agenda(calendars, from, to, host),
   models: async (item) => models({ ...item, key: item.key || (await host.secret(item.id)) }, host),
   keep,
 };
@@ -79,6 +81,7 @@ const far = {
   },
   greet: (item) => wish({ wish: 'greet', brain: item, folder: settings.folder }),
   knock: (item) => wish({ wish: 'knock', tool: item, folder: settings.folder }),
+  agenda: (calendars, from, to) => wish({ wish: 'agenda', calendars, from, to }),
   models: (item) => wish({ wish: 'models', brain: item }),
   keep: (id, value) => wish({ wish: 'keep', id, value }),
 };
@@ -138,6 +141,7 @@ const demo = {
   },
   greet: nobody,
   knock: nobody,
+  agenda: nobody,
   models: async () => [],
   keep: async () => {},
 };

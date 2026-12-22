@@ -65,7 +65,7 @@ export const host = {
       child.on('close', (code) => on.exit(code));
     }),
   async request({ url, method, headers, body }) {
-    const res = await fetch(url, { method, headers, body });
+    const res = await fetch(url, { method, headers, body, redirect: 'manual' });
     return { status: res.status, headers: Object.fromEntries(res.headers), text: await res.text() };
   },
   read: (path) => readFile(path, 'utf8'),

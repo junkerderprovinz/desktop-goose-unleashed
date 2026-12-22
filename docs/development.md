@@ -8,7 +8,7 @@ How the goose works inside, how to run her from the source and where her sounds 
 - Browser, with a real agent on the same machine: `npm run server`
 - Desktop (Windows): `npm install`, then `npm run dev`, or `npm run build` for `src-tauri/target/release/desktop-goose-unleashed.exe`
 
-`npm test` runs the agent code against stand-ins for an agent, a model and a tool server.
+`npm test` runs the agent code against stand-ins for an agent, a model, a tool server and a calendar server.
 
 ## How she talks to agents
 
@@ -19,6 +19,10 @@ How the goose works inside, how to run her from the source and where her sounds 
 - `chat.js` gives models behind an OpenAI-compatible API four tools (list, read, write, run) and whatever is in the toolbox.
 
 Keys go into the keyring of the system, on a server into `goose-keys.json`. Files land in `goose-work` in your home folder, on a server in the folder it was started from.
+
+## How she knows your appointments
+
+`src/calendar.js` reads calendars, by CalDAV or from a private .ics link, and `src/clock.js` looks every few seconds whether something is due. Google, Outlook and Proton hand out such a link in their settings, so nobody has to register an app or sign in through the goose. She only ever reads.
 
 ## On a server
 

@@ -39,6 +39,7 @@ async function ask(brain, host, path, body) {
   } catch {
     throw new Problem('noAnswer', { address: base(brain) });
   }
+  if (res.status >= 300 && res.status < 400) throw new Problem('noAnswer', { address: base(brain) });
   if (res.status === 401 || res.status === 403) throw new Problem('badKey');
   if (res.status >= 400) {
     let said = res.text;

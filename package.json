@@ -8,6 +8,7 @@
     "settings": "vite build settings",
     "web": "npm run settings && node web/serve.mjs",
     "server": "npm run web -- --agent",
+    "pretest": "npm run settings",
     "test": "node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
@@ -20,6 +21,7 @@
     "@zag-js/react": "^1.49.5",
     "@zag-js/select": "^1.49.5",
     "@zag-js/slider": "^1.49.5",
+    "ical.js": "^2.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": "^8.4.4",

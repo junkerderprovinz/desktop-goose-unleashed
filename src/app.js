@@ -2,6 +2,7 @@
 import { t } from './i18n.js';
 import { Locked, agent, describe } from './agent.js';
 import { BRAIN_NAMES } from './brain/catalog.js';
+import { clock, today } from './clock.js';
 import * as sound from './sound.js';
 import { PRANKS_OF, WILD_OF, change, nameOf, onChange, onPoke, ownMemes, settings, showTheme, spoken } from './store.js';
 import { ARROW, CHART, EGG, HAND, IBEAM, SHADES, STICK, footprint } from './things.js';
@@ -502,33 +503,55 @@ function follow() {
 onChange(follow);
 
 // The helper walks to the middle of the screen and stays until somebody answers.
-function remind(what) {
-  if (!who || open) return;
+function insist(text, answers) {
   dropEverything();
   g.target = { x: clamp(innerWidth / 2 - GW / 2, 20, innerWidth - GW - 20), y: innerHeight * 0.62 };
-  const done = (text) => {
+  const leave = (reply) => {
     errand = null;
     hush();
-    if (text) shout(text, { ms: 1800 });
+    if (reply) shout(reply, { ms: 1800 });
     g.target = quiet() ? corner() : null;
   };
   // Once in the middle she honks, and Sir Booh waves until somebody answers.
   errand = { waiting: true, next: () => setAct('honk', 2600) };
   sound.play('horn');
-  shout(t('reminder', { min: settings.lead, what }), {
-    voice: false,
-    answers: [
-      [t('coming'), () => done()],
-      [t('later'), () => {
-        done(settings.stubborn ? t('nag') : '');
-        if (settings.stubborn) setTimeout(() => remind(what), 5 * 60_000);
-      }],
-    ],
-  });
+  shout(text, { voice: false, answers: answers.map(([label, reply, then]) => [label, () => (leave(reply), then?.())]) });
 }
+
+function remind(title, start) {
+  if (!who || open) return void setTimeout(() => remind(title, start), 60_000);
+  const min = Math.ceil((start - Date.now()) / 60_000);
+  const what = title || t('untitled');
+  const nag = () => settings.stubborn && setTimeout(() => remind(title, start), 5 * 60_000);
+  insist(t(min > 1 ? 'reminder' : min === 1 ? 'reminderSoon' : 'reminderNow', { min, what }), [
+    [t('coming')],
+    [t('later'), settings.stubborn ? t('nag') : '', nag],
+  ]);
+}
+
+const time = (ms) => new Date(ms).toLocaleTimeString(spoken(), { hour: '2-digit', minute: '2-digit' });
+
+function bringPlan(events) {
+  const [from, to] = today();
+  const lines = events
+    .filter((e) => e.start < to && e.end > from)
+    .map((e) => `<li>${e.allDay ? '' : `<b>${time(e.start)}</b> `}${esc(e.title || t('untitled'))}</li>`);
+  const plan = lines.length ? `<h3>${t('plan')}</h3><ul>${lines.join('')}</ul>` : `<p>${t('noPlan')}</p>`;
+  dropEverything();
+  fetchFromOutside(() => litter('scrap note', plan), { urgent: true });
+}
+
+const TELL = {
+  event: ({ title, minutes }) => remind(title, Date.now() + minutes * 60_000),
+  digest: (_, events) => bringPlan(events),
+  home: () => insist(deal('homeLines'), [[t('going')], [t('later'), t('nag')]]),
+  water: () => shout(deal('waterLines'), { ms: 5000 }),
+  breaks: () => shout(deal('breakLines'), { ms: 5000 }),
+};
+
 onPoke((what) => {
   if (!who || open) return;
-  if (what === 'remind') remind(t('demoEvent'));
+  if (what === 'remind') remind(t('demoEvent'), Date.now() + settings.lead * 60_000);
   if (what === 'honk') honk();
   const prank = PRANKS[what.split('prank:')[1]];
   if (!prank) return;
@@ -573,8 +596,8 @@ function wayBackIn(side) {
 const MAX_SCRAPS = 5;
 const cluttered = () => stage.querySelectorAll('.scrap').length >= MAX_SCRAPS;
 
-function fetchFromOutside(make) {
-  if (busy() || cluttered()) return;
+function fetchFromOutside(make, { urgent = false } = {}) {
+  if (busy() || (cluttered() && !urgent)) return;
   const side = nearSide();
   g.target = beyond(side);
   errand = {
@@ -1459,6 +1482,15 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('pointerdown', (e) => {
   if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true;
+});
+
+clock({
+  pointer,
+  tell(item, events) {
+    if (!who || open || errand?.waiting || errand?.held || drag) return false;
+    TELL[item.kind](item, events);
+    return true;
+  },
 });
 
 if (settings.helper) setCharacter(settings.helper);
