@@ -163,6 +163,14 @@ Start the container from [compose.yaml](compose.yaml) and set `GOOSE_PASSWORD`, 
 <script src="https://goose.example.com/overlay.js"></script>
 ```
 
+She brings no agent along. You connect the one you want. A cloud model or a local one such as Ollama only needs its key or address in her settings under **Brain**. An agent that runs in a terminal has to be in the container too. Open a shell there, install the agent with npm and sign in to it once:
+
+```bash
+docker exec -it -u 1000:1000 desktop-goose-unleashed bash
+```
+
+Then pick it under **Brain**. It lives in her data folder and survives updates.
+
 Whoever knows the password can give the agent tasks and approve them, so put HTTPS in front before you open her to the outside. In the container she only reaches what you mount into it.
 
 ### Other Docker hosts
