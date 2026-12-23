@@ -11,7 +11,7 @@ const connect = (origin) => new WebSocket('ws://localhost:5173/agent', { origin 
 const page = await fetch('http://localhost:5173/');
 assert.match(await page.text(), /<body data-agent>/);
 assert.equal((await fetch('http://localhost:5173/settings/settings.js')).status, 200);
-assert.equal((await fetch('http://localhost:5173/sounds/own/honks.json')).status, 404);
+assert.equal((await fetch('http://localhost:5173/sounds/own/march.json')).status, 404);
 
 const friend = connect('http://localhost:5173');
 await once(friend, 'open');

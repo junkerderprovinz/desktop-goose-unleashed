@@ -1,4 +1,4 @@
-// The voices are synthesized, everything else is a CC0 recording in sounds/.
+// Small noises are synthesized, everything else is a file in sounds/.
 import { minutesOf, onChange, ownHonks, settings } from './store.js';
 
 let ctx = null;
@@ -49,12 +49,6 @@ export function useContext(context) {
 // The desktop app answers a missing file with its start page and status 200, so only the parser can tell.
 const json = (url) => fetch(url).then((r) => r.json());
 
-// Honks dropped into sounds/own/ next to the app, listed in honks.json, come before the built-in voice.
-let shipped = [];
-json('sounds/own/honks.json')
-  .then((names) => (shipped = names.map((name) => `sounds/own/${name}`)))
-  .catch(() => {});
-
 // What the band can play, with the second each beat falls on, because no band keeps an even tempo.
 // sounds/own/ can name another recording.
 const score = (name) =>
@@ -62,11 +56,6 @@ const score = (name) =>
     .catch(() => json(`sounds/${name}.json`))
     .catch(() => ({ beats: [] }));
 const tunes = { march: score('march'), polka: score('polka') };
-
-const voices = () => {
-  const own = ownHonks();
-  return own.length ? own : shipped;
-};
 
 // Gain node that follows [seconds, level] points and feeds the output.
 function envelope(t, points, to = out) {
@@ -104,39 +93,26 @@ function hiss(t, length, to) {
   src.start(t, Math.random(), length);
 }
 
-// A goose voice cracks upward and falls off again; the three bands give it its nasal sound.
+// The honks the user gave her take the place of the built-in ones.
+function throat() {
+  const own = ownHonks();
+  return own.length ? decode(own[Math.floor(Math.random() * own.length)]) : clips[any('honk', 4)];
+}
+
 export function honk(pitch = 1) {
-  if (!ready()) return;
-  const own = voices();
-  if (own.length) return void start(decode(own[Math.floor(Math.random() * own.length)]), 1);
-  const t = ctx.currentTime;
-  const p = pitch * (0.94 + Math.random() * 0.12);
-  const env = envelope(t, [[0.015, 0.9], [0.09, 0.55], [0.12, 1], [0.24, 0.8], [0.36, 0]]);
-  const bands = [[750, 5], [1250, 7], [2600, 6]].map(([hz, q]) => filter('bandpass', hz * p, q, env));
-  const curve = [[0, 290 * p], [0.1, 340 * p], [0.12, 470 * p], [0.22, 440 * p], [0.36, 300 * p]];
-  tone('sawtooth', t, 0.37, curve, bands);
-  tone('square', t, 0.37, curve.map(([at, hz]) => [at, hz * 1.012]), bands);
-  hiss(t, 0.1, filter('bandpass', 1800, 1, envelope(t, [[0.01, 0.12], [0.1, 0]])));
+  if (ready()) start(throat(), 1, pitch);
 }
 
 // The honk after a deep breath: her voice held like a horn blast for as long as the breath lasts,
 // with an octave lower underneath, driven into the limiter so it is the loudest thing she ever says.
 export async function bellow(seconds = 2) {
   if (!ready()) return;
-  const own = voices();
-  const clip = own.length ? await decode(own[Math.floor(Math.random() * own.length)]) : null;
+  const clip = await throat();
   const t = ctx.currentTime;
   const drive = ctx.createWaveShaper();
   drive.curve = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(3 * (i / 511.5 - 1)));
   drive.connect(out);
   const env = envelope(t, [[0.03, 1], [seconds - 0.35, 0.85], [seconds, 0]], drive);
-  if (!clip) {
-    const bands = [[750, 5], [1250, 7], [2600, 6]].map(([hz, q]) => filter('bandpass', hz * 0.85, q, env));
-    const curve = [[0, 250], [0.12, 400], [seconds - 0.3, 380], [seconds, 260]];
-    tone('sawtooth', t, seconds, curve, bands);
-    tone('square', t, seconds, curve.map(([at, hz]) => [at, hz * 0.5]), bands);
-    return;
-  }
   start(clip, 1.2);
   for (const [rate, level] of [[1, 1.4], [0.5, 0.9]]) hold(clip, t, seconds, rate, level, env);
 }
@@ -201,7 +177,7 @@ export const boo = (big = false) => play(big ? 'bigboo' : any('boo', 4));
 export const hoot = () => play(any('hoo', 3), 0.7);
 
 const CLIPS = [
-  'step-1', 'step-2', 'step-3', 'step-4', 'ask', 'done', 'egg', 'gust', 'hiss', 'horn', 'knife', 'mud', 'paper', 'peck', 'wind', 'wings',
+  'honk-1', 'honk-2', 'honk-3', 'honk-4', 'step-1', 'step-2', 'step-3', 'step-4', 'ask', 'done', 'egg', 'gust', 'hiss', 'horn', 'knife', 'mud', 'paper', 'peck', 'wind', 'wings',
   'cackle', 'crack', 'crayon', 'flock', 'knock', 'spray', 'moan', 'scrape', 'snap', 'squeak', 'whoosh', 'giggle', 'fail', 'snore', 'slide', 'duck', 'typing', 'inhale', 'tap',
   'boo-1', 'boo-2', 'boo-3', 'boo-4', 'bigboo', 'hoo-1', 'hoo-2', 'hoo-3',
 ];
