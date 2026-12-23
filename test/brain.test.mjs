@@ -184,6 +184,24 @@ test('a brain hears whether the user approves its actions', async () => {
   assert.match(free, /Nobody checks/);
 });
 
+test('a brain hears that its answer lands in a small speech bubble', async () => {
+  script = [{ content: '' }];
+  await play({ brain: local });
+  assert.match(asked.at(-1).messages[0].content, /speech bubble/);
+});
+
+test('the goose is told to talk back, and the ghost to be polite', async () => {
+  const told = async (helper) => {
+    script = [{ content: '' }];
+    await play({ brain: local, helper });
+    return asked.at(-1).messages[0].content;
+  };
+  assert.match(await told('goose'), /grumble/);
+  const ghost = await told('booh');
+  assert.match(ghost, /polite/);
+  assert.doesNotMatch(ghost, /grumble/);
+});
+
 test('a command runs in the work folder and tells how it ended', async () => {
   script = [call('run_command', { command: 'echo quack; exit 3' }), { content: 'ok' }];
   await play({ brain: local });

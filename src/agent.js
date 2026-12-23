@@ -23,7 +23,7 @@ export function describe({ tool, input = {}, title, detail, path }) {
 }
 
 const brain = () => settings.brains.find((b) => b.id === settings.brain);
-const task = (prompt) => ({ prompt, name: nameOf(), brain: brain(), ask: settings.ask, folder: settings.folder, tools: settings.tools });
+const task = (prompt) => ({ prompt, helper: settings.helper, name: nameOf(), brain: brain(), ask: settings.ask, folder: settings.folder, tools: settings.tools });
 
 // A key typed into the settings is tried before it is kept.
 const trying = (item) => (item.key ? { ...host, secret: async () => item.key } : host);
