@@ -113,6 +113,12 @@ test('tools reach the ACP agent, with their key', async () => {
   assert.deepEqual(own.args.slice(-2), ['my tool.js', '-x']);
 });
 
+test('a tool started for the ACP agent brings its environment along', async () => {
+  const tools = [{ id: 't', client: 'found', name: 'n', command: 'node notes.js', env: { VAULT: 'home' }, asks: [{ name: 'VAULT' }, { name: 'TOKEN', secret: true }] }];
+  const { how } = await play({ brain: fake({}), tools }, () => true, { ...host, secret: async (id) => (id === 't:TOKEN' ? 'sesame' : undefined) });
+  assert.deepEqual(JSON.parse(how.text).servers[0].env, [{ name: 'VAULT', value: 'home' }, { name: 'TOKEN', value: 'sesame' }]);
+});
+
 test('greet names the agent, or says that nobody is there', async () => {
   assert.equal(await greet(fake({}), folder, host), 'Fake 1.2.3');
   await assert.rejects(greet({ id: 1, client: 'own', command: 'no-such-goose' }, folder, host), { id: 'notHere' });
@@ -199,9 +205,21 @@ test('a model uses a tool from the toolbox', async () => {
   assert.equal(answered(), 'Rain in Ulm');
 });
 
+test('a tool sees what was typed in for it', async () => {
+  script = [call('sky__weather', { town: 'Ulm' }), { content: '' }];
+  const tool = { client: 'found', name: 'sky', command: `node "${file('fake-mcp.mjs')}"`, env: { SKY: 'Snow' }, asks: [{ name: 'SKY' }] };
+  await play({ brain: local, tools: [tool] });
+  assert.equal(answered(), 'Snow in Ulm');
+});
+
 test('knock tells what a tool server offers, or that it is gone', async () => {
   assert.deepEqual(await knock({ client: 'program', command: `node "${file('fake-mcp.mjs')}"` }, folder, host), ['weather']);
   await assert.rejects(knock({ client: 'program', command: 'no-such-tool' }, folder, host), { id: 'toolGone' });
+});
+
+test('knock tells when a tool server wants another key', async () => {
+  const address = local.address.replace('/v1/', '/mcp');
+  await assert.rejects(knock({ id: 5, client: 'server', address }, folder, { ...host, secret: async () => 'wrong' }), { id: 'badKey' });
 });
 
 test('a model that knows no tools still answers', async () => {

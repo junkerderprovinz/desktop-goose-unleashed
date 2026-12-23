@@ -1,4 +1,4 @@
-import { greet, knock, models, work } from './brain/index.js';
+import { greet, knock, models, search, work } from './brain/index.js';
 import { Problem } from './brain/problem.js';
 import { agenda } from './calendar.js';
 import { host, keep } from './host.js';
@@ -34,6 +34,7 @@ const here = {
   knock: (item) => knock(item, settings.folder, trying(item)),
   agenda: (calendars, from, to) => agenda(calendars, from, to, host),
   models: async (item) => models({ ...item, key: item.key || (await host.secret(item.id)) }, host),
+  search: (query) => search(query, host),
   keep,
 };
 
@@ -83,6 +84,7 @@ const far = {
   knock: (item) => wish({ wish: 'knock', tool: item, folder: settings.folder }),
   agenda: (calendars, from, to) => wish({ wish: 'agenda', calendars, from, to }),
   models: (item) => wish({ wish: 'models', brain: item }),
+  search: (query) => wish({ wish: 'search', query }),
   keep: (id, value) => wish({ wish: 'keep', id, value }),
 };
 
@@ -143,6 +145,7 @@ const demo = {
   knock: nobody,
   agenda: nobody,
   models: async () => [],
+  search: nobody,
   keep: async () => {},
 };
 

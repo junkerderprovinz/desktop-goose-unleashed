@@ -18,7 +18,14 @@ const parse = (line) => {
 function toolbox(tools) {
   const env = {};
   const servers = tools.map((tool, i) => {
-    if (tool.command) return [tool.name, { command: tool.command, args: tool.args }];
+    if (tool.command) {
+      const own = Object.entries(tool.env).map(([name, value], n) => {
+        const kept = `GOOSE_TOOL_ENV_${i}_${n}`;
+        env[kept] = value;
+        return [name, `\${${kept}}`];
+      });
+      return [tool.name, { command: tool.command, args: tool.args, env: Object.fromEntries(own) }];
+    }
     const headers = {};
     if (tool.key) {
       env[`GOOSE_TOOL_KEY_${i}`] = tool.key;

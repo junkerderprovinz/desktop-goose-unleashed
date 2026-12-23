@@ -1,3 +1,4 @@
+import { Problem } from './problem.js';
 import { rpc, RpcError } from './rpc.js';
 
 const VERSION = '2025-06-18';
@@ -18,6 +19,7 @@ function overHttp({ address, key }, host) {
     if (key) headers.authorization = `Bearer ${key}`;
     if (session) headers['mcp-session-id'] = session;
     const res = await host.request({ url: address, method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', ...message }) });
+    if (res.status === 401 || res.status === 403) throw new Problem('badKey');
     if (res.status >= 400) throw new Error(`${address}: ${res.status}`);
     session ??= res.headers['mcp-session-id'];
     return res;
@@ -34,11 +36,11 @@ function overHttp({ address, key }, host) {
   };
 }
 
-async function overPipe({ command, args }, host, dir) {
+async function overPipe({ command, args, env }, host, dir) {
   let server;
   const talk = rpc((text) => server.send(text));
   const line = [command, ...args].map((w) => (/\s/.test(w) ? `"${w}"` : w)).join(' ');
-  server = await host.spawn({ line, dir }, { line: talk.line, exit: () => talk.fail(new Error(`${line} stopped`)) });
+  server = await host.spawn({ line, dir, env }, { line: talk.line, exit: () => talk.fail(new Error(`${line} stopped`)) });
   return { call: talk.call, note: talk.note, close: () => server.stop() };
 }
 

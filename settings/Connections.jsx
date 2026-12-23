@@ -18,6 +18,7 @@ import { TextField } from '@glimstone/react/TextField';
 import { Select } from '@glimstone/react/Select';
 import { agent, Locked } from '../src/agent.js';
 import { AGENTS } from '../src/brain/catalog.js';
+import { mailServers, secretId } from '../src/brain/toolbox.js';
 import { t as said } from '../src/i18n.js';
 import { settings, spoken } from '../src/store.js';
 import { Glyph } from './Glyph.jsx';
@@ -106,16 +107,45 @@ export const CALENDARS = {
   ],
 };
 
+const onServer = 'agent' in document.body.dataset;
+
+// A server has no screen to look at.
+const DESK = onServer
+  ? []
+  : [
+      { id: 'browser', label: 'Browser', mark: <Glyph name="Browser" />, group: 'ready', fields: {}, needs: 'npx' },
+      { id: 'knightsight', label: 'KnightSight', mark: MARKS.knightsight, group: 'ready', fields: { command: 'node "knightsight-mcp.mjs"' } },
+    ];
+
 export const TOOLS = {
-  groups: ['mcp'],
+  groups: ['ready', 'mcp', 'best', 'found'],
   items: [
+    { id: 'mail', label: 'Email', mark: <Glyph name="Mail" />, group: 'ready', fields: { email: '', password: '', imap: '', smtp: '', writeTo: '*' }, needs: 'uvx' },
+    { id: 'github', label: 'GitHub', mark: <Glyph name="GitHub" />, group: 'ready', fields: { key: '' }, locked: true },
+    ...DESK,
     { id: 'server', label: 'HTTP', mark: <Glyph name="Network" />, group: 'mcp', fields: { address: 'https://', key: '' } },
     { id: 'program', label: 'stdio', mark: <Glyph name="Code" />, group: 'mcp', fields: { command: '' } },
   ],
+  search: agent.search,
 };
 
+const STARTERS = { npx: 'Node.js (nodejs.org)', node: 'Node.js (nodejs.org)', uvx: 'uv (astral.sh/uv)' };
+
+// What a tool from the directory asks for depends on the tool.
+const found = (item) => ({
+  id: 'found',
+  label: item.title,
+  mark: <Glyph name={item.command ? 'Code' : 'Network'} />,
+  fields: item.command ? { command: item.command } : { address: item.address, key: '' },
+});
+const kindOf = (kinds, item) => (item.client === 'found' ? found(item) : kinds.items.find((i) => i.id === item.client));
+
 const filled = (value) => value.trim() !== '' && value !== 'https://';
-const optional = (kind, field) => ['name', 'key'].includes(field) ? kind.group !== 'key' : field === 'model' && kind.group !== 'key';
+function optional(kind, field) {
+  if (field === 'name' || field === 'writeTo') return true;
+  if (field === 'key') return kind.group !== 'key' && !kind.locked;
+  return field === 'model' && kind.group !== 'key';
+}
 
 function sorry(error, name) {
   if (error instanceof Locked) return t().locked;
@@ -158,18 +188,51 @@ function Manners({ kind, name }) {
   );
 }
 
+// Looks through the directory while somebody types.
+function useDirectory(look) {
+  const [query, setQuery] = useState('');
+  const [result, setResult] = useState({ hits: [] });
+  useEffect(() => {
+    let gone = false;
+    const wanted = query.trim();
+    if (!look || wanted.length < 2) return setResult({ hits: [] });
+    setResult((r) => ({ ...r, busy: true }));
+    const later = setTimeout(async () => {
+      const next = await look(wanted).then((hits) => ({ hits }), (error) => ({ hits: [], error }));
+      if (!gone) setResult({ ...next, query });
+    }, 400);
+    return () => {
+      gone = true;
+      clearTimeout(later);
+    };
+  }, [query]);
+  return [result, setQuery];
+}
+
 function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
-  const [kind, setKind] = useState(edited ? kinds.items.find((i) => i.id === edited.client) : null);
+  const [kind, setKind] = useState(edited ? kindOf(kinds, edited) : null);
+  const [directory, look] = useDirectory(kinds.search);
   const [form, setForm] = useState(edited ? { ...kind.fields, ...edited } : {});
   const [trouble, setTrouble] = useState('');
   const pick = (id) => {
-    const next = kinds.items.find((i) => i.id === id);
+    const hit = directory.hits.find((h) => h.id === id);
+    const next = hit ? found(hit) : kinds.items.find((i) => i.id === id);
+    const own = hit && { title: next.label, asks: hit.asks, env: Object.fromEntries(hit.asks.filter((a) => !a.secret).map((a) => [a.name, a.value])) };
     setKind(next);
-    setForm({ name: '', ...next.fields });
+    setForm({ name: '', ...next.fields, ...own });
   };
   const put = (name, value) => setForm({ ...form, [name]: value });
+  // The servers follow the address until somebody corrects them.
+  const putEmail = (email) => {
+    const [before, after] = [mailServers(form.email), mailServers(email)];
+    const servers = ['imap', 'smtp'].filter((s) => form[s] === before[s]).map((s) => [s, after[s]]);
+    setForm({ ...form, email, ...Object.fromEntries(servers) });
+  };
   const kept = (field) => Boolean(edited) && SECRET.includes(field);
-  const missing = kind && Object.keys(kind.fields).some((f) => !optional(kind, f) && !kept(f) && !filled(form[f]));
+  const missing =
+    kind &&
+    (Object.keys(kind.fields).some((f) => !optional(kind, f) && !kept(f) && !filled(form[f])) ||
+      (form.asks ?? []).some((a) => a.required && !(a.secret ? edited || form.secrets?.[a.name] : form.env[a.name])));
   const label = kind && (wording.kinds?.[kind.id]?.[0] ?? kind.label);
   // The window waits for the key to be kept, so it closes only after that.
   const save = () => {
@@ -181,15 +244,29 @@ function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
       return <PasswordField value={form[name] ?? ''} placeholder={edited && t().keyKept} autoComplete="off" text={words().passwordField} onChange={(e) => put(name, e.target.value)} />;
     }
     if (name === 'model') return <ModelField item={{ ...form, client: kind.id }} needed={!optional(kind, name)} onChange={(model) => put(name, model)} />;
-    return <TextField mono value={form[name] ?? ''} onChange={(e) => put(name, e.target.value)} />;
+    return <TextField mono value={form[name] ?? ''} onChange={(e) => (name === 'email' ? putEmail(e.target.value) : put(name, e.target.value))} />;
   };
-  return (
+  const answer = ({ name, secret }) => {
+    const part = secret ? 'secrets' : 'env';
+    const change = (e) => put(part, { ...form[part], [name]: e.target.value });
+    const value = form[part]?.[name] ?? '';
+    if (!secret) return <TextField mono value={value} onChange={change} />;
+    return <PasswordField value={value} placeholder={edited && t().keyKept} autoComplete="off" text={words().passwordField} onChange={change} />;
+  };
+  const items = kinds.items.map((item) => ({ ...item, label: wording.kinds?.[item.id]?.[0] ?? item.label, tip: wording.kinds?.[item.id]?.[1] }));
+  for (const hit of directory.hits) {
+    items.push({ id: hit.id, label: hit.title, sub: hit.id.split('/')[0], tip: hit.description, mark: found(hit).mark, group: hit.best ? 'best' : 'found', terms: [directory.query] });
+  }
+  // The container brings them along.
+  const starter = !onServer && STARTERS[kind?.needs ?? form.command?.trim().split(/\s/)[0]];
+  const picker = (
     <PickerWindow
       title={wording.title}
       hint={wording.hint}
-      items={kinds.items.map((item) => ({ ...item, label: wording.kinds?.[item.id]?.[0] ?? item.label, tip: wording.kinds?.[item.id]?.[1] }))}
-      groups={kinds.groups.map((id) => ({ id, title: wording.groups[id] }))}
-      text={t().window}
+      items={items}
+      groups={kinds.groups.map((id) => ({ id, title: wording.groups[id], hint: id === 'found' ? wording.stranger : undefined }))}
+      search={Boolean(kinds.search)}
+      text={kinds.search ? { ...t().window, search: wording.search, none: directory.error ? sorry(directory.error) : directory.busy ? wording.looking : t().window.none } : t().window}
       selected={kind?.id}
       onPick={pick}
       onBack={() => setKind(null)}
@@ -207,13 +284,31 @@ function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
                 {field(name)}
               </FieldRow>
             ))}
+            {form.asks?.map((ask) => (
+              <FieldRow key={ask.name} label={ask.name} hint={ask.hint}>
+                {answer(ask)}
+              </FieldRow>
+            ))}
           </FieldRowGroup>
-          {'link' in kind.fields && <Notice tone="neutral">{wording.kinds[kind.id][1]}</Notice>}
+          {('link' in kind.fields || kind.group === 'ready') && <Notice tone="neutral">{wording.kinds[kind.id][1]}</Notice>}
+          {kind.id === 'found' && <Notice tone="warn">{wording.stranger}</Notice>}
+          {starter && <Notice tone="neutral">{fill(wording.needs, { name: starter })}</Notice>}
           <Manners kind={kind} name={label} />
           {trouble && <Notice tone="fail">{trouble}</Notice>}
         </div>
       )}
     </PickerWindow>
+  );
+  // The picker keeps its search to itself, but its events pass by here. The button and
+  // the key that clear the field change it only after their event.
+  const follow = (e) => {
+    const field = e.target.closest('.glim-pick-window')?.querySelector('[type=search]');
+    if (field) setTimeout(() => look(field.value));
+  };
+  return (
+    <div onInput={follow} onClick={follow} onKeyUp={follow}>
+      {picker}
+    </div>
   );
 }
 
@@ -263,15 +358,17 @@ export function ConnectionsCard({ title, hint, kinds, wording, empty, art, list,
   const [open, setOpen] = useState(null);
   const connect = <Button label={t().add} labelKey="Add" onClick={() => setOpen({})} />;
   // Keys and passwords go into the safe of the system and never reach the store.
-  const save = async ({ key, password, link, ...item }) => {
+  const save = async ({ key, password, link, secrets = {}, ...item }) => {
     const secret = key || password || link;
     const { edited } = open;
     const id = edited?.id ?? Date.now();
     if (secret) await agent.keep(id, secret);
+    for (const [name, value] of Object.entries(secrets)) if (value) await agent.keep(secretId({ id }, name), value);
     onChange(edited ? list.map((x) => (x.id === id ? { ...item, id } : x)) : [...list, { ...item, id }]);
   };
-  const remove = (id) => {
-    agent.keep(id, '').catch(() => {});
+  const remove = ({ id, asks = [] }) => {
+    const kept = [id, ...asks.filter((a) => a.secret).map((a) => secretId({ id }, a.name))];
+    kept.forEach((k) => agent.keep(k, '').catch(() => {}));
     onChange(list.filter((x) => x.id !== id));
   };
   return (
@@ -285,7 +382,7 @@ export function ConnectionsCard({ title, hint, kinds, wording, empty, art, list,
         <>
           <div className="connections">
             {list.map((item) => {
-              const kind = kinds.items.find((i) => i.id === item.client);
+              const kind = kindOf(kinds, item);
               return (
                 <Row
                   key={item.id}
@@ -295,7 +392,7 @@ export function ConnectionsCard({ title, hint, kinds, wording, empty, art, list,
                   active={item.id === active}
                   onUse={onUse && (() => onUse(item.id))}
                   onEdit={() => setOpen({ edited: item })}
-                  onRemove={() => remove(item.id)}
+                  onRemove={() => remove(item)}
                   onTest={onTest}
                 />
               );

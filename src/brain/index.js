@@ -5,8 +5,10 @@ import { claude } from './claude.js';
 import { connect } from './mcp.js';
 import { words } from './paths.js';
 import { Problem, within } from './problem.js';
+import { unfold } from './toolbox.js';
 
 export { models } from './chat.js';
+export { search } from './registry.js';
 
 const PATIENCE = 60_000;
 
@@ -27,9 +29,10 @@ async function ready(entry, host) {
 // Windows starts npx and its kind only through its shell.
 async function pack(tool, host, windows) {
   const name = (tool.name || tool.client).replace(/[^\w-]+/g, '-');
-  if (!tool.command) return { ...(await ready(tool, host)), name };
-  const [command, ...args] = windows ? ['cmd', '/c', ...words(tool.command)] : words(tool.command);
-  return { name, command, args };
+  const { command: line, address, key, env } = await unfold(tool, host);
+  if (!line) return { name, address, key };
+  const [command, ...args] = windows ? ['cmd', '/c', ...words(line)] : words(line);
+  return { name, command, args, env };
 }
 
 const APPROVED = 'The user approves every action, so you may work anywhere you can reach, not only in the work folder.';
@@ -102,7 +105,7 @@ export async function knock(tool, folder, host) {
   opening.then((box) => box.close(), () => {});
   try {
     return (await within(PATIENCE, opening, gone)).tools.map((t) => t.name);
-  } catch {
-    throw gone;
+  } catch (e) {
+    throw e.id === 'badKey' ? e : gone;
   }
 }

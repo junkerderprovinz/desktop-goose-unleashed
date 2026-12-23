@@ -16,8 +16,8 @@ const choices = (option) => option.options?.flatMap((o) => o.options ?? o).map((
 
 function servers(tools, abilities) {
   const pairs = (o) => Object.entries(o).map(([name, value]) => ({ name, value }));
-  return tools.flatMap(({ name, command, args, address, key }) => {
-    if (command) return [{ name, command, args, env: [] }];
+  return tools.flatMap(({ name, command, args, env, address, key }) => {
+    if (command) return [{ name, command, args, env: pairs(env) }];
     if (!abilities.mcpCapabilities?.http) return [];
     return [{ type: 'http', name, url: address, headers: pairs(key ? { Authorization: `Bearer ${key}` } : {}) }];
   });
