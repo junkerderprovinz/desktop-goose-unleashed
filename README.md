@@ -97,6 +97,10 @@ If Desktop Goose Unleashed serves you well, toss a coin to your knight. It reall
 
 <p><a id="3-what-it-looks-like" href="#3-what-it-looks-like"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/3-what-it-looks-like-dark.svg"><img src=".github/assets/sections/3-what-it-looks-like.svg" alt="3. What it looks like" width="100%"></picture></a></p>
 
+https://github.com/user-attachments/assets/4b115b5d-f0dd-4dbd-ac7b-be97494e5d55
+
+<sub>The march comes from a [recording by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en), and the film is under the same licence. The honks and the memes in it belong to the people who made them.</sub>
+
 The dashboard, the files and the notes in these pictures are made up. The goose is not.
 
 <p align="center">
