@@ -79,13 +79,13 @@ The settings window lives in `settings/` and is built from the GlimStone compone
 
 She speaks the 42 languages of GlimStone. Each one is a file in `src/words` for what she says and one in `settings/words` for the settings. A new one also goes into `SPOKEN` in `src/store.js`, and `npm test` names every text it still lacks. The version on the info page comes from `package.json`.
 
-The goose and Sir Booh each have their own pile of memes. Pictures added to one stay in an IndexedDB on the computer, and own honks stay in localStorage. Honks put into `src/sounds/own/` together with a `honks.json` that lists their file names are used when none are stored.
+The goose and Sir Booh each have their own pile of memes. Pictures added to one stay in an IndexedDB on the computer, and own honks stay in localStorage.
 
 The logos in `settings/marks.json` come from [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT), [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0) and [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (Apache 2.0), the others from GlimStone. The brands belong to their owners. The graffiti is written in [Sedgwick Ave Display](https://github.com/googlefonts/sedgwickave) (OFL 1.1, licence in `src/fonts/OFL.txt`).
 
 ## Sounds
 
-The goose's voice is synthesized in `src/sound.js`, and `snore` and `slide` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
+The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/sound.js`, and `snore` and `slide` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
 
 | File | Sound |
 | --- | --- |

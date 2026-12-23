@@ -134,7 +134,7 @@ The dashboard, the files and the notes in these pictures are made up. The goose 
 - **Computer trouble.** Disk full, fan howling, a service that won't start? Ask her. On Windows, macOS and Linux she looks into it, tells you what's wrong and waits for your yes before she fixes anything.
 - **She asks first.** Before she changes a file or runs a command, she waits for your yes. You can also say yes to the whole task, or take her off the leash in the settings. A few brains can't ask. She tells you which ones before you connect them.
 - **Bring your own brain.** Claude Code, Codex, Gemini, Copilot, OpenClaw and others in your terminal, a cloud model with your key, or a local one through Ollama or LM Studio. Connect several and switch.
-- **A toolbox.** Any MCP server works, so she can reach your notes, your smart home or your repositories.
+- **A toolbox.** Give her your email, a browser or GitHub, or let her look at a window through [KnightSight](https://github.com/junkerderprovinz/knightsight). For anything else, search the MCP directory from her settings or add your own MCP server.
 - **Appointments.** She reads your calendar and shouts before a meeting. Ignore her and she comes back every five minutes. She'll nag you about water and breaks too, if you let her.
 - **42 languages.** She honks in all of them, and the jokes came along.
 - **On your server too.** One line of HTML puts her on top of your dashboard, behind a password.
@@ -173,6 +173,12 @@ docker exec -it -u 1000:1000 desktop-goose-unleashed bash
 Then pick it under **Brain**. It lives in her data folder and survives updates.
 
 Whoever knows the password can give her tasks and approve them, so put HTTPS in front before you open her to the outside. In the container she only reaches what you mount into it.
+
+### Let her look after your containers
+
+Give her the Docker socket and she can list, start, stop, update and install the containers on that server. In [compose.yaml](compose.yaml) it's the line with `docker.sock`, just remove the `#`. On Unraid, set the **Docker socket** field to `/var/run/docker.sock`.
+
+The socket gives her full control over the machine. Leave her leash at **Every time** or **Before changes** and she asks before every command that changes something.
 
 ### Other Docker hosts
 
@@ -238,4 +244,4 @@ This is an unofficial project with its own code and artwork. It has no connectio
 
 Bugs, ideas or feature requests? Please [open a GitHub issue](https://github.com/junkerderprovinz/desktop-goose-unleashed/issues).
 
-<sub>Desktop Goose Unleashed is released under the [GNU Affero General Public License v3.0](LICENSE). The marching band is the Heeresmusikkorps Koblenz, from a [recording by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). All other sounds are listed in [docs/development.md](docs/development.md).</sub>
+<sub>Desktop Goose Unleashed is released under the [GNU Affero General Public License v3.0](LICENSE). The marching band is the Heeresmusikkorps Koblenz, from a [recording by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). The honks come from [Desktop Goose](https://samperson.itch.io/desktop-goose), which sampled them from [Untitled Goose Game](https://goose.game/), and are not covered by this licence. All other sounds are listed in [docs/development.md](docs/development.md).</sub>
