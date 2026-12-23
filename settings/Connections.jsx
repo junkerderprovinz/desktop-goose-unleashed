@@ -229,6 +229,8 @@ function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
     setForm({ ...form, email, ...Object.fromEntries(servers) });
   };
   const kept = (field) => Boolean(edited) && SECRET.includes(field);
+  // An optional key may never have been given.
+  const keptNote = (name, needed) => (edited && (needed || edited.sealed?.includes(name)) ? t().keyKept : undefined);
   const missing =
     kind &&
     (Object.keys(kind.fields).some((f) => !optional(kind, f) && !kept(f) && !filled(form[f])) ||
@@ -241,17 +243,17 @@ function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
   };
   const field = (name) => {
     if (SECRET.includes(name)) {
-      return <PasswordField value={form[name] ?? ''} placeholder={edited && t().keyKept} autoComplete="off" text={words().passwordField} onChange={(e) => put(name, e.target.value)} />;
+      return <PasswordField value={form[name] ?? ''} placeholder={keptNote(name, !optional(kind, name))} autoComplete="off" text={words().passwordField} onChange={(e) => put(name, e.target.value)} />;
     }
     if (name === 'model') return <ModelField item={{ ...form, client: kind.id }} needed={!optional(kind, name)} onChange={(model) => put(name, model)} />;
     return <TextField mono value={form[name] ?? ''} onChange={(e) => (name === 'email' ? putEmail(e.target.value) : put(name, e.target.value))} />;
   };
-  const answer = ({ name, secret }) => {
+  const answer = ({ name, secret, required }) => {
     const part = secret ? 'secrets' : 'env';
     const change = (e) => put(part, { ...form[part], [name]: e.target.value });
     const value = form[part]?.[name] ?? '';
     if (!secret) return <TextField mono value={value} onChange={change} />;
-    return <PasswordField value={value} placeholder={edited && t().keyKept} autoComplete="off" text={words().passwordField} onChange={change} />;
+    return <PasswordField value={value} placeholder={keptNote(name, required)} autoComplete="off" text={words().passwordField} onChange={change} />;
   };
   const items = kinds.items.map((item) => ({ ...item, label: wording.kinds?.[item.id]?.[0] ?? item.label, tip: wording.kinds?.[item.id]?.[1] }));
   for (const hit of directory.hits) {
@@ -362,6 +364,8 @@ export function ConnectionsCard({ title, hint, kinds, wording, empty, art, list,
     const secret = key || password || link;
     const { edited } = open;
     const id = edited?.id ?? Date.now();
+    const given = Object.entries({ key, password, link, ...secrets }).flatMap(([name, value]) => (value ? [name] : []));
+    if (given.length) item.sealed = [...new Set([...(item.sealed ?? []), ...given])];
     if (secret) await agent.keep(id, secret);
     for (const [name, value] of Object.entries(secrets)) if (value) await agent.keep(secretId({ id }, name), value);
     onChange(edited ? list.map((x) => (x.id === id ? { ...item, id } : x)) : [...list, { ...item, id }]);
