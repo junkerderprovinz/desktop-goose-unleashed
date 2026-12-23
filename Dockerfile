@@ -8,6 +8,8 @@ ARG BUILDPLATFORM
 
 FROM docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker-cli
 
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
+
 # The pages are the same for every platform, so they build once on the runner's
 # own one instead of under emulation.
 FROM --platform=$BUILDPLATFORM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS build
@@ -32,6 +34,8 @@ RUN apt-get update && apt-get -y upgrade \
   && rm -rf /var/lib/apt/lists/*
 # Lets the agent manage the host's containers once somebody mounts the Docker socket.
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+# Starts the tools written in Python, such as the one for email.
+COPY --from=uv /uv /uvx /usr/local/bin/
 WORKDIR /app
 COPY LICENSE package.json ./
 COPY web ./web
