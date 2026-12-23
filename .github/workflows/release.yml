@@ -152,6 +152,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/publish-release.sh dist/*
 
+  # The Flatpak repository republishes the bundles of each app's newest release.
+  # REPOWATCH_PAT may write to that repository too.
+  flatpak-repo:
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Update the Flatpak repository
+        env:
+          GH_TOKEN: ${{ secrets.REPOWATCH_PAT }}
+        run: gh api repos/junkerderprovinz/flatpak/dispatches -f event_type=release
+
   # `latest` on the image means the newest released version. It follows the
   # answer publish-release.sh gave for the release's "Latest" badge, so a
   # version whose release never came out cannot take it and re-cutting an older
