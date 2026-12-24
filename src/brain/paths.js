@@ -18,6 +18,13 @@ export function inside(dir, path) {
   return home.every((part, i) => same(at[i], part));
 }
 
+// Whether a path is still inside once every link on the way is followed.
+export async function stays(host, dir, path) {
+  if (!inside(dir, path)) return false;
+  const [home, at] = await Promise.all([host.real(dir), host.real(resolve(dir, path))]);
+  return !at || inside(home, at);
+}
+
 // Splits a command line the way a shell would, so far as quotes go.
 export function words(line) {
   return [...line.matchAll(/(?:"([^"]*)"|'([^']*)'|[^\s"']+)+/g)].map(([whole]) => whole.replace(/"([^"]*)"|'([^']*)'/g, '$1$2'));

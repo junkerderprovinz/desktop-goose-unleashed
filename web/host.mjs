@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { describe } from './system.mjs';
@@ -76,5 +76,6 @@ export const host = {
     await writeFile(path, text);
   },
   list: async (path) => (await readdir(path, { withFileTypes: true })).map((f) => (f.isDirectory() ? join(f.name, '/') : f.name)),
+  real: (path) => realpath(path).catch(() => null),
   secret: async (id) => (await keys())[id],
 };

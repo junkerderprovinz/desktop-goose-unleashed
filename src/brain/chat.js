@@ -1,6 +1,6 @@
 import { CLOUDS } from './catalog.js';
 import { connect } from './mcp.js';
-import { inside, resolve } from './paths.js';
+import { resolve, stays } from './paths.js';
 import { Problem } from './problem.js';
 
 const ROUNDS = 50;
@@ -133,7 +133,7 @@ export const chat = {
           const input = JSON.parse(fn.arguments || '{}');
           const shown = SHOWN[fn.name]?.(input) ?? { title: boxes.get(fn.name)?.title ?? fn.name, detail: JSON.stringify(input, null, 1) };
           ui.step(step, shown);
-          const looking = (fn.name === 'list_files' || fn.name === 'read_file') && inside(place.dir, input.path);
+          const looking = (fn.name === 'list_files' || fn.name === 'read_file') && (await stays(host, place.dir, input.path));
           const ok = (looking && leash === 'changes') || (await ui.confirm(step, shown));
           result = ok ? await use(fn.name, input) : { failed: true, text: 'The user declined this action. Do not try it another way.' };
         } catch (e) {

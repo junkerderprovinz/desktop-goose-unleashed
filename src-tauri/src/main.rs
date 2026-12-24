@@ -225,6 +225,7 @@ fn main() {
             host::read_text,
             host::write_text,
             host::list_folder,
+            host::real_path,
             host::secret_get,
             host::secret_set,
         ])

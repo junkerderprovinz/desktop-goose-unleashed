@@ -1,6 +1,6 @@
 import { Problem } from './problem.js';
 import { rpc } from './rpc.js';
-import { inside } from './paths.js';
+import { stays } from './paths.js';
 
 const SIGN_IN = -32000;
 const HARMLESS = ['read', 'search', 'think'];
@@ -68,7 +68,7 @@ async function enter(talk, session, mode) {
 
 export const acp = {
   async work(job) {
-    const { profile, ask, tools, prompt, place, ui } = job;
+    const { profile, ask, tools, prompt, place, host, ui } = job;
     const calls = new Map();
     const allowed = new Set();
     let said = '';
@@ -111,7 +111,8 @@ export const acp = {
       const what = action(call);
       const paths = [what.path, ...(call.locations ?? []).map((l) => l.path)].filter(Boolean);
       const known = paths.length > 0 || call.kind === 'think';
-      const harmless = ask === 'changes' && HARMLESS.includes(call.kind) && known && paths.every((p) => inside(place.dir, p));
+      const inside = async () => (await Promise.all(paths.map((p) => stays(host, place.dir, p)))).every(Boolean);
+      const harmless = ask === 'changes' && HARMLESS.includes(call.kind) && known && (await inside());
       const ok = harmless || (await ui.confirm(call.toolCallId, what));
       if (ok) allowed.add(call.toolCallId);
       refused = !ok;

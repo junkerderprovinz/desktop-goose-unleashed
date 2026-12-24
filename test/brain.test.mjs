@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -160,6 +160,17 @@ test('a model reads in the work folder unasked, and outside of it only after a y
   writeFileSync(join(folder, 'in.txt'), 'inside');
   script = [call('read_file', { path: 'in.txt' }), call('read_file', { path: '../out.txt' }), { content: '' }];
   assert.equal((await play({ brain: local, ask: 'changes' })).asked, 1);
+});
+
+test('a link that leads out of the work folder is asked about', async (t) => {
+  const elsewhere = mkdtempSync(join(tmpdir(), 'goose-'));
+  t.after(() => rmSync(elsewhere, { recursive: true }));
+  writeFileSync(join(elsewhere, 'secret.txt'), 'outside');
+  symlinkSync(elsewhere, join(folder, 'link'), 'junction');
+  script = [call('read_file', { path: 'link/secret.txt' }), call('list_files', { path: 'link' }), { content: '' }];
+  assert.equal((await play({ brain: local, ask: 'changes' })).asked, 2);
+  const brain = fake({ kind: 'read', nowhere: true, shown: { rawInput: { path: join(folder, 'link', 'secret.txt') } } });
+  assert.equal((await play({ brain, ask: 'changes' })).asked, 1);
 });
 
 test('a model off the leash writes and leaves the work folder without a question', async () => {

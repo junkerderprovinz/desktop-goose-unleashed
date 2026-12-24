@@ -17,6 +17,7 @@ const PATIENCE = 60_000;
 //   spawn({ line, dir, env, shell }, { line, err, exit })  resolves to { send, close, stop }
 //   request({ url, method, headers, body })  resolves to { status, headers, text } and follows no redirect
 //   read(path), write(path, text), list(path)
+//   real(path)                      the path with every link followed, or null when nothing is there
 //   secret(id)                      the key kept for a connection
 //
 // ui hears about the work: step(id, action), stepDone(id, { failed, unasked }), say(text),

@@ -36,6 +36,7 @@ export const host = {
   read: (path) => invoke('read_text', { path }),
   write: (path, text) => invoke('write_text', { path, text }),
   list: (path) => invoke('list_folder', { path }),
+  real: (path) => invoke('real_path', { path }),
   secret: (id) => invoke('secret_get', { id: String(id) }),
 };
 

@@ -154,6 +154,11 @@ pub fn write_text(path: String, text: String) -> Result<(), String> {
 }
 
 #[tauri::command(async)]
+pub fn real_path(path: String) -> Option<String> {
+    std::fs::canonicalize(path).ok().map(|p| p.to_string_lossy().into_owned())
+}
+
+#[tauri::command(async)]
 pub fn list_folder(path: String) -> Result<Vec<String>, String> {
     let entries = std::fs::read_dir(path).map_err(text)?;
     Ok(entries
