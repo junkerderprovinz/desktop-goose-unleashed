@@ -1,0 +1,624 @@
+{
+  "ask": "Mitä teen puolestasi?",
+  "send": "Anna mennä",
+  "examples": [
+    "Mitä työkansiossani on?",
+    "Kirjoita ostoslista tiedostoon",
+    "Siivoa työkansioni"
+  ],
+  "working": "Työn alla",
+  "waiting": "Odotan sinua",
+  "confirmTitle": "Saanko tehdä näin?",
+  "allow": "Joo, anna mennä",
+  "deny": "Mieluummin ei",
+  "allowAll": "Joo kaikkeen",
+  "done": "Valmis",
+  "failed": "Ei onnistunut",
+  "password": "Mikä on salasana?",
+  "wrongPassword": "Väärin. Niin helppoheikki en ole.",
+  "newTask": "Uusi tehtävä",
+  "stop": "Seis",
+  "close": "Sulje",
+  "honks": [
+    "Kaak!",
+    "Kaak!",
+    "KAAK.",
+    "Kaak?",
+    "Kaaaak!"
+  ],
+  "boos": [
+    "Pöö!",
+    "Pöö!",
+    "Pöö?",
+    "Pöööö!",
+    "No pöö sitten."
+  ],
+  "pickTitle": "Kuka saa auttaa sinua?",
+  "pickHint": "Voit vaihtaa myöhemmin asetuksista oikealla klikkauksella.",
+  "demo": "Demoagentti: mitään ei oikeasti tapahdu",
+  "bringNote": "Tuo minulle lappu",
+  "bringMeme": "Tuo minulle meemi",
+  "throwStick": "Heitä keppi",
+  "tidy": "Siivoa",
+  "touchedEgg": "Laita se takaisin. En ollut valmis.",
+  "gotPointer": "Nyt se on minun.",
+  "stickHere": "Heitä. Uskallapas.",
+  "memes": [
+    [
+      "honk",
+      "Ei leipää?",
+      "Ei palvelua."
+    ],
+    [
+      "idle",
+      "En ole ankka",
+      "Viimeinen varoitus."
+    ],
+    [
+      "peck",
+      "Etsin motivaatiotasi",
+      "Pelkkää ruohoa."
+    ],
+    [
+      "blink",
+      "Se oli jo näin",
+      "kun tulin"
+    ],
+    [
+      "knife",
+      "Yksi nopea kysymys",
+      "sanoo hanhi"
+    ],
+    [
+      "shades",
+      "Tiedosto poistettu",
+      "Kyllä sinä selviät."
+    ],
+    [
+      "inhale",
+      "*vetää syvään henkeä*",
+      "KAAAAK"
+    ],
+    [
+      "stick",
+      "Etsitkö riitaa?",
+      "Saat sen kepin kera."
+    ],
+    [
+      "chart",
+      "Leipäosakkeet",
+      "Nousua 400 murua"
+    ],
+    [
+      "calendar",
+      "Hammaslääkärisi?",
+      "Oli herkullinen."
+    ],
+    [
+      "tools",
+      "Bugi löytyi",
+      "Se rapsahti."
+    ],
+    [
+      "brain",
+      "Minulla oli idea",
+      "Se muutti etelään."
+    ]
+  ],
+  "memesBooh": [
+    [
+      "ghost",
+      "Kummittelen kohteliaasti",
+      "Saanko sanoa pöö?"
+    ],
+    [
+      "ghostIdle",
+      "Etätöissä",
+      "vuodesta 1623"
+    ],
+    [
+      "ghostBrain",
+      "Näitkö valon?",
+      "Näin. Käännyin takaisin."
+    ],
+    [
+      "ghostTools",
+      "Kokeilitko sammuttaa ja käynnistää?",
+      "Ehdin vasta sammuttaa."
+    ],
+    [
+      "ghostCalendar",
+      "Onko tänään aikaa?",
+      "Puoliyöstä yhteen."
+    ]
+  ],
+  "peeks": [
+    "Vieläkö olet siellä?",
+    "Psst. Onko leipää?",
+    "Ei täällä ole kuin me hanhet.",
+    "En minä mihinkään lähtenyt.",
+    "Taasko naputtelet?",
+    "Älä minusta välitä. Minä vain tuijotan.",
+    "Ulkona on tylsää.",
+    "Toinen näyttösi on kivempi."
+  ],
+  "peeksBooh": [
+    "Huhuu!",
+    "En ole täällä ollenkaan.",
+    "Kuljen vain läpi. Kirjaimellisesti.",
+    "Häiritsenkö? Hyvä.",
+    "Väärä seinä. Pahoittelen.",
+    "Joko on keskiyö?",
+    "Täällä on kylmä. Se olen minä.",
+    "Näytit yksinäiseltä."
+  ],
+  "feathers": [
+    "Kasvaa kyllä takaisin.",
+    "Se oli onnensulkani.",
+    "Matkamuisto. Viisi leivänmurua.",
+    "Sinä teit tuon."
+  ],
+  "naps": [
+    "En minä nukkunut.",
+    "Mitä jäi näkemättä? Älä kerro.",
+    "Tarkastin vain silmäluomeni.",
+    "Vielä viisi minuuttia!"
+  ],
+  "flocks": [
+    "Ottakaa mukaan!",
+    "Serkut. Eivät koskaan soita.",
+    "Leuhkijat.",
+    "Osaisin minäkin. En vain halua."
+  ],
+  "ceilings": [
+    "Ei täältä näytä yhtään paremmalta.",
+    "Hämähäkinseittisi lähettävät terveisiä.",
+    "Älä katso noin. Sinä olet ylösalaisin.",
+    "Kaikki veri menee päähän. Ihanaa.",
+    "Hämähäkkihanhi, hämähäkkihanhi, tekee kaiken minkä hanhi.",
+    "Suuri korkeus tuo suuren vastuun.",
+    "Hanhivaistoni kihelmöi.",
+    "Radioaktiivinen hanhi puri minua. Pitkä juttu."
+  ],
+  "toys": "Lelut",
+  "toy": {
+    "crumbs": "Ripottele muruja",
+    "laser": "Laserosoitin",
+    "ball": "Pallo",
+    "cage": "Häkki"
+  },
+  "balls": [
+    "Maali. Tietenkin.",
+    "Annoin sinun saada tuon.",
+    "Kukaan ei nähnyt rikettä.",
+    "Uudestaan. Ja nyt sinä noudat."
+  ],
+  "eggballs": [
+    "Älä kerro äidilleni.",
+    "Ei hätää. Se oli tyhjä. Luultavasti.",
+    "Munakokkeli? En ole kuullutkaan."
+  ],
+  "crumbs": [
+    "Lisää.",
+    "Tuo oli alkupala. Missä leipä on?",
+    "Hyvä on. Käyttäydyn hetken.",
+    "Saat elää."
+  ],
+  "lasers": [
+    "Minne se meni?",
+    "Päästin sen karkuun. Tahallani.",
+    "En jahdannut sitä. Kävelin vain reippaasti.",
+    "Punaiset pisteet ovat arvoni alapuolella."
+  ],
+  "cages": [
+    "Tämä ei ole hauskaa.",
+    "Haluan asianajajan.",
+    "Tämän minä muistan.",
+    "Tajuathan, että näen sinut?",
+    "Selvä. Asun nykyään täällä."
+  ],
+  "freed": [
+    "Vapaus! Sitten niihin korvauksiin.",
+    "En anna mitään anteeksi.",
+    "Se oli lomaa. Tarvitsinkin."
+  ],
+  "jealous": [
+    "Näpit irti ankastani.",
+    "MINUN.",
+    "Hanki oma.",
+    "Se tykkää minusta enemmän."
+  ],
+  "ducks": [
+    "Tämä on minun ankkani. Älä koske ankkaani.",
+    "Tässä on Gerald. Gerald on minun.",
+    "Katsoa saa, puristaa ei."
+  ],
+  "puddles": [
+    "Kylpyläpäivä.",
+    "Se oli syvä pää.",
+    "Uin omat altaanvälini.",
+    "Märkä hanhi tulossa."
+  ],
+  "broods": [
+    "Se on poika!",
+    "Ne kasvavat niin nopeasti.",
+    "Antakaa nimeksi Klikki.",
+    "Sillä on sinun silmäsi. Molemmat pikselit."
+  ],
+  "masthead": "Päivän Kaakatus",
+  "headlines": [
+    [
+      "Leivän hinta pilvissä",
+      "Paikallinen hanhi vaatii vastauksia. Ei saa."
+    ],
+    [
+      "Mies jätti voileivän vartiotta",
+      "Asiantuntijat: oma vikansa."
+    ],
+    [
+      "Lampi todettu liian märäksi",
+      "Ankat hylkäävät tulokset."
+    ],
+    [
+      "Hanhi valittiin pormestariksi",
+      "Ensimmäinen päätös: kaikki on nyt lampea."
+    ],
+    [
+      "Tutkijat vahvistavat",
+      "Hanhet olivat koko ajan oikeassa."
+    ],
+    [
+      "Puistonpenkki varastettu",
+      "Epäillyn nähtiin vaappuvan pois."
+    ],
+    [
+      "Sää: kaakatusta",
+      "Myöhemmin lännestä heikkoja murukuuroja."
+    ],
+    [
+      "Joutsen paljastui hanheksi mekossa",
+      "Joutsenia ei tavoitettu kommentoimaan."
+    ]
+  ],
+  "decimal": ",",
+  "stepsM": "Tänään {n} metriä näytölläsi. Ei hassummin toimistotyöksi.",
+  "stepsKm": "Tänään {n} kilometriä näytölläsi. Tarvitsen loman.",
+  "sleepy": [
+    "Huhuu? Nukutko?",
+    "Kop kop. Onko siellä ketään?",
+    "Räpäytä kahdesti, jos tarvitset apua."
+  ],
+  "summons": [
+    "Väärä numero. Anteeksi.",
+    "Hän haluaa sielusi. Sanoin, ettei sinulla ole sellaista.",
+    "Ai. Hei, pappa."
+  ],
+  "drawings": [
+    "Taidetta. Älä pyyhi.",
+    "Se tekee 400 murua.",
+    "Se on omakuva.",
+    "Sininen kauteni alkaa huomenna."
+  ],
+  "photos": [
+    "Parempi puoleni",
+    "Kuukauden työntekijä",
+    "Passikuva, hylätty",
+    "Loma työpöydälläsi"
+  ],
+  "photosBooh": [
+    "Näytän tässä hyvältä.",
+    "Minä, vasemmalla",
+    "Sukukokous 1702",
+    "Ujo, mutta mukana"
+  ],
+  "dialogs": [
+    [
+      "Hanhi haluaisi leipäsi. Sopiiko?",
+      "Kyllä",
+      "Ei",
+      "Ilo tehdä kauppaa.",
+      "bread"
+    ],
+    [
+      "Haluatko varmasti jatkaa töitä?",
+      "Pidä tauko",
+      "Jatka töitä",
+      "Viisasta. Kaak."
+    ],
+    [
+      "Tietokoneelta löytyi hanhi. Ruokitaanko?",
+      "Ruoki",
+      "Ohita",
+      "Rapeaa. Kiitos.",
+      "grain"
+    ],
+    [
+      "Kuka on ruudun kaunein?",
+      "Hanhi",
+      "Minä",
+      "Niin minustakin."
+    ]
+  ],
+  "dialogsBooh": [
+    [
+      "Tällä näytöllä kummittelee. Sopiiko?",
+      "Sopii",
+      "Ei sovi",
+      "Sittenpä jään."
+    ],
+    [
+      "Uskotko kummituksiin?",
+      "Kyllä",
+      "En",
+      "Mekin uskomme sinuun."
+    ],
+    [
+      "Saako Sir Booh asua täällä vielä neljäsataa vuotta?",
+      "Totta kai",
+      "Mieluummin ei",
+      "Haen vain kahleeni."
+    ]
+  ],
+  "fogs": [
+    "Pöö!",
+    "Olin täällä",
+    "Pese minut",
+    "Päästä ulos"
+  ],
+  "giggles": [
+    "Hih hih.",
+    "En mitään. Miten niin?",
+    "Sinulla on jotain selässä.",
+    "Kunpa tietäisit."
+  ],
+  "cracks": [
+    "Hups.",
+    "Tuo oli siinä jo.",
+    "Halpaa lasia.",
+    "Hädin tuskin koskin."
+  ],
+  "marches": [
+    "Vas! Vas! Vas, kaks, kolme!",
+    "Valmistaudu kuolemaan!",
+    "Kukaan ei poistu pöydästä."
+  ],
+  "tilts": [
+    "Parempi.",
+    "Nyt se on suorassa.",
+    "Feng shui."
+  ],
+  "straightened": [
+    "Hyvä on. Ilonpilaaja.",
+    "Se näytti äsken paremmalta.",
+    "Kukaan ei kysynyt sinulta."
+  ],
+  "tag": "HANHI OLI TÄÄLLÄ",
+  "tags": [
+    "Taidetta.",
+    "Signeerattu ja kaikki.",
+    "Ole hyvä vain."
+  ],
+  "sieges": [
+    "Linnaan!",
+    "Hyökkäys!",
+    "Sädekehän puolesta!"
+  ],
+  "rams": [
+    "Avatkaa!",
+    "Pam!",
+    "Kop kop!"
+  ],
+  "conquests": [
+    "Tämä linna on nyt minun.",
+    "Antautukaa!",
+    "Booh hallitsee nyt täällä."
+  ],
+  "bellow": "KAAAAAAK!",
+  "tantrums": [
+    "Mitä? Mitään ei tapahtunut.",
+    "Olen täysin rauhallinen.",
+    "Älä katso minua noin."
+  ],
+  "ransom": "1 LEIPÄ TAI ET ENÄÄ IKINÄ NÄE OSOITINTASI",
+  "hostages": [
+    "Ilo tehdä kauppaa.",
+    "Hyvä on. Pidä se.",
+    "Leipä kuului hintaan."
+  ],
+  "poltergeists": [
+    "Siivottu.",
+    "Se oli jo ennestään noin.",
+    "En minä. Se toinen aave."
+  ],
+  "behindYou": "TAKANASI",
+  "booLine": "Pöö pöö pöö",
+  "innocent": [
+    "Mikä musiikki?",
+    "Olen roikkunut tässä koko illan.",
+    "Oli jo pimeää, kun tulin.",
+    "Bileet? Tässä iässä?"
+  ],
+  "partied": [
+    "Huomenna samaan aikaan?",
+    "Neljäsataa vuotta ja vielä taipuu.",
+    "Et nähnyt mitään."
+  ],
+  "editors": [
+    "Automaattikorjaus.",
+    "Näppäimistösi kummittelee. Ei ole minun vikani.",
+    "Tallennettu. Vitsi vitsi."
+  ],
+  "returns": [
+    "Oliko ikävä?",
+    "Täällä päin.",
+    "Olin seinän sisässä.",
+    "Etsitkö minua?"
+  ],
+  "visits": [
+    [
+      "Pöö.",
+      "Kaak.",
+      "Vaikea yleisö."
+    ],
+    [
+      "Onko kakkua vielä?",
+      "Ei täällä mitään kakkua ollutkaan.",
+      "Lähden sitten kummittelemaan."
+    ],
+    [
+      "Hienot höyhenet.",
+      "Hieno lakana.",
+      "Se on kaapu!"
+    ],
+    [
+      "Saanko kummitella täällä?",
+      "Ota vuoronumero.",
+      "Olen odottanut vuodesta 1702."
+    ]
+  ],
+  "visitsBooh": [
+    [
+      "Kaak.",
+      "Pöö.",
+      "Siinäkö kaikki?"
+    ],
+    [
+      "Onko leipää?",
+      "Olen kuollut, kultaseni.",
+      "Eli ei leipää."
+    ],
+    [
+      "Olet laihtunut.",
+      "Olen läpinäkyvä.",
+      "Sopii sinulle."
+    ],
+    [
+      "Kuka täällä kummittelee jääkaapissa?",
+      "En minä. Sinne ei mene kukaan.",
+      "Se muuttuu nyt."
+    ]
+  ],
+  "notes": [
+    "Tarun mukaan hanhet pelastivat Rooman huutamalla. Ole hyvä vain.",
+    "Tiibetinhanhet lentävät Himalajan yli. Minä pääsen roskakoriin asti.",
+    "Hanhilla on kielessä pieniä hampaita. Haluatko nähdä?",
+    "Joka kesä hanhet pudottavat siipisulkansa eivätkä voi lentää viikkoihin. Me sanomme sitä etätyöksi.",
+    "Ihmiset kirjoittivat vuosisatoja hanhensulilla. Olette meille rojaltit velkaa.",
+    "Hanhet vartioivat Skotlannissa viskivarastoa yli 50 vuotta. Selvin päin.",
+    "Vastakuoriutuneet hanhet seuraavat ensimmäistä liikkuvaa. Minulle se oli sinun hiiriosoittimesi.",
+    "Hanhet pysyvät yleensä yhdessä koko elämän. Niin mekin. Totu siihen.",
+    "Hanhet lentävät V:n muodossa, koska se säästää voimia. Ja koska B oli liian vaikea.",
+    "Hanhenmarssi menee näin: minä edellä, sinä siivoat perässä.",
+    "Tyhmä hanhi? Olen nähnyt salasanasi.",
+    "Kananlihalla? Oikea termi on hanhenlihalla. Vaaditaan korjaus.",
+    "Hanhenhöyhenen kevyt? Kokeile nostaa koko hanhi.",
+    "Villihanhijahti. Minulle se on aamulenkki.",
+    "Kultamunat ovat loppu. Tavallisia löytyy ikkunasi alta.",
+    "Martinpäivänä olen poissa töistä. Älä kysy.",
+    "Untuvatakki? Selitä minulle. Hitaasti.",
+    "Leipä on hanhille pahaksi. Anna se tänne, minä uhraudun.",
+    "Kaksi hanhea käveli baariin. Kaak.",
+    "Mitä hanhi tekee tietokoneella? Hakee hiirtä.",
+    "Hanhi tai ei mitään.",
+    "Lasku: 1 kaakatus, 3 leivänmurua. Eräpäivä heti.",
+    "ETSINTÄKUULUTUS: hiiriosoitin. Viimeksi nähty ihan äsken."
+  ],
+  "threats": [
+    "Valmistaudu kuolemaan!",
+    "Minulla on veitsi eikä suunnitelmaa!",
+    "Osoittimesi on minulle leivän velkaa!",
+    "Tämä on nyt minun lampeni!",
+    "Tänään paloitellaan ihminen!",
+    "Juokse. Tykkään, kun ne juoksevat."
+  ],
+  "threatsBooh": [
+    "Kuollutta et voi klikata pois!",
+    "Olen ollut vihainen vuodesta 1702!",
+    "Osoittimesi on minun, kuolevainen!"
+  ],
+  "punchlines": [
+    "Antaa olla. Onko leipää?",
+    "Se on voiveitsi.",
+    "Näkisitpä sen toisen osoittimen.",
+    "Sainpas. Sinun vuorosi.",
+    "Tuo lasketaan liikunnaksi."
+  ],
+  "bigBoo": "PÖÖÖÖÖ!",
+  "soundOn": "Ääni päälle",
+  "soundOff": "Ääni pois",
+  "settings": "Asetukset",
+  "reminder": "{min} minuutin päästä: {what}. Ei, et voi perua.",
+  "reminderSoon": "Minuutin päästä: {what}. Juokse.",
+  "reminderNow": "Juuri nyt: {what}. Sinua odotetaan.",
+  "untitled": "jotain nimetöntä",
+  "plan": "Päiväsi",
+  "noPlan": "Tänään ei ole mitään. Tarkistin kahdesti.",
+  "going": "Menen, menen",
+  "homeLines": [
+    "Mene kotiin. Minä menisin.",
+    "Riittää tältä päivältä. Pidän sinua silmällä.",
+    "Tuolisi haluaa nyt olla yksin."
+  ],
+  "waterLines": [
+    "Juo jotain. Ei lammesta.",
+    "Vettä. Sinuun, ei näppäimistöön.",
+    "Olen juonut tänään jo kahdeksan. Entä sinä?"
+  ],
+  "breakLines": [
+    "Ylös. Vaapu vähän.",
+    "Puolitoista tuntia tuolissa. Jopa minä liikun enemmän.",
+    "Katso ikkunasta. Siellä voi olla hanhia."
+  ],
+  "demoEvent": "hammaslääkäri",
+  "coming": "Olen tulossa",
+  "molted": "Minusta on uudempi versio. Yksi uudelleenkäynnistys, ja olen muuttanut sisään.",
+  "restart": "Käynnistä uudelleen",
+  "later": "Myöhemmin",
+  "nag": "Minä en unohda.",
+  "quit": "Lopeta",
+  "skipped": "ohitettu",
+  "unasked": "kysymättä",
+  "justDone": "Valmis.",
+  "leftIt": "Selvä. Jätän sen sitten.",
+  "thatBrain": "ne aivot",
+  "problem": {
+    "noBrain": "Minulla ei ole vielä aivoja. Asetuksista löytyy.",
+    "ended": "Agentti lopetti kesken.",
+    "said": "{text}",
+    "notHere": "{command} ei käynnisty. Onko se asennettu tälle koneelle?",
+    "noLeash": "{name} ei suostu hihnaan, joten en päästä sitä tiedostojesi lähelle.",
+    "tooOld": "Tämä {name} on liian vanha kysymään ensin sinulta. Tarvitaan versio {version} tai uudempi.",
+    "signIn": "Kirjaudu kerran päätteessä palveluun ({name}) ja kysy sitten uudestaan.",
+    "noAnswer": "Osoitteessa {address} ei vastaa kukaan.",
+    "badKey": "{name} ei pidä tuosta avaimesta.",
+    "badLogin": "{name} ei hyväksy noita tunnuksia.",
+    "noCalendar": "Tuossa osoitteessa ei ole kalenteria.",
+    "toolGone": "Työkalupakin {name} ei vastaa.",
+    "tooLong": "Olen vääntänyt tätä viisikymmentä kierrosta. Kokeile pienempää tehtävää.",
+    "noServer": "Palvelimeni ei vastaa."
+  },
+  "tool": {
+    "Read": "Luen: {file}",
+    "Write": "Kirjoitan: {file}",
+    "Edit": "Muokkaan: {file}",
+    "Glob": "Kurkin kansioon",
+    "Grep": "Pengon tiedostoja",
+    "Bash": "Ajan komentoa",
+    "PowerShell": "Ajan komentoa",
+    "WebSearch": "Etsin netistä",
+    "WebFetch": "Avaan: {url}",
+    "other": "Käytän: {tool}"
+  },
+  "demoText": {
+    "list": "Työkansiossasi on viisi tiedostoa: notes.txt, kaksi ruutukaappausta marraskuulta, old-invoice.pdf ja tyhjä empty.txt.",
+    "shoppingDone": "Ostoslistasi on tiedostossa shopping-list.txt: maitoa, leipää, omenoita ja kahvia.",
+    "shoppingNo": "Selvä, antaa olla. Mitään ei kirjoitettu.",
+    "tidyLook": "Löysin kaksi vanhaa ruutukaappausta ja tyhjän tiedoston. Siirtäisin kaappaukset archive-kansioon ja poistaisin tyhjän tiedoston.",
+    "tidyDone": "Siivottu: {moved}, {deleted}.",
+    "moved": "kaappaukset ovat kansiossa archive",
+    "notMoved": "kaappaukset jäivät paikoilleen",
+    "deleted": "empty.txt on poissa",
+    "notDeleted": "empty.txt on yhä tallella",
+    "other": "Olen demoagentti, joten osaan vain kolme tehtävää. Työpöytäsovelluksessa oikea agentti vastaa mihin vain."
+  }
+}

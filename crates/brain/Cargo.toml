@@ -1,0 +1,32 @@
+[package]
+name = "goose-brain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+base64 = "0.23"
+chrono = "0.4"
+chrono-tz = "0.10"
+fs4 = "1"
+futures-util = "0.3"
+icalendar = "0.17"
+iso8601 = "0.6"
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "gzip", "json"] }
+rrule = "0.14"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt", "sync", "time"] }
+url = "2"
+whoami = "2"
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.32", features = ["signal"] }
+
+[dev-dependencies]
+axum = "0.8"
+tempfile = "3"
+tokio = { version = "1", features = ["net", "rt-multi-thread"] }

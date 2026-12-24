@@ -1,0 +1,714 @@
+use std::collections::HashMap;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+use axum::Router;
+use axum::extract::State;
+use axum::http::{HeaderMap, StatusCode, Uri};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+
+use crate::catalog::{Agent, agent};
+use crate::errand::{greet_with, work_with};
+use crate::host::{Host, Secrets};
+use crate::settings::{Brain, Leash, Task, Tool};
+use crate::{Event, Problem, greet, knock, models};
+
+/// Keys that live as long as the test.
+#[derive(Default)]
+pub struct Keys(pub HashMap<String, String>);
+
+impl Keys {
+    pub fn with<const N: usize>(keys: [(&str, &str); N]) -> Self {
+        Keys(keys.map(|(id, key)| (id.into(), key.into())).into())
+    }
+}
+
+impl Secrets for Keys {
+    fn get(&self, id: &str) -> io::Result<Option<String>> {
+        Ok(self.0.get(id).cloned())
+    }
+
+    fn keep(&self, _id: &str, _value: &str) -> io::Result<()> {
+        unreachable!("no test keeps a key")
+    }
+}
+
+/// Serves on a free port of this machine and returns the address.
+pub async fn serve(app: Router) -> String {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, app).await });
+    address
+}
+
+fn script(name: &str) -> String {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test").join(name);
+    format!("node \"{}\"", file.display())
+}
+
+fn from<T: serde::de::DeserializeOwned>(value: Value) -> T {
+    serde_json::from_value(value).unwrap()
+}
+
+struct Played {
+    heard: Vec<Event>,
+    how: Result<String, Problem>,
+}
+
+impl Played {
+    fn asked(&self) -> usize {
+        let questions = self.heard.iter();
+        questions.filter(|e| matches!(e, Event::Confirm(..))).count()
+    }
+
+    fn last(&self) -> Value {
+        json!(self.heard.last())
+    }
+
+    /// What a fake agent says about how it was treated.
+    fn told(&self) -> Value {
+        serde_json::from_str(self.how.as_ref().unwrap()).unwrap()
+    }
+
+    fn problem(&self) -> &str {
+        self.how.as_ref().map_or_else(|p| p.id, |_| "")
+    }
+}
+
+struct Stage {
+    folder: TempDir,
+    host: Host,
+}
+
+impl Stage {
+    fn new() -> Self {
+        Stage::with(Keys::default())
+    }
+
+    fn with(keys: Keys) -> Self {
+        Stage { folder: tempfile::tempdir().unwrap(), host: Host::server(keys) }
+    }
+
+    fn dir(&self) -> &str {
+        self.folder.path().to_str().unwrap()
+    }
+
+    fn path(&self, name: &str) -> PathBuf {
+        self.folder.path().join(name)
+    }
+
+    /// Runs a task to its end and answers every question alike.
+    async fn play(&self, agent: Agent, task: Value, answer: bool) -> Played {
+        let task = Task { folder: self.dir().into(), prompt: "Write a list".into(), ..from(task) };
+        let mut job = work_with(agent, task, &self.host);
+        let mut heard = Vec::new();
+        while let Some(event) = job.next().await {
+            if let Event::Done(how) = event {
+                return Played { heard, how };
+            }
+            if let Event::Confirm(id, _) = &event {
+                job.answer(id, answer);
+            }
+            heard.push(event);
+        }
+        panic!("the task ended without a word");
+    }
+
+    async fn act(&self, fake: Fake, answer: bool) -> Played {
+        let Fake { agent, task } = fake;
+        self.play(agent, task, answer).await
+    }
+}
+
+/// A task for test/fake-acp.mjs.
+struct Fake {
+    agent: Agent,
+    task: Value,
+}
+
+fn fake(behaviour: Value) -> Fake {
+    let behaviour: &'static str = behaviour.to_string().leak();
+    Fake {
+        agent: Agent { env: Some(("FAKE", behaviour)), ..agent("own") },
+        task: json!({ "brain": { "id": 1, "command": script("fake-acp.mjs") } }),
+    }
+}
+
+impl Fake {
+    fn mode(mut self, mode: &'static str) -> Self {
+        self.agent.mode = Some(mode);
+        self
+    }
+
+    fn at_least(mut self, version: &'static str) -> Self {
+        self.agent.at_least = Some(version);
+        self
+    }
+
+    fn ask(mut self, ask: &str) -> Self {
+        self.task["ask"] = ask.into();
+        self
+    }
+
+    fn tools(mut self, tools: Value) -> Self {
+        self.task["tools"] = tools;
+        self
+    }
+}
+
+#[tokio::test]
+async fn an_acp_agent_asks_and_a_yes_counts_once_only() {
+    let played = Stage::new().act(fake(json!({})), true).await;
+    let first = json!({ "event": "say", "args": ["Let me write."] });
+    assert_eq!(json!(played.heard[0]), first);
+    assert_eq!(json!(played.heard[2])["args"][1]["title"], "Write list.txt");
+    let last = json!({ "event": "stepDone", "args": ["c1", { "failed": false, "unasked": false }] });
+    assert_eq!(played.last(), last);
+    assert_eq!(played.told()["picked"], "once");
+}
+
+#[tokio::test]
+async fn a_no_reaches_the_acp_agent() {
+    let played = Stage::new().act(fake(json!({})), false).await;
+    assert_eq!(played.told()["picked"], "no");
+    assert_eq!(played.last()["args"][1]["failed"], true);
+}
+
+#[tokio::test]
+async fn an_acp_agent_is_put_into_its_strict_mode_first() {
+    let fake = fake(json!({ "modes": ["auto", "ask"] })).mode("ask");
+    assert_eq!(Stage::new().act(fake, true).await.told()["mode"], "ask");
+}
+
+#[tokio::test]
+async fn an_acp_agent_without_the_strict_mode_gets_no_task() {
+    let fake = fake(json!({ "modes": ["auto"] })).mode("ask");
+    let played = Stage::new().act(fake, true).await;
+    assert_eq!(played.problem(), "noLeash");
+    assert!(played.heard.is_empty());
+}
+
+#[tokio::test]
+async fn a_change_nobody_was_asked_about_is_marked() {
+    let played = Stage::new().act(fake(json!({ "unasked": true })), true).await;
+    assert_eq!(played.last()["args"][1]["unasked"], true);
+}
+
+#[tokio::test]
+async fn reading_in_the_work_folder_passes_when_only_changes_are_asked_about() {
+    let stage = Stage::new();
+    for (kind, ask, asked) in [("read", "changes", 0), ("read", "always", 1), ("edit", "changes", 1)] {
+        let fake = fake(json!({ "kind": kind })).ask(ask);
+        assert_eq!(stage.act(fake, true).await.asked(), asked, "{kind} {ask}");
+    }
+}
+
+#[tokio::test]
+async fn an_acp_agent_off_the_leash_works_without_a_question_and_nothing_is_marked() {
+    let stage = Stage::new();
+    let played = stage.act(fake(json!({})).ask("never"), false).await;
+    assert_eq!(played.asked(), 0);
+    assert_eq!(played.told()["picked"], "once");
+    let fine = json!({ "failed": false, "unasked": false });
+    assert_eq!(played.last()["args"][1], fine);
+    let fake = fake(json!({ "unasked": true })).ask("never");
+    assert_eq!(stage.act(fake, true).await.last()["args"][1], fine);
+}
+
+#[tokio::test]
+async fn a_question_shows_what_an_acp_agent_is_up_to_however_it_tells() {
+    let stage = Stage::new();
+    let text = |t: &str| json!({ "type": "content", "content": { "type": "text", "text": t } });
+    let diff = json!({ "type": "diff", "path": "list.txt", "newText": "milk" });
+    let raw = json!({ "path": "list.txt", "content": "milk", "lines": [1, 2] });
+    for (shown, detail) in [
+        (json!({ "rawInput": { "command": ["rm", "list.txt"] } }), "rm list.txt"),
+        (json!({ "content": [diff] }), "milk"),
+        (json!({ "content": [text("rm list.txt"), text("in the work folder")] }), "rm list.txt\nin the work folder"),
+        (json!({ "rawInput": raw }), "path: list.txt\ncontent: milk\nlines: [1,2]"),
+    ] {
+        let played = stage.act(fake(json!({ "shown": shown })), true).await;
+        let question = played.heard.iter().map(|e| json!(e));
+        let question = question.into_iter().find(|e| e["event"] == "confirm");
+        assert_eq!(question.unwrap()["args"][1]["detail"], detail);
+    }
+}
+
+#[tokio::test]
+async fn reading_outside_of_the_work_folder_is_asked_about_and_so_is_reading_who_knows_where() {
+    let stage = Stage::new();
+    let secret = std::env::temp_dir().join("secret.txt");
+    for key in ["file_path", "target"] {
+        let shown = json!({ "rawInput": { key: secret } });
+        let behaviour = json!({ "kind": "read", "nowhere": true, "shown": shown });
+        let played = stage.act(fake(behaviour).ask("changes"), true).await;
+        assert_eq!(played.asked(), 1, "{key}");
+    }
+}
+
+#[tokio::test]
+async fn an_acp_agent_that_stops_after_a_no_has_not_failed() {
+    let stage = Stage::new();
+    let played = stage.act(fake(json!({ "sulks": true })), false).await;
+    assert_eq!(played.how, Ok(String::new()));
+    let behaviour = json!({ "sulks": true, "unasked": true, "kind": "read" });
+    assert_eq!(stage.act(fake(behaviour), true).await.problem(), "ended");
+}
+
+#[tokio::test]
+async fn an_acp_agent_that_is_too_old_or_not_signed_in_says_so() {
+    let stage = Stage::new();
+    let aged = |version: &str| fake(json!({ "version": version })).at_least("1.0.105");
+    assert_eq!(stage.act(aged("1.0.81"), true).await.problem(), "tooOld");
+    assert_eq!(stage.act(aged("1.1.0"), true).await.problem(), "");
+    let locked = fake(json!({ "locked": true }));
+    assert_eq!(stage.act(locked, true).await.problem(), "signIn");
+}
+
+#[tokio::test]
+async fn tools_reach_the_acp_agent_with_their_key() {
+    let stage = Stage::with(Keys::with([("k", "sesame")]));
+    let fake = fake(json!({})).tools(json!([
+        { "id": "k", "client": "server", "name": "My notes", "address": "http://notes/mcp" },
+        { "client": "program", "name": "w", "command": "node \"my tool.js\" -x" },
+    ]));
+    let servers = stage.act(fake, true).await.told()["servers"].take();
+    let headers = json!([{ "name": "Authorization", "value": "Bearer sesame" }]);
+    let notes = json!({ "type": "http", "name": "My-notes", "url": "http://notes/mcp", "headers": headers });
+    assert_eq!(servers[0], notes);
+    let args = servers[1]["args"].as_array().unwrap();
+    assert_eq!(args[args.len() - 2..], ["my tool.js", "-x"]);
+}
+
+#[tokio::test]
+async fn a_tool_started_for_the_acp_agent_brings_its_environment_along() {
+    let stage = Stage::with(Keys::with([("t:TOKEN", "sesame")]));
+    let fake = fake(json!({})).tools(json!([{
+        "id": "t",
+        "client": "found",
+        "name": "n",
+        "command": "node notes.js",
+        "env": { "VAULT": "home" },
+        "asks": [{ "name": "VAULT" }, { "name": "TOKEN", "secret": true }],
+    }]));
+    let env = json!([{ "name": "VAULT", "value": "home" }, { "name": "TOKEN", "value": "sesame" }]);
+    assert_eq!(stage.act(fake, true).await.told()["servers"][0]["env"], env);
+}
+
+#[tokio::test]
+async fn tools_of_the_same_name_stay_apart() {
+    let tool = json!({ "client": "server", "address": "http://notes/mcp" });
+    let fake = fake(json!({})).tools(json!([tool, tool]));
+    let servers = Stage::new().act(fake, true).await.told()["servers"].take();
+    assert_eq!(servers[0]["name"], "server");
+    assert_eq!(servers[1]["name"], "server-2");
+}
+
+#[tokio::test]
+async fn greet_names_the_agent_or_says_that_nobody_is_there() {
+    let stage = Stage::new();
+    let Fake { agent, task } = fake(json!({}));
+    let brain: Brain = from(task["brain"].clone());
+    let hello = greet_with(agent, brain, stage.dir(), &stage.host).await;
+    assert_eq!(hello, Ok("Fake 1.2.3".into()));
+    let nobody = from(json!({ "id": 1, "client": "own", "command": "no-such-goose" }));
+    let problem = greet(nobody, stage.dir(), &stage.host).await.unwrap_err();
+    assert_eq!(problem.id, "notHere");
+}
+
+#[tokio::test]
+async fn a_stopped_task_takes_its_programs_with_it() {
+    let stage = Stage::new();
+    let wait = "require('fs').writeFileSync('here', ''); setTimeout(() => \
+        require('fs').writeFileSync('still-here', ''), 3000)";
+    let task = Task {
+        brain: from(json!({ "client": "own", "command": format!("node -e \"{wait}\"") })),
+        folder: stage.dir().into(),
+        ..Task::default()
+    };
+    let job = crate::work(task, &stage.host);
+    while !stage.path("here").exists() {
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    drop(job);
+    tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+    assert!(!stage.path("still-here").exists());
+}
+
+fn claude(more: &str) -> Value {
+    let command = format!("{}{more}", script("fake-claude.mjs"));
+    json!({ "id": 3, "client": "claude-code", "command": command })
+}
+
+#[tokio::test]
+async fn claude_asks_before_it_writes_and_hears_the_answer() {
+    let stage = Stage::new();
+    let play = async |ask: &str, answer| {
+        let task = json!({ "brain": claude(""), "ask": ask });
+        stage.play(agent("claude-code"), task, answer).await
+    };
+    let input = json!({ "file_path": "list.txt", "content": "milk" });
+    let write = json!({ "tool": "Write", "input": input });
+    let yes = play("always", true).await;
+    assert_eq!(
+        json!(yes.heard),
+        json!([
+            { "event": "say", "args": ["Let me write."] },
+            { "event": "step", "args": ["t1", write] },
+            { "event": "confirm", "args": ["t1", write] },
+            { "event": "stepDone", "args": ["t1", { "failed": false, "unasked": false }] },
+        ])
+    );
+    let told = yes.told();
+    assert_eq!(told["prompt"], "Write a list");
+    assert!(told["about"].as_str().unwrap().contains("speech bubble"));
+    assert_eq!((&told["asks"], &told["hook"]), (&json!(true), &json!("ask")));
+    assert_eq!(told["updatedInput"], input);
+
+    let no = play("changes", false).await;
+    assert_eq!(no.last()["args"][1]["failed"], true);
+    let told = no.told();
+    assert_eq!((&told["asks"], &told["behavior"]), (&json!(false), &json!("deny")));
+}
+
+#[tokio::test]
+async fn the_keys_of_the_tools_do_not_lie_next_to_the_work_of_claude() {
+    let stage = Stage::with(Keys::with([("k", "sesame"), ("t:TOKEN", "honk")]));
+    let task = json!({
+        "brain": claude(""),
+        "tools": [
+            { "id": "k", "client": "server", "name": "notes", "address": "http://notes/mcp" },
+            {
+                "id": "t",
+                "client": "found",
+                "name": "sky",
+                "command": "sky",
+                "asks": [{ "name": "TOKEN", "secret": true }],
+            },
+        ],
+    });
+    let told = stage.play(agent("claude-code"), task, true).await.told();
+    let headers = json!({ "Authorization": "Bearer ${GOOSE_TOOL_KEY_0}" });
+    assert_eq!(told["tools"]["notes"]["headers"], headers);
+    let env = json!({ "TOKEN": "${GOOSE_TOOL_ENV_1_0}" });
+    assert_eq!(told["tools"]["sky"]["env"], env);
+    let secrets: HashMap<String, String> = from::<Vec<_>>(told["secrets"].clone()).into_iter().collect();
+    assert_eq!(secrets["GOOSE_TOOL_KEY_0"], "sesame");
+    assert_eq!(secrets["GOOSE_TOOL_ENV_1_0"], "honk");
+}
+
+#[tokio::test]
+async fn claude_that_quits_or_is_not_there_says_so() {
+    let stage = Stage::new();
+    let brain: Brain = from(claude(""));
+    assert_eq!(greet(brain, stage.dir(), &stage.host).await, Ok("".into()));
+    let task = json!({ "brain": claude(" --quits") });
+    let played = stage.play(agent("claude-code"), task, true).await;
+    assert_eq!(played.problem(), "ended");
+    let nobody = json!({ "brain": { "command": "no-such-goose" } });
+    let played = stage.play(agent("claude-code"), nobody, true).await;
+    assert_eq!(played.problem(), "notHere");
+}
+
+/// A model server that answers with the prepared messages, one after the other.
+#[derive(Clone, Default)]
+struct Model {
+    script: Arc<Mutex<Vec<Value>>>,
+    asked: Arc<Mutex<Vec<Value>>>,
+}
+
+impl Model {
+    async fn answer(State(model): State<Model>, uri: Uri, headers: HeaderMap, body: String) -> (StatusCode, String) {
+        if headers.get("authorization").is_some_and(|a| a == "Bearer wrong") {
+            return (StatusCode::UNAUTHORIZED, "{}".into());
+        }
+        if uri.path() == "/v1/models" {
+            let models = json!({ "data": [{ "id": "small" }, { "id": "big" }] });
+            return (StatusCode::OK, models.to_string());
+        }
+        model.asked.lock().unwrap().push(from(body.parse().unwrap()));
+        let next = model.script.lock().unwrap().remove(0);
+        if next["error"].is_string() {
+            let error = json!({ "error": { "message": next["error"] } });
+            return (StatusCode::BAD_REQUEST, error.to_string());
+        }
+        let answer = json!({ "choices": [{ "message": next }] });
+        (StatusCode::OK, answer.to_string())
+    }
+
+    async fn start(&self) -> Value {
+        let app = Router::new().fallback(Model::answer).with_state(self.clone());
+        let address = format!("{}/v1/", serve(app).await);
+        json!({ "id": 2, "client": "ollama", "address": address, "model": "" })
+    }
+
+    fn says(&self, script: impl IntoIterator<Item = Value>) {
+        *self.script.lock().unwrap() = script.into_iter().collect();
+    }
+
+    fn asked(&self) -> Value {
+        self.asked.lock().unwrap().last().unwrap().clone()
+    }
+
+    /// What the last tool gave back.
+    fn result(&self) -> String {
+        let asked = self.asked();
+        let last = asked["messages"].as_array().unwrap().last().unwrap();
+        last["content"].as_str().unwrap().into()
+    }
+
+    fn instructions(&self) -> String {
+        let asked = self.asked();
+        asked["messages"][0]["content"].as_str().unwrap().into()
+    }
+}
+
+fn call(name: &str, input: Value) -> Value {
+    let function = json!({ "name": name, "arguments": input.to_string() });
+    let call = json!({ "id": format!("id-{name}"), "type": "function", "function": function });
+    json!({ "role": "assistant", "content": null, "tool_calls": [call] })
+}
+
+fn say(text: &str) -> Value {
+    json!({ "role": "assistant", "content": text })
+}
+
+/// A stage with a model on it.
+struct Chat {
+    stage: Stage,
+    model: Model,
+    brain: Value,
+}
+
+impl Chat {
+    async fn new() -> Self {
+        let model = Model::default();
+        Chat { stage: Stage::new(), brain: model.start().await, model }
+    }
+
+    async fn play(&self, mut task: Value, answer: bool) -> Played {
+        task["brain"] = self.brain.clone();
+        self.stage.play(agent("ollama"), task, answer).await
+    }
+}
+
+#[tokio::test]
+async fn a_model_writes_a_file_after_a_yes_and_nothing_after_a_no() {
+    let chat = Chat::new().await;
+    let write = |path: &str| call("write_file", json!({ "path": path, "content": "milk" }));
+    chat.model.says([write("yes.txt"), say("Done.")]);
+    assert_eq!(chat.play(json!({}), true).await.how, Ok("Done.".into()));
+    let written = std::fs::read_to_string(chat.stage.path("yes.txt")).unwrap();
+    assert_eq!(written, "milk");
+    assert_eq!(chat.model.asked()["model"], "small");
+
+    chat.model.says([write("no.txt"), say("Fine.")]);
+    chat.play(json!({}), false).await;
+    assert!(!chat.stage.path("no.txt").exists());
+    assert!(chat.model.result().contains("declined"));
+}
+
+#[tokio::test]
+async fn a_model_reads_in_the_work_folder_unasked_and_outside_of_it_only_after_a_yes() {
+    let chat = Chat::new().await;
+    std::fs::write(chat.stage.path("in.txt"), "inside").unwrap();
+    let read = |path: &str| call("read_file", json!({ "path": path }));
+    chat.model.says([read("in.txt"), read("../out.txt"), say("")]);
+    let played = chat.play(json!({ "ask": "changes" }), true).await;
+    assert_eq!(played.asked(), 1);
+}
+
+#[tokio::test]
+async fn a_model_off_the_leash_writes_and_leaves_the_work_folder_without_a_question() {
+    let chat = Chat::new().await;
+    let elsewhere = tempfile::tempdir().unwrap();
+    let outside = elsewhere.path().join("out.txt");
+    std::fs::write(&outside, "outside").unwrap();
+    chat.model.says([
+        call("write_file", json!({ "path": "free.txt", "content": "milk" })),
+        call("read_file", json!({ "path": outside })),
+        say(""),
+    ]);
+    let played = chat.play(json!({ "ask": "never" }), false).await;
+    assert_eq!(played.asked(), 0);
+    let written = std::fs::read_to_string(chat.stage.path("free.txt")).unwrap();
+    assert_eq!(written, "milk");
+    assert_eq!(chat.model.result(), "outside");
+}
+
+#[tokio::test]
+async fn a_model_that_forgets_the_content_overwrites_nothing() {
+    let chat = Chat::new().await;
+    std::fs::write(chat.stage.path("list.txt"), "milk").unwrap();
+    chat.model.says([call("write_file", json!({ "path": "list.txt" })), say("")]);
+    chat.play(json!({}), true).await;
+    let left = std::fs::read_to_string(chat.stage.path("list.txt")).unwrap();
+    assert_eq!(left, "milk");
+    assert!(chat.model.result().contains("content is missing"));
+}
+
+#[tokio::test]
+async fn a_brain_hears_whether_the_user_approves_its_actions() {
+    let chat = Chat::new().await;
+    chat.model.says([say(""), say("")]);
+    chat.play(json!({ "ask": "changes" }), true).await;
+    assert!(chat.model.instructions().contains("approves"));
+    chat.play(json!({ "ask": "never" }), true).await;
+    let free = chat.model.instructions();
+    assert!(!free.contains("approves") && free.contains("Nobody checks"));
+}
+
+#[tokio::test]
+async fn a_brain_hears_that_its_answer_lands_in_a_small_speech_bubble() {
+    let chat = Chat::new().await;
+    chat.model.says([say("")]);
+    chat.play(json!({}), true).await;
+    assert!(chat.model.instructions().contains("speech bubble"));
+}
+
+#[tokio::test]
+async fn the_goose_is_told_to_talk_back_and_the_ghost_to_be_polite() {
+    let chat = Chat::new().await;
+    chat.model.says([say(""), say("")]);
+    chat.play(json!({ "helper": "goose", "name": "Lady Honk" }), true).await;
+    let goose = chat.model.instructions();
+    assert!(goose.contains("grumble") && goose.contains("calls you Lady Honk"));
+    chat.play(json!({ "helper": "booh" }), true).await;
+    let ghost = chat.model.instructions();
+    assert!(ghost.contains("polite") && !ghost.contains("grumble"));
+}
+
+#[tokio::test]
+async fn a_command_runs_in_the_work_folder_and_tells_how_it_ended() {
+    let chat = Chat::new().await;
+    std::fs::write(chat.stage.path("milk.txt"), "").unwrap();
+    let command = json!({ "command": "ls; echo quack; exit 3" });
+    chat.model.says([call("run_command", command), say("ok")]);
+    chat.play(json!({}), true).await;
+    let result = chat.model.result();
+    assert!(result.contains("milk.txt"), "{result}");
+    assert!(result.ends_with("quack\n[exit code 3]"), "{result}");
+}
+
+#[tokio::test]
+async fn a_model_uses_a_tool_from_the_toolbox() {
+    let chat = Chat::new().await;
+    let weather = call("sky__weather", json!({ "town": "Ulm" }));
+    chat.model.says([weather, say("Take an umbrella.")]);
+    let sky = json!({ "client": "program", "name": "sky", "command": script("fake-mcp.mjs") });
+    let played = chat.play(json!({ "tools": [sky] }), true).await;
+    let step = json!(played.heard[0]);
+    assert_eq!(step["args"][1]["title"], "sky: weather");
+    assert_eq!(step["args"][1]["detail"], "{\n \"town\": \"Ulm\"\n}");
+    assert_eq!(chat.model.result(), "Rain in Ulm");
+}
+
+#[tokio::test]
+async fn a_tool_sees_what_was_typed_in_for_it() {
+    let chat = Chat::new().await;
+    let weather = call("sky__weather", json!({ "town": "Ulm" }));
+    chat.model.says([weather, say("")]);
+    let sky = json!({
+        "client": "found",
+        "name": "sky",
+        "command": script("fake-mcp.mjs"),
+        "env": { "SKY": "Snow" },
+        "asks": [{ "name": "SKY" }],
+    });
+    chat.play(json!({ "tools": [sky] }), true).await;
+    assert_eq!(chat.model.result(), "Snow in Ulm");
+}
+
+#[tokio::test]
+async fn a_model_that_knows_no_tools_still_answers() {
+    let chat = Chat::new().await;
+    let refusal = json!({ "error": "small does not support tools" });
+    chat.model.says([refusal, say("Honk.")]);
+    assert_eq!(chat.play(json!({}), true).await.how, Ok("Honk.".into()));
+    assert_eq!(chat.model.asked().get("tools"), None);
+}
+
+#[tokio::test]
+async fn knock_tells_what_a_tool_server_offers_or_that_it_is_gone() {
+    let stage = Stage::new();
+    let tool = |command: String| from(json!({ "client": "program", "command": command }));
+    let sky: Tool = tool(script("fake-mcp.mjs"));
+    let offered = knock(&sky, stage.dir(), &stage.host).await;
+    assert_eq!(offered, Ok(vec!["weather".into()]));
+    let gone = tool("no-such-tool".into());
+    let problem = knock(&gone, stage.dir(), &stage.host).await.unwrap_err();
+    assert_eq!(json!(problem), json!({ "problem": "toolGone", "params": { "name": "no-such-tool" } }));
+}
+
+#[tokio::test]
+async fn knock_tells_when_a_tool_server_wants_another_key() {
+    let model = Model::default().start().await;
+    let address = model["address"].as_str().unwrap().replace("/v1/", "/mcp");
+    let tool: Tool = from(json!({ "id": 5, "client": "server", "address": address }));
+    let stage = Stage::with(Keys::with([("5", "wrong")]));
+    let problem = knock(&tool, stage.dir(), &stage.host).await.unwrap_err();
+    assert_eq!(problem.id, "badKey");
+}
+
+#[tokio::test]
+async fn a_tool_server_on_the_web_keeps_its_session_and_may_answer_in_a_stream() {
+    async fn answer(headers: HeaderMap, body: String) -> (HeaderMap, String) {
+        let call: Value = body.parse().unwrap();
+        let mut sent = HeaderMap::new();
+        if call["method"] == "initialize" {
+            sent.insert("mcp-session-id", "pond".parse().unwrap());
+        } else {
+            assert_eq!(headers["mcp-session-id"], "pond");
+        }
+        sent.insert("content-type", "text/event-stream".parse().unwrap());
+        let more = call["params"]["cursor"].is_null().then_some("more");
+        let name = if more.is_some() { "honk" } else { "peck" };
+        let tools = json!([{ "name": name, "inputSchema": {} }]);
+        let result = json!({ "tools": tools, "nextCursor": more });
+        let reply = json!({ "jsonrpc": "2.0", "id": call["id"], "result": result });
+        (sent, format!("event: message\r\ndata: {reply}\r\n\r\n"))
+    }
+    let address = serve(Router::new().fallback(answer)).await;
+    let tool: Tool = from(json!({ "client": "server", "address": address }));
+    let stage = Stage::new();
+    let offered = knock(&tool, stage.dir(), &stage.host).await;
+    assert_eq!(offered, Ok(vec!["honk".into(), "peck".into()]));
+}
+
+#[tokio::test]
+async fn a_wrong_key_and_an_empty_address_say_so() {
+    let host = Host::server(Keys::default());
+    let local: Brain = from(Model::default().start().await);
+    let found = models(&local, &host).await;
+    assert_eq!(found, Ok(vec!["small".into(), "big".into()]));
+    let wrong = Brain { key: "wrong".into(), ..local.clone() };
+    assert_eq!(models(&wrong, &host).await.unwrap_err().id, "badKey");
+    let nowhere = Brain { address: "http://127.0.0.1:1".into(), ..local };
+    let problem = models(&nowhere, &host).await.unwrap_err();
+    let address = json!({ "address": "http://127.0.0.1:1" });
+    assert_eq!(json!(problem), json!({ "problem": "noAnswer", "params": address }));
+}
+
+#[test]
+fn a_task_reads_the_settings_as_the_page_sends_them() {
+    let task: Task = from(json!({
+        "wish": "work",
+        "prompt": "Honk",
+        "helper": null,
+        "name": "Lady Honk",
+        "brain": { "id": 1, "client": "claude-code", "command": "claude", "sealed": ["key"] },
+        "ask": "always",
+        "folder": "goose-work",
+        "tools": [{
+            "id": 1766000000000u64,
+            "client": "mail",
+            "email": "a@b.example",
+            "writeTo": "*",
+        }],
+    }));
+    assert_eq!(task.ask, Leash::Always);
+    assert_eq!(task.tools[0].id.to_string(), "1766000000000");
+    assert_eq!(task.tools[0].write_to, "*");
+}

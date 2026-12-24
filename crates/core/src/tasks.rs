@@ -1,0 +1,367 @@
+//! What somebody asked of her, from the first word in the panel to the answer.
+
+use serde_json::Value;
+
+use crate::figure::Act;
+use crate::pranks;
+use crate::settings::Settings;
+use crate::shell::{Brain, Effect, Entry, PanelAct, PanelView, Question};
+use crate::stage::Id;
+use crate::world::{Play, World};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Phase {
+    #[default]
+    Ask,
+    Lock,
+    Work,
+    Done,
+}
+
+#[derive(Default)]
+struct Task {
+    phase: Phase,
+    prompt: String,
+    log: Vec<Entry>,
+    /// The step she wants to be allowed, by its id and its place in the log.
+    confirm: Option<(String, Option<usize>, Question)>,
+    trusted: bool,
+    refused: bool,
+    result: String,
+    failed: bool,
+}
+
+#[derive(Default)]
+pub(crate) struct Tasks {
+    /// Nobody is connected, so the tasks are only played.
+    pub demo: bool,
+    now: Option<Task>,
+    /// Goes up with every task, so a demo knows when its own is over.
+    round: Id,
+    /// What was said to the last question of the demo.
+    said: Option<bool>,
+    /// A password was tried before.
+    tried: bool,
+}
+
+impl Tasks {
+    pub fn new(demo: bool) -> Self {
+        Self { demo, ..Self::default() }
+    }
+}
+
+fn base(path: &str) -> &str {
+    path.rsplit(['/', '\\']).next().unwrap_or(path)
+}
+
+fn name_of(settings: &Settings) -> Option<String> {
+    let brain = settings.brains.iter().find(|b| b["id"] == settings.brain)?;
+    let own = brain["name"].as_str().filter(|n| !n.is_empty());
+    own.or_else(|| known_as(brain["client"].as_str()?)).map(str::to_owned)
+}
+
+fn known_as(client: &str) -> Option<&'static str> {
+    Some(match client {
+        "claude-code" => "Claude Code",
+        "codex" => "Codex",
+        "copilot-cli" => "Copilot",
+        "gemini" | "google" => "Gemini",
+        "amp" => "Amp",
+        "antigravity" => "Antigravity",
+        "cline" => "Cline",
+        "cursor" => "Cursor",
+        "goose" => "Goose",
+        "hermes" => "Hermes",
+        "kilocode" => "Kilo Code",
+        "kimi" | "moonshot" => "Kimi",
+        "vibe" => "Vibe",
+        "openclaw" => "OpenClaw",
+        "opencode" => "OpenCode",
+        "openhands" => "OpenHands",
+        "pi" => "Pi",
+        "qwen" | "alibaba" => "Qwen",
+        "anthropic" => "Claude",
+        "deepseek" => "DeepSeek",
+        "grok" => "Grok",
+        "groq" => "Groq",
+        "mistral" => "Mistral",
+        "openai" => "OpenAI",
+        "openrouter" => "OpenRouter",
+        "perplexity" => "Perplexity",
+        "zai" => "Z.ai",
+        "anythingllm" => "AnythingLLM",
+        "jan" => "Jan",
+        "lmstudio" => "LM Studio",
+        "localai" => "LocalAI",
+        "ollama" => "Ollama",
+        "openwebui" => "Open WebUI",
+        "vllm" => "vLLM",
+        _ => return None,
+    })
+}
+
+impl World {
+    /// Puts what an agent does into words. Known tools have a sentence, the others bring a title
+    /// or show everything they were given.
+    fn describe(&self, action: &Value) -> Question {
+        let text = |v: &Value| v.as_str().map(str::to_owned);
+        let other = |tool: &str| self.words.text("tool.other", &[("tool", tool)]);
+        let Some(tool) = action["tool"].as_str().filter(|t| !t.is_empty()) else {
+            let path = text(&action["path"]);
+            let title = text(&action["title"]).filter(|t| !t.is_empty());
+            let label = title.unwrap_or_else(|| other(base(path.as_deref().unwrap_or_default())));
+            return Question { label, path, detail: text(&action["detail"]) };
+        };
+        let input = &action["input"];
+        let path = text(&input["file_path"]).or_else(|| text(&input["path"]));
+        let known = format!("tool.{tool}");
+        if tool == "other" || !self.words.known(&known) {
+            return Question { label: other(tool), path, detail: serde_json::to_string_pretty(input).ok() };
+        }
+        let url = input["url"].as_str().unwrap_or_default();
+        let host = url.split_once("://").map_or(url, |(_, rest)| rest).split('/').next().unwrap_or_default();
+        let label = self.words.text(&known, &[("file", base(path.as_deref().unwrap_or_default())), ("url", host)]);
+        let content = if tool == "Write" { text(&input["content"]) } else { None };
+        let rest = || ["new_string", "pattern", "query", "url"].into_iter().find_map(|key| text(&input[key]));
+        Question { label, path, detail: text(&input["command"]).or(content).or_else(rest) }
+    }
+
+    /// Tells the shell what the panel shows.
+    pub(crate) fn show_panel(&mut self) {
+        let view = self.open.then(|| self.view());
+        self.effects.push(Effect::Panel(view));
+    }
+
+    fn view(&self) -> PanelView {
+        let idle = Task::default();
+        let task = self.tasks.now.as_ref().unwrap_or(&idle);
+        let examples = || self.words.lines("examples").into_iter().flatten().collect();
+        PanelView {
+            phase: match task.phase {
+                Phase::Ask => "ask",
+                Phase::Lock => "lock",
+                Phase::Work => "work",
+                Phase::Done => "done",
+            },
+            name: self.who.map(|who| self.settings.name(who).to_owned()).unwrap_or_default(),
+            prompt: task.prompt.clone(),
+            log: task.log.clone(),
+            confirm: task.confirm.as_ref().map(|(_, _, question)| question.clone()),
+            result: task.result.clone(),
+            failed: task.failed,
+            toys: self.who.map(pranks::toys_of).unwrap_or_default().to_vec(),
+            examples: if task.phase == Phase::Ask { examples() } else { vec![] },
+            demo: self.tasks.demo,
+            wrong_password: self.tasks.tried,
+        }
+    }
+
+    fn done(&mut self, end: &Value) {
+        let text = |v: &Value| v.as_str().map_or_else(|| v.to_string(), str::to_owned);
+        let Some(task) = self.tasks.now.as_ref().filter(|t| t.phase == Phase::Work) else { return };
+        let problem = end["problem"].as_str();
+        let result = match (problem, end["text"].as_str()) {
+            (Some(problem), _) => {
+                let name = name_of(&self.settings).unwrap_or_else(|| self.text("thatBrain"));
+                let mut blanks: Vec<(String, String)> = end.as_object().into_iter().flatten().map(|(k, v)| (k.clone(), text(v))).collect();
+                blanks.push(("name".into(), name));
+                let blanks: Vec<_> = blanks.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+                self.words.text(&format!("problem.{problem}"), &blanks)
+            }
+            (None, Some(text)) if !text.is_empty() => text.to_owned(),
+            _ => self.text(if task.refused { "leftIt" } else { "justDone" }),
+        };
+        let failed = problem.is_some();
+        let task = self.tasks.now.as_mut().unwrap();
+        task.log.pop_if(|last| matches!(last, Entry::Say { text } if *text == result));
+        // Not every agent reports the end of each step.
+        for entry in &mut task.log {
+            if let Entry::Step { status, .. } = entry
+                && matches!(*status, "run" | "wait")
+            {
+                *status = if failed { "skip" } else { "ok" };
+            }
+        }
+        (task.phase, task.result, task.failed, task.confirm) = (Phase::Done, result, failed, None);
+        self.act(if failed { Act::Idle } else { Act::Honk }, Some(700.));
+        self.sound(if failed { "fail" } else { "done" });
+        self.show_panel();
+    }
+
+    fn step(&mut self, id: &str) -> Option<&mut Entry> {
+        self.tasks.now.as_mut()?.log.iter_mut().find(|e| matches!(e, Entry::Step { id: known, .. } if known == id))
+    }
+
+    fn answer(&mut self, ok: bool) {
+        let Some(task) = &mut self.tasks.now else { return };
+        let Some((id, step, _)) = task.confirm.take() else { return };
+        if let Some(Entry::Step { status, .. }) = step.and_then(|i| task.log.get_mut(i)) {
+            *status = if ok { "run" } else { "skip" };
+        }
+        task.refused = !ok;
+        self.reply(id, ok);
+        self.act(Act::Idle, None);
+        self.show_panel();
+    }
+
+    fn reply(&mut self, id: String, ok: bool) {
+        if self.tasks.demo { self.tasks.said = Some(ok) } else { self.effects.push(Effect::Answer { id, ok }) }
+    }
+
+    /// News from whoever works on the task.
+    pub(crate) fn news(&mut self, news: Brain) {
+        if self.tasks.now.as_ref().is_none_or(|t| t.phase != Phase::Work) {
+            return;
+        }
+        match news {
+            Brain::Step(id, action) => {
+                let label = self.describe(&action).label;
+                let entry = Entry::Step { label, status: "run", unasked: false, id };
+                self.tasks.now.as_mut().unwrap().log.push(entry);
+            }
+            Brain::StepDone(id, end) => {
+                if let Some(Entry::Step { status, unasked, .. }) = self.step(&id) {
+                    *status = if end.failed { "skip" } else { "ok" };
+                    *unasked = end.unasked;
+                }
+            }
+            Brain::Say(text) => self.tasks.now.as_mut().unwrap().log.push(Entry::Say { text }),
+            Brain::Confirm(id, action) => return self.confirm(id, &action),
+            Brain::Done(end) => return self.done(&end),
+            Brain::Locked => self.tasks.now.as_mut().unwrap().phase = Phase::Lock,
+        }
+        self.show_panel();
+    }
+
+    fn confirm(&mut self, id: String, action: &Value) {
+        let question = self.describe(action);
+        let task = self.tasks.now.as_mut().unwrap();
+        if task.trusted {
+            return self.reply(id, true);
+        }
+        let known = |e: &Entry| matches!(e, Entry::Step { id: known, .. } if *known == id);
+        let running = |e: &Entry| matches!(e, Entry::Step { status: "run", .. });
+        let step = task.log.iter().position(known).or_else(|| task.log.iter().rposition(running));
+        if let Some(Entry::Step { status, .. }) = step.map(|i| &mut task.log[i]) {
+            *status = "wait";
+        }
+        task.confirm = Some((id, step, question));
+        self.act(Act::Ask, None);
+        self.sound("ask");
+        self.show_panel();
+    }
+}
+
+impl Play {
+    pub(crate) fn open_panel(&self) {
+        self.drop_everything();
+        self.with(|w| {
+            w.open = true;
+            w.bubble = None;
+            if w.tasks.now.as_ref().is_none_or(|t| t.phase == Phase::Done) {
+                w.tasks.now = Some(Task::default());
+            }
+            w.g.target = None;
+            w.act(Act::Idle, None);
+            w.show_panel();
+        });
+    }
+
+    pub(crate) fn close_panel(&self) {
+        self.with(|w| {
+            w.stop_task();
+            w.tasks.now = None;
+            w.open = false;
+            w.g.pause = 600.;
+            if w.quiet() {
+                w.g.target = Some(w.corner());
+            }
+            w.show_panel();
+        });
+    }
+
+    fn send(&self, text: &str) {
+        let text = text.trim();
+        if text.is_empty() {
+            return;
+        }
+        let demo = self.with(|w| {
+            w.tasks.now = Some(Task { phase: Phase::Work, prompt: text.into(), ..Task::default() });
+            w.tasks.round += 1;
+            w.show_panel();
+            if w.tasks.demo {
+                return true;
+            }
+            if w.settings.brains.is_empty() {
+                w.done(&serde_json::json!({ "problem": "noBrain" }));
+            } else {
+                w.effects.push(Effect::Task(text.into()));
+            }
+            false
+        });
+        if demo {
+            self.aside(crate::demo::play(self.clone(), text.to_lowercase()));
+        }
+    }
+
+    pub(crate) fn panel(&self, act: PanelAct) {
+        if !self.with(|w| w.open) {
+            return;
+        }
+        match act {
+            PanelAct::Send { text } => self.send(&text),
+            PanelAct::Password { text } => {
+                let prompt = self.with(|w| {
+                    w.tasks.tried = true;
+                    w.effects.push(Effect::Password(text));
+                    w.tasks.now.as_ref().map(|t| t.prompt.clone())
+                });
+                self.send(&prompt.unwrap_or_default());
+            }
+            PanelAct::Example { i } => {
+                let example = self.with(|w| w.words.lines("examples").into_iter().flatten().nth(i));
+                self.send(&example.unwrap_or_default());
+            }
+            PanelAct::Toy { id } => {
+                self.close_panel();
+                self.drop_everything();
+                pranks::toy(self, &id);
+            }
+            PanelAct::Allow => self.with(|w| w.answer(true)),
+            PanelAct::Deny => self.with(|w| w.answer(false)),
+            PanelAct::Trust => self.with(|w| {
+                if let Some(task) = &mut w.tasks.now {
+                    task.trusted = true;
+                }
+                w.answer(true);
+            }),
+            PanelAct::Stop => self.with(|w| {
+                w.stop_task();
+                w.done(&serde_json::json!({ "problem": "ended" }));
+            }),
+            PanelAct::New => self.with(|w| {
+                w.tasks.now = Some(Task::default());
+                w.show_panel();
+            }),
+            PanelAct::Close => self.close_panel(),
+        }
+    }
+}
+
+impl World {
+    fn stop_task(&mut self) {
+        if !self.tasks.demo && self.tasks.now.as_ref().is_some_and(|t| t.phase == Phase::Work) {
+            self.effects.push(Effect::StopTask);
+        }
+    }
+
+    /// The number of the task at work, or none once it was stopped or is done.
+    pub(crate) fn round(&self) -> Option<Id> {
+        self.tasks.now.as_ref().filter(|t| t.phase == Phase::Work).map(|_| self.tasks.round)
+    }
+
+    /// The answer to the last question, once.
+    pub(crate) fn said(&mut self) -> Option<bool> {
+        self.tasks.said.take()
+    }
+}

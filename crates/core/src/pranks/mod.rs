@@ -1,0 +1,123 @@
+//! Everything she gets up to on her own, and the toys she is given.
+
+mod basics;
+pub(crate) mod hats;
+mod nonsense;
+mod party;
+pub(crate) mod scraps;
+mod toys;
+pub(crate) mod wild;
+
+pub(crate) use basics::{run_for, throw_stick, tidy_up};
+pub(crate) use toys::jealous;
+
+use crate::settings::Helper;
+use crate::world::Play;
+
+/// The ones that come up twice as often.
+pub(crate) const EVERYDAY: [&str; 4] = ["shout", "peck", "note", "meme"];
+
+pub(crate) fn of(who: Helper) -> &'static [&'static str] {
+    match who {
+        Helper::Goose => &[
+            "shout",
+            "note",
+            "meme",
+            "peek",
+            "peck",
+            "mouse",
+            "windows",
+            "mud",
+            "egg",
+            "fetch",
+            "feather",
+            "nap",
+            "goslings",
+            "flock",
+            "ceiling",
+            "scribble",
+            "photo",
+            "dialog",
+            "visit",
+            "ball",
+            "eggball",
+            "duck",
+            "puddle",
+            "brood",
+            "newspaper",
+        ],
+        Helper::Booh => &["shout", "meme", "peek", "peck", "lights", "vanish", "fog", "giggle", "photo", "dialog", "visit"],
+    }
+}
+
+/// Only on steroids, and each can still be switched off.
+pub(crate) fn wild_of(who: Helper) -> &'static [&'static str] {
+    match who {
+        Helper::Goose => &["crack", "hostage", "army", "tilt", "graffiti", "tantrum"],
+        Helper::Booh => &["poltergeist", "behind", "editor", "castle", "party"],
+    }
+}
+
+pub(crate) fn toys_of(who: Helper) -> &'static [&'static str] {
+    match who {
+        Helper::Goose => &["crumbs", "laser", "ball", "cage"],
+        Helper::Booh => &["laser", "ball", "cage"],
+    }
+}
+
+pub(crate) fn start(play: &Play, id: &str) {
+    match id {
+        "shout" => play.with(|w| w.honk()),
+        "peck" => basics::peck(play),
+        "note" => scraps::fetch(play, false, scraps::note),
+        "meme" => scraps::fetch(play, false, scraps::meme),
+        "peek" => basics::peek(play),
+        "mud" => basics::mud(play),
+        "egg" => basics::egg(play),
+        "mouse" => basics::steal_pointer(play, false),
+        "hostage" => basics::steal_pointer(play, true),
+        "windows" => basics::push_window(play),
+        "fetch" => basics::fetch_stick(play),
+        "feather" => nonsense::feather(play),
+        "nap" => nonsense::nap(play),
+        "goslings" => nonsense::goslings(play),
+        "flock" => nonsense::flock(play),
+        "ceiling" => nonsense::ceiling(play),
+        "scribble" => nonsense::scribble(play),
+        "photo" => nonsense::photo(play),
+        "dialog" => nonsense::dialog(play),
+        "visit" => nonsense::visit(play),
+        "lights" => nonsense::lights(play),
+        "vanish" => nonsense::vanish(play),
+        "fog" => nonsense::fog(play),
+        "giggle" => nonsense::giggle(play),
+        "ball" => toys::ball(play),
+        "eggball" => toys::eggball(play),
+        "duck" => toys::duck(play),
+        "puddle" => toys::puddle(play),
+        "brood" => toys::brood(play),
+        "newspaper" => toys::newspaper(play),
+        "crack" => wild::crack(play),
+        "army" => wild::army(play),
+        "tilt" => wild::tilt(play),
+        "graffiti" => wild::graffiti(play),
+        "tantrum" => wild::tantrum(play),
+        "poltergeist" => wild::poltergeist(play),
+        "behind" => wild::behind(play),
+        "editor" => wild::editor(play),
+        "castle" => wild::castle(play),
+        "party" => party::party(play),
+        _ => {}
+    }
+}
+
+/// Something picked from the toys in the panel.
+pub(crate) fn toy(play: &Play, id: &str) {
+    match id {
+        "crumbs" => toys::crumbs(play),
+        "laser" => toys::laser(play),
+        "ball" => toys::ball(play),
+        "cage" => toys::cage(play),
+        _ => {}
+    }
+}

@@ -1,0 +1,104 @@
+<script setup>
+import { computed, useTemplateRef, watch } from 'vue';
+import { t } from '../src/i18n.js';
+
+// view = { phase: 'lock'|'ask'|'work'|'done', name, prompt, log, confirm, result, failed, toys, examples, demo, wrongPassword }
+// log = [{ kind: 'step'|'say', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
+// confirm = { label, path, detail } or null
+const props = defineProps({ view: { type: Object, required: true }, outline: { type: String, default: '' } });
+const emit = defineEmits(['act']);
+const say = (act, more) => emit('act', { act, ...more });
+
+const MARKS = { wait: '?', ok: '✓', skip: '○' };
+
+const heading = computed(() => {
+  const { phase, confirm, failed } = props.view;
+  if (confirm) return { look: 'wait', text: t('waiting') };
+  if (phase === 'done') return { look: 'done', text: t(failed ? 'failed' : 'done') };
+  return { look: 'work', text: t('working') };
+});
+
+function send(e) {
+  const text = new FormData(e.target).get('q').trim();
+  if (text) say('send', { text });
+}
+const unlock = (e) => say('password', { text: new FormData(e.target).get('password') });
+
+function sendOnEnter(e) {
+  if (e.shiftKey) return;
+  e.preventDefault();
+  e.target.form.requestSubmit();
+}
+
+const vFocus = { mounted: (el) => el.focus() };
+
+const talk = useTemplateRef('talk');
+watch([() => props.view, talk], ([, el]) => (el.scrollTop = el.scrollHeight), { flush: 'post' });
+</script>
+
+<template>
+  <svg><path :d="outline" /></svg>
+  <div ref="talk" class="talk">
+    <header>
+      <span v-if="view.phase === 'lock'" class="title">{{ t('password') }}</span>
+      <span v-else-if="view.phase === 'ask'" class="title"><small>{{ view.name }}</small>{{ t('ask') }}</span>
+      <span v-else class="title"><span :class="['state', heading.look]">{{ heading.text }}</span></span>
+      <button class="x" :aria-label="t('close')" @click="say('close')">×</button>
+    </header>
+
+    <template v-if="view.phase === 'lock'">
+      <form @submit.prevent="unlock">
+        <input v-focus type="password" name="password" :aria-label="t('password')" />
+        <button class="primary" type="submit">{{ t('send') }}</button>
+      </form>
+      <p v-if="view.wrongPassword" class="said err">{{ t('wrongPassword') }}</p>
+    </template>
+
+    <template v-else-if="view.phase === 'ask'">
+      <form @submit.prevent="send">
+        <textarea v-focus name="q" rows="2" :aria-label="t('ask')" @keydown.enter="sendOnEnter"></textarea>
+        <button class="primary" type="submit">{{ t('send') }}</button>
+      </form>
+      <div class="chips">
+        <button v-for="(example, i) in view.examples" :key="i" type="button" @click="say('example', { i })">{{ example }}</button>
+      </div>
+      <div class="toybar">
+        <span>{{ t('toys') }}</span>
+        <button v-for="id in view.toys" :key="id" type="button" @click="say('toy', { id })">{{ t(`toy.${id}`) }}</button>
+      </div>
+      <p v-if="view.demo" class="demo">{{ t('demo') }}</p>
+    </template>
+
+    <template v-else>
+      <h2>{{ view.prompt }}</h2>
+      <div class="log">
+        <template v-for="(entry, i) in view.log" :key="i">
+          <p v-if="entry.kind === 'say'" class="said">{{ entry.text }}</p>
+          <ol v-else class="steps">
+            <li :class="entry.status">
+              <i><span v-if="entry.status === 'run'" class="spin"></span><template v-else>{{ MARKS[entry.status] }}</template></i>
+              <span>{{ entry.label }} <em v-if="entry.status === 'skip'">{{ t('skipped') }}</em> <em v-if="entry.unasked">{{ t('unasked') }}</em></span>
+            </li>
+          </ol>
+        </template>
+      </div>
+      <div v-if="view.confirm" class="confirm">
+        <strong>{{ t('confirmTitle') }}</strong>
+        <p>{{ view.confirm.label }}</p>
+        <p v-if="view.confirm.path" class="path">{{ view.confirm.path }}</p>
+        <pre v-if="view.confirm.detail">{{ view.confirm.detail }}</pre>
+        <div class="row">
+          <button class="primary" @click="say('allow')">{{ t('allow') }}</button>
+          <button @click="say('deny')">{{ t('deny') }}</button>
+          <button @click="say('trust')">{{ t('allowAll') }}</button>
+        </div>
+      </div>
+      <p v-if="view.phase === 'done'" :class="['said', { err: view.failed }]">{{ view.result }}</p>
+      <div v-if="view.phase === 'work'" class="row end"><button @click="say('stop')">{{ t('stop') }}</button></div>
+      <div v-else class="row end">
+        <button class="primary" @click="say('new')">{{ t('newTask') }}</button>
+        <button @click="say('close')">{{ t('close') }}</button>
+      </div>
+    </template>
+  </div>
+</template>

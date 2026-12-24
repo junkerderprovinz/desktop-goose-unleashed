@@ -1,0 +1,333 @@
+//! What goes back and forth between the goose and the shell around her.
+
+use kurbo::{Point, Rect, Size};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::Value;
+
+use crate::settings::Settings;
+
+/// The local time, as the shell reads it off the system.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Moment {
+    /// Milliseconds since 1970.
+    pub unix: f64,
+    /// The same for the last midnight.
+    pub midnight: f64,
+    /// Minutes since midnight.
+    pub minute: u32,
+    /// 0 is Sunday.
+    pub weekday: u32,
+    pub month: u32,
+    pub day: u32,
+}
+
+/// What the pointer looks like. In the browser she steals a drawing of it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Look {
+    #[default]
+    Arrow,
+    Hand,
+    Beam,
+}
+
+/// The cursor over one of her boxes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cursor {
+    Arrow,
+    Hand,
+    Grab,
+    Grabbing,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WindowInFront {
+    pub id: u64,
+    pub place: Rect,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum MenuAct {
+    Meme,
+    Note,
+    Stick,
+    Tidy,
+    Sound,
+    Settings,
+    Quit,
+}
+
+/// What somebody did in the panel, as `ui/Panel.vue` sends it.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(tag = "act", rename_all = "lowercase")]
+pub enum PanelAct {
+    Send { text: String },
+    Password { text: String },
+    Example { i: usize },
+    Toy { id: String },
+    Allow,
+    Deny,
+    Trust,
+    Stop,
+    New,
+    Close,
+}
+
+/// What the panel shows, as `ui/Panel.vue` reads it.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PanelView {
+    /// lock, ask, work or done.
+    pub phase: &'static str,
+    pub name: String,
+    pub prompt: String,
+    pub log: Vec<Entry>,
+    pub confirm: Option<Question>,
+    pub result: String,
+    pub failed: bool,
+    pub toys: Vec<&'static str>,
+    pub examples: Vec<String>,
+    pub demo: bool,
+    pub wrong_password: bool,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum Entry {
+    Step {
+        label: String,
+        /// run, wait, ok or skip.
+        status: &'static str,
+        unasked: bool,
+        #[serde(skip)]
+        id: String,
+    },
+    Say {
+        text: String,
+    },
+}
+
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct Question {
+    pub label: String,
+    pub path: Option<String>,
+    pub detail: Option<String>,
+}
+
+/// News from the brain at work, in the words of the socket: `event` and `args`.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(tag = "event", content = "args", rename_all = "camelCase")]
+pub enum Brain {
+    Step(String, Value),
+    StepDone(String, StepEnd),
+    Say(#[serde(deserialize_with = "only")] String),
+    /// Wants an [`Effect::Answer`] with the same id.
+    Confirm(String, Value),
+    /// `text`, or a `problem` with whatever its sentence needs.
+    Done(#[serde(deserialize_with = "only")] Value),
+    /// The server wants a password first.
+    Locked,
+}
+
+// The arguments are always a list, also when there is only one.
+fn only<'de, D: Deserializer<'de>, T: Deserialize<'de>>(from: D) -> Result<T, D::Error> {
+    <[T; 1]>::deserialize(from).map(|[one]| one)
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct StepEnd {
+    pub failed: bool,
+    pub unasked: bool,
+}
+
+/// An appointment, as `agenda` returns it.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Event {
+    pub id: String,
+    pub title: String,
+    pub start: f64,
+    pub end: f64,
+    pub all_day: bool,
+}
+
+/// A place in the tune the band plays.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Beat {
+    /// Beats since the first one, with the way to the next as a fraction.
+    pub beat: f64,
+    pub second: f64,
+}
+
+impl Beat {
+    /// No band keeps an even tempo, so every tune comes with the second each of its beats falls on.
+    /// Before the first beat and after the last there is none.
+    pub fn at(second: f64, beats: &[f64]) -> Option<Self> {
+        let next = beats.iter().position(|b| *b > second).filter(|next| *next > 0)?;
+        let last = beats[next - 1];
+        Some(Self { beat: (next - 1) as f64 + (second - last) / (beats[next] - last), second })
+    }
+}
+
+pub enum Input {
+    Resize(Size),
+    Settings(Box<Settings>),
+    /// All the texts of a language, one of the files in `src/words/`.
+    Words(String),
+    /// At least once a second.
+    Clock(Moment),
+    /// The pointer moved, wherever on the screen that was.
+    Pointer(Point, Look),
+    /// The left button or a finger went down on one of the boxes of [`Goose::reach`](crate::Goose::reach),
+    /// or anywhere at all while [`Goose::robbed`](crate::Goose::robbed) says so.
+    Press(Point),
+    Release(Point),
+    /// The right button on the same boxes.
+    RightClick(Point),
+    /// Something was picked from the menu.
+    Menu(MenuAct),
+    Escape,
+    /// The size the panel takes on the screen, whenever that changes.
+    PanelSize(Size),
+    Panel(PanelAct),
+    Brain(Brain),
+    /// The answer to [`Effect::AskFront`].
+    Front(Option<WindowInFront>),
+    /// The answer to [`Effect::AskScreenshot`]: whether [`Picture::Screen`](crate::Picture::Screen) can be drawn.
+    Screenshot(bool),
+    /// A film or a game fills the screen, or stopped doing so.
+    FullScreen(bool),
+    /// Whether the system asks for less motion.
+    Calm(bool),
+    /// Whether the system prefers dark windows.
+    Dark(bool),
+    /// How large the memes of the current helper are that the user brought along.
+    Memes(Vec<Size>),
+    /// The answer to [`Effect::Agenda`]. `complete` is false when a calendar could not be read.
+    Agenda {
+        events: Vec<Event>,
+        complete: bool,
+    },
+    /// How far the band has come, on every frame it plays.
+    Band(Option<Beat>),
+    /// The settings window wants to see something: `honk`, `remind` or `prank:` and a name.
+    Poke(String),
+    /// A new version waits for a restart.
+    Molted,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Effect {
+    Sound(Cue),
+    /// Values to write over those in the settings, which come back as [`Input::Settings`].
+    Change(Value),
+    /// Shows the menu at this point with these entries.
+    Menu {
+        at: Point,
+        name: String,
+        acts: Vec<MenuAct>,
+    },
+    /// Closes the menu if it is open.
+    NoMenu,
+    /// Shows the panel, or nothing. Its place comes from [`Goose::panel`](crate::Goose::panel).
+    Panel(Option<PanelView>),
+    OpenSettings,
+    Quit,
+    /// Restarts into the new version.
+    Restart,
+    /// Holds the real pointer there.
+    SetPointer(Point),
+    AskFront,
+    MoveWindow {
+        id: u64,
+        x: f64,
+    },
+    AskScreenshot,
+    /// Things around her that a shell can move float up and come down somewhere else.
+    Haunt,
+    /// She is out of sight now, or back, because of a film or a game.
+    StepAside(bool),
+    /// Read the calendars between two times.
+    Agenda {
+        from: f64,
+        to: f64,
+    },
+    /// Keeps a note for the next start, where it comes back in [`Start::memory`].
+    Keep {
+        key: &'static str,
+        value: String,
+    },
+    Password(String),
+    Task(String),
+    Answer {
+        id: String,
+        ok: bool,
+    },
+    StopTask,
+}
+
+/// Something for the speakers.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Cue {
+    /// 0 to 1, whenever the setting changes or she has to be silent.
+    Volume(f64),
+    Clip {
+        name: String,
+        level: f64,
+    },
+    /// Keeps a clip going at this level, and lets it die away over about `ease` seconds at 0.
+    Loop {
+        name: &'static str,
+        level: f64,
+        ease: f64,
+    },
+    /// Her own voice, or one of the honks the user gave her.
+    Honk {
+        pitch: f64,
+    },
+    /// Two seconds of the loudest honk there is.
+    Bellow,
+    Peep,
+    Thump {
+        level: f64,
+    },
+    Splash,
+    Band {
+        tune: &'static str,
+        from: f64,
+    },
+    /// The band stops over about `ease` seconds.
+    Silence {
+        ease: f64,
+    },
+}
+
+/// The place of the panel, and the outline of its bubble in its own coordinates.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Seat {
+    pub at: Point,
+    pub outline: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_beat_follows_the_band() {
+        let beats = [1., 2., 4.];
+        assert_eq!(Beat::at(3., &beats).map(|b| b.beat), Some(1.5));
+        assert_eq!((Beat::at(0.5, &beats), Beat::at(4., &beats)), (None, None));
+    }
+
+    #[test]
+    fn news_come_in_the_words_of_the_socket() {
+        let read = |text| serde_json::from_str::<Brain>(text).unwrap();
+        assert_eq!(read(r#"{"event":"say","args":["Hello"]}"#), Brain::Say("Hello".into()));
+        let done = read(r#"{"event":"stepDone","args":["7",{"failed":true}]}"#);
+        assert_eq!(done, Brain::StepDone("7".into(), StepEnd { failed: true, unasked: false }));
+        let text = read(r#"{"event":"done","args":[{"text":"There."}]}"#);
+        assert_eq!(text, Brain::Done(serde_json::json!({ "text": "There." })));
+    }
+}

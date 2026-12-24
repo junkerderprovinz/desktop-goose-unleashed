@@ -1,5 +1,5 @@
-// The settings, shared by the overlay and the settings window. Both run on the same
-// origin, so localStorage holds them and a channel tells the other side about a change.
+// The settings, shared by every page of hers. All run on the same origin, so localStorage
+// holds them and a channel tells the others about a change.
 const KEY = 'goose-settings';
 
 // The nonsense each helper is capable of, in the order the settings show it.
@@ -74,9 +74,6 @@ function reload() {
   listeners.forEach((fn) => fn());
 }
 
-// How many minutes after midnight a time like 07:30 is.
-export const minutesOf = (time) => time.split(':').reduce((h, m) => h * 60 + Number(m), 0);
-
 // What the helpers are called until somebody knows better.
 export const NAMES = { goose: 'Lady Honk', booh: 'Sir Booh' };
 export const nameOf = (helper = settings.helper) => settings.names[helper] || NAMES[helper];
@@ -107,7 +104,10 @@ export const onPoke = (fn) => pokes.add(fn);
 
 const HONKS = 'goose-honks';
 export const ownHonks = () => JSON.parse(localStorage.getItem(HONKS)) ?? [];
-export const setOwnHonks = (dataUrls) => localStorage.setItem(HONKS, JSON.stringify(dataUrls));
+export function setOwnHonks(dataUrls) {
+  localStorage.setItem(HONKS, JSON.stringify(dataUrls));
+  poke('honks');
+}
 
 // Pictures are too big for localStorage, so they live in a small database with a pile for each helper.
 function shelf(helper, mode, work) {
@@ -128,8 +128,9 @@ function shelf(helper, mode, work) {
 }
 
 export const ownMemes = (helper) => shelf(helper, 'readonly', (s) => s.getAll());
-export const addMemes = (helper, files) => shelf(helper, 'readwrite', (s) => files.forEach((f) => s.add(f)));
-export const clearMemes = (helper) => shelf(helper, 'readwrite', (s) => s.clear());
+const restack = (helper, work) => shelf(helper, 'readwrite', work).then(() => poke('memes'));
+export const addMemes = (helper, files) => restack(helper, (s) => files.forEach((f) => s.add(f)));
+export const clearMemes = (helper) => restack(helper, (s) => s.clear());
 
 const ACCENT = '#fcc419';
 
@@ -138,7 +139,7 @@ function inkOn(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#1b1a17' : '#fff';
 }
 
-// Theme and accent of the overlay; the settings window adds the rest of the look.
+// Theme and accent of her own windows; the settings window adds the rest of the look.
 export function showTheme() {
   const root = document.documentElement;
   if (settings.theme === 'system') delete root.dataset.theme;

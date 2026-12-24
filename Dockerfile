@@ -10,19 +10,38 @@ FROM docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc4
 
 FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
+# Built for the platform of the image, and on the Debian release of its last stage,
+# because a program linked against a newer glibc does not start there.
+FROM rust:1.99.1-slim-bookworm@sha256:f2c004e3d2d8b547e8cf7ffbc29205385f4e71d23e53e4e383065db5e9f822cd AS server
+WORKDIR /app
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+COPY xtask ./xtask
+RUN cargo build --release --locked --package goose-server
+
 # The pages are the same for every platform, so they build once on the runner's
 # own one instead of under emulation.
-FROM --platform=$BUILDPLATFORM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS build
+FROM --platform=$BUILDPLATFORM rust:1.99.1-slim-bookworm@sha256:f2c004e3d2d8b547e8cf7ffbc29205385f4e71d23e53e4e383065db5e9f822cd AS wasm
+WORKDIR /app
+RUN rustup target add wasm32-unknown-unknown
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+COPY xtask ./xtask
+RUN cargo run --locked --package xtask
+
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS pages
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY settings ./settings
+COPY ui ./ui
 COPY src ./src
-# The info page names the installer's version from here.
+# The info page takes the versions of what is in here from these two.
+COPY Cargo.lock ./
 COPY installer/go.mod ./installer/
-RUN npm run settings
+RUN npm run settings && npm run ui
 
-FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 LABEL org.opencontainers.image.title="desktop-goose-unleashed" \
       org.opencontainers.image.description="A naughty goose that is your AI assistant" \
       org.opencontainers.image.source="https://github.com/junkerderprovinz/desktop-goose-unleashed" \
@@ -37,11 +56,10 @@ COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 # Starts the tools written in Python, such as the one for email.
 COPY --from=uv /uv /uvx /usr/local/bin/
 WORKDIR /app
-COPY LICENSE package.json ./
-COPY web ./web
-COPY --from=build /app/src ./src
-# The server needs nothing else from node_modules.
-COPY --from=build /app/node_modules/ws ./node_modules/ws
+COPY LICENSE ./
+COPY --from=server /app/target/release/goose-server ./
+COPY --from=pages /app/src ./pages
+COPY --from=wasm /app/target/pages ./pages
 COPY docker/entrypoint.sh docker/print-banner.sh ./
 COPY .github/assets/banner-raw.txt /usr/local/share/banner-raw.txt
 # The art is checked out with whatever line endings the build machine uses.
@@ -56,6 +74,7 @@ ENV PUID=99 \
     PORT=5173 \
     HOME=/config \
     GOOSE_DATA=/config \
+    GOOSE_PAGES=/app/pages \
     NPM_CONFIG_PREFIX=/config/.npm-global \
     PATH=/config/.npm-global/bin:/config/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 VOLUME /config

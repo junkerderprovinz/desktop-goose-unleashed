@@ -1,0 +1,623 @@
+{
+  "ask": "O que posso fazer por ti?",
+  "send": "Vai",
+  "examples": [
+    "O que há na minha pasta de trabalho?",
+    "Escreve uma lista de compras num ficheiro",
+    "Arruma a minha pasta de trabalho"
+  ],
+  "working": "Trato disso",
+  "waiting": "Estou à tua espera",
+  "confirmTitle": "Posso fazer isto?",
+  "allow": "Sim, avança",
+  "deny": "Melhor não",
+  "allowAll": "Sim a tudo",
+  "done": "Feito",
+  "failed": "Não resultou",
+  "password": "Qual é a palavra-passe?",
+  "wrongPassword": "Errado. Não me enganas com essa.",
+  "newTask": "Nova tarefa",
+  "stop": "Parar",
+  "close": "Fechar",
+  "honks": [
+    "Honk!",
+    "Honk!",
+    "HONK.",
+    "Honk?",
+    "Hooonk!"
+  ],
+  "boos": [
+    "Buu!",
+    "Buu!",
+    "Buu?",
+    "Buuuu!",
+    "Buu, pronto."
+  ],
+  "pickTitle": "Quem te vai ajudar?",
+  "pickHint": "Podes mudar depois nas definições, com o botão direito.",
+  "demo": "Agente de demonstração: aqui nada acontece a sério",
+  "bringNote": "Traz-me um bilhete",
+  "bringMeme": "Traz-me um meme",
+  "throwStick": "Atirar um pau",
+  "tidy": "Arrumar",
+  "touchedEgg": "Põe isso no lugar. Ainda não tinha acabado.",
+  "gotPointer": "Agora é meu.",
+  "stickHere": "Atira. Atreve-te.",
+  "memes": [
+    [
+      "honk",
+      "Não há pão?",
+      "Não há serviço."
+    ],
+    [
+      "idle",
+      "Não sou um pato",
+      "Último aviso."
+    ],
+    [
+      "peck",
+      "À procura da tua motivação",
+      "Aqui só há relva."
+    ],
+    [
+      "blink",
+      "Já estava assim",
+      "quando cheguei"
+    ],
+    [
+      "knife",
+      "Só uma perguntinha",
+      "diz a gansa"
+    ],
+    [
+      "shades",
+      "Ficheiro apagado",
+      "Vais sobreviver."
+    ],
+    [
+      "inhale",
+      "*respira fundo*",
+      "HOOONK"
+    ],
+    [
+      "stick",
+      "Queres sarilhos?",
+      "Vêm com um pau."
+    ],
+    [
+      "chart",
+      "Ações do pão",
+      "Subiram 400 migalhas"
+    ],
+    [
+      "calendar",
+      "A tua consulta no dentista?",
+      "Uma delícia."
+    ],
+    [
+      "tools",
+      "Encontrei o teu bug",
+      "Estava estaladiço."
+    ],
+    [
+      "brain",
+      "Tive uma ideia",
+      "Migrou para sul."
+    ]
+  ],
+  "memesBooh": [
+    [
+      "ghost",
+      "A assombrar, mas com maneiras",
+      "Posso dizer buu?"
+    ],
+    [
+      "ghostIdle",
+      "Em teletrabalho",
+      "desde 1623"
+    ],
+    [
+      "ghostBrain",
+      "Viste a luz?",
+      "Vi. Voltei para trás."
+    ],
+    [
+      "ghostTools",
+      "Já tentaste desligar e ligar?",
+      "Só fiz a primeira parte."
+    ],
+    [
+      "ghostCalendar",
+      "Livre hoje?",
+      "Da meia-noite à uma."
+    ]
+  ],
+  "peeks": [
+    "Ainda aí estás?",
+    "Psst. Tens pão?",
+    "Aqui só estamos nós, as gansas.",
+    "Nunca me fui embora.",
+    "Outra vez a escrever?",
+    "Faz de conta que não estou. Estou a ver-te.",
+    "Lá fora é uma seca.",
+    "O teu outro ecrã é mais giro."
+  ],
+  "peeksBooh": [
+    "Cucu!",
+    "Não estou aqui de todo.",
+    "Só estou de passagem. Através.",
+    "Interrompo? Ótimo.",
+    "Parede errada. Perdão.",
+    "Já é meia-noite?",
+    "Está frio. Sou eu.",
+    "Parecias muito só."
+  ],
+  "feathers": [
+    "Volta a crescer.",
+    "Era a minha pena da sorte.",
+    "Uma lembrança. Cinco migalhas.",
+    "Foste tu."
+  ],
+  "naps": [
+    "Não estava a dormir.",
+    "O que é que perdi? Não digas.",
+    "Estava a inspecionar as pálpebras.",
+    "Só mais cinco minutos!"
+  ],
+  "flocks": [
+    "Levem-me convosco!",
+    "As primas. Nunca ligam.",
+    "Exibicionistas.",
+    "Também sei fazer. Só não me apetece."
+  ],
+  "ceilings": [
+    "Daqui de cima não fica melhor.",
+    "As tuas teias de aranha mandam cumprimentos.",
+    "Não olhes assim. Estás de pernas para o ar.",
+    "O sangue todo na cabeça. Que maravilha.",
+    "Gansa-Aranha, Gansa-Aranha, faz tudo o que uma gansa faz.",
+    "Com um grande teto vem uma grande responsabilidade.",
+    "O meu sentido de ganso está a vibrar.",
+    "Fui picada por uma gansa radioativa. Longa história."
+  ],
+  "toys": "Brinquedos",
+  "toy": {
+    "crumbs": "Espalhar migalhas",
+    "laser": "Ponteiro laser",
+    "ball": "Bola",
+    "cage": "Jaula"
+  },
+  "balls": [
+    "Golo. Claro.",
+    "Essa deixei-te eu.",
+    "Ninguém viu a falta.",
+    "Outra vez. E agora vais tu buscar."
+  ],
+  "eggballs": [
+    "Não digas à minha mãe.",
+    "Calma. Estava vazio. Acho eu.",
+    "Mexido? Nunca ouvi falar."
+  ],
+  "crumbs": [
+    "Mais.",
+    "Isso foi a entrada. E o pão?",
+    "Pronto. Porto-me bem um bocado.",
+    "Podes viver."
+  ],
+  "lasers": [
+    "Para onde foi?",
+    "Deixei-o fugir. De propósito.",
+    "Não estava a persegui-lo. Ia só depressa.",
+    "Pontos vermelhos não são para o meu nível."
+  ],
+  "cages": [
+    "Não tem graça.",
+    "Quero um advogado.",
+    "Vou lembrar-me disto.",
+    "Sabes que te vejo, não sabes?",
+    "Pronto. Agora moro aqui."
+  ],
+  "freed": [
+    "Liberdade! Falemos da indemnização.",
+    "Não perdoo nada.",
+    "Foram umas férias. Precisava."
+  ],
+  "jealous": [
+    "Tira as mãos do meu pato.",
+    "MEU.",
+    "Arranja o teu.",
+    "Gosta mais de mim."
+  ],
+  "ducks": [
+    "Este é o meu pato. Não toques no meu pato.",
+    "Apresento-te o Gerald. O Gerald é meu.",
+    "Podes olhar, não podes apertar."
+  ],
+  "puddles": [
+    "Dia de spa.",
+    "Era a parte funda.",
+    "Faço as minhas piscinas.",
+    "Cuidado, gansa molhada."
+  ],
+  "broods": [
+    "É um menino!",
+    "Crescem tão depressa.",
+    "Chama-lhe Cliquinho.",
+    "Tem os teus olhos. Os dois píxeis."
+  ],
+  "masthead": "O Diário do Ganso",
+  "headlines": [
+    [
+      "Preço do pão dispara",
+      "Gansa local exige respostas. Não recebe."
+    ],
+    [
+      "Deixa sandes sem vigilância",
+      "Especialistas: a culpa é dele."
+    ],
+    [
+      "Lago declarado molhado demais",
+      "Os patos rejeitam o relatório."
+    ],
+    [
+      "Gansa eleita presidente da câmara",
+      "Primeira medida: agora é tudo lago."
+    ],
+    [
+      "Cientistas confirmam",
+      "Os gansos sempre tiveram razão."
+    ],
+    [
+      "Banco de jardim roubado",
+      "Suspeito visto a fugir a bambolear."
+    ],
+    [
+      "Tempo: grasnidos",
+      "À tarde, migalhas dispersas de oeste."
+    ],
+    [
+      "Cisne era uma gansa de vestido",
+      "Os cisnes não quiseram comentar."
+    ]
+  ],
+  "decimal": ",",
+  "stepsM": "{n} metros no teu ecrã hoje. Nada mau para um trabalho de secretária.",
+  "stepsKm": "{n} quilómetros no teu ecrã hoje. Preciso de férias.",
+  "sleepy": [
+    "Está? Estás a dormir?",
+    "Truz truz. Há alguém aí dentro?",
+    "Pisca duas vezes se precisares de ajuda."
+  ],
+  "summons": [
+    "Foi engano. Desculpa.",
+    "Ele quer a tua alma. Eu disse que não tens.",
+    "Olha. Olá, avô."
+  ],
+  "drawings": [
+    "Arte. Não apagues.",
+    "São 400 migalhas.",
+    "É um autorretrato.",
+    "Amanhã começa a minha fase azul."
+  ],
+  "photos": [
+    "O meu melhor lado",
+    "Funcionária do mês",
+    "Foto de passe, chumbada",
+    "Férias no teu ambiente de trabalho"
+  ],
+  "photosBooh": [
+    "Aqui fico bem.",
+    "Eu, à esquerda",
+    "Reunião de família 1702",
+    "Tímido, mas presente"
+  ],
+  "dialogs": [
+    [
+      "A gansa quer o teu pão. Aceitas?",
+      "Sim",
+      "Não",
+      "Um prazer fazer negócio.",
+      "bread"
+    ],
+    [
+      "Queres mesmo continuar a trabalhar?",
+      "Fazer pausa",
+      "Continuar",
+      "Muito sensato. Honk."
+    ],
+    [
+      "Foi encontrada uma gansa neste computador. Alimentar?",
+      "Alimentar",
+      "Ignorar",
+      "Estaladiço. Obrigada.",
+      "grain"
+    ],
+    [
+      "Quem é a mais bonita deste ecrã?",
+      "A gansa",
+      "Eu",
+      "Também acho."
+    ]
+  ],
+  "dialogsBooh": [
+    [
+      "Este ecrã está assombrado. Tudo bem?",
+      "Tudo bem",
+      "Nem pensar",
+      "Então fico."
+    ],
+    [
+      "Acreditas em fantasmas?",
+      "Sim",
+      "Não",
+      "Nós também acreditamos em ti."
+    ],
+    [
+      "Pode Sir Booh morar aqui mais quatrocentos anos?",
+      "Claro",
+      "Melhor não",
+      "Vou buscar as correntes."
+    ]
+  ],
+  "fogs": [
+    "Buu!",
+    "Estive aqui",
+    "Lava-me",
+    "Deixa-me sair"
+  ],
+  "giggles": [
+    "Hi hi.",
+    "Nada. Porquê?",
+    "Tens uma coisa nas costas.",
+    "Se tu soubesses."
+  ],
+  "cracks": [
+    "Ups.",
+    "Isso já lá estava.",
+    "Vidro fraquinho.",
+    "Mal lhe toquei."
+  ],
+  "marches": [
+    "Esquerda! Esquerda! Um, dois, um!",
+    "Prepara-te para morrer!",
+    "Ninguém sai da secretária."
+  ],
+  "tilts": [
+    "Melhor.",
+    "Agora está direito.",
+    "Feng shui."
+  ],
+  "straightened": [
+    "Pronto. Desmancha-prazeres.",
+    "Estava melhor antes.",
+    "Ninguém te perguntou."
+  ],
+  "tag": "O GANSO ESTEVE AQUI",
+  "tags": [
+    "Arte.",
+    "Até está assinada.",
+    "De nada."
+  ],
+  "sieges": [
+    "Ao castelo!",
+    "Ao ataque!",
+    "Pela auréola!"
+  ],
+  "rams": [
+    "Abram!",
+    "Pum!",
+    "Truz truz!"
+  ],
+  "conquests": [
+    "Este castelo agora é meu.",
+    "Rendam-se!",
+    "Aqui manda o Booh."
+  ],
+  "bellow": "HOOOOOONK!",
+  "tantrums": [
+    "O quê? Não aconteceu nada.",
+    "Estou perfeitamente calma.",
+    "Não olhes assim para mim."
+  ],
+  "ransom": "1 PÃO OU NUNCA MAIS VÊS O TEU PONTEIRO",
+  "hostages": [
+    "Um prazer fazer negócio.",
+    "Pronto. Fica com ele.",
+    "O pão estava subentendido."
+  ],
+  "poltergeists": [
+    "Arrumado.",
+    "Já estava assim.",
+    "Não fui eu. Foi o outro fantasma."
+  ],
+  "behindYou": "ATRÁS DE TI",
+  "booLine": "Buu buu buu",
+  "innocent": [
+    "Que música?",
+    "Estive aqui pendurado a noite toda.",
+    "Já estava escuro quando cheguei.",
+    "Festa? Na minha idade?"
+  ],
+  "partied": [
+    "Amanhã à mesma hora?",
+    "Quatrocentos anos e ainda em forma.",
+    "Não viste nada."
+  ],
+  "editors": [
+    "Corretor automático.",
+    "O teu teclado está assombrado. A culpa não é minha.",
+    "Guardado. Estou a brincar."
+  ],
+  "returns": [
+    "Tiveste saudades?",
+    "Aqui.",
+    "Estava na parede.",
+    "Procuraste por mim?"
+  ],
+  "visits": [
+    [
+      "Buu.",
+      "Honk.",
+      "Público difícil."
+    ],
+    [
+      "Ainda há bolo?",
+      "Nunca houve bolo.",
+      "Então vou assombrar para outro lado."
+    ],
+    [
+      "Belas penas.",
+      "Belo lençol.",
+      "É uma túnica!"
+    ],
+    [
+      "Posso assombrar aqui?",
+      "Tira uma senha.",
+      "Espero desde 1702."
+    ]
+  ],
+  "visitsBooh": [
+    [
+      "Honk.",
+      "Buu.",
+      "É só isso?"
+    ],
+    [
+      "Tens pão?",
+      "Estou morto, minha cara.",
+      "Então não há pão."
+    ],
+    [
+      "Estás mais magro.",
+      "Sou transparente.",
+      "Fica-te bem."
+    ],
+    [
+      "Quem assombra o frigorífico?",
+      "Eu não. Ali ninguém entra.",
+      "Isso vai mudar."
+    ]
+  ],
+  "notes": [
+    "Diz a lenda que os gansos salvaram Roma aos gritos. De nada.",
+    "O ganso-de-cabeça-listada voa por cima dos Himalaias. Eu chego até à reciclagem.",
+    "Os gansos têm dentinhos na língua. Queres ver?",
+    "No verão os gansos perdem as penas de voo e ficam semanas sem voar. Chamamos a isso teletrabalho.",
+    "Durante séculos escreveram com penas de ganso. Devem-nos direitos de autor.",
+    "Na Escócia, gansos guardaram um armazém de uísque durante mais de 50 anos. Sóbrios.",
+    "Os gansinhos seguem a primeira coisa que se mexe. No meu caso foi o teu ponteiro.",
+    "Os gansos costumam ficar juntos a vida toda. Nós também. Habitua-te.",
+    "Os gansos voam em V para poupar energia. E porque o B era difícil demais.",
+    "No chão fazemos algazarra, no ar um bando. No teu computador fazemos estragos.",
+    "Gansa tonta? Eu vi a tua palavra-passe.",
+    "Pele de galinha? De gansa, se faz favor.",
+    "Jogo da glória: tu voltas à casa de partida, eu fico com o pão.",
+    "Ovos de ouro esgotaram. Os normais estão debaixo da tua janela.",
+    "No Natal estou fora do escritório. Não perguntes.",
+    "Um casaco de penas? Explica-me isso. Devagar.",
+    "O pão faz mal aos gansos. Dá cá, eu sacrifico-me.",
+    "Dois gansos entram num bar. Honk.",
+    "O que quer uma gansa de um computador? O rato.",
+    "Pato, pato... Vá. Diz.",
+    "Fatura: 1 honk, 3 migalhas. Pagar já.",
+    "PROCURA-SE: ponteiro do rato. Visto pela última vez agora mesmo."
+  ],
+  "threats": [
+    "Prepara-te para morrer!",
+    "Tenho uma faca e nenhum plano!",
+    "O teu ponteiro deve-me pão!",
+    "Agora este lago é meu!",
+    "Hoje trinchamos o humano!",
+    "Foge. Gosto quando fogem."
+  ],
+  "threatsBooh": [
+    "Não podes clicar no que está morto!",
+    "Estou zangado desde 1702!",
+    "O teu ponteiro é meu, mortal!"
+  ],
+  "punchlines": [
+    "Deixa lá. Tens pão?",
+    "É uma faca de manteiga.",
+    "Devias ver como ficou o outro cursor.",
+    "Apanhei-te. É a tua vez.",
+    "Isto conta como exercício."
+  ],
+  "bigBoo": "BUUUUUU!",
+  "soundOn": "Com som",
+  "soundOff": "Sem som",
+  "settings": "Definições",
+  "reminder": "Daqui a {min} minutos: {what}. Não, não podes cancelar.",
+  "reminderSoon": "Daqui a um minuto: {what}. Corre.",
+  "reminderNow": "Agora mesmo: {what}. Estão à tua espera.",
+  "untitled": "uma coisa sem nome",
+  "plan": "O teu dia",
+  "noPlan": "Hoje não há nada. Verifiquei duas vezes.",
+  "going": "Já vou",
+  "homeLines": [
+    "Vai para casa. Eu ia.",
+    "Por hoje chega. Estou de olho em ti.",
+    "A tua cadeira quer ficar sozinha."
+  ],
+  "waterLines": [
+    "Bebe qualquer coisa. Do lago não.",
+    "Água. Dentro de ti, não no teclado.",
+    "Hoje já vou em oito. E tu?"
+  ],
+  "breakLines": [
+    "Levanta-te. Bamboleia um bocado.",
+    "Noventa minutos nessa cadeira. Até eu me mexo mais.",
+    "Olha pela janela. Pode haver gansos."
+  ],
+  "demoEvent": "dentista",
+  "coming": "Vou a caminho",
+  "molted": "Há uma versão mais nova de mim. Um reinício e mudo-me.",
+  "restart": "Reiniciar",
+  "later": "Depois",
+  "nag": "Eu não me esqueço.",
+  "quit": "Sair",
+  "skipped": "ignorado",
+  "unasked": "sem perguntar",
+  "justDone": "Feito.",
+  "leftIt": "Pronto. Então deixo estar.",
+  "thatBrain": "esse cérebro",
+  "problem": {
+    "noBrain": "Ainda não tenho cérebro. Há um nas definições.",
+    "ended": "O agente parou antes de acabar.",
+    "said": "{text}",
+    "notHere": "{command} não arranca. Está instalado aqui?",
+    "noLeash": "{name} não aceita trela, por isso não o deixo chegar aos teus ficheiros.",
+    "tooOld": "Este {name} é demasiado antigo para te perguntar primeiro. Precisa da versão {version} ou mais recente.",
+    "signIn": "Inicia sessão uma vez no {name} num terminal e pede-me outra vez.",
+    "noAnswer": "Ninguém responde em {address}.",
+    "badKey": "{name} não gosta dessa chave.",
+    "badLogin": "{name} não aceita esse início de sessão.",
+    "noCalendar": "Não há calendário nesse endereço.",
+    "toolGone": "{name}, da caixa de ferramentas, não responde.",
+    "tooLong": "Já vou em cinquenta voltas. Experimenta uma tarefa mais pequena.",
+    "noServer": "O meu servidor não responde."
+  },
+  "tool": {
+    "Read": "A ler {file}",
+    "Write": "A escrever {file}",
+    "Edit": "A editar {file}",
+    "Glob": "A vasculhar a pasta",
+    "Grep": "A procurar nos ficheiros",
+    "Bash": "A executar um comando",
+    "PowerShell": "A executar um comando",
+    "WebSearch": "A pesquisar na web",
+    "WebFetch": "A abrir {url}",
+    "other": "A usar {tool}"
+  },
+  "demoText": {
+    "list": "A tua pasta de trabalho tem cinco ficheiros: notes.txt, duas capturas de ecrã de novembro, old-invoice.pdf e um empty.txt vazio.",
+    "shoppingDone": "A tua lista de compras está em shopping-list.txt: leite, pão, maçãs e café.",
+    "shoppingNo": "Está bem, deixo estar. Nada foi escrito.",
+    "tidyLook": "Encontrei duas capturas de ecrã antigas e um ficheiro vazio. Eu movia as capturas para uma pasta archive e apagava o ficheiro vazio.",
+    "tidyDone": "Arrumado: {moved}, {deleted}.",
+    "moved": "as capturas estão em archive",
+    "notMoved": "as capturas ficaram onde estavam",
+    "deleted": "empty.txt desapareceu",
+    "notDeleted": "empty.txt continua lá",
+    "other": "Sou o agente de demonstração e só sei três tarefas. Na aplicação de computador, um agente a sério responde a tudo."
+  }
+}

@@ -1,0 +1,32 @@
+// Claude Code without a model behind it: it wants to write a file and closes with what it was told.
+import { readFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+
+const send = (message) => console.log(JSON.stringify(message));
+const flag = (name) => process.argv[process.argv.indexOf(name) + 1];
+const told = { asks: false, about: '', tools: null, secrets: [] };
+
+createInterface({ input: process.stdin }).on('line', (line) => {
+  const { type, request, response, message } = JSON.parse(line);
+  if (type === 'control_request') {
+    told.asks = request.hooks?.PreToolUse[0].hookCallbackIds.length === 1;
+    send({ type: 'control_response', response: { subtype: 'success', request_id: 'init' } });
+  }
+  if (type === 'user') {
+    if (process.argv.includes('--quits')) return process.stdin.destroy();
+    told.prompt = message.content;
+    told.about = readFileSync(flag('--append-system-prompt-file'), 'utf8');
+    if (process.argv.includes('--mcp-config')) told.tools = JSON.parse(readFileSync(flag('--mcp-config'), 'utf8')).mcpServers;
+    told.secrets = Object.entries(process.env).filter(([name]) => name.startsWith('GOOSE_TOOL_'));
+    const input = { file_path: 'list.txt', content: 'milk' };
+    send({ type: 'assistant', message: { content: [{ type: 'text', text: 'Let me write.' }, { type: 'tool_use', id: 't1', name: 'Write', input }] } });
+    send({ type: 'control_request', request_id: 'hook', request: { subtype: 'hook_callback' } });
+    send({ type: 'control_request', request_id: 'r1', request: { subtype: 'can_use_tool', tool_name: 'Write', tool_use_id: 't1', input } });
+  }
+  if (type === 'control_response' && response.request_id === 'hook') told.hook = response.response.hookSpecificOutput.permissionDecision;
+  if (type === 'control_response' && response.request_id === 'r1') {
+    const { behavior, updatedInput } = response.response;
+    send({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', is_error: behavior !== 'allow' }] } });
+    send({ type: 'result', is_error: false, result: JSON.stringify({ ...told, behavior, updatedInput }) });
+  }
+});

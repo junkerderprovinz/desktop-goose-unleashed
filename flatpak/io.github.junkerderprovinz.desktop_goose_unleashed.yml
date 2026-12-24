@@ -42,11 +42,11 @@ modules:
     build-commands:
       - npm ci --no-audit --no-fund
       - npm run build
-      - install -Dm755 src-tauri/target/release/desktop-goose-unleashed $FLATPAK_DEST/bin/desktop-goose-unleashed
+      - install -Dm755 target/release/desktop-goose-unleashed $FLATPAK_DEST/bin/desktop-goose-unleashed
       - install -Dm644 flatpak/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop
       - install -Dm644 flatpak/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml
-      - install -Dm644 src-tauri/icons/icon.png $FLATPAK_DEST/share/icons/hicolor/512x512/apps/$FLATPAK_ID.png
-      - install -Dm644 src-tauri/icons/128x128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png
+      - install -Dm644 crates/desktop/icons/icon.png $FLATPAK_DEST/share/icons/hicolor/512x512/apps/$FLATPAK_ID.png
+      - install -Dm644 crates/desktop/icons/128x128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png
       - install -Dm644 LICENSE $FLATPAK_DEST/share/licenses/$FLATPAK_ID/LICENSE
     sources:
       - type: dir
@@ -58,7 +58,7 @@ modules:
           - flatpak/.state
           - goose-work
           - node_modules
-          - src-tauri/target
           - src/settings
           - src/sounds/own
-          - src/vendor
+          - src/ui
+          - target

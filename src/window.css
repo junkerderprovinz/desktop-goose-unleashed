@@ -1,0 +1,13 @@
+/* A window as large as what it shows, with room for the shadow and the tail around it. */
+
+section.panel, section.menu, section.picker {
+  left: 40px;
+  top: 40px;
+  translate: none;
+}
+
+section.panel { width: 360px; }
+section.menu, section.picker { width: max-content; }
+
+/* The window follows the size of the text and not the other way round. */
+.talk { max-height: min(540px, calc(var(--screen) - 16px)); }

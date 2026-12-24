@@ -1,0 +1,344 @@
+// Lays the goose over a strange page and does with the pointer what people do. A stand-in takes the
+// place of wasm/goose.js: it has a single box and writes down what it is told.
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { everywhere, publish, root } from './browsers.mjs';
+
+const standIn = `export default async () => {};
+window.told = [];
+window.deeds = [];
+window.box = [100, 100, 100, 80];
+window.robbed = false;
+window.seat = undefined;
+window.sway = undefined;
+window.cursor = 'grab';
+const quiet = ['constructor', 'clock', 'pointer', 'settings', 'resize', 'memes', 'picture'];
+export class Shell {
+  constructor(canvas, opening) {
+    window.opening = JSON.parse(opening);
+    return new Proxy(this, { get: (shell, name) => shell[name] ?? ((...args) => quiet.includes(name) || window.told.push([name, ...args])) });
+  }
+  pointer(...at) { window.pointer = at; }
+  calm(calm) { window.calm = calm; }
+  dark(dark) { window.dark = dark; }
+  step() { return window.deeds.length ? JSON.stringify(window.deeds.splice(0)) : undefined; }
+  draw() { return []; }
+  reach() { return new Float64Array(window.box); }
+  robbed() { return window.robbed; }
+  cursor() { return window.cursor; }
+  seat() { return window.seat; }
+  sway() { return window.sway; }
+}`;
+
+const dashboard = `<!doctype html><title>Dashboard</title>
+<style>body { margin: 0 } iframe { position: absolute; left: 50px; top: 50px; width: 400px; height: 300px; border: 0 } button { position: absolute; left: 600px; top: 100px }</style>
+<iframe src="inner.html"></iframe><button onclick="window.clicks = (window.clicks ?? 0) + 1">Lights</button>
+<script src="http://goose.test/overlay.js"></script>`;
+const inner = `<!doctype html><body style="margin: 0; height: 300px; background: #cde" onclick="parent.inside = (parent.inside ?? 0) + 1">A frame of the page`;
+
+const settings = { helper: 'goose', language: 'en', night: false, sound: false };
+const question = { phase: 'ask', name: 'Lady Honk', prompt: '', log: [], examples: ['Tidy up'], toys: ['ball'], demo: false };
+const src = join(root, 'src');
+
+async function open(browser, address, { saved = settings, ...options } = {}) {
+  const context = await browser.newContext({ viewport: { width: 900, height: 600 }, ...options });
+  await context.addInitScript((saved) => location.host === 'goose.test' && localStorage.setItem('goose-settings', JSON.stringify(saved)), saved);
+  await publish(context, 'http://goose.test', src, { '/wasm/goose.js': standIn });
+  await publish(context, 'http://dash.test', src, { '/index.html': dashboard, '/inner.html': inner });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e));
+  await page.goto(address);
+  const frame = address.includes('dash') ? await (await page.waitForSelector('iframe[title=Goose]')).contentFrame() : page.mainFrame();
+  await frame.waitForFunction(() => document.querySelector('#reach')?.style.clipPath, null, { timeout: 5000 });
+  await page.waitForTimeout(200);
+  return {
+    page,
+    frame,
+    errors,
+    // What the page around her frame sees takes a moment to reach her.
+    told: () => page.waitForTimeout(100).then(() => frame.evaluate(() => window.told.splice(0))),
+    ask: (...deed) => frame.evaluate((deed) => void window.deeds.push(deed), deed),
+    set: (values) => frame.evaluate((values) => void Object.assign(window, values), values),
+  };
+}
+
+for (const [where, address] of [['over a page', 'http://dash.test/'], ['on her own page', 'http://goose.test/']]) {
+  everywhere(`${where} only her box takes the pointer`, async (browser) => {
+    const { page, told, errors } = await open(browser, address);
+    await page.mouse.click(150, 140);
+    assert.deepEqual(await told(), [['press', 150, 140], ['release', 150, 140]]);
+    await page.mouse.click(150, 300);
+    assert.deepEqual(await told(), []);
+    assert.deepEqual(errors, []);
+  });
+
+  everywhere(`${where} she can be carried out of her box`, async (browser) => {
+    const { page, told } = await open(browser, address);
+    await page.mouse.move(150, 140);
+    await page.mouse.down();
+    await page.mouse.move(400, 300, { steps: 5 });
+    await page.mouse.move(700, 500, { steps: 5 });
+    await page.mouse.up();
+    assert.deepEqual(await told(), [['press', 150, 140], ['release', 700, 500]]);
+  });
+
+  everywhere(`${where} a right click brings up the menu and a click elsewhere puts it away`, async (browser) => {
+    const { page, frame, told, ask } = await open(browser, address);
+    await page.mouse.click(150, 140, { button: 'right' });
+    assert.deepEqual(await told(), [['rightClick', 150, 140]]);
+    const menu = { x: 150, y: 140, name: 'Lady Honk', acts: ['meme', 'tidy', 'sound', 'settings'] };
+    await ask('menu', menu);
+    await frame.locator('.menu button').first().click();
+    assert.deepEqual(await told(), [['menu', 'meme']]);
+    await ask('menu', menu);
+    await frame.locator('.menu').waitFor();
+    await page.mouse.click(700, 400);
+    await frame.locator('.menu').waitFor({ state: 'hidden' });
+  });
+
+  everywhere(`${where} the panel sits where she says and passes on what is typed`, async (browser) => {
+    const { page, frame, told, ask, set } = await open(browser, address);
+    await ask('panel', question);
+    await frame.waitForFunction(() => window.told.length);
+    const [[what, width]] = await told();
+    assert.deepEqual([what, width], ['panelSize', 360]);
+    await set({ seat: [300, 200, 'M0 0H360V200H0Z'] });
+    await frame.waitForTimeout(400);
+    const box = await frame.locator('.panel').boundingBox();
+    assert.deepEqual([box.x, box.y], [300, 200]);
+    await page.mouse.click(400, 270);
+    await page.keyboard.type('Honk');
+    await page.keyboard.press('Enter');
+    assert.deepEqual((await told()).filter(([name]) => name === 'panel'), [['panel', '{"act":"send","text":"Honk"}']]);
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await told(), [['escape']]);
+  });
+}
+
+everywhere('the page and its frames stay usable around her', async (browser) => {
+  const { page } = await open(browser, 'http://dash.test/');
+  await page.mouse.click(300, 250);
+  await page.mouse.click(150, 140);
+  await page.mouse.move(620, 110);
+  await page.waitForTimeout(100);
+  await page.mouse.click(620, 110);
+  assert.deepEqual(await page.evaluate(() => [window.inside, window.clicks]), [1, 1]);
+});
+
+everywhere('a pointer she walks under is hers without a move', async (browser) => {
+  const { page, told, set } = await open(browser, 'http://dash.test/');
+  await page.mouse.move(300, 250);
+  await set({ box: [280, 230, 50, 50] });
+  await page.waitForTimeout(200);
+  await page.mouse.down();
+  await page.mouse.up();
+  assert.deepEqual(await told(), [['press', 300, 250], ['release', 300, 250]]);
+  assert.equal(await page.evaluate(() => window.inside), undefined);
+});
+
+everywhere('while she has the pointer the page shows none, and any click buys it back', async (browser) => {
+  const { page, told, set } = await open(browser, 'http://dash.test/');
+  const cursor = () => page.evaluate(() => getComputedStyle(document.querySelector('button')).cursor);
+  await set({ robbed: true, box: [] });
+  await page.waitForTimeout(200);
+  assert.equal(await cursor(), 'none');
+  await page.mouse.click(700, 400);
+  assert.deepEqual(await told(), [['press', 700, 400], ['release', 700, 400]]);
+  await set({ robbed: false });
+  await page.waitForTimeout(200);
+  assert.notEqual(await cursor(), 'none');
+});
+
+everywhere('a finger reaches her with the first tap', async (browser) => {
+  const { page, frame, told, ask } = await open(browser, 'http://dash.test/', { hasTouch: true });
+  await page.touchscreen.tap(150, 140);
+  assert.deepEqual(await told(), [['press', 150, 140], ['release', 150, 140]]);
+  await page.touchscreen.tap(620, 110);
+  assert.equal(await page.evaluate(() => window.clicks), 1);
+  await page.waitForTimeout(100);
+  await ask('menu', { x: 400, y: 400, name: 'Lady Honk', acts: ['tidy', 'sound', 'settings'] });
+  await frame.locator('.menu').waitFor();
+  await page.waitForTimeout(100);
+  const { x, y } = await frame.locator('.menu button').first().boundingBox();
+  await page.touchscreen.tap(x + 10, y + 10);
+  assert.deepEqual(await told(), [['menu', 'tidy']]);
+});
+
+everywhere('a finger needs one tap for her and one for the field in the panel', async (browser) => {
+  const { page, frame, told, ask, set } = await open(browser, 'http://dash.test/', { hasTouch: true });
+  await page.touchscreen.tap(150, 140);
+  assert.deepEqual(await told(), [['press', 150, 140], ['release', 150, 140]]);
+  await set({ seat: [300, 200, 'M0 0H360V200H0Z'] });
+  await ask('panel', question);
+  const field = frame.locator('.panel textarea');
+  await field.waitFor();
+  await field.evaluate((el) => el.addEventListener('click', () => (window.taps = (window.taps ?? 0) + 1)));
+  await page.waitForTimeout(100);
+  const { x, y } = await field.boundingBox();
+  await page.touchscreen.tap(x + 20, y + 10);
+  await page.waitForTimeout(100);
+  assert.equal(await frame.evaluate(() => window.taps), 1);
+  await page.touchscreen.tap(700, 400);
+  await page.waitForTimeout(100);
+  await page.touchscreen.tap(620, 110);
+  assert.equal(await page.evaluate(() => window.clicks), 1);
+});
+
+// Posts everything overlay.js could say, for the middle of every button and field and for points all over the frame.
+async function pretend(page, frame) {
+  const spots = await frame.evaluate(() => {
+    const all = [...document.querySelectorAll('button, input, select, textarea, a, [role]'), ...document.getElementById('ui').shadowRoot.querySelectorAll('button, textarea, input')];
+    return all.map((el) => el.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.x + r.width / 2, r.y + r.height / 2]);
+  });
+  assert.ok(spots.length);
+  await page.evaluate((spots) => {
+    for (let x = 5; x < innerWidth; x += 30) for (let y = 5; y < innerHeight; y += 30) spots.push([x, y]);
+    const { contentWindow } = document.querySelector('iframe[title=Goose]');
+    for (const [x, y] of spots) {
+      for (const touch of [true, false]) {
+        for (const type of ['pointermove', 'pointerdown', 'pointerup', 'click']) contentWindow.postMessage({ type, x, y, cursor: '', hers: true, touch, tap: true }, '*');
+      }
+    }
+  }, spots);
+}
+
+everywhere('a script on the page can touch her but press no button', async (browser) => {
+  const { page, frame, told, ask, set } = await open(browser, 'http://dash.test/');
+  const saved = () => frame.evaluate(() => localStorage.getItem('goose-settings'));
+  const before = await saved();
+  const herself = async () => {
+    const all = await told();
+    assert.ok(all.length);
+    assert.deepEqual(all.filter(([name]) => !['press', 'release', 'panelSize'].includes(name)), []);
+  };
+  await set({ seat: [300, 200, 'M0 0H360V200H0Z'] });
+  await ask('panel', question);
+  await frame.locator('.panel textarea').fill('rm -rf bread');
+  await pretend(page, frame);
+  await herself();
+  await ask('panel', { ...question, phase: 'work', prompt: 'Tidy up', confirm: { label: 'Bash', path: '', detail: 'rm -rf bread' } });
+  await frame.locator('.panel .confirm button').first().waitFor();
+  await pretend(page, frame);
+  await herself();
+  await ask('panel', null);
+  // Pressing her puts the menu away, so she keeps out of it.
+  await set({ box: [] });
+  await ask('menu', { x: 400, y: 300, name: 'Lady Honk', acts: ['meme', 'tidy', 'sound', 'settings'] });
+  await frame.locator('.menu').waitFor();
+  await page.waitForTimeout(200);
+  await pretend(page, frame);
+  assert.deepEqual(await told(), []);
+  assert.ok(await frame.locator('.menu').isVisible());
+  assert.equal(await frame.locator('.window.settings').count(), 0);
+  await ask('openSettings');
+  await frame.locator('.window.settings #settings button').first().waitFor();
+  await pretend(page, frame);
+  assert.deepEqual(await told(), []);
+  assert.equal(await frame.locator('.window.settings').count(), 1);
+  assert.equal(await saved(), before);
+});
+
+everywhere('a script on the page picks no helper', async (browser) => {
+  const { page, frame, told } = await open(browser, 'http://dash.test/', { saved: { ...settings, helper: null } });
+  await frame.locator('.picker button').first().waitFor();
+  await pretend(page, frame);
+  assert.ok((await told()).every(([name]) => name !== 'poke'));
+  assert.ok(await frame.locator('.picker').isVisible());
+});
+
+everywhere('she picks her cursor and hears of the wishes for less motion and dark windows', async (browser) => {
+  const { page, frame, told, set } = await open(browser, 'http://goose.test/', { reducedMotion: 'reduce', colorScheme: 'dark' });
+  const cursor = () => frame.evaluate(() => getComputedStyle(document.getElementById('reach')).cursor);
+  assert.equal(await cursor(), 'grab');
+  await set({ cursor: 'pointer' });
+  await page.waitForTimeout(100);
+  assert.equal(await cursor(), 'pointer');
+  const wishes = () => page.evaluate(() => [window.calm, window.dark]);
+  assert.deepEqual(await wishes(), [true, true]);
+  await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
+  await page.waitForTimeout(100);
+  assert.deepEqual(await wishes(), [false, false]);
+  assert.deepEqual(await told(), []);
+});
+
+everywhere('without a helper she asks for one', async (browser) => {
+  const { page, told, frame } = await open(browser, 'http://goose.test/', { saved: { ...settings, helper: null } });
+  await frame.locator('.picker button').nth(1).click();
+  assert.deepEqual(await told(), [['poke', 'honk']]);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('goose-settings')).helper), 'booh');
+  await frame.locator('.picker').waitFor({ state: 'hidden' });
+});
+
+everywhere('she shoves the pretend window and remembers what she is told to', async (browser) => {
+  const { page, told, ask } = await open(browser, 'http://goose.test/');
+  await ask('askFront');
+  const [[what, [left]]] = await told();
+  assert.deepEqual([what, left], ['front', 198]);
+  await ask('moveWindow', 250);
+  await ask('keep', 'goose-steps', '{"px":1}');
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => document.querySelector('#backdrop .window').getBoundingClientRect().left), 250);
+  await page.reload();
+  await page.waitForFunction(() => window.opening);
+  assert.deepEqual(await page.evaluate(() => window.opening.memory), { 'goose-steps': '{"px":1}' });
+});
+
+everywhere('the settings open in a window of the page', async (browser) => {
+  const { page, ask, errors } = await open(browser, 'http://goose.test/');
+  await ask('openSettings');
+  await page.locator('.window.settings #settings *').first().waitFor();
+  await page.locator('.window.settings .bar button').click();
+  assert.equal(await page.locator('.window.settings').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+everywhere('a brain that starts with npx says that it needs Node.js', async (browser) => {
+  const { page, ask, errors } = await open(browser, 'http://goose.test/');
+  await ask('openSettings');
+  await page.getByRole('button', { name: 'Brain' }).click();
+  await page.getByRole('button', { name: 'Connect' }).first().click();
+  await page.getByText('Codex CLI', { exact: true }).click();
+  await page.getByText('Needs Node.js (nodejs.org) on this computer.').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+everywhere('the real one starts without a complaint', async (browser) => {
+  const context = await browser.newContext();
+  await publish(context, 'http://goose.test', src);
+  await publish(context, 'http://goose.test/wasm', join(root, 'target/pages'));
+  const page = await context.newPage();
+  const complaints = [];
+  page.on('pageerror', (e) => complaints.push(String(e)));
+  // Own recordings are looked for, and hardly anybody has some.
+  const usual = (m) => m.location().url.includes('/sounds/own/');
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !usual(m) && complaints.push(m.text()));
+  await page.goto('http://goose.test/');
+  await page.locator('.picker button').first().click();
+  await page.waitForTimeout(1500);
+  assert.deepEqual(complaints, []);
+});
+
+everywhere('on her own page the desktop sways with her', async (browser) => {
+  const { page, set } = await open(browser, 'http://goose.test/');
+  const desktop = page.locator('#backdrop');
+  await set({ sway: [0, 1, -1, 0, 620, 30] });
+  await page.waitForTimeout(100);
+  const { x, y, width, height } = await desktop.boundingBox();
+  assert.deepEqual([x, y, width, height].map(Math.round), [20, 30, 600, 900]);
+  await set({ sway: undefined });
+  await page.waitForTimeout(100);
+  assert.equal(await desktop.evaluate((el) => el.style.transform), '');
+});
+
+everywhere('a poltergeist throws the things on the desktop about', async (browser) => {
+  const { page, ask, errors } = await open(browser, 'http://goose.test/');
+  const places = () => page.locator('#backdrop > .icon, #backdrop > .window').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().y));
+  const before = await places();
+  await ask('haunt');
+  await page.waitForTimeout(1600);
+  const after = await places();
+  assert.equal(after.length, 4);
+  after.forEach((y, i) => assert.ok(Math.abs(y - before[i]) > 5, `${i}: ${before[i]} ${y}`));
+  assert.deepEqual(errors, []);
+});

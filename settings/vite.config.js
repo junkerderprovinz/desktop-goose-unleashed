@@ -1,41 +1,31 @@
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import vue from '@vitejs/plugin-vue';
 
 const read = (path) => readFileSync(join(import.meta.dirname, '..', path), 'utf8');
 const versions = {
   __VERSION__: JSON.parse(read('package.json')).version,
-  __ICAL__: JSON.parse(read('node_modules/ical.js/package.json')).version,
+  __ICALENDAR__: read('Cargo.lock').match(/name = "icalendar"\s+version = "(.+)"/)[1],
   __INSTALLER__: read('installer/go.mod').match(/pommelporter v(\S+)/)[1],
 };
 
-// The overlay runs without a build of its own, so the one library it needs is copied next to it.
-function vendor() {
-  const [from, to] = ['../node_modules/ical.js/dist/ical.min.js', '../src/vendor'].map((path) => join(import.meta.dirname, path));
-  return {
-    name: 'vendor',
-    buildStart() {
-      mkdirSync(to, { recursive: true });
-      copyFileSync(from, join(to, 'ical.js'));
-    },
-  };
-}
-
-// The overlay loads the result as a module, so the names stay fixed and the export stays.
+// The page loads the result as a module, so the names stay fixed and the export stays. Page and
+// settings keep one vocabulary, so those words are loaded from beside the result.
 export default defineConfig({
   root: import.meta.dirname,
   base: './',
-  plugins: [vendor(), react()],
+  plugins: [vue({ features: { optionsAPI: false } })],
   define: Object.fromEntries(Object.entries(versions).map(([name, version]) => [name, JSON.stringify(version)])),
   build: {
     outDir: '../src/settings',
     emptyOutDir: true,
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
-      input: 'main.jsx',
+      input: 'main.js',
       preserveEntrySignatures: 'strict',
-      output: { entryFileNames: 'settings.js', assetFileNames: '[name][extname]' },
+      external: (id) => id.endsWith('src/i18n.js'),
+      output: { entryFileNames: 'settings.js', assetFileNames: '[name][extname]', paths: () => '../i18n.js' },
     },
   },
 });

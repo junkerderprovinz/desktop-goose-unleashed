@@ -1,0 +1,84 @@
+// Links a window to the program behind it, which keeps the settings, the honks and the memes in files of its own.
+import { ownHonks, ownMemes } from './store.js';
+
+const invoke = (...args) => window.__TAURI__.core.invoke(...args);
+
+const base64 = (blob) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+// A web view plays every kind of sound and the program only a few, so all of them travel as wav.
+async function wav(url) {
+  const file = await (await fetch(url)).arrayBuffer();
+  const sound = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(file);
+  const channels = Array.from({ length: Math.min(sound.numberOfChannels, 2) }, (_, i) => sound.getChannelData(i));
+  const size = 2 * channels.length;
+  const view = new DataView(new ArrayBuffer(44 + sound.length * size));
+  const text = (at, letters) => [...letters].forEach((c, i) => view.setUint8(at + i, c.charCodeAt()));
+  text(0, 'RIFF');
+  view.setUint32(4, view.byteLength - 8, true);
+  text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, channels.length, true);
+  view.setUint32(24, sound.sampleRate, true);
+  view.setUint32(28, sound.sampleRate * size, true);
+  view.setUint16(32, size, true);
+  view.setUint16(34, 16, true);
+  text(36, 'data');
+  view.setUint32(40, sound.length * size, true);
+  for (let i = 0; i < sound.length; i++) {
+    channels.forEach((channel, c) => view.setInt16(44 + i * size + 2 * c, Math.max(-1, Math.min(1, channel[i])) * 32767, true));
+  }
+  return base64(new Blob([view]));
+}
+
+// She never holds up a picture larger than this, not even on a sharp screen.
+const WIDE = 1260;
+
+async function png(file) {
+  const picture = new Image();
+  picture.src = URL.createObjectURL(file);
+  try {
+    await picture.decode();
+    const shrink = Math.min(1, WIDE / picture.naturalWidth);
+    const canvas = new OffscreenCanvas(picture.naturalWidth * shrink, picture.naturalHeight * shrink);
+    canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+    return await base64(await canvas.convertToBlob());
+  } finally {
+    URL.revokeObjectURL(picture.src);
+  }
+}
+
+// What cannot be read could not be heard or seen before either.
+const packed = async (files, pack) => (await Promise.allSettled(files.map(pack))).flatMap((done) => done.value ?? []);
+
+export const honks = () => packed(ownHonks(), wav);
+export const memes = async () => ({ goose: await packed(await ownMemes('goose'), png), booh: await packed(await ownMemes('booh'), png) });
+
+const KEY = 'goose-settings';
+const channel = new BroadcastChannel('goose');
+
+// Only the settings have news for the program. The other windows hear them on the same channel.
+if (location.pathname.startsWith('/settings/')) {
+  channel.onmessage = async ({ data }) => {
+    if (data === 'changed') invoke('changed', { settings: JSON.parse(localStorage.getItem(KEY)) });
+    else if (data === 'honks') invoke('honks', { files: await honks() });
+    else if (data === 'memes') invoke('memes', await memes());
+    else invoke('poke', { what: data });
+  };
+}
+
+window.__TAURI__.event.listen('settings', ({ payload }) => {
+  localStorage.setItem(KEY, JSON.stringify(payload));
+  channel.postMessage('changed');
+});
+
+// The menu of the browser offers to reload or print the window, so it only opens where it can copy or paste.
+addEventListener('contextmenu', (e) => {
+  if (!e.target.closest('input, textarea') && getSelection().isCollapsed) e.preventDefault();
+});

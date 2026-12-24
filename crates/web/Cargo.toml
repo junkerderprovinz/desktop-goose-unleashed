@@ -1,0 +1,32 @@
+[package]
+name = "goose-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Draws a picture with everything the canvas can do, for `test/browser/scene.mjs`.
+scene = []
+
+[dependencies]
+goose-core = { path = "../core" }
+js-sys = "0.3"
+serde.workspace = true
+serde_json.workspace = true
+unicode-segmentation = "1"
+wasm-bindgen.workspace = true
+web-sys = { version = "0.3", features = [
+  "CanvasGradient",
+  "CanvasRenderingContext2d",
+  "Document",
+  "Element",
+  "HtmlCanvasElement",
+  "ImageBitmap",
+  "ImageData",
+  "Node",
+  "TextMetrics",
+] }

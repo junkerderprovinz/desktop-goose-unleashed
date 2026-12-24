@@ -1,17 +1,19 @@
-import { onChange } from './store.js';
-import { vocabulary } from './words.js';
-import en from './words/en.js';
+import { onChange, spoken } from './store.js';
 
-const { words, learn } = vocabulary(en, (lang) => import(`./words/${lang}.js`));
+let language;
+let words;
+
+async function learn() {
+  const wanted = spoken();
+  if (wanted === language) return;
+  const found = await (await fetch(new URL(`words/${wanted}.json`, import.meta.url))).json();
+  if (wanted === spoken()) [language, words] = [wanted, found];
+}
 onChange(learn);
 await learn();
 
 export function t(path, vars = {}) {
-  const value = path.split('.').reduce((o, k) => o?.[k], words());
+  const value = path.split('.').reduce((o, k) => o?.[k], words);
   if (typeof value !== 'string') return value;
   return value.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 }
-
-// The letters of a word one by one. Scripts that join theirs fall apart that way, so such a word stays in one piece.
-const JOINED = /[\p{Script=Arabic}\p{Script=Devanagari}]/u;
-export const letters = (word) => (JOINED.test(word) ? [word] : [...new Intl.Segmenter().segment(word)].map((s) => s.segment));

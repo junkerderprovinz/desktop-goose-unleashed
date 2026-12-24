@@ -1,0 +1,131 @@
+//! Asks the window manager over X11, which also knows the windows XWayland shows on Wayland.
+
+use std::sync::OnceLock;
+
+use goose_core::kurbo::{Point, Rect};
+use x11rb::connection::Connection;
+use x11rb::protocol::xproto::{Atom, AtomEnum, ClientMessageEvent, ConnectionExt, EventMask, PropMode, Window};
+use x11rb::rust_connection::RustConnection;
+use x11rb::wrapper::ConnectionExt as _;
+
+use super::covers;
+
+x11rb::atom_manager! {
+    Atoms: AtomsCookie {
+        _NET_ACTIVE_WINDOW,
+        _NET_FRAME_EXTENTS,
+        _NET_MOVERESIZE_WINDOW,
+        _NET_WM_PID,
+        _NET_WM_STATE,
+        _NET_WM_STATE_FULLSCREEN,
+        _NET_WM_STATE_HIDDEN,
+        _NET_WM_STATE_MAXIMIZED_HORZ,
+        _NET_WM_STATE_MAXIMIZED_VERT,
+        _NET_WM_STATE_SKIP_PAGER,
+        _NET_WM_STATE_SKIP_TASKBAR,
+        _NET_WM_WINDOW_TYPE,
+        _NET_WM_WINDOW_TYPE_DESKTOP,
+        _NET_WM_WINDOW_TYPE_DOCK,
+        _XSETTINGS_S0,
+        _XSETTINGS_SETTINGS,
+    }
+}
+
+struct Display {
+    link: RustConnection,
+    root: Window,
+    atoms: Atoms,
+}
+
+fn display() -> Option<&'static Display> {
+    static DISPLAY: OnceLock<Option<Display>> = OnceLock::new();
+    DISPLAY
+        .get_or_init(|| {
+            let (link, screen) = x11rb::connect(None).ok()?;
+            let root = link.setup().roots[screen].root;
+            let atoms = Atoms::new(&link).ok()?.reply().ok()?;
+            Some(Display { link, root, atoms })
+        })
+        .as_ref()
+}
+
+impl Display {
+    fn values(&self, window: Window, name: Atom) -> Vec<u32> {
+        let reply = self.link.get_property(false, window, name, AtomEnum::ANY, 0, 64).ok().and_then(|c| c.reply().ok());
+        reply.and_then(|r| r.value32().map(Iterator::collect)).unwrap_or_default()
+    }
+}
+
+pub fn front(ours: &[u32]) -> Option<u64> {
+    let d = display()?;
+    let window = *d.values(d.root, d.atoms._NET_ACTIVE_WINDOW).first()?;
+    let kinds = d.values(window, d.atoms._NET_WM_WINDOW_TYPE);
+    let shell = kinds.contains(&d.atoms._NET_WM_WINDOW_TYPE_DESKTOP) || kinds.contains(&d.atoms._NET_WM_WINDOW_TYPE_DOCK);
+    let ours = d.values(window, d.atoms._NET_WM_PID).iter().any(|owner| ours.contains(owner));
+    (window != 0 && !shell && !ours).then_some(window.into())
+}
+
+pub fn rect(id: u64) -> Option<Rect> {
+    let d = display()?;
+    let window = id as Window;
+    let size = d.link.get_geometry(window).ok()?.reply().ok()?;
+    let at = d.link.translate_coordinates(window, d.root, 0, 0).ok()?.reply().ok()?;
+    let frame = d.values(window, d.atoms._NET_FRAME_EXTENTS);
+    let [left, right, top, bottom] = frame.try_into().unwrap_or([0; 4]).map(f64::from);
+    let (x, y) = (f64::from(at.dst_x), f64::from(at.dst_y));
+    Some(Rect::new(x - left, y - top, x + f64::from(size.width) + right, y + f64::from(size.height) + bottom))
+}
+
+pub fn maximized(id: u64) -> bool {
+    display().is_some_and(|d| {
+        let state = d.values(id as Window, d.atoms._NET_WM_STATE);
+        [d.atoms._NET_WM_STATE_FULLSCREEN, d.atoms._NET_WM_STATE_MAXIMIZED_HORZ, d.atoms._NET_WM_STATE_MAXIMIZED_VERT]
+            .iter()
+            .any(|s| state.contains(s))
+    })
+}
+
+pub fn full_screen(id: u64, screen: Rect) -> bool {
+    display().is_some_and(|d| {
+        let state = d.values(id as Window, d.atoms._NET_WM_STATE);
+        state.contains(&d.atoms._NET_WM_STATE_FULLSCREEN)
+            && !state.contains(&d.atoms._NET_WM_STATE_HIDDEN)
+            && rect(id).is_some_and(|rect| covers(rect, screen))
+    })
+}
+
+pub fn shift(id: u64, x: i32) {
+    // The upper left corner stays the anchor, only x is given, and a pager is asking.
+    const FLAGS: u32 = 1 | 1 << 8 | 2 << 12;
+    let Some(d) = display() else { return };
+    let event = ClientMessageEvent::new(32, id as Window, d.atoms._NET_MOVERESIZE_WINDOW, [FLAGS, x as u32, 0, 0, 0]);
+    let mask = EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY;
+    let _ = d.link.send_event(false, d.root, mask, event);
+    let _ = d.link.flush();
+}
+
+pub fn pointer() -> Option<Point> {
+    let d = display()?;
+    let at = d.link.query_pointer(d.root).ok()?.reply().ok()?;
+    Some(Point::new(at.root_x.into(), at.root_y.into()))
+}
+
+/// The settings a desktop shares with every GTK program, packed as the XSETTINGS protocol describes.
+pub fn shared_settings() -> Option<Vec<u8>> {
+    let d = display()?;
+    let owner = d.link.get_selection_owner(d.atoms._XSETTINGS_S0).ok()?.reply().ok()?.owner;
+    let all = d.link.get_property(false, owner, d.atoms._XSETTINGS_SETTINGS, AtomEnum::ANY, 0, u32::MAX).ok()?;
+    Some(all.reply().ok()?.value)
+}
+
+/// Keeps a window out of the lists of the desktop and away from the keyboard. This has to happen before
+/// it is shown, after that only the window manager may change it.
+pub fn stand_apart(window: u32) {
+    let Some(d) = display() else { return };
+    let state = [d.atoms._NET_WM_STATE_SKIP_TASKBAR, d.atoms._NET_WM_STATE_SKIP_PAGER];
+    let _ = d.link.change_property32(PropMode::APPEND, window, d.atoms._NET_WM_STATE, AtomEnum::ATOM, &state);
+    // The first number says that only the second one counts, which is whether the window wants the keyboard.
+    let hints = [1, 0, 0, 0, 0, 0, 0, 0, 0];
+    let _ = d.link.change_property32(PropMode::REPLACE, window, AtomEnum::WM_HINTS, AtomEnum::WM_HINTS, &hints);
+    let _ = d.link.flush();
+}

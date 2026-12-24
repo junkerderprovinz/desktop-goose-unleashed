@@ -24,7 +24,7 @@ umask "$UMASK"
 
 as_user=""
 if [ "$PUID" != 0 ]; then
-  # Node looks up the name of the user it runs as and fails without one.
+  # Agents written in Node look up the name of their user and fail without one.
   if ! cut -d: -f3 /etc/passwd | grep -qx "$PUID"; then
     echo "goose:x:$PUID:$PGID::/config:/bin/bash" >> /etc/passwd
   fi
@@ -44,7 +44,7 @@ cd /config
 # The server runs as a child rather than in place of this script, so the
 # banner can be the last block of the startup log, printed once the server
 # answers. tini hands a stop to this script and the trap passes it on.
-$as_user node /app/web/serve.mjs --agent &
+$as_user /app/goose-server --agent &
 pid=$!
 trap 'kill -TERM "$pid" 2>/dev/null' TERM INT
 

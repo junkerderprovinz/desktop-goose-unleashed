@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/lib/libxkbcommon-x11.so.0": "../../target/linux/libxkbcommon-x11.so.0"
+        }
+      }
+    }
+  }
+}

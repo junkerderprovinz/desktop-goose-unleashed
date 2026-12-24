@@ -1,0 +1,771 @@
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+use kurbo::{Affine, Point, Rect, Size, Vec2};
+
+use crate::bubble::{Side, seat};
+use crate::canvas::{Canvas, Group, Typesetter};
+use crate::figure::{Act, Body};
+use crate::habits::{self, Habits};
+use crate::mind::{self, Program, held};
+use crate::pranks;
+use crate::reminders::{self, Watch};
+use crate::settings::{Helper, Settings};
+use crate::shell::{Cursor, Effect, Input, Look, MenuAct, Moment, Seat};
+use crate::stage::{Hit, Id, Kind, Stage};
+use crate::tasks::Tasks;
+use crate::words::Words;
+use crate::world::{Drag, Play, World};
+
+/// What she needs to know before she takes her first step.
+pub struct Start {
+    pub size: Size,
+    pub settings: Settings,
+    /// See [`Input::Words`].
+    pub words: String,
+    pub moment: Moment,
+    /// What she kept, by the keys of [`Effect::Keep`].
+    pub memory: HashMap<String, String>,
+    pub letters: Box<dyn Typesetter>,
+    /// She can move the pointer of the system. Without that she carries off a drawing of it.
+    pub real_pointer: bool,
+    /// No brain is connected, so the tasks are only played.
+    pub demo: bool,
+    pub seed: u64,
+}
+
+pub struct Goose {
+    pub(crate) play: Play,
+    /// The size of the panel, once the shell has measured it.
+    panel: Option<Size>,
+}
+
+impl Goose {
+    pub fn new(start: Start) -> Self {
+        let Start { size, settings, words, moment, memory, letters, real_pointer, demo, seed } = start;
+        let pointer = (size.to_vec2() / 2.).to_point();
+        let at = Point::new(140., size.height - 220.);
+        let play = Play::new(World {
+            now: 0.,
+            dt: 0.,
+            size,
+            moment,
+            who: settings.helper,
+            settings,
+            words: read(&words),
+            rng: fastrand::Rng::with_seed(seed),
+            letters: RefCell::new(letters),
+            g: Body::new(at),
+            stage: Stage::default(),
+            bubble: None,
+            answered: None,
+            errand: None,
+            program: Program::default(),
+            open: false,
+            aside: false,
+            full_screen: false,
+            captive: false,
+            calm: false,
+            dark: false,
+            shaken: None,
+            sway: None,
+            pressed: f64::MIN,
+            drag: None,
+            pointer,
+            look: Look::default(),
+            real_pointer,
+            voice: None,
+            loops: HashMap::new(),
+            band: None,
+            hands: HashMap::new(),
+            memes: vec![],
+            pile: vec![],
+            in_front: None,
+            screenshot: None,
+            tasks: Tasks::new(demo),
+            watch: Watch::new(moment.unix, pointer, &memory),
+            habits: Habits::new(at, pointer, &memory),
+            effects: vec![],
+        });
+        play.with(|w| {
+            w.volume();
+            w.read_calendars();
+        });
+        Self { play, panel: None }
+    }
+
+    pub fn input(&mut self, input: Input) {
+        let play = &self.play;
+        match input {
+            Input::Resize(size) => play.with(|w| w.size = size),
+            Input::Settings(settings) => {
+                let was = play.with(|w| {
+                    let was = (w.who, w.settings.mode);
+                    if settings.helper != w.who {
+                        w.pile.clear();
+                    }
+                    w.settings = *settings;
+                    w.volume();
+                    w.read_calendars();
+                    was
+                });
+                mind::follow(play, was);
+                self.make_room();
+            }
+            Input::Words(words) => play.with(|w| {
+                w.words = read(&words);
+                w.hands.clear();
+                w.pile.clear();
+                w.show_panel();
+            }),
+            Input::Clock(moment) => {
+                play.with(|w| w.moment = moment);
+                reminders::look(play);
+            }
+            Input::Pointer(at, look) => self.point(at, look),
+            Input::Press(at) => self.press(at),
+            Input::Release(at) => self.release(at),
+            Input::RightClick(at) => play.with(|w| w.show_menu(at)),
+            Input::Menu(act) => pick(play, act),
+            Input::Escape => {
+                play.with(|w| w.effects.push(Effect::NoMenu));
+                if play.with(|w| w.open) {
+                    play.close_panel();
+                }
+            }
+            Input::PanelSize(size) => {
+                let first = self.panel.is_none();
+                self.panel = Some(size);
+                if first {
+                    play.with(|w| w.face_the_panel(size));
+                }
+            }
+            Input::Panel(act) => play.panel(act),
+            Input::Brain(news) => play.with(|w| w.news(news)),
+            Input::Front(window) => play.with(|w| w.in_front = Some(window)),
+            Input::Screenshot(there) => play.with(|w| w.screenshot = Some(there)),
+            Input::Calm(calm) => play.with(|w| w.calm = calm),
+            Input::Dark(dark) => play.with(|w| w.dark = dark),
+            Input::FullScreen(full) => {
+                play.with(|w| w.full_screen = full);
+                self.make_room();
+            }
+            Input::Memes(sizes) => play.with(|w| {
+                w.memes = sizes;
+                w.pile.clear();
+            }),
+            Input::Agenda { events, complete } => play.with(|w| w.agenda(events, complete)),
+            Input::Band(beat) => play.with(|w| w.band = beat),
+            Input::Poke(what) => poke(play, &what),
+            Input::Molted => reminders::molt(play),
+        }
+        if self.play.with(|w| !w.open) {
+            self.panel = None;
+        }
+    }
+
+    // Nothing of hers shows while a film or a game fills the screen.
+    fn make_room(&self) {
+        let play = &self.play;
+        let aside = play.with(|w| w.full_screen && w.settings.fullscreen);
+        if play.with(|w| w.aside == aside) {
+            return;
+        }
+        if aside {
+            play.drop_everything();
+        }
+        play.with(|w| {
+            w.aside = aside;
+            w.volume();
+            w.effects.push(Effect::StepAside(aside));
+        });
+    }
+
+    fn point(&self, at: Point, look: Look) {
+        let play = &self.play;
+        let (picked_up, over) = play.with(|w| {
+            (w.pointer, w.look) = (at, look);
+            (w.drag_to(at), w.stage.under(at))
+        });
+        if picked_up {
+            play.drop_everything();
+            play.with(|w| {
+                w.sound(if w.is_goose() { "hiss" } else { "moan" });
+                w.act(Act::Carried, None);
+            });
+        }
+        if let Some((_, inside, touch)) = over {
+            touch(play, inside);
+        }
+    }
+
+    fn press(&self, at: Point) {
+        let play = &self.play;
+        if play.with(|w| w.errand.as_ref().is_some_and(|e| e.pointer)) {
+            play.drop_everything();
+        }
+        let hit = play.with(|w| {
+            w.effects.push(Effect::NoMenu);
+            (w.pointer, w.pressed) = (at, w.now);
+            w.whats_at(at)
+        });
+        match hit {
+            Some(Target::Answer(i)) => play.with(|w| w.answered = Some(i)),
+            Some(Target::Her) => play.with(|w| w.drag = Some(Drag::Her { from: at, start: w.g.at, moved: false })),
+            Some(Target::Thing(Hit::Cross(id))) => throw_away(play, id),
+            Some(Target::Thing(Hit::Thing(id, inside))) => {
+                let tap = play.with(|w| w.stage.get(id).and_then(|n| n.tap_at(inside)));
+                match tap {
+                    Some(tap) => tap(play, inside),
+                    None => pick_up(play, id, at),
+                }
+            }
+            None => {}
+        }
+    }
+
+    fn release(&self, at: Point) {
+        let play = &self.play;
+        let dropped = play.with(|w| {
+            w.pointer = at;
+            w.drag.take()
+        });
+        match dropped {
+            Some(Drag::Her { moved, .. }) => {
+                play.with(|w| w.act(Act::Idle, None));
+                if !moved {
+                    if play.with(|w| w.open) {
+                        play.close_panel()
+                    } else {
+                        play.open_panel()
+                    }
+                    play.with(World::startle);
+                }
+            }
+            Some(Drag::Thing { id, .. }) if kind_of(play, id) == Some(Kind::Stick) => pranks::run_for(play, id),
+            _ => {}
+        }
+    }
+
+    /// Lets some milliseconds pass and returns what the shell has to do now.
+    pub fn step(&mut self, ms: f64) -> Vec<Effect> {
+        let play = &self.play;
+        play.with(|w| {
+            w.now += ms;
+            w.dt = (ms / 1000.).min(0.05);
+            if w.g.until.is_some_and(|until| w.now >= until) {
+                w.act(Act::Idle, None);
+            }
+            w.bubble.take_if(|b| b.until.is_some_and(|until| w.now >= until));
+        });
+        play.go_on();
+        if play.with(|w| w.who.is_some() && !w.aside) {
+            if play.with(|w| !matches!(w.drag, Some(Drag::Her { .. }))) {
+                mind::live(play);
+            }
+            play.with(World::show);
+            habits::watch(play);
+        }
+        play.with(|w| {
+            w.stage.sweep(w.now);
+            std::mem::take(&mut w.effects)
+        })
+    }
+
+    pub fn draw(&self, c: &mut dyn Canvas) {
+        self.play.with(|w| {
+            if w.who.is_none() || w.aside {
+                return;
+            }
+            let knocks = w.shaken.map_or(f64::MAX, |since| (w.now - since) / 570.);
+            let jolted = [0.12..0.33, 0.45..0.66, 0.78..1.].iter().any(|jolt| jolt.contains(&knocks));
+            c.begin(Group::Move(Affine::translate(if jolted { Vec2::new(2., 1.) } else { Vec2::ZERO }) * w.swayed()));
+            w.stage.draw_behind(w, c);
+            w.draw_her(c);
+            w.stage.draw_before(w, c);
+            if let Some(bubble) = &w.bubble {
+                bubble.draw(w, &w.speaker(), c);
+            }
+            c.end();
+        });
+    }
+
+    /// How the whole stage has been moved while she tilts or shakes the screen.
+    pub fn sway(&self) -> Affine {
+        self.play.with(|w| w.swayed())
+    }
+
+    /// The boxes that take the pointer. Everywhere else it belongs to whatever lies below.
+    pub fn reach(&self) -> Vec<Rect> {
+        self.play.with(|w| {
+            if w.who.is_none() || w.aside {
+                return vec![];
+            }
+            if w.drag.is_some() || w.captive {
+                return vec![w.size.to_rect()];
+            }
+            let mut boxes: Vec<Rect> = w.answers().collect();
+            boxes.extend(w.stage.iter().flat_map(|n| n.reach()));
+            boxes.extend((!w.g.hidden).then(|| w.her_box()));
+            boxes
+        })
+    }
+
+    /// What the pointer turns into where it is.
+    pub fn cursor(&self) -> Cursor {
+        self.play.with(|w| {
+            if w.drag.is_some() {
+                return Cursor::Grabbing;
+            }
+            match w.whats_at(w.pointer) {
+                Some(Target::Her) if w.errand.as_ref().is_some_and(|e| e.brooding) => Cursor::Arrow,
+                Some(Target::Her) => Cursor::Grab,
+                Some(Target::Thing(Hit::Thing(id, inside))) if w.stage.get(id).is_some_and(|n| n.tap_at(inside).is_none()) => Cursor::Grab,
+                Some(_) => Cursor::Hand,
+                None => Cursor::Arrow,
+            }
+        })
+    }
+
+    /// She has the pointer, so the shell shows none.
+    pub fn robbed(&self) -> bool {
+        self.play.with(|w| w.errand.as_ref().is_some_and(|e| e.pointer))
+    }
+
+    pub fn panel(&self) -> Option<Seat> {
+        // Until the shell has measured it, a usual size gives it a place to appear.
+        let size = self.panel.unwrap_or(Size::new(360., 260.));
+        self.play.with(|w| {
+            let place = w.open.then(|| seat(w.size, &w.speaker(), size))?;
+            Some(Seat { at: place.at, outline: place.outline(size).to_svg() })
+        })
+    }
+}
+
+fn read(words: &str) -> Words {
+    Words::new(words).expect("one of the files in src/words/")
+}
+
+fn kind_of(play: &Play, id: Id) -> Option<Kind> {
+    play.node(id, |n| n.kind)
+}
+
+fn throw_away(play: &Play, id: Id) {
+    let held = play.with(|w| w.errand.as_ref().is_some_and(|e| e.held == Some(id)));
+    if held || kind_of(play, id) == Some(Kind::Stick) {
+        play.drop_everything();
+    }
+    play.remove(id);
+}
+
+fn pick_up(play: &Play, id: Id, at: Point) {
+    let dragged = play.with(|w| {
+        let held = w.errand.as_ref().and_then(|e| e.held);
+        if let Some(node) = w.stage.get(id).filter(|_| held != Some(id)) {
+            w.drag = Some(Drag::Thing { id, grip: at - node.at });
+        }
+        w.drag.is_some()
+    });
+    if dragged && kind_of(play, id) == Some(Kind::Duck) {
+        pranks::jealous(play, id);
+    }
+}
+
+enum Target {
+    Answer(usize),
+    Her,
+    Thing(Hit),
+}
+
+impl World {
+    fn her_box(&self) -> Rect {
+        let top = self.g.at.y + if self.g.hanging { self.height() } else { 6. };
+        Rect::from_origin_size((self.art_left() + 12., top), (self.width() - 24., self.height() - 6.))
+    }
+
+    fn answers(&self) -> impl Iterator<Item = Rect> {
+        self.bubble.iter().flat_map(|bubble| bubble.buttons(seat(self.size, &self.speaker(), bubble.size).at))
+    }
+
+    fn whats_at(&self, at: Point) -> Option<Target> {
+        let at = self.swayed().inverse() * at;
+        if let Some(i) = self.answers().position(|rect| rect.contains(at)) {
+            return Some(Target::Answer(i));
+        }
+        let front = self.stage.hit(at, false).map(Target::Thing);
+        let her = || (!self.g.hidden && self.her_box().contains(at)).then_some(Target::Her);
+        front.or_else(her).or_else(|| self.stage.hit(at, true).map(Target::Thing))
+    }
+
+    /// Moves whatever is dragged. Says whether she has just been picked up.
+    fn drag_to(&mut self, at: Point) -> bool {
+        match &mut self.drag {
+            Some(Drag::Her { from, start, moved }) => {
+                let way = at - *from;
+                if !*moved && way.hypot() < 5. {
+                    return false;
+                }
+                let first = !std::mem::replace(moved, true);
+                let to = *start + way;
+                self.g.at = Point::new(held(to.x, 0., self.size.width - self.width()), held(to.y, 0., self.size.height - self.height()));
+                if way.x.abs() > 2. {
+                    self.g.dir = way.x.signum();
+                }
+                first
+            }
+            Some(Drag::Thing { id, grip }) => {
+                let (to, screen) = (at - *grip, self.size);
+                if let Some(node) = self.stage.get_mut(*id) {
+                    node.at = Point::new(held(to.x, 0., screen.width - node.size.width), held(to.y, 0., screen.height - node.size.height));
+                }
+                false
+            }
+            None => false,
+        }
+    }
+
+    /// Brings her picture and what hangs on it up to date.
+    fn show(&mut self) {
+        self.show_her(self.dt * 1000.);
+        if let Some(id) = self.errand.as_ref().and_then(|e| e.held) {
+            self.hold(id);
+        }
+        let errand = self.errand.as_ref();
+        let drags = errand.is_some_and(|e| (e.backwards && e.held.is_some()) || e.shoving);
+        let robs = errand.is_some_and(|e| e.pointer);
+        self.hum("slide", if drags && self.g.act == Act::Walk { 0.8 } else { 0. }, 0.08);
+        if self.real_pointer && robs {
+            self.effects.push(Effect::SetPointer(self.beak()));
+        }
+        self.count_steps();
+    }
+
+    fn show_menu(&mut self, at: Point) {
+        let Some(who) = self.who else { return };
+        let mut acts = vec![];
+        if !self.quiet() {
+            acts.push(MenuAct::Meme);
+            if who == Helper::Goose {
+                acts.extend([MenuAct::Note, MenuAct::Stick]);
+            }
+        }
+        if !self.around().is_empty() {
+            acts.push(MenuAct::Tidy);
+        }
+        acts.extend([MenuAct::Sound, MenuAct::Settings]);
+        // A page in the browser cannot be quit.
+        if self.real_pointer {
+            acts.push(MenuAct::Quit);
+        }
+        let name = self.settings.name(who).to_owned();
+        self.effects.push(Effect::Menu { at, name, acts });
+    }
+
+    // Beside the panel she looks at it.
+    fn face_the_panel(&mut self, size: Size) {
+        match seat(self.size, &self.speaker(), size).side {
+            Side::Left => self.g.dir = 1.,
+            Side::Right => self.g.dir = -1.,
+            _ => {}
+        }
+    }
+}
+
+fn pick(play: &Play, act: MenuAct) {
+    match act {
+        MenuAct::Meme => pranks::start(play, "meme"),
+        MenuAct::Note => pranks::start(play, "note"),
+        MenuAct::Stick => pranks::throw_stick(play),
+        MenuAct::Tidy => pranks::tidy_up(play),
+        MenuAct::Sound => play.with(|w| {
+            let change = serde_json::json!({ "sound": !w.settings.sound });
+            w.effects.push(Effect::Change(change));
+        }),
+        MenuAct::Settings => play.with(|w| w.effects.push(Effect::OpenSettings)),
+        MenuAct::Quit => play.with(|w| w.effects.push(Effect::Quit)),
+    }
+}
+
+fn poke(play: &Play, what: &str) {
+    if play.with(|w| w.who.is_none() || w.open) {
+        return;
+    }
+    match what {
+        "honk" => play.with(World::honk),
+        "remind" => {
+            let (title, start) = play.with(|w| (w.text("demoEvent"), w.moment.unix + w.settings.lead * 60_000.));
+            reminders::remind(play, title, start);
+        }
+        _ => {
+            if let Some(id) = what.strip_prefix("prank:") {
+                play.drop_everything();
+                pranks::start(play, id);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use kurbo::{BezPath, Stroke};
+    use peniko::{Brush, Color};
+    use serde_json::{Value, json};
+
+    use super::*;
+    use crate::canvas::{Block, Font, Ink, Picture, Tint};
+    use crate::shell::{PanelAct, PanelView};
+
+    /// Every letter is half as wide as it is high.
+    struct Ruler;
+
+    impl Typesetter for Ruler {
+        fn measure(&mut self, text: &str, font: Font, width: f64, _: bool) -> Size {
+            let room = (width / font.size * 2.).max(1.) as usize;
+            let lines: Vec<usize> = text.lines().map(|line| line.chars().count()).collect();
+            let rows: usize = lines.iter().map(|n| n.div_ceil(room).max(1)).sum();
+            let widest = lines.iter().map(|n| (*n).min(room)).max().unwrap_or(0);
+            Size::new(widest as f64 * font.size / 2., rows as f64 * font.size * font.lead)
+        }
+    }
+
+    #[derive(Default)]
+    pub(crate) struct Paper {
+        pub open: usize,
+        pub strokes: usize,
+        /// How many pieces the longest line had.
+        pub longest: usize,
+        pub glows: usize,
+        pub mirrored: usize,
+    }
+
+    impl Canvas for Paper {
+        fn begin(&mut self, group: Group) {
+            self.glows += usize::from(matches!(group, Group::Glow));
+            self.mirrored += usize::from(matches!(group, Group::Move(turn) if turn.determinant() < 0.));
+            self.open += 1;
+        }
+        fn end(&mut self) {
+            self.open = self.open.checked_sub(1).expect("a group to end");
+        }
+        fn fill(&mut self, _: &BezPath, _: &Brush) {
+            self.strokes += 1;
+        }
+        fn stroke(&mut self, path: &BezPath, _: &Brush, _: &Stroke) {
+            self.strokes += 1;
+            self.longest = self.longest.max(path.elements().len());
+        }
+        fn shadow(&mut self, _: Rect, _: f64, _: f64, _: Color) {}
+        fn picture(&mut self, _: &Picture, _: Rect, _: Rect, _: Tint) {
+            self.strokes += 1;
+        }
+        fn text(&mut self, _: &Block, _: Point, _: &Ink) {
+            self.strokes += 1;
+        }
+    }
+
+    fn settings(change: Value) -> Settings {
+        let mut all = json!({ "helper": "goose", "night": false, "steps": false });
+        all.as_object_mut().unwrap().extend(change.as_object().unwrap().clone());
+        serde_json::from_value(all).unwrap()
+    }
+
+    pub(crate) fn goose(change: Value) -> Goose {
+        Goose::new(Start {
+            size: Size::new(1920., 1080.),
+            settings: settings(change),
+            words: include_str!("../../../src/words/en.json").into(),
+            moment: Moment { unix: 1e12, midnight: 1e12 - 43_200_000., minute: 720, weekday: 3, month: 3, day: 14 },
+            memory: HashMap::new(),
+            letters: Box::new(Ruler),
+            real_pointer: true,
+            demo: true,
+            seed: 7,
+        })
+    }
+
+    /// Lets time pass until `done` finds what it is looking for, for two minutes at most.
+    pub(crate) fn until(goose: &mut Goose, mut done: impl FnMut(&Goose, &[Effect]) -> bool) -> bool {
+        (0..7500).any(|_| {
+            let effects = goose.step(16.);
+            for effect in &effects {
+                match effect {
+                    Effect::AskFront => goose.input(Input::Front(None)),
+                    Effect::AskScreenshot => goose.input(Input::Screenshot(false)),
+                    _ => {}
+                }
+            }
+            done(goose, &effects)
+        })
+    }
+
+    pub(crate) fn click(goose: &mut Goose, at: Point) {
+        goose.input(Input::Press(at));
+        goose.input(Input::Release(at));
+    }
+
+    pub(crate) fn middle(goose: &Goose) -> Point {
+        goose.play.with(|w| w.her_box().center())
+    }
+
+    fn shown(effects: &[Effect]) -> Option<&PanelView> {
+        effects.iter().rev().find_map(|e| if let Effect::Panel(view) = e { view.as_ref() } else { None })
+    }
+
+    #[test]
+    fn the_theme_from_the_settings_beats_that_of_the_system() {
+        let dark = |theme: &str, system| {
+            let mut goose = goose(json!({ "theme": theme }));
+            goose.input(Input::Dark(system));
+            goose.play.with(|w| w.is_dark())
+        };
+        assert!(dark("system", true) && !dark("system", false));
+        assert!(dark("dark", false) && !dark("light", true));
+    }
+
+    #[test]
+    fn nobody_is_there_without_a_helper() {
+        let mut goose = goose(json!({ "helper": null }));
+        goose.step(16.);
+        let mut paper = Paper::default();
+        goose.draw(&mut paper);
+        assert_eq!((paper.strokes, goose.reach().len()), (0, 0));
+    }
+
+    #[test]
+    fn a_click_on_her_opens_the_panel_and_another_one_closes_it() {
+        let mut goose = goose(json!({}));
+        let at = middle(&goose);
+        click(&mut goose, at);
+        assert_eq!(shown(&goose.step(16.)).map(|view| view.phase), Some("ask"));
+        assert!(goose.panel().is_some());
+        let at = middle(&goose);
+        click(&mut goose, at);
+        assert!(goose.step(16.).contains(&Effect::Panel(None)));
+        assert!(goose.panel().is_none());
+    }
+
+    #[test]
+    fn she_can_be_carried_somewhere_else() {
+        let mut goose = goose(json!({}));
+        let from = middle(&goose);
+        goose.input(Input::Press(from));
+        goose.input(Input::Pointer(from + Vec2::new(400., -300.), Look::Arrow));
+        goose.input(Input::Release(from + Vec2::new(400., -300.)));
+        assert!(middle(&goose).distance(from + Vec2::new(400., -300.)) < 1.);
+        assert!(goose.panel().is_none());
+    }
+
+    #[test]
+    fn she_fetches_a_note_from_outside_and_drops_it_when_she_is_picked_up() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Poke("prank:note".into()));
+        let held = |goose: &Goose| goose.play.with(|w| w.errand.as_ref().and_then(|e| e.held));
+        assert!(until(&mut goose, |goose, _| held(goose).is_some()));
+        assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.her_box().x0 > 60.)));
+        let at = middle(&goose);
+        goose.input(Input::Press(at));
+        goose.input(Input::Pointer(at + Vec2::new(50., 0.), Look::Arrow));
+        assert_eq!(held(&goose), None);
+        assert!(goose.play.with(|w| w.stage.iter().any(|n| n.kind == Kind::Scrap)));
+    }
+
+    #[test]
+    fn tidying_up_wipes_off_her_footprints() {
+        let mut goose = goose(json!({}));
+        let prints = |goose: &Goose| goose.play.with(|w| w.stage.count(Kind::Print));
+        goose.input(Input::Poke("prank:mud".into()));
+        assert!(until(&mut goose, |goose, _| prints(goose) > 3));
+        goose.input(Input::Menu(MenuAct::Tidy));
+        assert_eq!(prints(&goose), 0);
+    }
+
+    #[test]
+    fn a_task_of_the_demo_waits_for_a_yes() {
+        let mut goose = goose(json!({}));
+        let at = middle(&goose);
+        click(&mut goose, at);
+        goose.input(Input::Panel(PanelAct::Send { text: "Write a shopping list".into() }));
+        assert!(until(&mut goose, |_, effects| shown(effects).is_some_and(|view| view.confirm.is_some())));
+        goose.input(Input::Panel(PanelAct::Allow));
+        let mut result = String::new();
+        assert!(until(&mut goose, |_, effects| {
+            let done = shown(effects).filter(|view| view.phase == "done");
+            result = done.map(|view| view.result.clone()).unwrap_or_default();
+            done.is_some()
+        }));
+        assert_eq!(result, goose.play.with(|w| w.text("demoText.shoppingDone")));
+    }
+
+    #[test]
+    fn a_reminder_stays_until_it_is_answered() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Poke("remind".into()));
+        let first = |goose: &Goose| goose.play.with(|w| w.answers().next());
+        assert!(until(&mut goose, |goose, _| first(goose).is_some()));
+        let answer = first(&goose).unwrap();
+        assert!(goose.reach().iter().any(|r| r.contains(answer.center())));
+        click(&mut goose, answer.center());
+        assert!(until(&mut goose, |goose, _| first(goose).is_none()));
+    }
+
+    #[test]
+    fn a_film_has_the_screen_to_itself() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::FullScreen(true));
+        assert!(goose.step(16.).contains(&Effect::StepAside(true)));
+        assert!(goose.reach().is_empty());
+        goose.input(Input::FullScreen(false));
+        assert!(goose.step(16.).contains(&Effect::StepAside(false)));
+        assert!(!goose.reach().is_empty());
+    }
+
+    #[test]
+    fn she_only_comes_up_with_something_herself_when_she_may() {
+        let busy = |mode, allowed: &[&str]| {
+            let all = pranks::of(Helper::Goose).iter().chain(pranks::wild_of(Helper::Goose)).chain(&["chase"]);
+            let pranks: HashMap<_, _> = all.map(|id| (*id, allowed.contains(id))).collect();
+            let mut goose = goose(json!({ "mode": mode, "pranks": pranks }));
+            until(&mut goose, |goose, _| goose.play.with(|w| w.errand.is_some()))
+        };
+        assert!(busy("normal", &["note"]) && busy("quiet", &["note"]) && busy("steroids", &["chase"]));
+        assert!(!busy("normal", &[]) && !busy("quiet", &[]) && !busy("normal", &["chase"]));
+    }
+
+    #[test]
+    fn the_cursor_shows_what_a_click_would_do() {
+        let mut goose = goose(json!({}));
+        let at = middle(&goose);
+        goose.input(Input::Pointer(at, Look::Arrow));
+        assert_eq!(goose.cursor(), Cursor::Grab);
+        goose.input(Input::Press(at));
+        assert_eq!(goose.cursor(), Cursor::Grabbing);
+        goose.input(Input::Release(at));
+        goose.input(Input::Pointer(Point::new(5., 5.), Look::Arrow));
+        assert_eq!(goose.cursor(), Cursor::Arrow);
+    }
+
+    #[test]
+    fn she_does_not_jump_when_the_system_asks_for_less_motion() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Calm(true));
+        goose.play.with(|w| w.startle());
+        assert!(goose.play.with(|w| w.g.startled < 0.));
+        goose.input(Input::Calm(false));
+        goose.play.with(|w| w.startle());
+        assert!(goose.play.with(|w| w.g.startled >= 0.));
+    }
+
+    #[test]
+    fn whatever_she_does_can_be_drawn() {
+        for helper in ["goose", "booh"] {
+            let mut goose = goose(json!({ "helper": helper, "mode": "steroids" }));
+            until(&mut goose, |goose, _| {
+                let mut paper = Paper::default();
+                goose.draw(&mut paper);
+                assert_eq!(paper.open, 0);
+                assert!(paper.strokes > 0 || goose.play.with(|w| w.g.hidden));
+                false
+            });
+        }
+    }
+}

@@ -1,0 +1,215 @@
+//! The windows with web pages. Each is a process of its own, because a web view and the goose both want the main thread.
+
+pub mod page;
+mod wire;
+
+use std::io::{self, BufRead, BufReader, Write};
+use std::process::{Command, Stdio};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use goose_core::kurbo::{Point, Rect, Size};
+use serde_json::Value;
+
+pub use wire::{Ask, Kind, Order, Place};
+
+/// A window put away comes back faster than a new one, but it costs memory until then.
+const KEPT: Duration = Duration::from_secs(120);
+/// Room for the shadow and the tail around what a page shows.
+pub const MARGIN: f64 = 40.;
+
+pub enum Heard {
+    Ask(Ask),
+    Gone,
+}
+
+/// A window with a web page, seen from the goose.
+pub struct Pane {
+    out: Box<dyn Write>,
+    pub pid: u32,
+    /// The page listens.
+    ready: bool,
+    shown: Option<Value>,
+    /// What the page takes, without the margin.
+    pub size: Option<Size>,
+    place: Option<Place>,
+    since: Instant,
+}
+
+impl Pane {
+    pub fn open(kind: Kind, title: String, settings: Value, ear: impl Fn(Heard) + Send + 'static) -> io::Result<Self> {
+        let mut child = Command::new(program()?).args(["--window", kind.name()]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
+        let (out, said) = (child.stdin.take().unwrap(), child.stdout.take().unwrap());
+        let mut pane = Self::new(Box::new(out), child.id());
+        thread::spawn(move || {
+            for line in BufReader::new(said).lines().map_while(Result::ok) {
+                if let Ok(ask) = serde_json::from_str(&line) {
+                    ear(Heard::Ask(ask));
+                }
+            }
+            let _ = child.wait();
+            ear(Heard::Gone);
+        });
+        pane.let_forward();
+        pane.tell(&Order::Open { title, settings });
+        Ok(pane)
+    }
+
+    fn new(out: Box<dyn Write>, pid: u32) -> Self {
+        Self { out, pid, ready: false, shown: None, size: None, place: None, since: Instant::now() }
+    }
+
+    pub fn tell(&mut self, order: &Order) {
+        let mut line = serde_json::to_vec(order).expect("orders are plain data");
+        line.push(b'\n');
+        // A window that has just closed says so itself.
+        let _ = self.out.write_all(&line).and_then(|()| self.out.flush());
+    }
+
+    /// Lets the page show this. It answers with the size that takes.
+    pub fn show(&mut self, props: Value) {
+        if self.shown.as_ref() == Some(&props) {
+            return;
+        }
+        if self.shown.is_none() {
+            self.size = None;
+        }
+        self.shown = Some(props);
+        self.say();
+    }
+
+    pub fn ready(&mut self) {
+        self.ready = true;
+        self.say();
+    }
+
+    fn say(&mut self) {
+        if let (true, Some(props)) = (self.ready, &self.shown) {
+            let payload = props.clone();
+            self.tell(&Order::Event { name: "show".into(), payload });
+        }
+    }
+
+    /// Puts the content at a point of the screen, whose own corner and scale are given.
+    pub fn put(&mut self, at: Point, corner: Point, scale: f64) {
+        let Some(size) = self.size.filter(|_| self.shown.is_some()) else { return };
+        let window = Rect::from_origin_size(at, size).inset(MARGIN).scale_from_origin(scale) + corner.to_vec2();
+        let place = Place {
+            x: window.x0.round() as i32,
+            y: window.y0.round() as i32,
+            width: window.width().ceil() as u32,
+            height: window.height().ceil() as u32,
+        };
+        if self.place == Some(place) {
+            return;
+        }
+        if self.place.replace(place).is_none() {
+            self.let_forward();
+        }
+        self.tell(&Order::Place(place));
+    }
+
+    pub fn front(&mut self) {
+        self.let_forward();
+        self.tell(&Order::Front);
+    }
+
+    /// Windows gives the focus only to those the program with the last click vouches for.
+    fn let_forward(&self) {
+        #[cfg(windows)]
+        unsafe {
+            windows_sys::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow(self.pid);
+        }
+    }
+
+    pub fn hide(&mut self) {
+        self.since = Instant::now();
+        self.shown = None;
+        if self.place.take().is_some() {
+            self.tell(&Order::Hide);
+        }
+    }
+
+    pub fn is_shown(&self) -> bool {
+        self.shown.is_some()
+    }
+
+    pub fn is_forgotten(&self) -> bool {
+        !self.is_shown() && self.since.elapsed() > KEPT
+    }
+}
+
+fn program() -> io::Result<std::path::PathBuf> {
+    let program = std::env::current_exe()?;
+    // Once an update has taken the place of the running program, the windows still have to match it.
+    let mut old = program.clone().into_os_string();
+    old.push(".old");
+    Ok(if cfg!(windows) && std::path::Path::new(&old).exists() { old.into() } else { program })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, Mutex};
+
+    use serde_json::json;
+
+    use super::*;
+
+    #[derive(Clone, Default)]
+    struct Paper(Arc<Mutex<Vec<u8>>>);
+
+    impl Write for Paper {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.lock().unwrap().write(bytes)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl Paper {
+        fn read(&self) -> Vec<Order> {
+            let text = std::mem::take(&mut *self.0.lock().unwrap());
+            text.lines().map(|line| serde_json::from_str(&line.unwrap()).unwrap()).collect()
+        }
+    }
+
+    fn pane() -> (Pane, Paper) {
+        let paper = Paper::default();
+        (Pane::new(Box::new(paper.clone()), 0), paper)
+    }
+
+    fn show(payload: Value) -> Order {
+        Order::Event { name: "show".into(), payload }
+    }
+
+    #[test]
+    fn a_page_hears_what_to_show_once_it_listens() {
+        let (mut pane, paper) = pane();
+        pane.show(json!({ "phase": "ask" }));
+        pane.show(json!({ "phase": "work" }));
+        assert_eq!(paper.read(), []);
+        pane.ready();
+        pane.show(json!({ "phase": "work" }));
+        assert_eq!(paper.read(), [show(json!({ "phase": "work" }))]);
+    }
+
+    #[test]
+    fn a_window_appears_when_its_size_is_known() {
+        let (mut pane, paper) = pane();
+        pane.ready();
+        pane.show(json!(1));
+        paper.read();
+        let put = |pane: &mut Pane| pane.put(Point::new(100., 50.), Point::new(1920., 0.), 1.5);
+        put(&mut pane);
+        assert_eq!(paper.read(), []);
+        pane.size = Some(Size::new(360., 200.));
+        put(&mut pane);
+        put(&mut pane);
+        assert_eq!(paper.read(), [Order::Place(Place { x: 2010, y: 15, width: 660, height: 420 })]);
+        pane.hide();
+        put(&mut pane);
+        assert_eq!(paper.read(), [Order::Hide]);
+    }
+}

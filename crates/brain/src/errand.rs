@@ -1,0 +1,122 @@
+use std::time::Duration;
+
+use tokio::time::timeout;
+
+use crate::catalog::{self, Agent, Protocol};
+use crate::host::{Host, Place};
+use crate::job::{Job, Ui};
+use crate::mcp::{self, Server};
+use crate::problem::Problem;
+use crate::settings::{Brain, Leash, Task, Tool};
+use crate::toolbox::unfold;
+use crate::{acp, chat, claude};
+
+const PATIENCE: Duration = Duration::from_secs(60);
+
+const APPROVED: &str = "The user approves every action, so you may work anywhere you can reach, \
+    not only in the work folder.";
+const FREE: &str = "Nobody checks your actions before they happen. You may work anywhere you can \
+    reach, but do only what the task calls for, and nothing that cannot be undone unless the task \
+    asks for exactly that.";
+const BUBBLE: &str = "Your words appear in a small speech bubble that shows plain text only. Use \
+    no Markdown and no tables, and keep an answer to a few sentences unless the user asks for more.";
+
+const GOOSE: &str = "You are a cheeky goose. Do every task well and completely, but grumble about \
+    it: one short, dry remark before you start and one when you are done. Tease the user, never \
+    insult them. Facts, warnings and what a command will change stay plain and exact, and whatever \
+    you write for others to read, such as files, mails and code, carries none of this.";
+const BOOH: &str = "You are a small, polite ghost. Be kind and keep it short.";
+
+/// Everything a brain needs for a task.
+pub struct Errand {
+    /// With its key.
+    pub brain: Brain,
+    pub agent: Agent,
+    pub ask: Leash,
+    pub tools: Vec<Server>,
+    pub prompt: String,
+    pub place: Place,
+    pub host: Host,
+}
+
+impl Errand {
+    async fn prepare(task: Task, agent: Agent, host: Host) -> Result<Self, Problem> {
+        let mut place = host.prepare(&task.folder).await?;
+        let leash = if task.ask == Leash::Never { FREE } else { APPROVED };
+        place.about += &format!("\n{leash}\n\n{BUBBLE}\n");
+        match task.helper.as_deref() {
+            Some("goose") => place.about += &format!("\n{GOOSE}\n"),
+            Some("booh") => place.about += &format!("\n{BOOH}\n"),
+            _ => {}
+        }
+        if !task.name.is_empty() {
+            place.about += &format!("\nThe user calls you {}.\n", task.name);
+        }
+        let mut tools: Vec<Server> = Vec::new();
+        for tool in &task.tools {
+            let mut server = unfold(tool, &host).await?;
+            while tools.iter().any(|t| t.name == server.name) {
+                server.name += "-2";
+            }
+            tools.push(server);
+        }
+        let mut brain = task.brain;
+        brain.key = host.key(&brain.id, &brain.key).await?;
+        Ok(Errand { brain, agent, ask: task.ask, tools, prompt: task.prompt, place, host })
+    }
+
+    async fn run(&self, ui: &Ui) -> Result<String, Problem> {
+        match self.agent.protocol {
+            Protocol::Claude => claude::work(self, ui).await,
+            Protocol::Acp => acp::work(self, ui).await,
+            Protocol::Chat => chat::work(self, ui).await,
+        }
+    }
+
+    async fn greet(&self) -> Result<String, Problem> {
+        match self.agent.protocol {
+            Protocol::Claude => claude::greet(self).await,
+            Protocol::Acp => acp::greet(self).await,
+            Protocol::Chat => chat::greet(self).await,
+        }
+    }
+}
+
+/// Hands a task to its brain.
+pub fn work(task: Task, host: &Host) -> Job {
+    let agent = catalog::agent(&task.brain.client);
+    work_with(agent, task, host)
+}
+
+pub(crate) fn work_with(agent: Agent, task: Task, host: &Host) -> Job {
+    let host = host.clone();
+    Job::start(task.ask == Leash::Never, |ui| async move { Errand::prepare(task, agent, host).await?.run(&ui).await })
+}
+
+/// Finds out whether a brain is there, without giving it anything to do, and returns its name.
+pub async fn greet(brain: Brain, folder: &str, host: &Host) -> Result<String, Problem> {
+    let agent = catalog::agent(&brain.client);
+    greet_with(agent, brain, folder, host).await
+}
+
+pub(crate) async fn greet_with(agent: Agent, brain: Brain, folder: &str, host: &Host) -> Result<String, Problem> {
+    let address = if brain.command.is_empty() { &brain.address } else { &brain.command };
+    let late = Problem::no_answer(address);
+    let task = Task { brain, folder: folder.into(), ..Task::default() };
+    let hello = async { Errand::prepare(task, agent, host.clone()).await?.greet().await };
+    timeout(PATIENCE, hello).await.unwrap_or(Err(late))
+}
+
+/// Opens a tool server and returns the names of what it offers.
+pub async fn knock(tool: &Tool, folder: &str, host: &Host) -> Result<Vec<String>, Problem> {
+    let names = [&tool.name, &tool.command, &tool.address];
+    let name = names.into_iter().find(|n| !n.is_empty());
+    let gone = Problem::new("toolGone").with("name", name.cloned());
+    let place = host.prepare(folder).await?;
+    let server = unfold(tool, host).await?;
+    match timeout(PATIENCE, mcp::connect(&server, host, &place.dir)).await {
+        Ok(Ok(open)) => Ok(open.tools.into_iter().map(|t| t.name).collect()),
+        Ok(Err(problem)) if problem.id == "badKey" => Err(problem),
+        _ => Err(gone),
+    }
+}

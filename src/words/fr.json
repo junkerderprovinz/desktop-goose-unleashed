@@ -1,0 +1,623 @@
+{
+  "ask": "Je peux faire quoi pour toi ?",
+  "send": "Go",
+  "examples": [
+    "Il y a quoi dans mon dossier de travail ?",
+    "Écris une liste de courses dans un fichier",
+    "Range mon dossier de travail"
+  ],
+  "working": "Je m’en charge",
+  "waiting": "Je t’attends",
+  "confirmTitle": "J’ai le droit ?",
+  "allow": "Oui, vas-y",
+  "deny": "Plutôt pas",
+  "allowAll": "Oui à tout",
+  "done": "C’est fait",
+  "failed": "Ça n’a pas marché",
+  "password": "C’est quoi, le mot de passe ?",
+  "wrongPassword": "Faux. On ne me la fait pas.",
+  "newTask": "Nouvelle tâche",
+  "stop": "Stop",
+  "close": "Fermer",
+  "honks": [
+    "Honk !",
+    "Honk !",
+    "HONK.",
+    "Honk ?",
+    "Hooonk !"
+  ],
+  "boos": [
+    "Bouh !",
+    "Bouh !",
+    "Bouh ?",
+    "Bouuuh !",
+    "Bouh, si tu y tiens."
+  ],
+  "pickTitle": "Qui doit t’aider ?",
+  "pickHint": "Tu pourras changer plus tard dans les réglages, avec un clic droit.",
+  "demo": "Agent de démo : rien ne se passe vraiment ici",
+  "bringNote": "Apporte-moi un mot",
+  "bringMeme": "Apporte-moi un mème",
+  "throwStick": "Lancer un bâton",
+  "tidy": "Ranger",
+  "touchedEgg": "Repose ça. Je n’avais pas fini.",
+  "gotPointer": "À moi, maintenant.",
+  "stickHere": "Lance. Chiche.",
+  "memes": [
+    [
+      "honk",
+      "Pas de pain ?",
+      "Pas de service."
+    ],
+    [
+      "idle",
+      "Je ne suis pas un canard",
+      "Dernier avertissement."
+    ],
+    [
+      "peck",
+      "Je cherche ta motivation",
+      "Que de l’herbe ici."
+    ],
+    [
+      "blink",
+      "C’était déjà comme ça",
+      "quand je suis arrivée"
+    ],
+    [
+      "knife",
+      "Juste une petite question",
+      "dit l’oie"
+    ],
+    [
+      "shades",
+      "Fichier supprimé",
+      "Tu survivras."
+    ],
+    [
+      "inhale",
+      "*grande inspiration*",
+      "HOOONK"
+    ],
+    [
+      "stick",
+      "Tu cherches les ennuis ?",
+      "Livrés avec un bâton."
+    ],
+    [
+      "chart",
+      "Actions du pain",
+      "En hausse de 400 miettes"
+    ],
+    [
+      "calendar",
+      "Ton rendez-vous chez le dentiste ?",
+      "Un délice."
+    ],
+    [
+      "tools",
+      "J’ai trouvé ton bug",
+      "Il croquait."
+    ],
+    [
+      "brain",
+      "J’avais une idée",
+      "Elle a migré au sud."
+    ]
+  ],
+  "memesBooh": [
+    [
+      "ghost",
+      "Je te hante, mais poliment",
+      "Puis-je dire bouh ?"
+    ],
+    [
+      "ghostIdle",
+      "En télétravail",
+      "depuis 1623"
+    ],
+    [
+      "ghostBrain",
+      "Vu la lumière ?",
+      "Oui. J’ai fait demi-tour."
+    ],
+    [
+      "ghostTools",
+      "Essayé d’éteindre et rallumer ?",
+      "J’ai fait que la moitié."
+    ],
+    [
+      "ghostCalendar",
+      "Libre aujourd’hui ?",
+      "De minuit à une heure."
+    ]
+  ],
+  "peeks": [
+    "Toujours là ?",
+    "Psst. T’as du pain ?",
+    "Y a que nous, les oies.",
+    "Je ne suis jamais partie.",
+    "Encore en train de taper ?",
+    "Fais comme si de rien. Je t’observe.",
+    "On s’ennuie dehors.",
+    "Ton autre écran est plus joli."
+  ],
+  "peeksBooh": [
+    "Coucou !",
+    "Je ne suis pas là du tout.",
+    "Je ne fais que traverser. Vraiment.",
+    "Je dérange ? Parfait.",
+    "Mauvais mur. Pardon.",
+    "Il est minuit, là ?",
+    "Il fait frais. C’est moi.",
+    "Tu avais l’air bien seul."
+  ],
+  "feathers": [
+    "Ça repoussera.",
+    "C’était mon porte-bonheur.",
+    "Un souvenir. Cinq miettes.",
+    "C’est toi qui as fait ça."
+  ],
+  "naps": [
+    "Je ne dormais pas.",
+    "J’ai raté quoi ? Ne dis rien.",
+    "Je vérifiais mes paupières.",
+    "Encore cinq minutes !"
+  ],
+  "flocks": [
+    "Emmenez-moi !",
+    "Les cousins. Jamais un appel.",
+    "Frimeurs.",
+    "Je sais le faire. J’ai juste pas envie."
+  ],
+  "ceilings": [
+    "D’ici, c’est pas plus beau.",
+    "Tes toiles d’araignée te saluent.",
+    "Me regarde pas comme ça. T’es à l’envers.",
+    "Tout le sang à la tête. Un bonheur.",
+    "Spider-Oie, Spider-Oie, elle fait tout ce que fait une oie.",
+    "Un grand plafond implique de grandes responsabilités.",
+    "Mon sens d’oie me picote.",
+    "Une oie radioactive m’a mordue. Longue histoire."
+  ],
+  "toys": "Jouets",
+  "toy": {
+    "crumbs": "Jeter des miettes",
+    "laser": "Pointeur laser",
+    "ball": "Ballon",
+    "cage": "Cage"
+  },
+  "balls": [
+    "But. Évidemment.",
+    "Celui-là, je te l’ai laissé.",
+    "Personne n’a vu la faute.",
+    "Encore. Et cette fois, tu rapportes."
+  ],
+  "eggballs": [
+    "Ne dis rien à ma mère.",
+    "Tout va bien. Il était vide. Sûrement.",
+    "Brouillé ? Connais pas."
+  ],
+  "crumbs": [
+    "Encore.",
+    "C’était l’entrée. Il est où, le pain ?",
+    "Bon. Je me tiens bien un moment.",
+    "Tu peux vivre."
+  ],
+  "lasers": [
+    "Il est passé où ?",
+    "Je l’ai laissé filer. Exprès.",
+    "Je ne lui courais pas après. Je marchais vite.",
+    "Les points rouges, c’est pas mon niveau."
+  ],
+  "cages": [
+    "C’est pas drôle.",
+    "Je veux un avocat.",
+    "Je m’en souviendrai.",
+    "Tu sais que je te vois, hein ?",
+    "Bon. J’habite ici, maintenant."
+  ],
+  "freed": [
+    "Liberté ! Parlons indemnités.",
+    "Je ne pardonne rien.",
+    "C’étaient des vacances. Il m’en fallait."
+  ],
+  "jealous": [
+    "Pas touche à mon canard.",
+    "À MOI.",
+    "Trouve-toi le tien.",
+    "Il me préfère."
+  ],
+  "ducks": [
+    "C’est mon canard. Touche pas à mon canard.",
+    "Voici Gérald. Gérald est à moi.",
+    "On regarde, on ne presse pas."
+  ],
+  "puddles": [
+    "Journée spa.",
+    "C’était le grand bain.",
+    "Je fais mes longueurs.",
+    "Chaud devant, oie mouillée."
+  ],
+  "broods": [
+    "C’est un garçon !",
+    "Ça grandit si vite.",
+    "Appelle-le Clic-Clic.",
+    "Il a tes yeux. Les deux pixels."
+  ],
+  "masthead": "Le Cri de l’Oie",
+  "headlines": [
+    [
+      "Le pain flambe",
+      "Une oie exige des réponses. Elle attend encore."
+    ],
+    [
+      "Un sandwich laissé sans surveillance",
+      "Les experts : bien fait pour lui."
+    ],
+    [
+      "L’étang jugé trop mouillé",
+      "Les canards rejettent le rapport."
+    ],
+    [
+      "Une oie élue maire",
+      "Premier décret : tout devient étang."
+    ],
+    [
+      "La science confirme",
+      "Les oies avaient raison depuis le début."
+    ],
+    [
+      "Banc public volé",
+      "Le suspect s’éloigne en se dandinant."
+    ],
+    [
+      "Météo : ça cacarde",
+      "En soirée, miettes éparses venant de l’ouest."
+    ],
+    [
+      "Un cygne démasqué : une oie en robe",
+      "Les cygnes refusent de commenter."
+    ]
+  ],
+  "decimal": ",",
+  "stepsM": "{n} mètres sur ton écran aujourd’hui. Pas mal pour un boulot de bureau.",
+  "stepsKm": "{n} kilomètres sur ton écran aujourd’hui. Il me faut des vacances.",
+  "sleepy": [
+    "Allô ? Tu dors ?",
+    "Toc toc. Y a quelqu’un là-dedans ?",
+    "Cligne deux fois si tu as besoin d’aide."
+  ],
+  "summons": [
+    "Faux numéro. Désolé.",
+    "Il veut ton âme. Je lui ai dit que t’en avais pas.",
+    "Oh. Salut, pépé."
+  ],
+  "drawings": [
+    "De l’art. N’efface pas.",
+    "Ça fera 400 miettes.",
+    "C’est un autoportrait.",
+    "Ma période bleue commence demain."
+  ],
+  "photos": [
+    "Mon bon profil",
+    "Employée du mois",
+    "Photo d’identité, refusée",
+    "Vacances sur ton bureau"
+  ],
+  "photosBooh": [
+    "Je suis bien, là-dessus.",
+    "Moi, à gauche",
+    "Réunion de famille 1702",
+    "Timide, mais présent"
+  ],
+  "dialogs": [
+    [
+      "L’oie voudrait ton pain. D’accord ?",
+      "Oui",
+      "Non",
+      "Ravie de faire affaire.",
+      "bread"
+    ],
+    [
+      "Tu veux vraiment continuer à bosser ?",
+      "Faire une pause",
+      "Continuer",
+      "Très sage. Honk."
+    ],
+    [
+      "Une oie a été détectée sur cet ordinateur. La nourrir ?",
+      "Nourrir",
+      "Ignorer",
+      "Croustillant. Merci.",
+      "grain"
+    ],
+    [
+      "Qui est la plus belle sur cet écran ?",
+      "L’oie",
+      "Moi",
+      "C’est bien ce que je pensais."
+    ]
+  ],
+  "dialogsBooh": [
+    [
+      "Cet écran est hanté. Ça te va ?",
+      "Ça me va",
+      "Non",
+      "Alors je reste."
+    ],
+    [
+      "Tu crois aux fantômes ?",
+      "Oui",
+      "Non",
+      "Nous aussi, on croit en toi."
+    ],
+    [
+      "Sir Booh peut-il vivre ici encore quatre cents ans ?",
+      "Bien sûr",
+      "Plutôt pas",
+      "Je vais chercher mes chaînes."
+    ]
+  ],
+  "fogs": [
+    "Bouh !",
+    "J’étais là",
+    "Lave-moi",
+    "Laisse-moi sortir"
+  ],
+  "giggles": [
+    "Hi hi.",
+    "Rien. Pourquoi ?",
+    "T’as un truc dans le dos.",
+    "Si tu savais."
+  ],
+  "cracks": [
+    "Oups.",
+    "C’était déjà là.",
+    "Du verre bas de gamme.",
+    "Je l’ai à peine touché."
+  ],
+  "marches": [
+    "Gauche ! Gauche ! Gauche, droite, gauche !",
+    "Prépare-toi à mourir !",
+    "Personne ne quitte le bureau."
+  ],
+  "tilts": [
+    "Mieux.",
+    "Là, c’est droit.",
+    "Feng shui."
+  ],
+  "straightened": [
+    "Bon. Rabat-joie.",
+    "C’était mieux avant.",
+    "On t’a rien demandé."
+  ],
+  "tag": "L’OIE ÉTAIT LÀ",
+  "tags": [
+    "De l’art.",
+    "Signé et tout.",
+    "De rien."
+  ],
+  "sieges": [
+    "Au château !",
+    "Chargez !",
+    "Pour l’auréole !"
+  ],
+  "rams": [
+    "Ouvrez !",
+    "Bam !",
+    "Toc toc !"
+  ],
+  "conquests": [
+    "Ce château est à moi.",
+    "Rendez-vous !",
+    "Ici, c’est Booh qui règne."
+  ],
+  "bellow": "HOOOOOONK !",
+  "tantrums": [
+    "Quoi ? Il ne s’est rien passé.",
+    "Je suis parfaitement calme.",
+    "Me regarde pas comme ça."
+  ],
+  "ransom": "1 PAIN OU TU NE REVERRAS JAMAIS TON POINTEUR",
+  "hostages": [
+    "Ravie de faire affaire.",
+    "Bon. Garde-le.",
+    "Le pain était sous-entendu."
+  ],
+  "poltergeists": [
+    "Rangé.",
+    "C’était déjà comme ça.",
+    "Pas moi. L’autre fantôme."
+  ],
+  "behindYou": "DERRIÈRE TOI",
+  "booLine": "Bouh bouh bouh",
+  "innocent": [
+    "Quelle musique ?",
+    "Je suis resté accroché ici toute la soirée.",
+    "Il faisait déjà noir à mon arrivée.",
+    "Une fête ? À mon âge ?"
+  ],
+  "partied": [
+    "Demain, même heure ?",
+    "Quatre cents ans et toujours la forme.",
+    "Tu n’as rien vu."
+  ],
+  "editors": [
+    "Correction automatique.",
+    "Ton clavier est hanté. J’y suis pour rien.",
+    "Enregistré. Je blague."
+  ],
+  "returns": [
+    "Je t’ai manqué ?",
+    "Par ici.",
+    "J’étais dans le mur.",
+    "Tu m’as cherché ?"
+  ],
+  "visits": [
+    [
+      "Bouh.",
+      "Honk.",
+      "Public difficile."
+    ],
+    [
+      "Il reste du gâteau ?",
+      "Il n’y a jamais eu de gâteau.",
+      "Bon, je retourne hanter."
+    ],
+    [
+      "Jolies plumes.",
+      "Joli drap.",
+      "C’est une toge !"
+    ],
+    [
+      "Je peux hanter ici ?",
+      "Prends un ticket.",
+      "J’attends depuis 1702."
+    ]
+  ],
+  "visitsBooh": [
+    [
+      "Honk.",
+      "Bouh.",
+      "C’est tout ce que t’as ?"
+    ],
+    [
+      "T’as du pain ?",
+      "Je suis mort, très chère.",
+      "Donc pas de pain."
+    ],
+    [
+      "T’as maigri.",
+      "Je suis transparent.",
+      "Ça te va bien."
+    ],
+    [
+      "Qui hante le frigo, ici ?",
+      "Pas moi. Personne n’y va.",
+      "Ça va changer."
+    ]
+  ],
+  "notes": [
+    "La légende dit que des oies ont sauvé Rome en hurlant. De rien.",
+    "L’oie à tête barrée survole l’Himalaya. Moi, j’arrive jusqu’à la corbeille.",
+    "Les oies ont des petites dents sur la langue. Tu veux voir ?",
+    "En été, les oies perdent leurs grandes plumes et ne volent plus pendant des semaines. Chez nous, ça s’appelle le télétravail.",
+    "Pendant des siècles, on a écrit à la plume d’oie. Vous nous devez des droits d’auteur.",
+    "En Écosse, des oies ont gardé un entrepôt de whisky pendant plus de 50 ans. Sobres.",
+    "Les oisons suivent la première chose qui bouge. Pour moi, c’était ton pointeur.",
+    "Les oies restent souvent en couple toute la vie. Nous aussi. Fais-toi à l’idée.",
+    "Les oies volent en V pour économiser leurs forces. Et parce que le B, c’était trop dur.",
+    "Au sol, on fait du bruit. En vol, on fait un V. Sur ton bureau, on fait des dégâts.",
+    "Bête comme une oie ? J’ai vu ton mot de passe.",
+    "La chair de poule ? Chez nous, on dit la chair d’oie. Point.",
+    "Le jeu de l’oie ? Avance de trois cases. Recule devant moi.",
+    "La poule aux œufs d’or est en rupture de stock. Les miens sont sous ta fenêtre.",
+    "Absente à Noël. Ne pose pas de questions.",
+    "Une doudoune ? Explique-moi ça. Lentement.",
+    "Le pain, c’est mauvais pour les oies. Donne, je me sacrifie.",
+    "Deux oies entrent dans un bar. Honk.",
+    "Que veut une oie sur un ordinateur ? La souris.",
+    "Canard, canard... Vas-y. Dis-le.",
+    "Facture : 1 honk, 3 miettes. À régler tout de suite.",
+    "RECHERCHÉ : pointeur de souris. Vu pour la dernière fois à l’instant."
+  ],
+  "threats": [
+    "Prépare-toi à mourir !",
+    "J’ai un couteau et aucun plan !",
+    "Ton pointeur me doit du pain !",
+    "C’est mon étang, maintenant !",
+    "Aujourd’hui, on découpe l’humain !",
+    "Cours. J’aime quand ça court."
+  ],
+  "threatsBooh": [
+    "On ne clique pas sur un mort !",
+    "Je suis fâché depuis 1702 !",
+    "Ton pointeur est à moi, mortel !"
+  ],
+  "punchlines": [
+    "Laisse tomber. T’as du pain ?",
+    "C’est un couteau à beurre.",
+    "Tu devrais voir l’autre curseur.",
+    "Je t’ai eu. À toi.",
+    "Ça compte comme du sport."
+  ],
+  "bigBoo": "BOUUUUUH !",
+  "soundOn": "Avec le son",
+  "soundOff": "Sans le son",
+  "settings": "Réglages",
+  "reminder": "Dans {min} minutes : {what}. Non, tu ne peux pas annuler.",
+  "reminderSoon": "Dans une minute : {what}. Cours.",
+  "reminderNow": "Maintenant : {what}. On t’attend.",
+  "untitled": "un truc sans nom",
+  "plan": "Ta journée",
+  "noPlan": "Rien de prévu. J’ai vérifié deux fois.",
+  "going": "J’y vais",
+  "homeLines": [
+    "Rentre chez toi. Moi, je le ferais.",
+    "Ça suffit pour aujourd’hui. Je t’ai à l’œil.",
+    "Ta chaise veut être seule."
+  ],
+  "waterLines": [
+    "Bois quelque chose. Pas dans l’étang.",
+    "De l’eau. En toi, pas sur le clavier.",
+    "J’en suis à huit aujourd’hui. Et toi ?"
+  ],
+  "breakLines": [
+    "Debout. Va te dandiner un peu.",
+    "Quatre-vingt-dix minutes sur cette chaise. Même moi, je bouge plus.",
+    "Regarde par la fenêtre. Il y a peut-être des oies."
+  ],
+  "demoEvent": "dentiste",
+  "coming": "J’arrive",
+  "molted": "Il existe une version toute neuve de moi. Un redémarrage et je m’installe.",
+  "restart": "Redémarrer",
+  "later": "Plus tard",
+  "nag": "Je n’oublie rien.",
+  "quit": "Quitter",
+  "skipped": "ignoré",
+  "unasked": "sans demander",
+  "justDone": "C’est fait.",
+  "leftIt": "Bon. Je laisse tomber, alors.",
+  "thatBrain": "ce cerveau",
+  "problem": {
+    "noBrain": "Je n’ai pas encore de cerveau. Il y en a un dans les réglages.",
+    "ended": "L’agent s’est arrêté avant d’avoir fini.",
+    "said": "{text}",
+    "notHere": "{command} ne démarre pas. C’est bien installé ici ?",
+    "noLeash": "{name} refuse la laisse, alors pas question de le laisser toucher à tes fichiers.",
+    "tooOld": "Ce {name} est trop vieux pour te demander d’abord. Il faut la version {version} ou plus récente.",
+    "signIn": "Connecte-toi une fois à {name} dans un terminal, puis redemande-moi.",
+    "noAnswer": "Personne ne répond à {address}.",
+    "badKey": "{name} n’aime pas cette clé.",
+    "badLogin": "{name} refuse cet identifiant.",
+    "noCalendar": "Pas de calendrier à cette adresse.",
+    "toolGone": "{name}, dans la boîte à outils, ne répond pas.",
+    "tooLong": "J’en suis à cinquante tours. Essaie une tâche plus petite.",
+    "noServer": "Mon serveur ne répond pas."
+  },
+  "tool": {
+    "Read": "Lecture de {file}",
+    "Write": "Écriture de {file}",
+    "Edit": "Modification de {file}",
+    "Glob": "Je fouille le dossier",
+    "Grep": "Recherche dans les fichiers",
+    "Bash": "Exécution d’une commande",
+    "PowerShell": "Exécution d’une commande",
+    "WebSearch": "Recherche sur le web",
+    "WebFetch": "Ouverture de {url}",
+    "other": "Utilisation de {tool}"
+  },
+  "demoText": {
+    "list": "Ton dossier de travail contient cinq fichiers : notes.txt, deux captures d’écran de novembre, old-invoice.pdf et un empty.txt vide.",
+    "shoppingDone": "Ta liste de courses est dans shopping-list.txt : lait, pain, pommes et café.",
+    "shoppingNo": "D’accord, je laisse. Rien n’a été écrit.",
+    "tidyLook": "J’ai trouvé deux vieilles captures d’écran et un fichier vide. Je mettrais les captures dans un dossier archive et je supprimerais le fichier vide.",
+    "tidyDone": "Rangement fait : {moved}, {deleted}.",
+    "moved": "les captures sont dans archive",
+    "notMoved": "les captures n’ont pas bougé",
+    "deleted": "empty.txt a disparu",
+    "notDeleted": "empty.txt est toujours là",
+    "other": "Ici c’est l’agent de démo, je ne connais que trois tâches. Dans l’appli de bureau, un vrai agent répond à tout."
+  }
+}

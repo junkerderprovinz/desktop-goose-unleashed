@@ -1,0 +1,154 @@
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "lowercase")]
+pub enum Helper {
+    Goose,
+    Booh,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode {
+    Quiet,
+    #[default]
+    Normal,
+    Steroids,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Rate {
+    Rare,
+    #[default]
+    Normal,
+    Often,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Theme {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+/// The settings she goes by. The settings window keeps more in the same object, which stays its own business.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Settings {
+    pub helper: Option<Helper>,
+    pub names: HashMap<String, String>,
+    pub mode: Mode,
+    pub rate: Rate,
+    /// Whatever is missing here is allowed.
+    pub pranks: HashMap<String, bool>,
+    pub sound: bool,
+    pub volume: f64,
+    pub night: bool,
+    pub night_hours: [String; 2],
+    pub brains: Vec<Value>,
+    pub brain: Value,
+    pub ask: String,
+    pub folder: String,
+    pub tools: Vec<Value>,
+    pub calendars: Vec<Value>,
+    pub lead: f64,
+    pub stubborn: bool,
+    pub digest: bool,
+    pub digest_at: String,
+    pub water: bool,
+    pub breaks: bool,
+    pub home: bool,
+    pub home_at: String,
+    pub accent: String,
+    pub theme: Theme,
+    pub fullscreen: bool,
+    pub hats: HashMap<String, String>,
+    pub special_days: bool,
+    pub steps: bool,
+    pub sleepy: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            helper: None,
+            names: HashMap::new(),
+            mode: Mode::Normal,
+            rate: Rate::Normal,
+            pranks: HashMap::new(),
+            sound: true,
+            volume: 60.,
+            night: true,
+            night_hours: ["22:00".into(), "07:00".into()],
+            brains: vec![serde_json::json!({ "id": 1, "client": "claude-code", "command": "claude" })],
+            brain: 1.into(),
+            ask: "always".into(),
+            folder: "goose-work".into(),
+            tools: vec![],
+            calendars: vec![],
+            lead: 10.,
+            stubborn: true,
+            digest: false,
+            digest_at: "08:00".into(),
+            water: false,
+            breaks: false,
+            home: false,
+            home_at: "17:30".into(),
+            accent: String::new(),
+            theme: Theme::System,
+            fullscreen: true,
+            hats: HashMap::new(),
+            special_days: true,
+            steps: true,
+            sleepy: true,
+        }
+    }
+}
+
+impl Settings {
+    pub(crate) fn allows(&self, prank: &str) -> bool {
+        self.pranks.get(prank).copied().unwrap_or(true)
+    }
+
+    /// What a helper is called, by the user or by birth.
+    pub fn name(&self, helper: Helper) -> &str {
+        let (key, known) = match helper {
+            Helper::Goose => ("goose", "Lady Honk"),
+            Helper::Booh => ("booh", "Sir Booh"),
+        };
+        self.names.get(key).filter(|name| !name.is_empty()).map_or(known, String::as_str)
+    }
+}
+
+/// How many minutes after midnight a time like 07:30 is.
+pub(crate) fn minutes_of(time: &str) -> Option<u32> {
+    let (hours, minutes) = time.split_once(':')?;
+    Some(hours.parse::<u32>().ok()? * 60 + minutes.parse::<u32>().ok()?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_the_window_saved_before_is_understood() {
+        let saved = r##"{"helper":"goose","mode":"steroids","pranks":{"egg":false},"nightHours":["23:00","06:00"],"accent":"#ff0000","oled":true,"loud":null}"##;
+        let settings: Settings = serde_json::from_str(saved).unwrap();
+        assert_eq!((settings.helper, settings.mode), (Some(Helper::Goose), Mode::Steroids));
+        assert!(!settings.allows("egg") && settings.allows("peck"));
+        assert_eq!(settings.night_hours[0], "23:00");
+        assert_eq!(settings.name(Helper::Booh), "Sir Booh");
+    }
+
+    #[test]
+    fn a_time_is_minutes_after_midnight() {
+        assert_eq!(minutes_of("07:30"), Some(450));
+        assert_eq!(minutes_of(""), None);
+    }
+}

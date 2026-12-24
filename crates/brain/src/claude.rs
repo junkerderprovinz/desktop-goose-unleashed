@@ -1,0 +1,174 @@
+use futures_util::StreamExt;
+use futures_util::stream::FuturesUnordered;
+use serde_json::{Map, Value, json};
+
+use crate::errand::Errand;
+use crate::host;
+use crate::job::{Action, Outcome, Ui};
+use crate::mcp::{Server, Way};
+use crate::problem::Problem;
+use crate::program::{Env, Program};
+use crate::settings::Leash;
+
+// No settings files, because a hook from one could approve an action unseen, and one from the
+// work folder would run without a question.
+const ARGS: &str = "-p --input-format stream-json --output-format stream-json --verbose \
+    --permission-mode default --permission-prompt-tool stdio --setting-sources= \
+    --disallowedTools AskUserQuestion";
+
+// Keys travel in the environment, and the file next to the work only names them.
+fn toolbox(tools: &[Server]) -> (Env, Value) {
+    let mut kept = Env::new();
+    let mut servers = Map::new();
+    for (i, tool) in tools.iter().enumerate() {
+        let server = match &tool.way {
+            Way::Program { command, args, env } => {
+                let mut own = Map::new();
+                for (n, (name, value)) in env.iter().enumerate() {
+                    let place = format!("GOOSE_TOOL_ENV_{i}_{n}");
+                    own.insert(name.clone(), format!("${{{place}}}").into());
+                    kept.push((place, value.clone()));
+                }
+                json!({ "command": command, "args": args, "env": own })
+            }
+            Way::Address { address, key } => {
+                let mut headers = Map::new();
+                if !key.is_empty() {
+                    let place = format!("GOOSE_TOOL_KEY_{i}");
+                    let bearer = format!("Bearer ${{{place}}}");
+                    headers.insert("Authorization".into(), bearer.into());
+                    kept.push((place, key.clone()));
+                }
+                json!({ "type": "http", "url": address, "headers": headers })
+            }
+        };
+        servers.insert(tool.name.clone(), server);
+    }
+    (kept, json!({ "mcpServers": servers }))
+}
+
+fn initialize(agent: &Program, request: Value) {
+    let hello = json!({ "type": "control_request", "request_id": "init", "request": request });
+    agent.send(hello.to_string());
+}
+
+fn reply(agent: &Program, id: &Value, response: Value) {
+    let response = json!({ "subtype": "success", "request_id": id, "response": response });
+    agent.send(json!({ "type": "control_response", "response": response }).to_string());
+}
+
+fn tell(ui: &Ui, message: &Value) {
+    for c in message["message"]["content"].as_array().into_iter().flatten() {
+        match (message["type"].as_str(), c["type"].as_str()) {
+            (Some("assistant"), Some("tool_use")) => {
+                ui.step(text(&c["id"]), action(&c["name"], &c["input"]));
+            }
+            (Some("assistant"), Some("text")) => {
+                let said = text(&c["text"]).trim();
+                if !said.is_empty() {
+                    ui.say(said);
+                }
+            }
+            (Some("user"), Some("tool_result")) => {
+                let outcome = Outcome { failed: c["is_error"] == true, unasked: false };
+                ui.step_done(text(&c["tool_use_id"]), outcome);
+            }
+            _ => {}
+        }
+    }
+}
+
+fn parse(line: &str) -> Value {
+    let message = serde_json::from_str::<Map<_, _>>(line);
+    message.map(Value::Object).unwrap_or_default()
+}
+
+fn text(value: &Value) -> &str {
+    value.as_str().unwrap_or_default()
+}
+
+fn action(name: &Value, input: &Value) -> Action {
+    Action::Tool { tool: text(name).into(), input: input.clone() }
+}
+
+pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
+    let dir = &errand.place.dir;
+    let command = &errand.brain.command;
+    host::write(&format!("{dir}/.goose-system.md"), &errand.place.about).await?;
+    let mut line = format!("{command} {ARGS} --append-system-prompt-file .goose-system.md");
+    let (env, file) = toolbox(&errand.tools);
+    if !errand.tools.is_empty() {
+        host::write(&format!("{dir}/.goose-mcp.json"), &file.to_string()).await?;
+        line += " --mcp-config .goose-mcp.json";
+    }
+
+    let mut agent = Program::start(&errand.host, &line, dir, &env)?;
+    // Reading inside the work folder passes without a question unless a hook asks for one.
+    let mut request = json!({ "subtype": "initialize" });
+    if errand.ask == Leash::Always {
+        let hook = json!({ "matcher": null, "hookCallbackIds": ["ask"] });
+        request["hooks"] = json!({ "PreToolUse": [hook] });
+    }
+    initialize(&agent, request);
+    let prompt = json!({ "role": "user", "content": errand.prompt });
+    agent.send(json!({ "type": "user", "message": prompt }).to_string());
+
+    let mut heard = false;
+    let mut questions = FuturesUnordered::new();
+    loop {
+        let line = tokio::select! {
+            line = agent.next() => line,
+            Some((id, input, ok)) = questions.next() => {
+                let answer = if ok {
+                    json!({ "behavior": "allow", "updatedInput": input })
+                } else {
+                    let message = "The user declined this action. Do not try it another way.";
+                    json!({ "behavior": "deny", "message": message })
+                };
+                reply(&agent, &id, answer);
+                continue;
+            }
+        };
+        let Some(line) = line else {
+            let id = if heard { "ended" } else { "notHere" };
+            return Err(Problem::new(id).with("command", command.as_str()));
+        };
+        heard = true;
+        let mut message = parse(&line);
+        let request = message["request"].take();
+        let id = message["request_id"].take();
+        match (message["type"].as_str(), request["subtype"].as_str()) {
+            (Some("assistant" | "user"), _) => tell(ui, &message),
+            (Some("control_request"), Some("can_use_tool")) => {
+                let step = text(&request["tool_use_id"]).to_string();
+                let action = action(&request["tool_name"], &request["input"]);
+                questions.push(async move {
+                    let ok = ui.confirm(step, action).await;
+                    (id, request["input"].clone(), ok)
+                });
+            }
+            (Some("control_request"), Some("hook_callback")) => {
+                let ask = json!({ "hookEventName": "PreToolUse", "permissionDecision": "ask" });
+                reply(&agent, &id, json!({ "hookSpecificOutput": ask }));
+            }
+            (Some("result"), _) => {
+                let said = text(&message["result"]);
+                return if message["is_error"] == true { Err(Problem::said(said)) } else { Ok(said.into()) };
+            }
+            _ => {}
+        }
+    }
+}
+
+pub async fn greet(errand: &Errand) -> Result<String, Problem> {
+    let command = &errand.brain.command;
+    let line = format!("{command} {ARGS}");
+    let mut agent = Program::start(&errand.host, &line, &errand.place.dir, &Env::new())?;
+    initialize(&agent, json!({ "subtype": "initialize" }));
+    while let Some(line) = agent.next().await {
+        if parse(&line)["type"] == "control_response" {
+            return Ok(String::new());
+        }
+    }
+    Err(Problem::new("notHere").with("command", command.as_str()))
+}

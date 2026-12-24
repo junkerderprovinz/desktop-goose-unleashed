@@ -1,0 +1,370 @@
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+
+use sysinfo::System;
+use tokio::process::Command;
+
+use crate::host::{Host, Seat};
+use crate::program::Env;
+
+// Tools worth telling the agent about, so it reaches for what is installed instead of guessing.
+const TOOLS: &[&str] = &[
+    "pwsh",
+    "powershell",
+    "cmd",
+    "bash",
+    "sh",
+    "zsh",
+    "wsl",
+    "winget",
+    "choco",
+    "scoop",
+    "brew",
+    "apt",
+    "apk",
+    "dnf",
+    "pacman",
+    "git",
+    "gh",
+    "node",
+    "npm",
+    "python",
+    "python3",
+    "pip",
+    "pip3",
+    "cargo",
+    "go",
+    "java",
+    "dotnet",
+    "docker",
+    "podman",
+    "kubectl",
+    "systemctl",
+    "ssh",
+    "rsync",
+    "curl",
+    "wget",
+    "ffmpeg",
+    "7z",
+    "code",
+    "zfs",
+    "btrfs",
+    "smartctl",
+];
+
+/// Describes the machine the agent works on, in the words it reads before every task.
+pub fn describe(host: &Host, work: &Path) -> String {
+    let (role, machine) = match host.seat {
+        Seat::Server => ("You are a helper on a server, and the user gives you tasks from a web page.", "This machine"),
+        Seat::Desk => ("You are a desktop helper and act on the computer the user is sitting at.", "This computer"),
+    };
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    let tools = tools(host);
+    let mut lines = vec![
+        format!("{role} Prefer the native tools of this system and say plainly what a command will change."),
+        String::new(),
+        format!("## {machine}"),
+        format!("- System: {}", name()),
+        format!("- Architecture: {}, {threads} CPU threads, {} GB memory", std::env::consts::ARCH, gigabytes(memory())),
+        format!("- Host name: {}", System::host_name().unwrap_or_default()),
+        format!("- User: {}", whoami::username().unwrap_or_default()),
+        format!("- Work folder: {}", work.display()),
+        format!("- Shell for commands: {}", shell_name(&tools)),
+        format!("- Disks: {}", disks(host.seat).join(", ")),
+        format!("- Installed tools: {}", tools.join(", ")),
+    ];
+    if let Some(home) = std::env::home_dir().filter(|_| host.seat == Seat::Desk) {
+        lines.push(format!("- Home folder: {}", home.display()));
+    }
+    if let Some(container) = container() {
+        let reach = if Path::new("/var/run/docker.sock").exists() {
+            "The Docker socket is mounted, so `docker` reaches the host and its other containers."
+        } else {
+            "Nothing of the host is mounted beyond what the container was given."
+        };
+        lines.push(format!("- You run inside a {container} container and see only the container, not the host. {reach}"));
+    }
+    lines.join("\n") + "\n"
+}
+
+#[cfg(not(target_os = "linux"))]
+fn name() -> String {
+    let name = System::long_os_version().unwrap_or_else(|_| std::env::consts::OS.into());
+    format!("{name}, build {}", System::kernel_version().unwrap_or_default())
+}
+
+#[cfg(target_os = "linux")]
+fn name() -> String {
+    let field = |file: &Path, name: &str| {
+        std::fs::read_to_string(file).ok()?.lines().find_map(|l| {
+            let value = l.trim().strip_prefix(name)?.trim_matches('"');
+            Some(value.to_string())
+        })
+    };
+    let pretty = field(&outside(Path::new("/etc/os-release")), "PRETTY_NAME=").unwrap_or_else(|| "Linux".into());
+    match field(Path::new("/etc/unraid-version"), "version=") {
+        Some(version) => format!("Unraid {version} ({pretty})"),
+        None => pretty,
+    }
+}
+
+fn memory() -> u64 {
+    let Ok(mut system) = System::new() else {
+        return 0;
+    };
+    system.refresh_memory();
+    system.total_memory()
+}
+
+fn gigabytes(bytes: u64) -> u64 {
+    (bytes as f64 / 1e9).round() as u64
+}
+
+fn container() -> Option<&'static str> {
+    let groups = std::fs::read_to_string("/proc/1/cgroup").unwrap_or_default();
+    let docker = ["docker", "containerd", "kubepods"];
+    if Path::new("/.dockerenv").exists() || docker.iter().any(|d| groups.contains(d)) {
+        Some("Docker")
+    } else if Path::new("/run/.containerenv").exists() {
+        Some("Podman")
+    } else {
+        None
+    }
+}
+
+// Free space per file system, each named once by the first of the folders that lives on it.
+fn disks(seat: Seat) -> Vec<String> {
+    let mut places: Vec<PathBuf> = match seat {
+        Seat::Desk if cfg!(windows) => ('A'..='Z').map(|c| format!("{c}:\\").into()).collect(),
+        _ if cfg!(windows) => vec![r"C:\".into()],
+        _ => vec!["/".into(), "/mnt/user".into(), "/mnt/cache".into()],
+    };
+    places.extend(std::env::home_dir());
+    let mut seen = Vec::new();
+    places
+        .iter()
+        .filter_map(|dir| {
+            let disk = fs4::statvfs(dir).ok()?;
+            if seen.contains(&disk.total_space()) {
+                return None;
+            }
+            seen.push(disk.total_space());
+            let (free, all) = (disk.available_space(), disk.total_space());
+            let (free, all) = (gigabytes(free), gigabytes(all));
+            Some(format!("{} {free} of {all} GB free", dir.display()))
+        })
+        .collect()
+}
+
+fn shell_name(tools: &[&str]) -> String {
+    if !cfg!(windows) {
+        return "/bin/sh".into();
+    }
+    let newer = if tools.contains(&"pwsh") { ", PowerShell 7 is there as pwsh" } else { "" };
+    format!("Windows PowerShell 5.1{newer}")
+}
+
+fn tools(host: &Host) -> Vec<&'static str> {
+    let path = host.path.clone().or_else(|| std::env::var_os("PATH"));
+    let folders: Vec<PathBuf> = std::env::split_paths(&path.unwrap_or_default()).map(|dir| outside(&dir)).collect();
+    let endings: &[&str] = if cfg!(windows) { &[".exe", ".cmd", ".bat"] } else { &[""] };
+    let there = |tool: &str| {
+        let names = endings.iter().map(|ending| format!("{tool}{ending}"));
+        names.into_iter().any(|name| folders.iter().any(|dir| dir.join(&name).is_file()))
+    };
+    TOOLS.iter().copied().filter(|tool| there(tool)).collect()
+}
+
+/// The shell that starts agents and tool servers.
+#[cfg(windows)]
+pub fn shell(line: &str, _env: &Env) -> Command {
+    let mut command = hidden("cmd");
+    command.raw_arg(format!("/d /s /c \"{line}\""));
+    command
+}
+
+/// The shell a model gives its commands to.
+#[cfg(windows)]
+pub fn model_shell(line: &str) -> Command {
+    let mut command = hidden("powershell");
+    command.args(["-NoProfile", "-NonInteractive", "-Command", line]);
+    command
+}
+
+#[cfg(windows)]
+fn hidden(program: &str) -> Command {
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let mut command = Command::new(program);
+    command.creation_flags(CREATE_NO_WINDOW);
+    command
+}
+
+#[cfg(windows)]
+pub fn kill_tree(pid: u32) {
+    let _ = hidden("taskkill")
+        .args(["/PID", &pid.to_string(), "/T", "/F"])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn();
+}
+
+#[cfg(windows)]
+pub fn login_path() -> Option<OsString> {
+    None
+}
+
+#[cfg(not(target_os = "linux"))]
+fn outside(path: &Path) -> PathBuf {
+    path.into()
+}
+
+#[cfg(unix)]
+pub use unix::*;
+
+#[cfg(unix)]
+mod unix {
+    use std::process::Stdio;
+
+    use nix::sys::signal::{Signal, killpg};
+    use nix::unistd::Pid;
+
+    use super::*;
+
+    /// The shell that starts agents and tool servers.
+    pub fn shell(line: &str, env: &Env) -> Command {
+        let mut command = Command::new("sh");
+        command.process_group(0);
+        if sandboxed() {
+            let names = env.iter().map(|(name, _)| name.as_str());
+            command.args(["-c", OUTSIDE, line]).args(names).arg("PATH");
+        } else {
+            command.args(["-c", line]);
+        }
+        command
+    }
+
+    /// The shell a model gives its commands to.
+    pub fn model_shell(line: &str) -> Command {
+        shell(line, &Env::new())
+    }
+
+    pub fn kill_tree(pid: u32) {
+        // flatpak-spawn hands SIGINT on to everything it started outside, any other signal only
+        // to the shell there.
+        let signal = if sandboxed() { Signal::SIGINT } else { Signal::SIGTERM };
+        let _ = killpg(Pid::from_raw(pid as i32), signal);
+    }
+
+    // Runs $0 outside the Flatpak with the variables named after it. They go over a pipe,
+    // because everybody on the computer may read the arguments of a program.
+    const OUTSIDE: &str = r#"exec 4<&0
+for name; do printf '%s=%s\0' "$name" "$(printenv "$name")"; done |
+flatpak-spawn --host --watch-bus --env-fd=3 --directory="$PWD" sh -c "$0" 3<&0 <&4 4<&-"#;
+
+    /// Whether this is a Flatpak, where the user's programs are out of reach without
+    /// flatpak-spawn.
+    fn sandboxed() -> bool {
+        Path::new("/.flatpak-info").exists()
+    }
+
+    /// The PATH of the login shell. An app started from the dock or a menu gets a bare one, and
+    /// agents installed with Homebrew, npm or nvm are not on that.
+    pub fn login_path() -> Option<OsString> {
+        const MARK: &str = "goose-path:";
+        let mut login = if sandboxed() {
+            // SHELL names the one inside, so the list of users has to say which is the user's.
+            let own = r#"exec "$(getent passwd "$(id -un)" | cut -d: -f7)" "$@""#;
+            let mut command = Command::new("flatpak-spawn");
+            command.args(["--host", "sh", "-c", own, "sh"]);
+            command
+        } else {
+            Command::new(std::env::var_os("SHELL").unwrap_or_else(|| "/bin/sh".into()))
+        };
+        #[cfg(target_os = "linux")]
+        leave_appimage(&mut login, None);
+        let print = format!("printf '\n{MARK}%s\n' \"$PATH\"");
+        let login = login.as_std_mut().args(["-ilc", &print]);
+        let out = login.stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+        let said = String::from_utf8_lossy(&out.stdout);
+        let path = said.lines().find_map(|l| l.strip_prefix(MARK))?;
+        // The tools of a Flatpak itself are in /usr/bin, which not every system has.
+        let own = if sandboxed() { ":/usr/bin" } else { "" };
+        (!path.is_empty()).then(|| format!("{path}{own}").into())
+    }
+
+    /// A Flatpak sees the system it runs on under /run/host.
+    #[cfg(target_os = "linux")]
+    pub(super) fn outside(path: &Path) -> PathBuf {
+        let own = path.starts_with("/usr") || path.starts_with("/etc");
+        match path.strip_prefix("/") {
+            Ok(rest) if own && sandboxed() => Path::new("/run/host").join(rest),
+            _ => path.into(),
+        }
+    }
+
+    /// An AppImage points its own process at the libraries it brings along, and with those most
+    /// programs of the system would not run.
+    #[cfg(target_os = "linux")]
+    pub fn leave_appimage(command: &mut Command, path: Option<&std::ffi::OsStr>) {
+        const OWN: &[&str] = &[
+            "PYTHONHOME",
+            "PYTHONPATH",
+            "PYTHONDONTWRITEBYTECODE",
+            "PERLLIB",
+            "LD_LIBRARY_PATH",
+            "QT_PLUGIN_PATH",
+            "GSETTINGS_SCHEMA_DIR",
+            "GIO_MODULE_DIR",
+            "GI_TYPELIB_PATH",
+            "GDK_PIXBUF_MODULE_FILE",
+            "GDK_BACKEND",
+        ];
+        let Some(mount) = std::env::var_os("APPDIR") else {
+            return;
+        };
+        for (name, _) in std::env::vars_os() {
+            let said = name.to_string_lossy();
+            if OWN.contains(&&*said) || said.starts_with("GTK_") || said.starts_with("GST_") {
+                command.env_remove(&name);
+            }
+        }
+        let lists =
+            [("PATH", path.map(Into::into).or_else(|| std::env::var_os("PATH"))), ("XDG_DATA_DIRS", std::env::var_os("XDG_DATA_DIRS"))];
+        for (name, list) in lists {
+            let Some(list) = list else { continue };
+            let others = std::env::split_paths(&list).filter(|p| !p.starts_with(&mount));
+            if let Ok(others) = std::env::join_paths(others) {
+                command.env(name, others);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io;
+
+    use super::*;
+    use crate::host::Secrets;
+
+    struct Nothing;
+
+    impl Secrets for Nothing {
+        fn get(&self, _id: &str) -> io::Result<Option<String>> {
+            Ok(None)
+        }
+
+        fn keep(&self, _id: &str, _value: &str) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn the_agent_hears_the_system_and_the_work_folder() {
+        for host in [Host::server(Nothing), Host::desk(Nothing)] {
+            let about = describe(&host, Path::new("goose-work"));
+            assert!(about.contains("- System: "));
+            assert!(about.contains("- Work folder: goose-work"));
+        }
+    }
+}

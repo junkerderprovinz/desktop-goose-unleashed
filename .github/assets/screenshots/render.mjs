@@ -3,6 +3,8 @@
 // result beside a caption.
 //
 //     npm run settings
+//     npm run ui
+//     npm run wasm
 //     node .github/assets/screenshots/render.mjs [scene]
 //
 // Bree Serif and Bree Light are licensed and read from HOUSE_FONTS (default
@@ -31,6 +33,13 @@ const VIEW = { width: 1120, height: 630 };
 
 const poke = (page, what) => page.evaluate((w) => new BroadcastChannel('goose').postMessage(w), what);
 const wait = (page, ms) => page.waitForTimeout(ms);
+// The layer that takes the pointer is cut to boxes, and hers is the last.
+const whereSheIs = (page) =>
+  page.evaluate(() => {
+    const boxes = document.getElementById('reach').style.clipPath.split('M').slice(2);
+    const [x, y, w, h] = boxes.at(-1).match(/[\d.-]+/g).map(Number);
+    return [x + w / 2, y + h / 2];
+  });
 
 const SCENES = [
   {
@@ -40,10 +49,8 @@ const SCENES = [
     sub: 'On your server, over any page you like',
     settings: { mode: 'normal' },
     async play(page) {
-      const goose = page.frameLocator('iframe');
-      await page.frames()[1].evaluate(() => new BroadcastChannel('goose').postMessage('prank:shout'));
-      await goose.locator('#bubble').waitFor();
-      await wait(page, 350);
+      await poke(page.frames()[1], 'prank:shout');
+      await wait(page, 600);
     },
   },
   {
@@ -62,10 +69,10 @@ const SCENES = [
     sub: 'Click her, type a task, say yes or no',
     settings: { mode: 'normal' },
     async play(page) {
-      await page.locator('#goose').click({ force: true });
-      await page.locator('#panel [name=q]').fill('Tidy up my desktop');
+      await page.mouse.click(...(await whereSheIs(page)));
+      await page.locator('.panel [name=q]').fill('Tidy up my desktop');
       await page.keyboard.press('Enter');
-      await page.locator('#panel [data-act=allow]').waitFor();
+      await page.locator('.panel .confirm .primary').waitFor();
       await wait(page, 600);
     },
   },
@@ -76,8 +83,8 @@ const SCENES = [
     settings: { helper: 'booh', mode: 'steroids' },
     async play(page) {
       await poke(page, 'prank:castle');
-      await page.locator('#bubble', { hasText: /castle is mine|Surrender|rules here/ }).waitFor({ timeout: 60_000 });
-      await wait(page, 400);
+      // By then he has rammed the window twice and stands beside his banner.
+      await wait(page, 10500);
     },
   },
   {
@@ -182,7 +189,8 @@ async function capture(browser, scene) {
   return `data:image/png;base64,${shot.toString('base64')}`;
 }
 
-const server = spawn(process.execPath, [join(root, 'web/serve.mjs')], { env: { ...process.env, PORT, GOOSE_SITES: DASHBOARD }, stdio: ['ignore', 'pipe', 'inherit'] });
+execSync('cargo build --locked --package goose-server', { cwd: root, stdio: 'inherit' });
+const server = spawn(join(root, 'target/debug/goose-server'), { cwd: root, env: { ...process.env, PORT, GOOSE_SITES: DASHBOARD }, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((ready) => server.stdout.once('data', ready));
 const home = createServer((_, res) => res.end(dashboard)).listen(7575);
 const browser = await chromium.launch();

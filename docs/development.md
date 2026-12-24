@@ -4,25 +4,45 @@ How the goose works inside, how to run her from the source and where her sounds 
 
 ## Run it
 
-- Browser, with a scripted demo agent: `npm install`, `npm run web`, then open http://localhost:5173/
-- Browser, with a real agent on the same machine: `npm run server`
-- Desktop: `npm install`, then `npm run dev`, or `npm run build` for the program in `src-tauri/target/release`
+You need Node and Rust.
 
-`npm test` runs the agent code against stand-ins for an agent, a model, a tool server and a calendar server.
+- Browser, with a scripted demo agent: `npm install`, `rustup target add wasm32-unknown-unknown`, `npm run web`, then open http://localhost:5173/
+- Browser, with a real agent on the same machine: `npm run server`
+- Desktop: `npm install`, then `npm run dev`, or `npm run build` for the program in `target/release`
+
+`npm test` checks the words, the settings and her windows. Run it before `cargo test --workspace`, which draws with the typeface it built and runs the agent code against stand-ins for an agent, a model, a tool server and a calendar server. `npm run test:browser` clicks through the page in Firefox and Chromium and leaves pictures of everything she can draw in `target/scene/`. It needs a global `playwright-core` and its browsers.
+
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| `crates/core` | The goose herself: how she moves, what she gets up to and how she is drawn. She knows no clock, file or network and gets everything from the program around her. |
+| `crates/desktop` | The program for the desktop. It draws her on a transparent window with the graphics card. Tauri shows the settings, the bubble, the menu and the choice of a helper, each in a process of its own. |
+| `crates/web`, `src/web.js` | The same goose on a web page |
+| `crates/server` | Serves that page and runs the agent behind it |
+| `crates/brain` | Talks to agents, tools and calendars, on the desktop and on the server |
+| `src/` | The pages with their pictures, sounds and words |
+| `settings/`, `ui/` | The settings and her own windows, written in Vue |
 
 ## How she talks to agents
 
-`src/brain/` holds everything that talks to an agent, and `catalog.js` lists them. The desktop app runs it in the page, with `src/host.js` and `src-tauri/src/host.rs` doing what a page cannot. The server runs the same code in Node, with `web/host.mjs`.
+`crates/brain` holds everything that talks to an agent, and `catalog.rs` lists them. The settings have their own list in `settings/agents.js`, with the command they suggest and what to warn about, so a new agent goes into both.
 
-- `claude.js` speaks stream-json with Claude Code. A hook makes it ask before every tool call.
-- `acp.js` speaks the [Agent Client Protocol](https://agentclientprotocol.com) with all other command line agents. The protocol leaves it to the agent when to ask, so the catalog names the strictest mode of each one, and she refuses an agent that will not enter it.
-- `chat.js` gives models behind an OpenAI-compatible API four tools (list, read, write, run) and whatever is in the toolbox.
+- `claude.rs` speaks stream-json with Claude Code. A hook makes it ask before every tool call.
+- `acp.rs` speaks the [Agent Client Protocol](https://agentclientprotocol.com) with all other command line agents. The protocol leaves it to the agent when to ask, so the catalog names the strictest mode of each one, and she refuses an agent that will not enter it.
+- `chat.rs` gives models behind an OpenAI-compatible API four tools (list, read, write, run) and whatever is in the toolbox.
 
 Keys go into the keyring of the system, on a server into `goose-keys.json`. Files land in `goose-work` in your home folder, on a server in the folder it was started from.
 
+## How she gets into the browser
+
+`crates/web` compiles the goose from `crates/core` to WebAssembly and draws her on a canvas over the page. `npm run wasm` builds it into `target/pages/wasm`, because the desktop app takes everything in `src/` along and has no use for it. The server looks for a file in both folders, and `--pages` or `GOOSE_PAGES` names others, written like a `PATH`. The build brings its own wasm-bindgen, in the version from `Cargo.lock`. `src/web.js` tells her about the pointer, the clock and the settings and does what she asks for. `src/speaker.js` plays her sounds, and `src/socket.js` talks to the agent.
+
+On somebody else's page `src/overlay.js` puts her into a frame, so a page at another address can't read the password or what she writes. The frame only takes the pointer over her boxes. A page doesn't notice the pointer while it is over one of its own frames, so an invisible element cut to the same boxes lies under hers and catches it there.
+
 ## How she knows your appointments
 
-`src/calendar.js` reads calendars, by CalDAV or from a private .ics link, and `src/clock.js` looks every few seconds whether something is due. Google, Outlook and Proton hand out such a link in their settings, so nobody has to register an app or sign in through the goose. She only ever reads.
+`crates/brain/src/calendar.rs` reads calendars, by CalDAV or from a private .ics link, and `crates/core/src/reminders.rs` looks every few seconds whether something is due. Google, Outlook and Proton hand out such a link in their settings, so nobody has to register an app or sign in through the goose. She only ever reads.
 
 ## On a server
 
@@ -48,7 +68,7 @@ Whoever knows the password can give the agent tasks and approve them. Put HTTPS 
 
 ## Packages
 
-`.github/workflows/build.yml` builds the installers, the Linux packages and the server image on every push, starts each of them once and keeps the files as artifacts. A tag `v*` runs `release.yml`, which puts them on the release. The tag needs its notes in `.github/release-notes/`, its version in `package.json` and a release entry in the Flatpak's metainfo.
+`.github/workflows/build.yml` runs the tests on Windows, macOS and Linux on every push. It also builds the installers, the Linux packages and the server image, starts each of them once and keeps the files as artifacts. A tag `v*` runs `release.yml`, which puts them on the release. The tag needs its notes in `.github/release-notes/`, its version in `package.json` and a release entry in the Flatpak's metainfo.
 
 `npx tauri build` makes the packages for macOS and Linux. The Windows installer is [PommelPorter](https://github.com/junkerderprovinz/pommelporter), set up in `installer/`, and needs Go:
 
@@ -59,13 +79,15 @@ node scripts/installer.mjs installer.exe
 
 Both refuse while `src/sounds/own/` exists, because everything in `src/` goes into the app.
 
+The programs for Linux need the headers of GTK, WebKitGTK, D-Bus and ALSA. The workflow names the packages.
+
 On Linux the app has to run on X11 or XWayland, because Wayland neither lets it place its window nor tells it where the pointer is. The app and its packages set `GDK_BACKEND` for that.
 
 ## Updates
 
-`src-tauri/src/update.rs` asks GitHub for the latest release once a day, checks the file against `checksums.txt` and puts it in place for the next start. That works for the portable program on Windows, the AppImage and the app on macOS. The copy PommelPorter installs is replaced by its scheduled task, which starts the program with `--update`, or by an administrator through **Update now**. A deb, a Flatpak and the container only say that something newer is out.
+`crates/desktop/src/desk/update.rs` asks GitHub for the latest release once a day, checks the file against `checksums.txt` and puts it in place for the next start. That works for the portable program on Windows, the AppImage and the app on macOS. The copy PommelPorter installs is replaced by its scheduled task, which starts the program with `--update`, or by an administrator through **Update now**. A deb, a Flatpak and the container only say that something newer is out.
 
-The installer quits a running goose through the two windows in `src-tauri/src/installer.rs` and sets the start with the computer with `--autostart on` or `off`.
+The installer quits a running goose through the two windows in `crates/desktop/src/desk/installer.rs` and sets the start with the computer with `--autostart on` or `off`.
 
 ## What she does
 
@@ -75,17 +97,19 @@ A right click on the helper opens a menu to send it for a note or a meme, tidy u
 
 ## Settings
 
-The settings window lives in `settings/` and is built from the GlimStone components into `src/settings/` (`npm run settings`, which the other scripts run first). `src/store.js` keeps the values in localStorage and tells the overlay about every change.
+The settings window lives in `settings/` and is built with Vue and the GlimStone components into `src/settings/` (`npm run settings`, which the other scripts run first). `src/store.js` keeps the values in localStorage and tells the other pages about every change. On the desktop `src/link.js` passes them on to the program, which keeps them in `settings.json`.
 
-She speaks the 42 languages of GlimStone. Each one is a file in `src/words` for what she says and one in `settings/words` for the settings. A new one also goes into `SPOKEN` in `src/store.js`, and `npm test` names every text it still lacks. The version on the info page comes from `package.json`.
+The bubble with the text field, the right-click menu and the choice of a helper are Vue components in `ui/`. `npm run ui` builds them into `src/ui/ui.js`, which exports a mount function for each. They only draw what they are given and report every click, so `test/ui.test.mjs` tries them without a goose.
 
-The goose and Sir Booh each have their own pile of memes. Pictures added to one stay in an IndexedDB on the computer, and own honks stay in localStorage.
+She speaks the 42 languages of GlimStone. Each one is a file in `src/words` for what she says and one in `settings/words` for the settings. A new one also goes into `SPOKEN` in `src/store.js` and into `crates/desktop/src/words.rs`, and `npm test` names every text it still lacks. The version on the info page comes from `package.json`.
+
+The goose and Sir Booh each have their own pile of memes. In the browser, pictures added to one stay in an IndexedDB and own honks in localStorage. The desktop app keeps copies of both as files beside its settings.
 
 The logos in `settings/marks.json` come from [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT), [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0) and [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (Apache 2.0), the others from GlimStone. The brands belong to their owners. The graffiti is written in [Sedgwick Ave Display](https://github.com/googlefonts/sedgwickave) (OFL 1.1, licence in `src/fonts/OFL.txt`).
 
 ## Sounds
 
-The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/sound.js`, and `snore` and `slide` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
+The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/speaker.js` and `crates/desktop/src/sound/noise.rs`, and `snore` and `slide` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
 
 | File | Sound |
 | --- | --- |

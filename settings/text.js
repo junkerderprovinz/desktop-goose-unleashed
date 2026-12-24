@@ -1,4 +1,19 @@
-import { vocabulary } from '../src/words.js';
+import { componentText } from '@glimstone/core';
+import { spoken } from '../src/store.js';
 import en from './words/en.js';
 
-export const { words: t, learn } = vocabulary(en, (lang) => import(`./words/${lang}.js`));
+let words = en;
+
+export const t = () => words;
+
+// English is always at hand, the others are fetched once somebody picks them.
+export async function learn() {
+  const lang = spoken();
+  const found = lang === 'en' ? en : (await import(`./words/${lang}.js`)).default;
+  if (lang === spoken()) words = found;
+}
+
+// What GlimStone's own parts say.
+export const theirs = () => componentText(spoken());
+
+export const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');

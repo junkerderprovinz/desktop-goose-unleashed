@@ -1,0 +1,623 @@
+{
+  "ask": "Hva kan jeg gjøre for deg?",
+  "send": "Kjør",
+  "examples": [
+    "Hva ligger i arbeidsmappa mi?",
+    "Skriv en handleliste til en fil",
+    "Rydd i arbeidsmappa mi"
+  ],
+  "working": "Holder på",
+  "waiting": "Venter på deg",
+  "confirmTitle": "Får jeg lov til dette?",
+  "allow": "Ja, kjør på",
+  "deny": "Helst ikke",
+  "allowAll": "Ja til alt",
+  "done": "Ferdig",
+  "failed": "Det gikk ikke",
+  "password": "Hva er passordet?",
+  "wrongPassword": "Feil. Så lettlurt er jeg ikke.",
+  "newTask": "Ny oppgave",
+  "stop": "Stopp",
+  "close": "Lukk",
+  "honks": [
+    "Gakk!",
+    "Gakk!",
+    "GAKK.",
+    "Gakk?",
+    "Gaaakk!"
+  ],
+  "boos": [
+    "Bø!",
+    "Bø!",
+    "Bø?",
+    "Bøøø!",
+    "Bø, da vel."
+  ],
+  "pickTitle": "Hvem skal hjelpe deg?",
+  "pickHint": "Du kan bytte senere i innstillingene, med et høyreklikk.",
+  "demo": "Demoagent: ingenting skjer på ordentlig her",
+  "bringNote": "Hent en lapp",
+  "bringMeme": "Hent et meme",
+  "throwStick": "Kast en pinne",
+  "tidy": "Rydd",
+  "touchedEgg": "Legg det tilbake. Jeg var ikke ferdig.",
+  "gotPointer": "Min nå.",
+  "stickHere": "Kast da. Tør du?",
+  "memes": [
+    [
+      "honk",
+      "Ikke noe brød?",
+      "Ingen service."
+    ],
+    [
+      "idle",
+      "Jeg er ikke en and",
+      "Siste advarsel."
+    ],
+    [
+      "peck",
+      "Leter etter motivasjonen din",
+      "Bare gress her."
+    ],
+    [
+      "blink",
+      "Det så sånn ut",
+      "da jeg kom"
+    ],
+    [
+      "knife",
+      "Bare et kjapt spørsmål",
+      "sier gåsa"
+    ],
+    [
+      "shades",
+      "Fil slettet",
+      "Du overlever."
+    ],
+    [
+      "inhale",
+      "*puster dypt inn*",
+      "GAAAKK"
+    ],
+    [
+      "stick",
+      "Ute etter bråk?",
+      "Det følger med en pinne."
+    ],
+    [
+      "chart",
+      "Brødaksjen",
+      "Opp 400 smuler"
+    ],
+    [
+      "calendar",
+      "Tannlegetimen din?",
+      "Nydelig."
+    ],
+    [
+      "tools",
+      "Fant feilen din",
+      "Den var sprø."
+    ],
+    [
+      "brain",
+      "Jeg hadde en idé",
+      "Den fløy sørover."
+    ]
+  ],
+  "memesBooh": [
+    [
+      "ghost",
+      "Spøker, men høflig",
+      "Får jeg si bø?"
+    ],
+    [
+      "ghostIdle",
+      "Hjemmekontor",
+      "siden 1623"
+    ],
+    [
+      "ghostBrain",
+      "Sett lyset?",
+      "Ja. Så snudde jeg."
+    ],
+    [
+      "ghostTools",
+      "Prøvd å slå av og på?",
+      "Jeg kom bare til av."
+    ],
+    [
+      "ghostCalendar",
+      "Ledig i dag?",
+      "Fra midnatt til ett."
+    ]
+  ],
+  "peeks": [
+    "Er du der ennå?",
+    "Pst. Har du brød?",
+    "Bare oss gjess her.",
+    "Jeg har aldri vært borte.",
+    "Taster du igjen?",
+    "Ikke bry deg om meg. Jeg bare følger med på deg.",
+    "Det er kjedelig der ute.",
+    "Den andre skjermen din er finere."
+  ],
+  "peeksBooh": [
+    "Hallois!",
+    "Jeg er ikke her i det hele tatt.",
+    "Skal bare gjennom. Bokstavelig talt.",
+    "Forstyrrer jeg? Bra.",
+    "Feil vegg. Beklager.",
+    "Er det midnatt snart?",
+    "Kaldt her. Det er meg.",
+    "Du så så alene ut."
+  ],
+  "feathers": [
+    "Den vokser ut igjen.",
+    "Det var lykkefjæra mi.",
+    "Suvenir. Fem brødsmuler.",
+    "Det der var du."
+  ],
+  "naps": [
+    "Jeg sov ikke.",
+    "Hva gikk jeg glipp av? Ikke si det.",
+    "Jeg inspiserte øyelokkene.",
+    "Fem minutter til!"
+  ],
+  "flocks": [
+    "Ta meg med!",
+    "Søskenbarna. Ringer aldri.",
+    "Skrythalser.",
+    "Det kan jeg også. Jeg gidder bare ikke."
+  ],
+  "ceilings": [
+    "Det ser ikke bedre ut herfra.",
+    "Spindelvevet ditt hilser.",
+    "Ikke glo sånn. Du står på hodet.",
+    "Alt blodet til hodet. Herlig.",
+    "Spidergåsa, Spidergåsa, gjør alt det en gås kan gjøre.",
+    "Med stor høyde følger stort ansvar.",
+    "Gåsesansen min kribler.",
+    "En radioaktiv gås bet meg. Lang historie."
+  ],
+  "toys": "Leker",
+  "toy": {
+    "crumbs": "Strø smuler",
+    "laser": "Laserpeker",
+    "ball": "Ball",
+    "cage": "Bur"
+  },
+  "balls": [
+    "Mål. Selvsagt.",
+    "Den fikk du av meg.",
+    "Ingen så frisparket.",
+    "En gang til. Nå henter du."
+  ],
+  "eggballs": [
+    "Ikke si det til mamma.",
+    "Slapp av. Det var tomt. Trolig.",
+    "Eggerøre? Aldri hørt om."
+  ],
+  "crumbs": [
+    "Mer.",
+    "Det var forretten. Hvor er brødet?",
+    "Greit. Jeg oppfører meg en stund.",
+    "Du får leve."
+  ],
+  "lasers": [
+    "Hvor ble den av?",
+    "Jeg lot den slippe unna. Med vilje.",
+    "Jeg jaget den ikke. Jeg gikk fort.",
+    "Røde prikker er under min verdighet."
+  ],
+  "cages": [
+    "Dette er ikke morsomt.",
+    "Jeg vil ha en advokat.",
+    "Dette husker jeg.",
+    "Du vet at jeg ser deg, sant?",
+    "Greit. Da bor jeg her nå."
+  ],
+  "freed": [
+    "Frihet! Så var det erstatningen.",
+    "Jeg tilgir ingenting.",
+    "Det var ferie. Den trengte jeg."
+  ],
+  "jealous": [
+    "Fingrene av anda mi.",
+    "MIN.",
+    "Skaff deg din egen.",
+    "Hun liker meg best."
+  ],
+  "ducks": [
+    "Dette er anda mi. Ikke rør anda mi.",
+    "Hils på Gunnar. Gunnar er min.",
+    "Se, men ikke klem."
+  ],
+  "puddles": [
+    "Spadag.",
+    "Det var dypenden.",
+    "Jeg svømmer mine egne lengder.",
+    "Se opp, våt gås."
+  ],
+  "broods": [
+    "Det ble en gutt!",
+    "De blir store så fort.",
+    "Kall ham Klikk.",
+    "Han har øynene dine. Begge pikslene."
+  ],
+  "masthead": "Aftengakken",
+  "headlines": [
+    [
+      "Brødprisene til værs",
+      "Lokal gås krever svar. Får ingen."
+    ],
+    [
+      "Mann forlot brødskive uten tilsyn",
+      "Eksperter: Han kan takke seg selv."
+    ],
+    [
+      "Dam erklært for våt",
+      "Endene avviser rapporten."
+    ],
+    [
+      "Gås valgt til ordfører",
+      "Første vedtak: Alt er nå en dam."
+    ],
+    [
+      "Forskere bekrefter",
+      "Gjessene hadde rett hele tiden."
+    ],
+    [
+      "Parkbenk stjålet",
+      "Mistenkt sett vraltende bort."
+    ],
+    [
+      "Været: tuting",
+      "Senere lette brødsmuler fra vest."
+    ],
+    [
+      "Svane avslørt som gås i kjole",
+      "Svanene var ikke tilgjengelige for kommentar."
+    ]
+  ],
+  "decimal": ",",
+  "stepsM": "{n} meter på skjermen din i dag. Ikke verst til kontorjobb å være.",
+  "stepsKm": "{n} kilometer på skjermen din i dag. Jeg trenger ferie.",
+  "sleepy": [
+    "Hallo? Sover du?",
+    "Bank bank. Noen hjemme?",
+    "Blunk to ganger hvis du trenger hjelp."
+  ],
+  "summons": [
+    "Feil nummer. Beklager.",
+    "Han vil ha sjelen din. Jeg sa du ikke har noen.",
+    "Å. Hei, morfar."
+  ],
+  "drawings": [
+    "Kunst. Ikke tørk den bort.",
+    "Det blir 400 smuler.",
+    "Det er et selvportrett.",
+    "Den blå perioden min starter i morgen."
+  ],
+  "photos": [
+    "Den gode siden min.",
+    "Månedens ansatt",
+    "Passfoto, avvist",
+    "Ferie på skrivebordet ditt"
+  ],
+  "photosBooh": [
+    "Her ble jeg bra.",
+    "Jeg, til venstre",
+    "Slektstreff 1702",
+    "Sjenert, men med"
+  ],
+  "dialogs": [
+    [
+      "Gåsa vil gjerne ha brødet ditt. Greit?",
+      "Ja",
+      "Nei",
+      "Hyggelig å handle med deg.",
+      "bread"
+    ],
+    [
+      "Er du sikker på at du vil jobbe videre?",
+      "Ta pause",
+      "Jobb videre",
+      "Svært klokt. Gakk."
+    ],
+    [
+      "Det er funnet en gås på datamaskinen. Mate den?",
+      "Mat",
+      "Overse",
+      "Sprøtt. Takk.",
+      "grain"
+    ],
+    [
+      "Hvem er penest på denne skjermen?",
+      "Gåsa",
+      "Jeg",
+      "Det syntes jeg også."
+    ]
+  ],
+  "dialogsBooh": [
+    [
+      "Det spøker på denne skjermen. Går det bra?",
+      "Greit",
+      "Nei",
+      "Da blir jeg."
+    ],
+    [
+      "Tror du på spøkelser?",
+      "Ja",
+      "Nei",
+      "Vi tror på deg også."
+    ],
+    [
+      "Får Sir Booh bo her i fire hundre år til?",
+      "Selvsagt",
+      "Helst ikke",
+      "Jeg tar med lenkene mine."
+    ]
+  ],
+  "fogs": [
+    "Bø!",
+    "Jeg var her",
+    "Vask meg",
+    "Slipp meg ut"
+  ],
+  "giggles": [
+    "Hi hi.",
+    "Ingenting. Hvordan det?",
+    "Du har noe på ryggen.",
+    "Om du bare visste."
+  ],
+  "cracks": [
+    "Oi.",
+    "Den var der fra før.",
+    "Billig glass.",
+    "Jeg var så vidt borti."
+  ],
+  "marches": [
+    "Venstre! Venstre! Venstre, høyre, venstre!",
+    "Forbered deg på å dø!",
+    "Ingen forlater pulten."
+  ],
+  "tilts": [
+    "Bedre.",
+    "Nå henger den rett.",
+    "Feng shui."
+  ],
+  "straightened": [
+    "Greit. Gledesdreper.",
+    "Det var finere før.",
+    "Ingen spurte deg."
+  ],
+  "tag": "GÅSA VAR HER",
+  "tags": [
+    "Kunst.",
+    "Signert og greier.",
+    "Bare hyggelig."
+  ],
+  "sieges": [
+    "Til borgen!",
+    "Angrip!",
+    "For glorien!"
+  ],
+  "rams": [
+    "Lukk opp!",
+    "Pang!",
+    "Bank bank!"
+  ],
+  "conquests": [
+    "Borgen er min nå.",
+    "Overgi dere!",
+    "Nå rår Booh her."
+  ],
+  "bellow": "GAAAAAAKK!",
+  "tantrums": [
+    "Hva? Ingenting skjedde.",
+    "Jeg er helt rolig.",
+    "Ikke se sånn på meg."
+  ],
+  "ransom": "1 BRØD ELLERS SER DU ALDRI MUSEPEKEREN DIN IGJEN",
+  "hostages": [
+    "Hyggelig å handle med deg.",
+    "Greit. Behold den.",
+    "Brødet var underforstått."
+  ],
+  "poltergeists": [
+    "Ryddet.",
+    "Sånn så det ut før.",
+    "Ikke jeg. Det andre spøkelset."
+  ],
+  "behindYou": "BAK DEG",
+  "booLine": "Booh booh booh",
+  "innocent": [
+    "Hvilken musikk?",
+    "Jeg har bare hengt her i hele kveld.",
+    "Det var alt mørkt da jeg kom.",
+    "Fest? I min alder?"
+  ],
+  "partied": [
+    "Samme tid i morgen?",
+    "Fire hundre år og fortsatt i slag.",
+    "Du så ingenting."
+  ],
+  "editors": [
+    "Autokorrektur.",
+    "Det spøker i tastaturet ditt. Ikke min feil.",
+    "Lagret. Bare tuller."
+  ],
+  "returns": [
+    "Savnet meg?",
+    "Her borte.",
+    "Jeg var inne i veggen.",
+    "Lette du etter meg?"
+  ],
+  "visits": [
+    [
+      "Bø.",
+      "Gakk.",
+      "Vanskelig publikum."
+    ],
+    [
+      "Er det mer kake?",
+      "Det har aldri vært kake.",
+      "Da går jeg og spøker."
+    ],
+    [
+      "Fine fjær.",
+      "Fint laken.",
+      "Det er en kappe!"
+    ],
+    [
+      "Får jeg spøke her?",
+      "Trekk en kølapp.",
+      "Jeg har ventet siden 1702."
+    ]
+  ],
+  "visitsBooh": [
+    [
+      "Gakk.",
+      "Bø.",
+      "Var det alt?"
+    ],
+    [
+      "Har du brød?",
+      "Jeg er død, kjære deg.",
+      "Altså ikke noe brød."
+    ],
+    [
+      "Du har gått ned i vekt.",
+      "Jeg er gjennomsiktig.",
+      "Det kler deg."
+    ],
+    [
+      "Hvem spøker i kjøleskapet her?",
+      "Ikke jeg. Der går ingen inn.",
+      "Det skal det bli en slutt på."
+    ]
+  ],
+  "notes": [
+    "Sagnet sier at gjess reddet Roma ved å skrike. Bare hyggelig.",
+    "Stripegås flyr over Himalaya. Jeg kommer meg til papirkurven.",
+    "Gjess har små tenner på tunga. Vil du se?",
+    "Hver sommer mister gjess svingfjærene og kan ikke fly på flere uker. Vi kaller det hjemmekontor.",
+    "I hundrevis av år skrev dere med gåsefjær. Dere skylder oss royalty.",
+    "I Skottland voktet gjess et whiskylager i over 50 år. Edru.",
+    "Nyklekte gåsunger følger etter det første som rører seg. For meg var det musepekeren din.",
+    "Gjess holder som regel sammen hele livet. Det gjør vi også. Venn deg til det.",
+    "Gjess flyr i V fordi det sparer krefter. Og fordi B var for vanskelig.",
+    "Gåsegang går sånn: Jeg går først, du rydder.",
+    "Dumme gås? Jeg har sett passordet ditt.",
+    "Gåsehud? Det har jeg alltid.",
+    "Gåseøyne: «». Dem har jeg gitt navn til.",
+    "Gulleggene er utsolgt. Vanlige ligger under vinduet ditt.",
+    "Jeg er bortreist når det serveres mortensgås. Ikke spør.",
+    "Dunjakke? Forklar meg den. Sakte.",
+    "Brød er ikke bra for gjess. Gi hit, jeg ofrer meg.",
+    "To gjess går inn på en bar. Gakk.",
+    "Hva skal en gås med datamaskin? Musa.",
+    "Vann på gåsa? Alt preller av meg. Klagene dine også.",
+    "Faktura: 1 gakk, 3 brødsmuler. Forfaller nå.",
+    "ETTERLYST: musepeker. Sist sett akkurat nå."
+  ],
+  "threats": [
+    "Forbered deg på å dø!",
+    "Jeg har kniv og ingen plan!",
+    "Musepekeren din skylder meg brød!",
+    "Dette er min dam nå!",
+    "I dag skal mennesket skjæres opp!",
+    "Løp. Jeg liker når de løper."
+  ],
+  "threatsBooh": [
+    "Det som er dødt, kan du ikke klikke bort!",
+    "Jeg har vært sint siden 1702!",
+    "Musepekeren din er min, dødelige!"
+  ],
+  "punchlines": [
+    "Glem det. Har du brød?",
+    "Det er en smørkniv.",
+    "Du skulle sett den andre pekeren.",
+    "Sisten! Din tur.",
+    "Det teller som trim."
+  ],
+  "bigBoo": "BØØØØØØ!",
+  "soundOn": "Lyd på",
+  "soundOff": "Lyd av",
+  "settings": "Innstillinger",
+  "reminder": "Om {min} minutter: {what}. Nei, du får ikke avlyse.",
+  "reminderSoon": "Om ett minutt: {what}. Løp.",
+  "reminderNow": "Akkurat nå: {what}. De venter.",
+  "untitled": "noe uten navn",
+  "plan": "Dagen din",
+  "noPlan": "Ingenting i dag. Jeg sjekket to ganger.",
+  "going": "Jeg går nå",
+  "homeLines": [
+    "Gå hjem. Det ville jeg gjort.",
+    "Nok for i dag. Jeg følger med på deg.",
+    "Stolen din vil være alene nå."
+  ],
+  "waterLines": [
+    "Drikk noe. Ikke fra dammen.",
+    "Vann. I deg, ikke i tastaturet.",
+    "Jeg har drukket åtte i dag. Du da?"
+  ],
+  "breakLines": [
+    "Reis deg. Vralt litt rundt.",
+    "Nitti minutter på den stolen. Til og med jeg rører meg mer.",
+    "Se ut av vinduet. Kanskje det er gjess der."
+  ],
+  "demoEvent": "tannlege",
+  "coming": "På vei",
+  "molted": "Det finnes en nyere meg. En omstart, så har jeg flyttet inn.",
+  "restart": "Start på nytt",
+  "later": "Senere",
+  "nag": "Jeg glemmer ikke.",
+  "quit": "Avslutt",
+  "skipped": "hoppet over",
+  "unasked": "uten å spørre",
+  "justDone": "Ferdig.",
+  "leftIt": "Greit. Da lar jeg det være.",
+  "thatBrain": "den hjernen",
+  "problem": {
+    "noBrain": "Jeg har ingen hjerne ennå. Det ligger en i innstillingene.",
+    "ended": "Agenten stoppet før den var ferdig.",
+    "said": "{text}",
+    "notHere": "{command} vil ikke starte. Er det installert her?",
+    "noLeash": "{name} vil ikke gå i bånd, så den får ikke komme nær filene dine.",
+    "tooOld": "Denne {name} er for gammel til å spørre deg først. Det kreves versjon {version} eller nyere.",
+    "signIn": "Logg inn på {name} én gang i en terminal, og spør meg så igjen.",
+    "noAnswer": "Ingen svarer på {address}.",
+    "badKey": "{name} liker ikke den nøkkelen.",
+    "badLogin": "{name} godtar ikke den innloggingen.",
+    "noCalendar": "Det er ingen kalender på den adressen.",
+    "toolGone": "{name} fra verktøykassa svarer ikke.",
+    "tooLong": "Jeg har holdt på i femti runder. Prøv en mindre oppgave.",
+    "noServer": "Serveren min svarer ikke."
+  },
+  "tool": {
+    "Read": "Leser {file}",
+    "Write": "Skriver {file}",
+    "Edit": "Endrer {file}",
+    "Glob": "Kikker i mappa",
+    "Grep": "Søker i filene",
+    "Bash": "Kjører en kommando",
+    "PowerShell": "Kjører en kommando",
+    "WebSearch": "Søker på nettet",
+    "WebFetch": "Åpner {url}",
+    "other": "Bruker {tool}"
+  },
+  "demoText": {
+    "list": "Arbeidsmappa di har fem filer: notes.txt, to skjermbilder fra november, old-invoice.pdf og en tom empty.txt.",
+    "shoppingDone": "Handlelista di ligger i shopping-list.txt: melk, brød, epler og kaffe.",
+    "shoppingNo": "Greit, jeg lot det være. Ingenting ble skrevet.",
+    "tidyLook": "Jeg fant to gamle skjermbilder og en tom fil. Jeg ville flyttet skjermbildene til en mappe archive og slettet den tomme fila.",
+    "tidyDone": "Ryddet: {moved}, {deleted}.",
+    "moved": "skjermbildene ligger i archive",
+    "notMoved": "skjermbildene ble liggende",
+    "deleted": "empty.txt er borte",
+    "notDeleted": "empty.txt ligger der ennå",
+    "other": "Dette er demoagenten, så jeg kan bare tre oppgaver. I skrivebordsappen svarer en ekte agent på alt du spør om."
+  }
+}

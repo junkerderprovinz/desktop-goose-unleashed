@@ -1,0 +1,40 @@
+import { mailServers } from './mail.js';
+
+const SECRET = ['key', 'password', 'link'];
+export const isSecret = (field) => SECRET.includes(field);
+
+const filled = (value) => value.trim() !== '' && value !== 'https://';
+
+export function isOptional(kind, field) {
+  if (field === 'writeTo') return true;
+  if (field === 'key') return kind.group !== 'key' && !kind.locked;
+  return field === 'model' && kind.group !== 'key';
+}
+
+// A secret of a connection being edited lies in the safe already.
+export function isMissing(kind, form, edited) {
+  const open = (field) => !isOptional(kind, field) && !(edited && isSecret(field)) && !filled(form[field]);
+  const unanswered = ({ name, secret }) => !(secret ? edited || form.secrets?.[name] : form.env[name]);
+  return Object.keys(kind.fields).some(open) || (form.asks ?? []).some((ask) => ask.required && unanswered(ask));
+}
+
+// The servers follow the address until somebody corrects them.
+export function withEmail(form, email) {
+  const [before, after] = [mailServers(form.email), mailServers(email)];
+  const servers = ['imap', 'smtp'].filter((s) => form[s] === before[s]).map((s) => [s, after[s]]);
+  return { ...form, email, ...Object.fromEntries(servers) };
+}
+
+// Where a secret a tool asks for lies in the safe, as each tool can have several.
+export const secretId = (id, name) => `${id}:${name}`;
+
+// Keys and passwords go into the safe of the system and never reach the store.
+export function seal(id, { key, password, link, secrets = {}, ...item }) {
+  const given = Object.entries({ key, password, link }).filter(([, value]) => value);
+  const asked = Object.entries(secrets).filter(([, value]) => value);
+  const sealed = new Set([...(item.sealed ?? []), ...[...given, ...asked].map(([name]) => name)]);
+  return {
+    item: { ...item, ...(sealed.size && { sealed: [...sealed] }), id },
+    safe: [...given.map(([, value]) => [id, value]), ...asked.map(([name, value]) => [secretId(id, name), value])],
+  };
+}

@@ -1,0 +1,43 @@
+<script setup>
+import { computed } from 'vue';
+import { Card, FieldRow, FieldRowGroup, TextField } from '@glimstone/vue';
+import { NAMES, change, setMode } from '../../src/store.js';
+import Switch from '../parts/Switch.vue';
+import Tiles from '../parts/Tiles.vue';
+import { state } from '../state.js';
+import { t } from '../text.js';
+import { desktop } from '../updates.js';
+
+const POSE = { quiet: 'blink', normal: 'carry', steroids: 'knife' };
+
+const modes = computed(() => {
+  const { helper } = state.value;
+  const words = helper === 'booh' ? t().modesBooh : t().modes;
+  return Object.entries(words).map(([id, [title, sub]]) => ({ id, title, sub, helper, pose: POSE[id] }));
+});
+const helpers = computed(() => ['goose', 'booh'].map((id) => ({ id, title: state.value.names[id] || NAMES[id], sub: t()[`${id}Sub`], helper: id, pose: 'idle' })));
+
+const named = computed(() => state.value.helper ?? 'goose');
+const name = computed({
+  get: () => state.value.names[named.value],
+  set: (text) => change({ names: { ...state.value.names, [named.value]: text } }),
+});
+</script>
+
+<template>
+  <Card :title="t().mode">
+    <Tiles class="modes" :label="t().mode" :tiles="modes" :model-value="state.mode" @update:model-value="setMode" />
+  </Card>
+  <Card :title="t().helper">
+    <Tiles class="helpers" :label="t().helper" :tiles="helpers" :model-value="state.helper" @update:model-value="change({ helper: $event })" />
+    <FieldRow :label="t().name" :hint="t().nameHint">
+      <TextField v-model="name" :placeholder="NAMES[named]" maxlength="24" />
+    </FieldRow>
+  </Card>
+  <Card v-if="desktop" :title="t().start">
+    <FieldRowGroup>
+      <FieldRow :label="t().autostart" :hint="t().autostartHint"><Switch name="autostart" /></FieldRow>
+      <FieldRow :label="t().fullscreen" :hint="t().fullscreenHint"><Switch name="fullscreen" /></FieldRow>
+    </FieldRowGroup>
+  </Card>
+</template>

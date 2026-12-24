@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { openInBrowser } from '@glimstone/core';
 
 export const REPO = 'https://github.com/junkerderprovinz/desktop-goose-unleashed';
@@ -30,22 +30,25 @@ async function look(tell) {
 }
 
 export function useUpdates() {
-  const [about, setAbout] = useState({ able: false, auto: false, stand: { kind: 'unchecked' } });
-  const tell = (stand) => setAbout((was) => ({ ...was, stand }));
-  useEffect(() => {
-    if (!desktop) return;
-    const deaf = tauri.event.listen('update', ({ payload }) => tell(payload));
-    invoke('update_stand').then(setAbout);
-    return () => void deaf.then((stop) => stop());
-  }, []);
-  const { able, auto, stand } = about;
+  const about = ref({ able: false, auto: false, stand: { kind: 'unchecked' } });
+  const tell = (stand) => (about.value.stand = stand);
+  if (desktop) {
+    let deaf;
+    onMounted(() => {
+      deaf = tauri.event.listen('update', ({ payload }) => tell(payload));
+      invoke('update_stand').then((found) => (about.value = found));
+    });
+    onBeforeUnmount(() => deaf.then((stop) => stop()));
+  }
   return {
-    able,
-    auto,
-    state: stand.checkedAt ? { ...stand, checkedAt: new Date(stand.checkedAt) } : stand,
+    about,
+    state: computed(() => {
+      const { stand } = about.value;
+      return stand.checkedAt ? { ...stand, checkedAt: new Date(stand.checkedAt) } : stand;
+    }),
     check: () => (desktop ? invoke('update_check') : look(tell)),
     install: () => invoke('update_install'),
     restart: () => invoke('update_restart'),
-    setAuto: (on) => invoke('update_auto', { on }).then(() => setAbout((was) => ({ ...was, auto: on }))),
+    setAuto: (on) => invoke('update_auto', { on }).then(() => (about.value.auto = on)),
   };
 }

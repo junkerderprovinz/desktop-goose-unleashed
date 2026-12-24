@@ -26,8 +26,6 @@
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
-body.gone { visibility: hidden; }
-
 html, body {
   margin: 0;
   height: 100%;
@@ -45,189 +43,14 @@ html, body {
   pointer-events: auto;
 }
 
-/* The goose */
+/* In a browser: what she is drawn on, and above it the boxes that take the pointer */
 
-.goose {
-  position: absolute;
-  left: 0;
-  top: 0;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.sprite {
-  width: 138px;
-  height: 150px;
-  background: url(goose.webp) 0 0 / 1104px 1500px;
-  transform-origin: 42% 100%;
-}
-
-/* The feet once more, as dark as the mud she stepped in. */
-.goose .sprite { position: relative; }
-.goose .sprite::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: inherit;
-  clip-path: inset(129px 0 0 0);
-  filter: brightness(0.42) saturate(0.6);
-  opacity: var(--mud, 0);
-}
-
-#stage > .jaw { position: absolute; left: 0; top: 0; pointer-events: none; }
-
-.goose.carried { cursor: grabbing; }
-.goose.brooding, .goose.brooding * { cursor: default; }
-
-.bubble {
-  position: absolute;
-  z-index: 5;
-  left: 0;
-  top: 0;
-  max-width: 280px;
-  padding: 12px 18px 13px;
-  box-sizing: content-box;
-  color: #23211d;
-  font: 700 17px/1.3 "IBM Plex Sans Variable", system-ui, sans-serif;
-  text-align: center;
-  text-wrap: balance;
-  pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgba(40, 32, 20, 0.28));
-  animation: pop 0.2s ease-out;
-}
-
-.bubble svg, .panel svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.bubble path, .panel path { fill: #fff; stroke: #23211d; stroke-width: 2.5; stroke-linejoin: round; }
-.bubble span { position: relative; }
-:is(.bubble, .thing) * { unicode-bidi: plaintext; }
-
-.bubble .answers { position: relative; display: flex; justify-content: center; gap: 8px; margin-top: 10px; pointer-events: auto; }
-:is(.bubble, .panel) button {
-  font: 600 14px/1.2 "IBM Plex Sans Variable", system-ui, sans-serif;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: #ece9e2;
-  color: #23211d;
-  cursor: pointer;
-}
-.bubble button:first-child, .panel button.primary { background: var(--tint); color: var(--tint-ink); }
-.panel form button { white-space: nowrap; }
-:is(.bubble, .panel) button:hover { filter: brightness(0.94); }
+#sheet, #reach, .glow { position: fixed; inset: 0; width: 100%; height: 100%; }
+#sheet, .glow { pointer-events: none; }
+#reach { touch-action: none; user-select: none; }
 
 @keyframes pop {
   from { scale: 0.6; opacity: 0; }
-}
-
-/* Sir Booh floats instead of walking */
-
-.goose.booh .ghost {
-  position: relative;
-  width: 80px;
-  height: 112px;
-  animation: float 2.8s ease-in-out infinite;
-}
-
-.goose.booh .ghost img {
-  position: absolute;
-  left: -41px;
-  top: -30px;
-  width: 163px;
-  height: 163px;
-  opacity: 0;
-  pointer-events: none;
-  -webkit-user-drag: none;
-}
-
-.goose.booh .ghost :is(.idle, .back) { inset: 0; width: 100%; height: 100%; }
-
-/* One swing of the arm in twelve pictures side by side. The arm reaches past the box of the other poses. */
-.goose.booh .ghost .wave {
-  left: -12.3px;
-  top: 0;
-  width: 92.8px;
-  height: 100%;
-  object-fit: cover;
-  animation: swing 0.42s steps(12, jump-none) infinite alternate paused;
-}
-
-.goose.booh .ghost[data-pose="wave"] .wave { animation-play-state: running; }
-
-@keyframes swing {
-  from { object-position: 0 0; }
-  to { object-position: 100% 0; }
-}
-
-.goose.booh .ghost:not([data-pose]) .idle { opacity: 1; }
-
-.goose.booh::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 18px;
-  right: 18px;
-  bottom: -10px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.14);
-  animation: shadow 2.8s ease-in-out infinite;
-}
-
-.goose.booh.leaning .ghost { rotate: calc(var(--dir) * 36deg); }
-.goose.booh.leaning::after { display: none; }
-.goose.booh.peck .ghost { animation: pirouette 1.6s cubic-bezier(0.4, 0, 0.2, 1); }
-.goose.booh.peck::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 45%;
-  width: 7px;
-  height: 7px;
-  margin: -3px;
-  border-radius: 50%;
-  background: #fff7c2;
-  box-shadow: 0 -44px #ffe36b, 31px -31px #fff, 44px 0 #ffe36b, 31px 31px #fff, 0 44px #ffe36b, -31px 31px #fff, -44px 0 #ffe36b, -31px -31px #fff;
-  pointer-events: none;
-  animation: sparkle 1.6s ease-out forwards;
-}
-.goose.booh.carried .ghost { animation: wobble 0.3s ease-in-out infinite alternate; }
-.goose.booh.giggle .ghost { animation: chuckle 0.16s ease-in-out infinite alternate; }
-.goose { transition: opacity 0.6s; }
-.goose.gone { opacity: 0; pointer-events: none; }
-#stage > .visitor { pointer-events: none; }
-
-@keyframes float {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -9px; }
-}
-
-@keyframes shadow {
-  0%, 100% { scale: 1; opacity: 1; }
-  50% { scale: 0.8; opacity: 0.6; }
-}
-
-@keyframes pirouette {
-  0%, 100% { translate: 0 0; transform: none; }
-  14% { translate: 0 6px; transform: scale(1.08, 0.9); }
-  50% { translate: 0 -46px; transform: scale(1.06); }
-  80% { translate: 0 -30px; transform: none; }
-  92% { translate: 0 4px; transform: scale(1.1, 0.9); }
-}
-
-@keyframes sparkle {
-  0% { opacity: 0; scale: 0.2; rotate: 0deg; }
-  35% { opacity: 1; }
-  100% { opacity: 0; scale: 1.9; rotate: 200deg; }
-}
-
-@keyframes chuckle {
-  to { translate: 0 3px; }
-}
-
-@keyframes wobble {
-  from { rotate: -8deg; }
-  to { rotate: 8deg; }
 }
 
 /* First start: pick a helper */
@@ -267,10 +90,10 @@ html, body {
 
 .picker button:hover { border-color: var(--tint); }
 .picker .art { display: flex; align-items: flex-end; justify-content: center; height: 120px; }
-.picker .art .sprite { zoom: 0.8; }
+.picker .sprite { width: 138px; height: 150px; background: url(goose.webp) 0 0 / 1104px 1500px; zoom: 0.8; }
 .picker .art img { height: 118px; }
 
-/* The big bubble where you ask and answer. Bubbles are white in every theme. */
+/* The big bubble where you ask and answer, white in every theme */
 
 .panel {
   position: absolute;
@@ -283,6 +106,21 @@ html, body {
   filter: drop-shadow(0 4px 8px rgba(40, 32, 20, 0.28));
   animation: pop 0.2s ease-out;
 }
+
+.panel svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.panel path { fill: #fff; stroke: #23211d; stroke-width: 2.5; stroke-linejoin: round; }
+
+.panel button {
+  font: 600 14px/1.2 "IBM Plex Sans Variable", system-ui, sans-serif;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #ece9e2;
+  color: #23211d;
+  cursor: pointer;
+}
+.panel button.primary { background: var(--tint); color: var(--tint-ink); }
+.panel button:hover { filter: brightness(0.94); }
 
 .talk {
   position: relative;
@@ -325,6 +163,8 @@ html, body {
   gap: 8px;
   align-items: flex-end;
 }
+
+.panel form button { white-space: nowrap; }
 
 .panel :is(textarea, input) {
   flex: 1;
@@ -463,279 +303,17 @@ html, body {
 
 .state.wait { color: var(--warn); }
 
-/* Things the goose drags around or leaves behind */
-
-.thing { position: absolute; touch-action: none; user-select: none; }
-
-.scrap {
-  box-sizing: border-box;
-  width: 250px;
-  min-height: 150px;
-  padding: 26px 18px 18px;
-  background: #fbf6e6;
-  color: #35322a;
-  box-shadow: var(--shade);
-  font: 22px/1.3 "Segoe Print", "Bradley Hand", "Comic Neue", cursive;
-  cursor: grab;
-}
-
-.scrap.meme { width: 420px; min-height: 0; padding: 6px; background: #fff; }
-.meme img { display: block; width: 100%; pointer-events: none; }
-.meme figure {
+.toybar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 0;
-  padding: 12px 8px;
-  zoom: 1.6;
-  background: linear-gradient(#8fc3d8, #cfe3c0);
-  color: #1b1a17;
-  text-align: center;
-  font: 800 18px/1.15 "IBM Plex Sans Variable", system-ui, sans-serif;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line, rgba(0, 0, 0, 0.1));
 }
-.meme figure > b:first-child { padding: 0 22px; }
-.meme figure > div { position: relative; }
-.meme figure img { width: auto; height: 130px; }
-.meme .haunted b:last-child { padding: 6px 14px; border-radius: 18px; background: #fff; }
-.meme .haunted { background: linear-gradient(#5b4b8a, #b497c9); }
-.meme .haunted b:first-child { color: #fff; }
-.meme .chart { background: #1d3f6e; color: #fff; }
-.meme .chart svg { position: absolute; left: -38px; top: 0; width: 214px; }
-.meme .chart .sprite { position: relative; }
-.meme .stick svg { position: absolute; left: 62px; top: 62px; width: 110px; rotate: -14deg; }
-.meme .shades svg { position: absolute; left: 60px; top: 11px; width: 46px; animation: slide 4s steps(12) infinite; }
-.meme .inhale .sprite, .meme .inhale b { animation: first 2.4s steps(1) infinite; }
-.meme .inhale .honk { position: absolute; left: 0; top: 0; }
-.meme .inhale .honk, .meme .inhale b:last-child { animation-name: second; }
-.meme .sprite.blink { background-position: -138px -300px; }
-.meme .sprite.honk { background-position: -276px -300px; }
-.meme .sprite.peck { background-position: -552px -300px; }
-.meme .sprite.idle { background-position: 0 -300px; }
-.meme .sprite.knife { background-position: 0 -450px; }
-.meme .sprite.carry { background-position: 0 -150px; }
-
-@keyframes slide {
-  0% { translate: 0 -46px; }
-  50%, 100% { translate: 0 0; }
-}
-
-@keyframes first { 55% { opacity: 0; } }
-@keyframes second { 0% { opacity: 0; } 55% { opacity: 1; } }
-
-.thing.stick { width: 120px; height: 34px; cursor: grab; }
-.stick.flying { transition: left 0.75s ease-out, top 0.75s cubic-bezier(0.3, -0.6, 0.7, 1), rotate 0.75s linear; }
-.egg { width: 27px; height: 34px; cursor: pointer; animation: pop 0.2s ease-out; }
-.pointer { width: 20px; height: 28px; }
-.pointer.hand { width: 24px; }
-.pointer.ibeam { width: 12px; }
-.print { width: 30px; height: 30px; margin: -15px; fill: #5c3a1e; animation: dry 16s linear forwards; }
-.robbed, .robbed * { cursor: none !important; }
-#stage > :is(.print, .pointer) { pointer-events: none; }
-
-@keyframes dry {
-  0%, 60% { opacity: calc(0.4 + 0.55 * var(--wet)); }
-  100% { opacity: 0; }
-}
-
-.goose.lay .sprite { animation: squat 1.1s ease-in-out; }
-
-@keyframes squat {
-  0%, 100% { translate: 0 0; }
-  25%, 45%, 65% { translate: -1.5px 7px; }
-  35%, 55%, 75% { translate: 1.5px 7px; }
-}
-
-.scrap p { margin: 0; overflow-wrap: anywhere; }
-.scrap h3 { margin: 0 0 8px; font-size: 26px; line-height: 1.15; }
-.scrap ul { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
-.scrap li + li { margin-top: 6px; }
-
-.thing button {
-  position: absolute;
-  top: 2px;
-  right: 4px;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: 20px/1 "IBM Plex Sans Variable", system-ui, sans-serif;
-  cursor: pointer;
-  opacity: 0.6;
-}
-
-.thing button:hover { opacity: 1; }
-.thing:is(.stick, .egg, .ball, .duck, .feather) button { top: -10px; right: -10px; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #23211d; box-shadow: var(--shade); opacity: 0; }
-.thing:is(.stick, .egg, .ball, .duck, .feather):is(:hover, :focus-within) button { opacity: 1; }
-@media (hover: none) { .thing:is(.stick, .egg, .ball, .duck, .feather) button { opacity: 1; } }
-.meme button { top: 12px; right: 12px; border-radius: 50%; background: #fff; color: #23211d; opacity: 0.85; }
-
-@media (max-width: 900px) {
-  .scrap.meme { width: 260px; }
-  .meme figure { zoom: 1; }
-}
-
-/* The longer pranks */
-
-.goose.shake .sprite { animation: shake 0.12s linear infinite alternate; }
-@keyframes shake {
-  from { rotate: -3deg; }
-  to { rotate: 3deg; }
-}
-
-#stage > .plume { position: absolute; left: 0; top: 0; pointer-events: none; animation: flutter 2.5s ease-in forwards; transition: opacity 2s; }
-.plume img { display: block; width: 100%; }
-@keyframes flutter {
-  25% { transform: translate(calc(var(--drift) * 0.6), calc(var(--fall) * 0.2)) rotate(calc(var(--spin) * 0.4)); }
-  50% { transform: translate(calc(var(--drift) * -0.3), calc(var(--fall) * 0.5)) rotate(calc(var(--spin) * -0.2)); }
-  75% { transform: translate(calc(var(--drift) * 0.5), calc(var(--fall) * 0.8)) rotate(calc(var(--spin) * 0.6)); }
-  to { transform: translate(var(--drift), var(--fall)) rotate(var(--spin)); }
-}
-
-.goose.sleep .sprite { transform-origin: 50% 100%; animation: breathe 3s ease-in-out infinite; }
-@keyframes breathe { 50% { scale: 1.02 0.97; } }
-
-#stage > :is(.zzz, .flock, .flash, .dark, .fog, .scrawl, .crayon) { position: absolute; left: 0; top: 0; pointer-events: none; }
-
-.zzz i {
-  position: absolute;
-  font: 800 22px/1 "IBM Plex Sans Variable", system-ui, sans-serif;
-  color: #fff;
-  -webkit-text-stroke: 4px #23211d;
-  paint-order: stroke fill;
-  opacity: 0;
-  animation: snore 2.7s ease-out infinite;
-}
-.zzz i:nth-child(2) { animation-delay: 0.9s; font-size: 28px; }
-.zzz i:nth-child(3) { animation-delay: 1.8s; font-size: 34px; }
-@keyframes snore {
-  0% { translate: 0 0; opacity: 0; }
-  20% { opacity: 1; }
-  100% { translate: 44px -84px; opacity: 0; }
-}
-
-.gosling, .food { position: absolute; left: 0; top: 0; pointer-events: none; }
-.gosling { width: 52px; height: 50px; transform-origin: 50% 100%; }
-:is(.gosling, .food) img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
-:is(.gosling, .food)[data-f="0"] img:nth-child(1),
-:is(.gosling, .food)[data-f="1"] img:nth-child(2),
-:is(.gosling, .food)[data-f="2"] img:nth-child(3),
-.gosling[data-f="3"] img:nth-child(4) { visibility: visible; }
-.food { transition: opacity 1.5s; }
-.food.grain { width: 70px; height: 40px; }
-.food.bread { width: 56px; height: 48px; }
-
-#stage > .flock {
-  top: 4vh;
-  left: 50%;
-  width: 506px;
-  height: 358px;
-  margin-left: -253px;
-  scale: calc(var(--way) * 0.8) 0.8;
-  animation: cross 9s linear forwards;
-}
-.flock .bird { position: absolute; animation: bob ease-in-out infinite alternate; }
-@keyframes bob {
-  from { translate: 0 0; rotate: -3deg; }
-  to { translate: var(--drift) var(--bob); rotate: 4deg; }
-}
-.flying { animation: flap 0.5s steps(1) infinite; }
-@keyframes cross {
-  from { translate: calc(var(--way) * (-50vw - 260px)) 0; }
-  to { translate: calc(var(--way) * (50vw + 260px)) -30px; }
-}
-@keyframes flap {
-  0% { background-position: -138px -600px; }
-  50% { background-position: -276px -600px; }
-}
-
-.scrap.dialog {
-  width: 340px;
-  min-height: 0;
-  padding: 0 0 16px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 15px/1.45 "IBM Plex Sans Variable", system-ui, sans-serif;
-}
-.dialog header { padding: 8px 14px; background: rgba(127, 120, 100, 0.16); font-size: 13px; font-weight: 650; }
-.dialog p { padding: 18px 20px 6px; font-size: 17px; font-weight: 600; }
-.dialog .choices { position: relative; height: 92px; margin: 0 20px; }
-.dialog .choices button {
-  inset: auto auto 0 0;
-  width: auto;
-  height: auto;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--tint-ink);
-  font: 600 14px/1.2 "IBM Plex Sans Variable", system-ui, sans-serif;
-  opacity: 1;
-}
-.dialog .choices button + button { left: 150px; background: var(--line); color: var(--ink); transition: left 0.12s, bottom 0.12s; }
-.dialog .choices [data-spot="1"] { left: 20px; bottom: 50px; }
-.dialog .choices [data-spot="2"] { left: 165px; bottom: 46px; }
-.dialog .choices [data-spot="3"] { left: 60px; bottom: 54px; }
-.dialog .choices [data-spot="4"] { left: 160px; bottom: 0; background: var(--tint); color: var(--tint-ink); }
-
-.scrap.photo { width: 214px; min-height: 0; padding: 12px 12px 14px; background: #fff; text-align: center; font-size: 19px; }
-.photo .shot { display: grid; place-items: center; height: 180px; margin-bottom: 10px; background: linear-gradient(#8fc3d8, #cfe3c0); overflow: hidden; animation: develop 4s ease-out; }
-.photo .sprite.hiss { background-position: -690px -300px; }
-.photo .sprite.honk { background-position: -276px -300px; }
-.photo .sprite.blink { background-position: -138px -300px; }
-.photo .sprite.sleep { background-position: -414px -600px; }
-.photo button { color: #23211d; }
-@keyframes develop {
-  from { filter: brightness(0.12) sepia(1); }
-  30% { filter: brightness(0.3) sepia(1); }
-}
-
-#stage > .flash { inset: 0; background: #fff; opacity: 0; animation: flash 0.5s ease-out; }
-@keyframes flash { from { opacity: 0.75; } }
-
-.crayon img { display: block; width: 15px; height: 52px; }
-.scrawl svg { width: 100vw; height: 100vh; }
-.scrawl path { fill: none; stroke: #d1342b; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
-.scrawl, .fog { transition: opacity 2s; }
-.fading { opacity: 0; }
-
-#stage > .devil { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity 1.2s; animation: rise 1.4s ease-out; }
-.devil .sprite { background-position: 0 -300px; filter: brightness(0.04) drop-shadow(0 0 8px #d4140a) drop-shadow(0 0 22px #7a0000); }
-.devil i { position: absolute; left: 89px; top: 22px; width: 8px; height: 8px; border-radius: 50%; background: #ff2a12; box-shadow: 0 0 6px 2px #ff2a12; }
-@keyframes rise {
-  from { opacity: 0; scale: 0.3; }
-  60% { opacity: 1; scale: 1.15; }
-}
-
-#stage > .dark { inset: 0; background: rgba(4, 5, 12, 0.94); animation: dim 0.35s ease-out; }
-@keyframes dim { from { opacity: 0; } }
-.party { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-#stage > :is(.party, .dancer) { pointer-events: none; }
-.goose.booh:is(.dance, .dancer) .ghost { animation: none; transform-origin: 50% 88%; }
-.goose.booh:is(.dance, .dancer)::after { display: none; }
-.lamp { position: absolute; width: 64px; height: 92px; transition: translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
-@starting-style { .lamp { translate: -110px 0; } }
-.lamp.leaving { translate: -110px 0; }
-@starting-style { .lamp.right { translate: 110px 0; } }
-.lamp.right.leaving { translate: 110px 0; }
-.lamp button { display: block; padding: 0; border: 0; border-radius: 9px; background: none; cursor: pointer; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3)); }
-.lamp svg { display: block; width: 64px; }
-.lamp:not(.off) .off, .lamp.off .on { display: none; }
-.lamp.off button { filter: drop-shadow(0 0 14px rgba(255, 138, 31, 0.55)); }
-.lamp.off svg > :not(.neon) { filter: brightness(0.45) sepia(0.35); }
-.lamp.off .neon { fill: #ffb347; filter: drop-shadow(0 0 4px #ff8a1f) drop-shadow(0 0 9px #ff8a1f); }
-.eyes { display: flex; gap: 7px; width: 32px; }
-.eyes i { width: 12px; height: 17px; border-radius: 50%; background: #fff6c9; box-shadow: 0 0 14px 4px rgba(255, 226, 120, 0.6); animation: wink 1.9s infinite; }
-@keyframes wink {
-  92%, 100% { scale: 1; }
-  96% { scale: 1 0.1; }
-}
-
-#stage > .fog { width: 480px; height: 250px; }
-.fog svg { display: block; width: 100%; height: 100%; animation: dim 0.9s ease-out; }
-.fog text { font: 84px "Segoe Print", "Bradley Hand", "Comic Neue", cursive; fill: #000; stroke: #000; stroke-width: 4; }
+.toybar span { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+.panel .toybar button { padding: 5px 11px; font-size: 13px; font-weight: 500; }
 
 /* Right-click menu */
 
@@ -771,7 +349,11 @@ html, body {
 .menu button:hover { background: rgba(127, 120, 100, 0.14); }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 
-/* Browser preview: a pretend desktop under the overlay */
+/* While she has the pointer the page shows none */
+
+.robbed, .robbed * { cursor: none !important; }
+
+/* The page of her own: a pretend desktop below her */
 
 .web #backdrop .window.settings {
   left: 0;
@@ -799,6 +381,7 @@ html, body {
   display: block;
   position: fixed;
   inset: 0;
+  transform-origin: 0 0;
   background: linear-gradient(160deg, #7fa7b8 0%, #a9c3a6 55%, #d9c79c 100%);
   font-size: 13px;
   color: #fff;
@@ -873,236 +456,3 @@ html, body {
   background: rgba(30, 34, 40, 0.55);
   backdrop-filter: blur(8px);
 }
-
-.toybar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line, rgba(0, 0, 0, 0.1));
-}
-.toybar span { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 2px; }
-.panel .toybar button { padding: 5px 11px; font-size: 13px; font-weight: 500; }
-
-#stage > :is(.crumb, .laser, .puddle, .drop, .hearts, .hatchling) { position: absolute; left: 0; top: 0; pointer-events: none; }
-
-.crumb {
-  width: 11px;
-  height: 8px;
-  margin: -4px 0 0 -5px;
-  background: linear-gradient(135deg, #e7b56a, #b27a3a);
-  clip-path: polygon(10% 30%, 45% 0, 100% 25%, 85% 85%, 35% 100%, 0 70%);
-  transition: opacity 1.5s;
-}
-
-.laser {
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: #ff2a2a;
-  box-shadow: 0 0 6px 3px rgba(255, 40, 40, 0.65), 0 0 18px 6px rgba(255, 40, 40, 0.3);
-}
-
-.thing.ball { width: 56px; height: 56px; cursor: grab; }
-.thing.ball img, .thing.duck img, .thing.cage img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
-.thing.duck { width: 60px; height: 60px; cursor: grab; }
-.thing.cage { width: 200px; height: 317px; cursor: pointer; }
-.thing.cage img { object-fit: fill; }
-
-.puddle { width: 260px; transition: opacity 2s; animation: spill 0.6s ease-out; }
-.puddle img { display: block; width: 100%; }
-@keyframes spill { from { scale: 0.2; opacity: 0; } }
-
-/* In the water only her upper half shows, and she rocks on the waves. */
-.goose.swimming .sprite { clip-path: inset(0 0 33% 0); translate: 0 34px; animation: paddle 1.1s ease-in-out infinite alternate; }
-@keyframes paddle { to { rotate: 3deg; } }
-
-.drop {
-  width: 7px;
-  height: 9px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: #8ccbe8;
-  animation: splash 0.9s ease-out forwards;
-}
-@keyframes splash {
-  50% { translate: var(--fly) var(--rise); }
-  to { translate: calc(var(--fly) * 1.6) 50px; opacity: 0; }
-}
-
-.hearts i {
-  position: absolute;
-  font: 800 20px/1 system-ui, sans-serif;
-  color: #e5566b;
-  -webkit-text-stroke: 2px #fff;
-  paint-order: stroke fill;
-  opacity: 0;
-  animation: snore 2.4s ease-out infinite;
-}
-.hearts i:nth-child(2) { animation-delay: 0.8s; left: -20px; }
-.hearts i:nth-child(3) { animation-delay: 1.6s; left: 16px; }
-
-.hatchling .shell { position: absolute; width: 28px; animation: crack 0.7s ease-in-out forwards; }
-.hatchling .shell svg { display: block; width: 100%; }
-.hatchling .little { position: absolute; left: 6px; top: 4px; width: 14px; opacity: 0; animation: hatch 2.6s 0.6s ease-in forwards; }
-.hatchling .little svg { display: block; width: 100%; }
-@keyframes crack {
-  30% { rotate: -12deg; }
-  60% { rotate: 12deg; }
-  to { rotate: 0deg; clip-path: polygon(0 45%, 20% 38%, 40% 50%, 60% 36%, 80% 48%, 100% 40%, 100% 100%, 0 100%); }
-}
-@keyframes hatch {
-  0% { opacity: 1; translate: 0 6px; }
-  20% { opacity: 1; translate: 0 -18px; }
-  to { opacity: 1; translate: var(--run) -10px; }
-}
-
-/* Each hat is drawn as worn, so its --hat-x and --hat-y mark the top of the head it sits on. */
-.goose .hat { position: absolute; left: 0; top: 0; width: var(--hat-w); pointer-events: none; --hat-tilt: -1deg; transform-origin: var(--hat-x) var(--hat-y); transform: translate(calc(-1 * var(--hat-x)), calc(-1 * var(--hat-y))) rotate(calc(var(--tilt, 0deg) + var(--hat-tilt))); }
-.goose.booh .ghost img.hat { left: 0; top: 0; width: var(--hat-w); height: auto; opacity: 1; z-index: 3; --hat-tilt: -35deg; }
-.goose .hat[data-hat="tophat"] { --hat-w: 35.5px; --hat-x: 39.9%; --hat-y: 49.9%; }
-.goose .hat[data-hat="crown"] { --hat-w: 31.6px; --hat-x: 45.1%; --hat-y: 56.0%; }
-.goose .hat[data-hat="party"] { --hat-w: 21.0px; --hat-x: 62.5%; --hat-y: 65.8%; }
-.goose .hat[data-hat="santa"] { --hat-w: 49.4px; --hat-x: 59.0%; --hat-y: 28.3%; }
-.goose .hat[data-hat="pumpkin"] { --hat-w: 51.7px; --hat-x: 42.8%; --hat-y: 23.5%; }
-.goose .hat[data-hat="pickelhaube"] { --hat-w: 42.2px; --hat-x: 38.3%; --hat-y: 43.1%; }
-.goose .hat[data-file="goose-front-pumpkin"] { --hat-w: 47.1px; --hat-x: 41.5%; --hat-y: 23.6%; --hat-tilt: -21deg; }
-.goose.front .hat[data-file="goose-front-pumpkin"] { --hat-x: 47.9%; --hat-y: 10.8%; }
-.goose .hat[data-file="goose-knock-pumpkin"] { --hat-w: 66.8px; --hat-x: 43.9%; --hat-y: 29.3%; --hat-tilt: -21deg; }
-.goose .hat[data-file="goose-back-pumpkin"] { --hat-w: 48px; --hat-x: 41.6%; --hat-y: 22.9%; --hat-tilt: -22deg; }
-.goose .hat[data-file="goose-front-tophat"] { --hat-w: 22.2px; --hat-x: 31.9%; --hat-y: 72.3%; --hat-tilt: -21deg; }
-.goose.front .hat[data-file="goose-front-tophat"] { --hat-x: 45.5%; --hat-y: 28.0%; }
-.goose .hat[data-file="goose-knock-tophat"] { --hat-w: 43.1px; --hat-x: 40.9%; --hat-y: 21.2%; --hat-tilt: -21deg; }
-.goose .hat[data-file="goose-back-tophat"] { --hat-w: 25.8px; --hat-x: 34.1%; --hat-y: 49.1%; --hat-tilt: -22deg; }
-.goose .hat[data-file="goose-front-crown"] { --hat-w: 28.6px; --hat-x: 35.8%; --hat-y: 51.8%; --hat-tilt: -21deg; }
-.goose.front .hat[data-file="goose-front-crown"] { --hat-x: 46.4%; --hat-y: 15.3%; }
-.goose .hat[data-file="goose-knock-crown"] { --hat-w: 40.9px; --hat-x: 40.1%; --hat-y: 27.9%; --hat-tilt: -21deg; }
-.goose .hat[data-file="goose-back-crown"] { --hat-w: 26.3px; --hat-x: 34.4%; --hat-y: 28.2%; --hat-tilt: -22deg; }
-.goose .hat[data-file="goose-front-party"] { --hat-w: 17.1px; --hat-x: 26.6%; --hat-y: 79.5%; --hat-tilt: -21deg; }
-.goose.front .hat[data-file="goose-front-party"] { --hat-x: 44.2%; --hat-y: 46.6%; }
-.goose .hat[data-file="goose-knock-party"] { --hat-w: 32.4px; --hat-x: 37.4%; --hat-y: 53.7%; --hat-tilt: -21deg; }
-.goose .hat[data-file="goose-back-party"] { --hat-w: 18.6px; --hat-x: 27.6%; --hat-y: 72.1%; --hat-tilt: -22deg; }
-.goose .hat[data-file="goose-front-santa"] { --hat-w: 34.0px; --hat-x: 25.5%; --hat-y: 58.0%; --hat-tilt: -21deg; }
-.goose.front .hat[data-file="goose-front-santa"] { --hat-x: 34.4%; --hat-y: 25.7%; }
-.goose .hat[data-file="goose-knock-santa"] { --hat-w: 52.5px; --hat-x: 31.5%; --hat-y: 43.2%; --hat-tilt: -21deg; }
-.goose .hat[data-file="goose-back-santa"] { --hat-w: 24.9px; --hat-x: 33.3%; --hat-y: 26.0%; --hat-tilt: -22deg; }
-.goose .hat[data-file="goose-front-pickelhaube"] { --hat-w: 29.6px; --hat-x: 36.5%; --hat-y: 52.1%; --hat-tilt: -21deg; }
-.goose.front .hat[data-file="goose-front-pickelhaube"] { --hat-x: 46.7%; --hat-y: 29.9%; }
-.goose .hat[data-file="goose-knock-pickelhaube"] { --hat-w: 36.6px; --hat-x: 39.3%; --hat-y: 54.9%; --hat-tilt: -21deg; }
-.goose .hat[data-file="goose-back-pickelhaube"] { --hat-w: 27.4px; --hat-x: 34.8%; --hat-y: 34.0%; --hat-tilt: -22deg; }
-.goose.booh .ghost img.hat[data-hat="tophat"] { --hat-w: 28.5px; --hat-x: 45.6%; --hat-y: 67.1%; }
-.goose.booh .ghost img.hat[data-hat="crown"] { --hat-w: 43.9px; --hat-x: 47.2%; --hat-y: 45.3%; }
-.goose.booh .ghost img.hat[data-hat="party"] { --hat-w: 18.2px; --hat-x: 35.2%; --hat-y: 77.1%; }
-.goose.booh .ghost img.hat[data-file="booh-santa"] { --hat-w: 64.9px; --hat-x: 36.7%; --hat-y: 36.3%; --hat-tilt: -35deg; }
-.goose.booh .ghost img.hat[data-file="booh-fly-santa"] { --hat-w: 77.7px; --hat-x: 64.1%; --hat-y: 49.3%; --hat-tilt: -16deg; }
-.goose.booh .ghost img.hat[data-file="booh-back-santa"] { --hat-w: 62.9px; --hat-x: 55.4%; --hat-y: 47.3%; --hat-tilt: -25deg; }
-.goose.booh .ghost img.hat[data-hat="pumpkin"] { --hat-w: 52.3px; --hat-x: 49.2%; --hat-y: 37.8%; }
-.goose.booh .ghost img.hat[data-file="booh-fly-pumpkin"] { --hat-w: 52.6px; --hat-x: 47.0%; --hat-y: 60.3%; --hat-tilt: -16deg; }
-.goose.booh .ghost img.hat[data-file="booh-back-pumpkin"] { --hat-w: 54.0px; --hat-x: 40.7%; --hat-y: 65.6%; --hat-tilt: -25deg; }
-.goose.booh .ghost img.hat[data-file="booh-pickelhaube"] { --hat-w: 51.8px; --hat-x: 51.3%; --hat-y: 59.5%; --hat-tilt: -35deg; }
-.goose.booh .ghost img.hat[data-file="booh-fly-pickelhaube"] { --hat-w: 58.6px; --hat-x: 46.7%; --hat-y: 65.1%; --hat-tilt: -16deg; }
-.goose.booh .ghost img.hat[data-file="booh-back-pickelhaube"] { --hat-w: 46.2px; --hat-x: 38.7%; --hat-y: 43.7%; --hat-tilt: -25deg; }
-/* A hat takes the place of his halo. */
-.goose.booh .ghost.hatted :is(.idle, .back, .wave) { clip-path: inset(11.7% 0 0 0); }
-.goose.booh .ghost.hatted :is(.blink, .boo, .giggle, .angry, .held1, .held2, .knock1, .knock2, .front, .side, .rear) { clip-path: inset(26.6% 0 0 0); }
-.goose.booh .ghost.hatted :is(.fly1, .fly2) { clip-path: inset(27% 0 0 0); }
-.goose.booh .ghost.hatted .carry { clip-path: inset(29.2% 0 0 0); }
-
-
-#stage.knocked { animation: knock 0.57s steps(1) 1; }
-@keyframes knock {
-  0%, 33%, 66% { translate: 0 0; }
-  12%, 45%, 78% { translate: 2px 1px; }
-}
-
-.scrap.paper { width: 290px; padding: 14px 16px 16px; background: #f2efe6; font: 14px/1.35 Georgia, "Times New Roman", serif; }
-.paper header { padding-bottom: 6px; margin-bottom: 8px; border-bottom: 3px double #35322a; font: 800 22px/1 Georgia, serif; text-align: center; letter-spacing: 0.02em; }
-.paper h3 { margin: 0 0 6px; font: 800 20px/1.15 Georgia, serif; }
-.paper p { margin: 0; color: #5a554a; }
-
-#stage > :is(.crack, .graffiti, .shaky) { position: absolute; pointer-events: none; }
-#stage > .crack { inset: 0; transition: opacity 1.4s; }
-.crack svg { width: 100vw; height: 100vh; }
-.crack path { fill: none; stroke: rgba(255, 255, 255, 0.95); stroke-width: 0.9; stroke-linejoin: miter; stroke-dasharray: 4000; stroke-dashoffset: 4000; animation: run 0.3s ease-out forwards; }
-.crack path.shade { stroke: rgba(20, 30, 40, 0.4); stroke-width: 1.2; translate: 0.8px 0.8px; }
-.crack path.glint { stroke: rgba(210, 235, 255, 0.22); stroke-width: 5; }
-.crack path.crush { fill: rgba(255, 255, 255, 0.55); stroke: rgba(255, 255, 255, 0.8); stroke-width: 0.8; stroke-dasharray: none; transform-box: fill-box; transform-origin: center; animation: frost 0.15s ease-out; }
-@keyframes frost { from { opacity: 0; scale: 0.3; } }
-.crack.healing { opacity: 0; }
-@keyframes run { to { stroke-dashoffset: 0; } }
-
-.goose.recruit { position: absolute; left: 0; top: 0; pointer-events: none; }
-
-.screen { position: absolute; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
-/* Behind the tilted picture, where the real screen would show at the corners. */
-body:has(.screen) { background: #0b0d10; }
-.tilting { transition: rotate 0.9s cubic-bezier(0.3, 1.4, 0.5, 1); }
-.quaking { animation: quake 0.09s linear infinite alternate; }
-@keyframes quake { from { translate: -4px 2px; } to { translate: 5px -3px; } }
-@media (prefers-reduced-motion: reduce) { .quaking { animation: none; } }
-
-#stage > .graffiti { inset: 0; transition: opacity 3s; }
-.graffiti svg { width: 100vw; height: 100vh; }
-.graffiti .drip { stroke: #e8312a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: run 1.6s ease-in forwards; }
-.graffiti text { font: 1px "Sedgwick Ave Display", Impact, sans-serif; fill: #e8312a; stroke: #2a0a08; stroke-width: 4px; paint-order: stroke; filter: drop-shadow(0 0 3px rgba(232, 49, 42, 0.7)) drop-shadow(0 0 9px rgba(232, 49, 42, 0.35)); }
-.thing.can { width: 24px; height: 44px; pointer-events: none; }
-.thing.can svg { display: block; width: 100%; height: 100%; }
-
-.goose.furious .sprite { filter: brightness(0.6) sepia(1) saturate(15) hue-rotate(-43deg) contrast(1.15); transform: scale(1.12); transition: filter 0.5s, transform 0.5s; }
-.goose.inhaling .sprite { transform: scale(1.32, 1.26); transition: filter 0.5s, transform 1.15s ease-in-out; }
-.goose.bellowing .sprite { transition: transform 0.22s cubic-bezier(0.3, 0, 0.3, 1.4); animation: roar 0.08s linear 0.2s infinite alternate; }
-.goose.unwind .sprite { transition: filter 0.6s, transform 0.5s ease-in-out; }
-.goose.shivering .sprite { animation: shiver 0.8s ease-in-out; }
-@keyframes roar { from { translate: -1px 0; } to { translate: 1.5px 1px; } }
-@keyframes shiver { 0%, 100% { rotate: 0deg; } 15%, 45%, 75% { rotate: -2.5deg; } 30%, 60%, 90% { rotate: 2.5deg; } }
-#stage > .laser { position: absolute; height: 64px; pointer-events: none; transform-origin: 0 50%; animation: beam-out 0.14s ease-out; }
-#stage > .laser.leftward { transform-origin: 100% 50%; }
-.laser i { position: absolute; inset: 0; border-radius: 32px; background: linear-gradient(transparent 8%, rgba(255, 40, 30, 0.55) 26%, #ffd9cf 44%, #fff 50%, #ffd9cf 56%, rgba(255, 40, 30, 0.55) 74%, transparent 92%); box-shadow: 0 0 26px 10px rgba(255, 50, 30, 0.4); animation: hum 0.07s linear infinite alternate; }
-#stage > .laser::before { content: ""; position: absolute; top: 50%; left: -18px; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; background: radial-gradient(#fff 30%, rgba(255, 70, 40, 0.6) 60%, transparent 72%); animation: hum 0.05s linear infinite alternate; }
-#stage > .laser.leftward::before { left: auto; right: -18px; }
-#stage > .laser.spent { animation: beam-off 0.3s ease-in forwards; }
-@keyframes beam-out { from { scale: 0 0.3; } }
-@keyframes beam-off { to { scale: 1 0; opacity: 0; } }
-@keyframes hum { to { scale: 1 0.8; opacity: 0.9; } }
-#stage > .blast { position: absolute; width: 40px; height: 40px; border: 5px solid rgba(255, 255, 255, 0.85); border-radius: 50%; pointer-events: none; animation: blast 0.8s ease-out forwards; }
-@keyframes blast { to { scale: 22; opacity: 0; border-width: 1px; } }
-
-.thing.ransom { width: 240px; padding: 14px; background: #fbf8ef; box-shadow: var(--shade); rotate: -3deg; cursor: pointer; line-height: 1.6; }
-.thing.ransom b { display: inline-block; margin-inline-end: 10px; white-space: nowrap; }
-.thing.ransom i { display: inline-block; margin: 1px; padding: 0 3px; font: 700 normal 18px var(--f); background: var(--c); color: #1d1b1b; rotate: var(--r); }
-
-#stage > .shaky { inset: 0; display: grid; place-items: center; transition: opacity 1.6s; }
-.shaky span { font: 400 clamp(48px, 9vw, 130px) "Chiller", "Creepster", "Papyrus", cursive; color: #e9f1ee; text-shadow: 0 0 12px rgba(160, 255, 220, 0.7), 2px 3px 0 rgba(0, 0, 0, 0.35); white-space: nowrap; }
-.shaky i { display: inline-block; font-style: normal; animation: shiver 0.18s steps(2) infinite; }
-@keyframes shiver { 0% { translate: 0 0; rotate: -2deg; } 50% { translate: 1px -2px; rotate: 2deg; } }
-
-#stage > .window.haunted { position: absolute; width: 400px; background: #fffdf8; color: #2b2a27; border-radius: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); overflow: hidden; pointer-events: none; }
-.window.haunted .bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; background: #ece6d9; font-size: 12px; }
-.window.haunted .bar i { width: 10px; height: 10px; border-radius: 50%; background: #c9c0ad; }
-.window.haunted p { margin: 0; padding: 14px 16px 40px; min-height: 120px; font-size: 14px; }
-.window p.possessed { white-space: pre-line; color: #3f6f5d; font-family: "Courier New", monospace; text-shadow: 0 0 6px rgba(120, 220, 180, 0.6); }
-
-
-.thing.feather { width: 44px; rotate: 35deg; animation: drift 1.3s ease-in-out; }
-@keyframes drift { from { translate: -12px -80px; rotate: -15deg; opacity: 0; } 50% { translate: 10px -40px; rotate: 60deg; opacity: 1; } }
-.thing.feather img { display: block; width: 100%; }
-
-/* Facing the screen, for knocking and pecking at the glass. */
-.goose.front .sprite { background: url(props/goose-front.webp) 50% 100% / auto 141px no-repeat !important; transform-origin: 50% 100%; transition: transform 0.07s ease-out; }
-.goose.front .sprite::after { display: none; }
-.goose.front.knocking .sprite { background-image: url(props/goose-knock.webp) !important; transform: scale(1.3); }
-.goose.booh .ghost { transition: transform 0.07s ease-out; }
-.goose.booh.knocking .ghost { transform: scale(1.18) translateY(4px); }
-.goose:is(.toward, .away) .sprite { background-image: url(props/goose-turn.webp); background-size: 1104px 150px; }
-.goose.booh .ghost img.armour { left: -18px; top: -18px; width: 97px; height: 130px; }
-.goose.booh .ghost img.charge { left: -16px; top: -12px; width: 131px; height: 124px; }
-#stage > .banner { position: absolute; width: 46px; height: 72px; pointer-events: none; transform-origin: 4px 72px; animation: plant 0.4s cubic-bezier(0.3, 1.6, 0.6, 1); }
-.banner svg { display: block; width: 100%; height: 100%; }
-.banner .cloth { transform-origin: 6px 17px; animation: flutter 0.9s ease-in-out infinite alternate; }
-@keyframes plant { from { translate: 0 -40px; rotate: -25deg; opacity: 0; } }
-@keyframes flutter { to { transform: skewY(-6deg) scaleX(0.92); } }
-
-.goose.booh.approaching .ghost { animation: waddle 0.5s ease-in-out infinite alternate; }
-@keyframes waddle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }

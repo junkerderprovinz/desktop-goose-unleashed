@@ -1,32 +1,40 @@
 // Talks to a running container the way the page does. The container needs
 // GOOSE_PASSWORD=honk.
 //
-//     docker exec -i -w /app <container> node --input-type=module < docker/smoke-test.mjs
+//     docker exec -i <container> node --input-type=module < docker/smoke-test.mjs
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { WebSocket } from 'ws';
+import { get } from 'node:http';
 
-const connect = (origin) => new WebSocket('ws://localhost:5173/agent', { origin });
-
-const page = await fetch('http://localhost:5173/');
+const HERE = 'http://localhost:5173';
+const page = await fetch(`${HERE}/`);
 assert.match(await page.text(), /<body data-agent>/);
-assert.equal((await fetch('http://localhost:5173/settings/settings.js')).status, 200);
-assert.equal((await fetch('http://localhost:5173/sounds/own/march.json')).status, 404);
+for (const file of ['settings/settings.js', 'ui/ui.js', 'words/en.json', 'wasm/goose_bg.wasm']) {
+  assert.equal((await fetch(`${HERE}/${file}`)).status, 200, file);
+}
+assert.equal((await fetch(`${HERE}/sounds/own/march.json`)).status, 404);
 
-const friend = connect('http://localhost:5173');
-await once(friend, 'open');
-friend.send('honk');
-assert.equal(String((await once(friend, 'message'))[0]), 'open');
-friend.close(1000);
+async function say(password, answer) {
+  const socket = new WebSocket('ws://localhost:5173/agent', { headers: { origin: HERE } });
+  await once(socket, 'open');
+  socket.send(password);
+  const [heard] = await once(socket, answer);
+  socket.close();
+  return heard;
+}
+assert.equal((await say('honk', 'message')).data, 'open');
+assert.equal((await say('quack', 'close')).code, 4401);
 
-const guess = connect('http://localhost:5173');
-await once(guess, 'open');
-guess.send('quack');
-assert.equal((await once(guess, 'close'))[0], 4401);
-
-const stranger = connect('http://example.com');
-const [error] = await once(stranger, 'error');
-assert.match(error.message, /401/);
+const headers = {
+  connection: 'upgrade',
+  upgrade: 'websocket',
+  'sec-websocket-version': '13',
+  'sec-websocket-key': randomBytes(16).toString('base64'),
+  origin: 'http://example.com',
+};
+const [stranger] = await once(get(`${HERE}/agent`, { headers }), 'response');
+assert.equal(stranger.statusCode, 401);
 
 console.log('the goose answers, and only behind her password');
 process.exit(0);

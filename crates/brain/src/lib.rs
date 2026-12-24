@@ -1,0 +1,44 @@
+//! Hands tasks to agents and models, asks before they act, and finds what connects to them.
+//!
+//! [`work`] starts a task and returns a [`Job`] that tells every step. The other functions answer
+//! a single question of the settings, and [`grant`] picks one of them by the words of the page.
+//! All of them happen on a [`Host`].
+
+mod acp;
+mod calendar;
+mod catalog;
+mod chat;
+mod claude;
+mod errand;
+mod host;
+mod ics;
+mod job;
+mod mcp;
+mod paths;
+mod problem;
+mod program;
+mod registry;
+mod rpc;
+mod settings;
+mod system;
+mod toolbox;
+mod wish;
+
+#[cfg(test)]
+mod tests;
+
+pub use calendar::{Agenda, Trouble, agenda};
+pub use chat::models;
+pub use errand::{greet, knock, work};
+pub use host::{Host, Secrets};
+pub use ics::Appointment;
+pub use job::{Action, Event, Job, Outcome};
+pub use problem::Problem;
+pub use registry::{Found, Needed, Way, search};
+pub use settings::{Ask, Brain, Calendar, Id, Leash, Task, Tool};
+pub use wish::grant;
+
+/// Keeps the key of a connection, or forgets it when the value is empty.
+pub async fn keep(id: &Id, value: &str, host: &Host) -> Result<(), Problem> {
+    host.keep(id.to_string(), value.into()).await
+}

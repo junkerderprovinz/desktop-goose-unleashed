@@ -1,0 +1,14 @@
+[package]
+name = "goose-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+fastrand = { version = "2", default-features = false }
+kurbo = "0.13"
+peniko = "0.6"
+serde.workspace = true
+serde_json.workspace = true
+unicode-segmentation = "1"

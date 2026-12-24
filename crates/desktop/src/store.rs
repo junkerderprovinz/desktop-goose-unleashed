@@ -1,0 +1,168 @@
+use std::collections::HashMap;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use goose_core::{Helper, Settings};
+use serde_json::{Map, Value};
+
+pub const IDENTIFIER: &str = "com.junkerderprovinz.desktopgooseunleashed";
+
+/// Where a web view keeps what its pages store. The uninstaller on Windows clears this folder when asked to.
+pub fn web_folder() -> Option<PathBuf> {
+    Some(if cfg!(windows) {
+        dirs::data_dir()?.join("desktop-goose-unleashed.exe")
+    } else if cfg!(target_os = "macos") {
+        dirs::home_dir()?.join("Library/WebKit").join(IDENTIFIER)
+    } else {
+        dirs::data_dir()?.join(IDENTIFIER)
+    })
+}
+
+pub fn config_folder() -> Option<PathBuf> {
+    Some(dirs::config_dir()?.join(IDENTIFIER))
+}
+
+/// Where the files of the [`Store`] lie, which on Windows has to be a place the uninstaller knows.
+pub fn home() -> Option<PathBuf> {
+    if cfg!(windows) { web_folder() } else { config_folder() }
+}
+
+/// Whether version 1.0 left something in the web view.
+pub fn has_past() -> bool {
+    web_folder().is_some_and(|folder| if cfg!(windows) { folder.join("EBWebView").exists() } else { folder.exists() })
+}
+
+fn name(helper: Helper) -> &'static str {
+    match helper {
+        Helper::Goose => "goose",
+        Helper::Booh => "booh",
+    }
+}
+
+/// Everything she keeps between two starts, as files in a folder.
+pub struct Store {
+    folder: PathBuf,
+    settings: Map<String, Value>,
+    memory: HashMap<String, String>,
+}
+
+impl Store {
+    pub fn open(folder: PathBuf) -> Self {
+        let read = |file: &str| fs::read(folder.join(file)).ok();
+        let settings = read("settings.json").and_then(|text| serde_json::from_slice(&text).ok()).unwrap_or_default();
+        let memory = read("memory.json").and_then(|text| serde_json::from_slice(&text).ok()).unwrap_or_default();
+        Self { folder, settings, memory }
+    }
+
+    pub fn is_new(&self) -> bool {
+        !self.folder.join("settings.json").exists()
+    }
+
+    /// The settings as she reads them.
+    pub fn settings(&self) -> Settings {
+        serde_json::from_value(self.saved()).unwrap_or_default()
+    }
+
+    /// The settings as the windows wrote them.
+    pub fn saved(&self) -> Value {
+        Value::Object(self.settings.clone())
+    }
+
+    pub fn change(&mut self, patch: Map<String, Value>) -> io::Result<()> {
+        self.settings.extend(patch);
+        self.write("settings.json", &serde_json::to_vec_pretty(&self.settings)?)
+    }
+
+    pub fn memory(&self) -> &HashMap<String, String> {
+        &self.memory
+    }
+
+    pub fn keep(&mut self, key: &str, value: String) -> io::Result<()> {
+        self.memory.insert(key.into(), value);
+        self.write("memory.json", &serde_json::to_vec(&self.memory)?)
+    }
+
+    pub fn honks(&self) -> Vec<Vec<u8>> {
+        pile(&self.folder.join("honks"))
+    }
+
+    pub fn set_honks(&self, sounds: &[Vec<u8>]) -> io::Result<()> {
+        replace(&self.folder.join("honks"), sounds)
+    }
+
+    /// The pictures the user brought along for a helper.
+    pub fn memes(&self, helper: Helper) -> Vec<Vec<u8>> {
+        pile(&self.folder.join("memes").join(name(helper)))
+    }
+
+    pub fn set_memes(&self, helper: Helper, pictures: &[Vec<u8>]) -> io::Result<()> {
+        replace(&self.folder.join("memes").join(name(helper)), pictures)
+    }
+
+    // A computer that goes down while a file is written leaves half of it, so the old one stays until the new one is whole.
+    fn write(&self, file: &str, text: &[u8]) -> io::Result<()> {
+        fs::create_dir_all(&self.folder)?;
+        let fresh = self.folder.join(format!("{file}.new"));
+        fs::write(&fresh, text)?;
+        fs::rename(fresh, self.folder.join(file))
+    }
+}
+
+fn pile(folder: &Path) -> Vec<Vec<u8>> {
+    (0..).map_while(|i| fs::read(folder.join(i.to_string())).ok()).collect()
+}
+
+fn replace(folder: &Path, files: &[Vec<u8>]) -> io::Result<()> {
+    if folder.exists() {
+        fs::remove_dir_all(folder)?;
+    }
+    fs::create_dir_all(folder)?;
+    files.iter().enumerate().try_for_each(|(i, file)| fs::write(folder.join(i.to_string()), file))
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn folder(name: &str) -> PathBuf {
+        let folder = std::env::temp_dir().join(format!("goose-store-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        folder
+    }
+
+    fn object(value: Value) -> Map<String, Value> {
+        value.as_object().unwrap().clone()
+    }
+
+    #[test]
+    fn a_change_outlives_the_program_and_leaves_the_rest_alone() {
+        let folder = folder("change");
+        let mut store = Store::open(folder.clone());
+        assert!(store.is_new());
+        store.change(object(json!({ "volume": 30, "theme": "dark" }))).unwrap();
+        store.change(object(json!({ "volume": 40 }))).unwrap();
+        store.keep("goose-told", "[1]".into()).unwrap();
+
+        let store = Store::open(folder.clone());
+        assert!(!store.is_new());
+        assert_eq!(store.saved(), json!({ "volume": 40, "theme": "dark" }));
+        assert_eq!(store.settings().volume, 40.);
+        assert_eq!(store.memory()["goose-told"], "[1]");
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_new_pile_replaces_the_old_one() {
+        let store = Store::open(folder("piles"));
+        let (a, b) = (b"a".to_vec(), b"b".to_vec());
+        store.set_memes(Helper::Booh, &[a.clone(), b.clone()]).unwrap();
+        assert_eq!(store.memes(Helper::Booh), [a, b.clone()]);
+        store.set_memes(Helper::Booh, std::slice::from_ref(&b)).unwrap();
+        assert_eq!(store.memes(Helper::Booh), [b]);
+        assert!(store.memes(Helper::Goose).is_empty() && store.honks().is_empty());
+        fs::remove_dir_all(store.folder).unwrap();
+    }
+}

@@ -1,0 +1,623 @@
+{
+  "ask": "Wat kan ik voor je doen?",
+  "send": "Gaan",
+  "examples": [
+    "Wat staat er in mijn werkmap?",
+    "Zet een boodschappenlijst in een bestand",
+    "Ruim mijn werkmap op"
+  ],
+  "working": "Ben bezig",
+  "waiting": "Ik wacht op je",
+  "confirmTitle": "Mag ik dit?",
+  "allow": "Ja, doe maar",
+  "deny": "Liever niet",
+  "allowAll": "Ja op alles",
+  "done": "Klaar",
+  "failed": "Dat is niet gelukt",
+  "password": "Wat is het wachtwoord?",
+  "wrongPassword": "Fout. Zo goedgelovig ben ik niet.",
+  "newTask": "Nieuwe taak",
+  "stop": "Stop",
+  "close": "Sluiten",
+  "honks": [
+    "Gak!",
+    "Gak!",
+    "GAK.",
+    "Gak?",
+    "Gaaak!"
+  ],
+  "boos": [
+    "Boe!",
+    "Boe!",
+    "Boe?",
+    "Boeee!",
+    "Boe, vooruit dan."
+  ],
+  "pickTitle": "Wie mag je helpen?",
+  "pickHint": "Wisselen kan later in de instellingen, via de rechtermuisknop.",
+  "demo": "Demo-agent: hier gebeurt niets echt",
+  "bringNote": "Breng me een briefje",
+  "bringMeme": "Breng me een meme",
+  "throwStick": "Stok gooien",
+  "tidy": "Opruimen",
+  "touchedEgg": "Leg terug. Ik was nog niet klaar.",
+  "gotPointer": "Nu van mij.",
+  "stickHere": "Gooi dan. Als je durft.",
+  "memes": [
+    [
+      "honk",
+      "Geen brood?",
+      "Geen service."
+    ],
+    [
+      "idle",
+      "Ik ben geen eend",
+      "Laatste waarschuwing."
+    ],
+    [
+      "peck",
+      "Op zoek naar je motivatie",
+      "Alleen maar gras hier."
+    ],
+    [
+      "blink",
+      "Dit was al zo",
+      "toen ik kwam"
+    ],
+    [
+      "knife",
+      "Even een klein vraagje",
+      "zegt de gans"
+    ],
+    [
+      "shades",
+      "Bestand verwijderd",
+      "Je overleeft het wel."
+    ],
+    [
+      "inhale",
+      "*diepe ademteug*",
+      "GAAAK"
+    ],
+    [
+      "stick",
+      "Zoek je ruzie?",
+      "Die komt met een stok."
+    ],
+    [
+      "chart",
+      "Aandelen brood",
+      "400 kruimels gestegen"
+    ],
+    [
+      "calendar",
+      "Je tandartsafspraak?",
+      "Heerlijk."
+    ],
+    [
+      "tools",
+      "Bug gevonden",
+      "Lekker knapperig."
+    ],
+    [
+      "brain",
+      "Ik had een idee",
+      "Het is naar het zuiden gevlogen."
+    ]
+  ],
+  "memesBooh": [
+    [
+      "ghost",
+      "Spoken, maar netjes",
+      "Mag ik boe zeggen?"
+    ],
+    [
+      "ghostIdle",
+      "Thuiswerken",
+      "sinds 1623"
+    ],
+    [
+      "ghostBrain",
+      "Het licht gezien?",
+      "Ja. Toen ben ik omgedraaid."
+    ],
+    [
+      "ghostTools",
+      "Al uit en aan gezet?",
+      "Ik kwam niet verder dan uit."
+    ],
+    [
+      "ghostCalendar",
+      "Vandaag nog tijd?",
+      "Van twaalf tot één ’s nachts."
+    ]
+  ],
+  "peeks": [
+    "Ben je er nog?",
+    "Psst. Heb je brood?",
+    "Alleen wij ganzen hier.",
+    "Ik ben nooit weg geweest.",
+    "Zit je weer te typen?",
+    "Let niet op mij. Ik let wel op jou.",
+    "Buiten is het saai.",
+    "Je andere scherm is mooier."
+  ],
+  "peeksBooh": [
+    "Joehoe!",
+    "Ik ben er helemaal niet.",
+    "Ik kom alleen even door. Letterlijk.",
+    "Stoor ik? Mooi.",
+    "Verkeerde muur. Pardon.",
+    "Is het al middernacht?",
+    "Fris hier. Dat ben ik.",
+    "Je zag er zo alleen uit."
+  ],
+  "feathers": [
+    "Die groeit wel weer aan.",
+    "Dat was mijn geluksveer.",
+    "Souvenirtje. Vijf kruimels.",
+    "Dat heb jij gedaan."
+  ],
+  "naps": [
+    "Ik sliep niet.",
+    "Wat heb ik gemist? Zeg maar niks.",
+    "Ik controleerde mijn oogleden.",
+    "Nog vijf minuutjes!"
+  ],
+  "flocks": [
+    "Neem me mee!",
+    "Familie. Bellen nooit.",
+    "Uitslovers.",
+    "Dat kan ik ook. Ik wil alleen niet."
+  ],
+  "ceilings": [
+    "Van hierboven is het ook niks.",
+    "Je spinnenwebben doen de groeten.",
+    "Kijk niet zo. Je staat op je kop.",
+    "Al het bloed naar mijn hoofd. Heerlijk.",
+    "Spidergans, Spidergans, kan alles wat een gans maar kan.",
+    "Uit grote hoogte volgt grote verantwoordelijkheid.",
+    "Mijn ganzenzintuig tintelt.",
+    "Ik ben gebeten door een radioactieve gans. Lang verhaal."
+  ],
+  "toys": "Speelgoed",
+  "toy": {
+    "crumbs": "Kruimels strooien",
+    "laser": "Laserpointer",
+    "ball": "Bal",
+    "cage": "Kooi"
+  },
+  "balls": [
+    "Goal. Uiteraard.",
+    "Die gunde ik je.",
+    "Niemand heeft de overtreding gezien.",
+    "Nog een keer. En nu haal jij hem."
+  ],
+  "eggballs": [
+    "Niet tegen mijn moeder zeggen.",
+    "Niks aan de hand. Het was leeg. Denk ik.",
+    "Roerei? Nooit van gehoord."
+  ],
+  "crumbs": [
+    "Meer.",
+    "Dat was het voorgerecht. Waar is het brood?",
+    "Goed. Ik gedraag me een tijdje.",
+    "Je mag blijven leven."
+  ],
+  "lasers": [
+    "Waar is hij nou?",
+    "Ik liet hem ontsnappen. Expres.",
+    "Ik rende er niet achteraan. Ik liep gewoon snel.",
+    "Rode stippen zijn beneden mijn stand."
+  ],
+  "cages": [
+    "Dit is niet grappig.",
+    "Ik wil een advocaat.",
+    "Dit onthoud ik.",
+    "Je weet dat ik je kan zien, hè?",
+    "Prima. Dan woon ik hier nu."
+  ],
+  "freed": [
+    "Vrijheid! Dan nu de schadevergoeding.",
+    "Ik vergeef niets.",
+    "Dat was vakantie. Had ik nodig."
+  ],
+  "jealous": [
+    "Blijf van mijn eend af.",
+    "VAN MIJ.",
+    "Neem er zelf een.",
+    "Ze vindt mij liever."
+  ],
+  "ducks": [
+    "Dit is mijn eend. Blijf van mijn eend.",
+    "Dit is Gerrit. Gerrit is van mij.",
+    "Kijken mag, knijpen niet."
+  ],
+  "puddles": [
+    "Wellnessdag.",
+    "Dat was het diepe.",
+    "Ik trek mijn eigen baantjes.",
+    "Pas op, natte gans."
+  ],
+  "broods": [
+    "Het is een jongen!",
+    "Ze worden zo snel groot.",
+    "Noem hem Klikkie.",
+    "Hij heeft jouw ogen. Allebei de pixels."
+  ],
+  "masthead": "Algemeen Gakblad",
+  "headlines": [
+    [
+      "Broodprijzen rijzen de pan uit",
+      "Plaatselijke gans eist antwoorden. Krijgt er geen."
+    ],
+    [
+      "Man laat boterham onbeheerd achter",
+      "Deskundigen: eigen schuld."
+    ],
+    [
+      "Vijver te nat verklaard",
+      "Eenden verwerpen het rapport."
+    ],
+    [
+      "Gans verkozen tot burgemeester",
+      "Eerste besluit: alles wordt vijver."
+    ],
+    [
+      "Wetenschap bevestigt",
+      "Ganzen hadden al die tijd gelijk."
+    ],
+    [
+      "Parkbankje gestolen",
+      "Verdachte waggelend weggelopen."
+    ],
+    [
+      "Weerbericht: veel gegak",
+      "Later lichte kruimels uit het westen."
+    ],
+    [
+      "Zwaan blijkt gans in galajurk",
+      "Zwanen niet bereikbaar voor commentaar."
+    ]
+  ],
+  "decimal": ",",
+  "stepsM": "Vandaag {n} meter over je scherm. Niet slecht voor een kantoorbaan.",
+  "stepsKm": "Vandaag {n} kilometer over je scherm. Ik ben aan vakantie toe.",
+  "sleepy": [
+    "Hallo? Slaap je?",
+    "Klop klop. Iemand thuis?",
+    "Knipper twee keer als je hulp nodig hebt."
+  ],
+  "summons": [
+    "Verkeerd verbonden. Sorry.",
+    "Hij wil je ziel. Ik zei dat je die niet hebt.",
+    "O. Dag opa."
+  ],
+  "drawings": [
+    "Kunst. Niet uitvegen.",
+    "Dat wordt 400 kruimels.",
+    "Het is een zelfportret.",
+    "Morgen begint mijn blauwe periode."
+  ],
+  "photos": [
+    "Mijn goede kant.",
+    "Medewerker van de maand",
+    "Pasfoto, afgekeurd",
+    "Vakantie op je bureaublad"
+  ],
+  "photosBooh": [
+    "Hier sta ik er goed op.",
+    "Ik, links",
+    "Familiereünie 1702",
+    "Verlegen, maar aanwezig"
+  ],
+  "dialogs": [
+    [
+      "De gans wil graag je brood. Akkoord?",
+      "Ja",
+      "Nee",
+      "Fijn zakendoen met je.",
+      "bread"
+    ],
+    [
+      "Weet je zeker dat je wilt doorwerken?",
+      "Pauze nemen",
+      "Doorwerken",
+      "Heel verstandig. Gak."
+    ],
+    [
+      "Er is een gans op deze computer gevonden. Voeren?",
+      "Voeren",
+      "Negeren",
+      "Knapperig. Dank je.",
+      "grain"
+    ],
+    [
+      "Wie is de mooiste op dit scherm?",
+      "De gans",
+      "Ik",
+      "Dat vond ik ook al."
+    ]
+  ],
+  "dialogsBooh": [
+    [
+      "Het spookt op dit scherm. Vind je dat goed?",
+      "Prima",
+      "Nee",
+      "Dan blijf ik."
+    ],
+    [
+      "Geloof je in spoken?",
+      "Ja",
+      "Nee",
+      "Wij geloven ook in jou."
+    ],
+    [
+      "Mag Sir Booh hier nog vierhonderd jaar wonen?",
+      "Natuurlijk",
+      "Liever niet",
+      "Ik neem mijn kettingen mee."
+    ]
+  ],
+  "fogs": [
+    "Boe!",
+    "Ik was hier",
+    "Poets mij",
+    "Laat me eruit"
+  ],
+  "giggles": [
+    "Hihi.",
+    "Niks. Hoezo?",
+    "Er zit iets op je rug.",
+    "Als je eens wist."
+  ],
+  "cracks": [
+    "Oeps.",
+    "Die zat er al.",
+    "Goedkoop glas.",
+    "Ik raakte het amper aan."
+  ],
+  "marches": [
+    "Links! Links! Links, twee, drie, vier!",
+    "Bereid je voor op je einde!",
+    "Niemand verlaat het bureau."
+  ],
+  "tilts": [
+    "Beter.",
+    "Nu hangt het recht.",
+    "Feng shui."
+  ],
+  "straightened": [
+    "Goed hoor. Spelbreker.",
+    "Eerst was het mooier.",
+    "Niemand vroeg je wat."
+  ],
+  "tag": "GANS WAS HIER",
+  "tags": [
+    "Kunst.",
+    "Nog gesigneerd ook.",
+    "Graag gedaan."
+  ],
+  "sieges": [
+    "Naar het kasteel!",
+    "Aanvallen!",
+    "Voor de stralenkrans!"
+  ],
+  "rams": [
+    "Doe open!",
+    "Boem!",
+    "Klop klop!"
+  ],
+  "conquests": [
+    "Dit kasteel is nu van mij.",
+    "Geef je over!",
+    "Booh is hier nu de baas."
+  ],
+  "bellow": "GAAAAAAAK!",
+  "tantrums": [
+    "Wat? Er is niks gebeurd.",
+    "Ik ben volkomen rustig.",
+    "Kijk niet zo naar me."
+  ],
+  "ransom": "1 BROOD OF JE ZIET JE MUISPIJL NOOIT MEER TERUG",
+  "hostages": [
+    "Fijn zakendoen met je.",
+    "Goed. Hou hem maar.",
+    "Het brood was inbegrepen."
+  ],
+  "poltergeists": [
+    "Opgeruimd.",
+    "Dat was al zo.",
+    "Ik niet. Het andere spook."
+  ],
+  "behindYou": "ACHTER JE",
+  "booLine": "Booh booh booh",
+  "innocent": [
+    "Welke muziek?",
+    "Ik hang hier al de hele avond.",
+    "Het was al donker toen ik kwam.",
+    "Feest? Op mijn leeftijd?"
+  ],
+  "partied": [
+    "Morgen zelfde tijd?",
+    "Vierhonderd en ik kan het nog.",
+    "Je hebt niets gezien."
+  ],
+  "editors": [
+    "Autocorrectie.",
+    "Het spookt in je toetsenbord. Niet mijn schuld.",
+    "Opgeslagen. Grapje."
+  ],
+  "returns": [
+    "Heb je me gemist?",
+    "Hierzo.",
+    "Ik zat in de muur.",
+    "Zocht je me?"
+  ],
+  "visits": [
+    [
+      "Boe.",
+      "Gak.",
+      "Lastig publiek."
+    ],
+    [
+      "Is er nog taart?",
+      "Er is nooit taart geweest.",
+      "Dan ga ik maar weer spoken."
+    ],
+    [
+      "Mooie veren.",
+      "Mooi laken.",
+      "Het is een gewaad!"
+    ],
+    [
+      "Mag ik hier spoken?",
+      "Trek een nummertje.",
+      "Ik wacht al sinds 1702."
+    ]
+  ],
+  "visitsBooh": [
+    [
+      "Gak.",
+      "Boe.",
+      "Is dat alles?"
+    ],
+    [
+      "Heb je brood?",
+      "Ik ben dood, liefje.",
+      "Dus geen brood."
+    ],
+    [
+      "Je bent afgevallen.",
+      "Ik ben doorzichtig.",
+      "Staat je goed."
+    ],
+    [
+      "Wie spookt er hier in de koelkast?",
+      "Ik niet. Daar komt niemand.",
+      "Daar komt nu verandering in."
+    ]
+  ],
+  "notes": [
+    "Volgens de sage hebben ganzen Rome gered door te krijsen. Graag gedaan.",
+    "Indische ganzen vliegen over de Himalaya. Ik haal de prullenbak.",
+    "Ganzen hebben tandjes op hun tong. Wil je kijken?",
+    "Elke zomer verliezen ganzen hun slagpennen en kunnen ze wekenlang niet vliegen. Wij noemen dat thuiswerken.",
+    "Eeuwenlang schreven mensen met ganzenveren. Jullie zijn ons royalty’s schuldig.",
+    "In Schotland bewaakten ganzen ruim 50 jaar een whiskypakhuis. Nuchter.",
+    "Pasgeboren ganzen lopen achter het eerste aan dat beweegt. Bij mij was dat je muispijl.",
+    "Ganzen blijven meestal hun hele leven samen. Wij dus ook. Wen er maar aan.",
+    "Ganzen vliegen in een V omdat dat energie scheelt. En omdat een B te lastig was.",
+    "Ganzenpas gaat zo: ik loop voorop, jij ruimt op.",
+    "Domme gans? Ik heb je wachtwoord gezien.",
+    "Kippenvel? Ganzenvel, als het even kan.",
+    "Ganzenbord gespeeld. Jij zit in de put.",
+    "Gouden eieren zijn uitverkocht. Gewone liggen onder je venster.",
+    "Met Sint-Maarten ben ik afwezig. Vraag maar niet waarom.",
+    "Een donsjas? Leg me dat eens uit. Langzaam.",
+    "Brood is slecht voor ganzen. Geef maar hier, ik offer me op.",
+    "Twee ganzen lopen een café binnen. Gak.",
+    "Wat moet een gans met een computer? De muis.",
+    "Praatjes vullen geen gaatjes. Brood wel.",
+    "Factuur: 1 gak, 3 broodkruimels. Nu betalen.",
+    "GEZOCHT: muispijl. Laatst gezien: net nog."
+  ],
+  "threats": [
+    "Bereid je voor op je einde!",
+    "Ik heb een mes en geen plan!",
+    "Je muispijl is me brood schuldig!",
+    "Dit is nu mijn vijver!",
+    "Vandaag wordt de mens aangesneden!",
+    "Rennen. Ik vind het leuk als ze rennen."
+  ],
+  "threatsBooh": [
+    "Wat dood is, klik je niet weg!",
+    "Ik ben al boos sinds 1702!",
+    "Je muispijl is van mij, sterveling!"
+  ],
+  "punchlines": [
+    "Laat maar. Heb je brood?",
+    "Het is maar een botermes.",
+    "Je moet die andere muispijl eens zien.",
+    "Tikkie. Jij bent hem.",
+    "Dat telt als sporten."
+  ],
+  "bigBoo": "BOEEEEEE!",
+  "soundOn": "Geluid aan",
+  "soundOff": "Geluid uit",
+  "settings": "Instellingen",
+  "reminder": "Over {min} minuten: {what}. Nee, afzeggen kan niet.",
+  "reminderSoon": "Over één minuut: {what}. Rennen.",
+  "reminderNow": "Nu: {what}. Ze zitten te wachten.",
+  "untitled": "iets zonder naam",
+  "plan": "Je dag",
+  "noPlan": "Niets op de agenda. Ik heb twee keer gekeken.",
+  "going": "Ik ga al",
+  "homeLines": [
+    "Ga naar huis. Zou ik doen.",
+    "Genoeg voor vandaag. Ik hou je in de gaten.",
+    "Je stoel wil even alleen zijn."
+  ],
+  "waterLines": [
+    "Drink wat. Niet uit de vijver.",
+    "Water. In jou, niet op het toetsenbord.",
+    "Ik heb er vandaag al acht op. En jij?"
+  ],
+  "breakLines": [
+    "Sta op. Waggel een stukje.",
+    "Negentig minuten op die stoel. Zelfs ik beweeg meer.",
+    "Kijk eens uit het raam. Misschien zitten er ganzen."
+  ],
+  "demoEvent": "tandarts",
+  "coming": "Kom eraan",
+  "molted": "Er is een nieuwere ik. Even herstarten en ik ben verhuisd.",
+  "restart": "Herstarten",
+  "later": "Later",
+  "nag": "Ik vergeet niets.",
+  "quit": "Afsluiten",
+  "skipped": "overgeslagen",
+  "unasked": "zonder te vragen",
+  "justDone": "Klaar.",
+  "leftIt": "Goed. Dan laat ik het.",
+  "thatBrain": "dat brein",
+  "problem": {
+    "noBrain": "Ik heb nog geen brein. In de instellingen ligt er een.",
+    "ended": "De agent stopte voordat hij klaar was.",
+    "said": "{text}",
+    "notHere": "{command} start niet. Is het hier geïnstalleerd?",
+    "noLeash": "{name} wil niet aan de lijn, dus ik laat het niet bij je bestanden.",
+    "tooOld": "Deze {name} is te oud om eerst te vragen. Versie {version} of nieuwer is nodig.",
+    "signIn": "Meld je één keer in een terminal aan bij {name} en vraag het me dan opnieuw.",
+    "noAnswer": "Niemand neemt op bij {address}.",
+    "badKey": "{name} lust die sleutel niet.",
+    "badLogin": "{name} accepteert die aanmelding niet.",
+    "noCalendar": "Op dat adres staat geen agenda.",
+    "toolGone": "{name} uit de gereedschapskist geeft geen antwoord.",
+    "tooLong": "Ik ben al vijftig rondes bezig. Probeer een kleinere taak.",
+    "noServer": "Mijn server geeft geen antwoord."
+  },
+  "tool": {
+    "Read": "{file} lezen",
+    "Write": "{file} schrijven",
+    "Edit": "{file} aanpassen",
+    "Glob": "In de map kijken",
+    "Grep": "Bestanden doorzoeken",
+    "Bash": "Een opdracht uitvoeren",
+    "PowerShell": "Een opdracht uitvoeren",
+    "WebSearch": "Op het web zoeken",
+    "WebFetch": "{url} openen",
+    "other": "{tool} gebruiken"
+  },
+  "demoText": {
+    "list": "Je werkmap bevat vijf bestanden: notes.txt, twee schermafbeeldingen uit november, old-invoice.pdf en een lege empty.txt.",
+    "shoppingDone": "Je boodschappenlijst staat in shopping-list.txt: melk, brood, appels en koffie.",
+    "shoppingNo": "Goed, ik laat het zo. Er is niets geschreven.",
+    "tidyLook": "Ik vond twee oude schermafbeeldingen en een leeg bestand. Ik zou de afbeeldingen naar een map archive verplaatsen en het lege bestand verwijderen.",
+    "tidyDone": "Opgeruimd: {moved}, {deleted}.",
+    "moved": "de afbeeldingen staan in archive",
+    "notMoved": "de afbeeldingen zijn blijven staan",
+    "deleted": "empty.txt is weg",
+    "notDeleted": "empty.txt staat er nog",
+    "other": "Dit is de demo-agent, dus ik ken maar drie taken. In de desktop-app beantwoordt een echte agent alles wat je vraagt."
+  }
+}

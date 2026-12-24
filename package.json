@@ -4,28 +4,30 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run settings && tauri dev",
-    "build": "npm run settings && tauri build --no-bundle",
+    "dev": "npm run settings && npm run ui && tauri dev",
+    "build": "npm run settings && npm run ui && tauri build --no-bundle",
     "settings": "vite build settings",
-    "web": "npm run settings && node web/serve.mjs",
+    "ui": "vite build ui",
+    "wasm": "cargo run --locked --package xtask",
+    "web": "npm run settings && npm run ui && npm run wasm && cargo run --locked --package goose-server --",
     "server": "npm run web -- --agent",
-    "pretest": "npm run settings",
-    "test": "node --test \"test/*.test.mjs\""
+    "pretest": "npm run settings && npm run ui",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:browser": "npm run ui && npm run wasm && npm run wasm scene && node --test test/browser/scene.mjs test/browser/page.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",
-    "@glimstone/core": "^5.3.4",
-    "@glimstone/react": "^5.3.4",
+    "@glimstone/core": "^5.3.5",
+    "@glimstone/vue": "^5.3.5",
     "@tauri-apps/cli": "^2",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@zag-js/menu": "^1.49.5",
-    "@zag-js/react": "^1.49.5",
     "@zag-js/select": "^1.49.5",
     "@zag-js/slider": "^1.49.5",
-    "ical.js": "^2.2.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "@zag-js/vue": "^1.49.5",
+    "happy-dom": "^21.0.4",
     "vite": "^8.4.4",
+    "vue": "^3.5.48",
     "ws": "^8.23.4"
   }
 }

@@ -1,0 +1,24 @@
+import { createApp, h, nextTick, shallowRef } from 'vue';
+import Menu from './Menu.vue';
+import Panel from './Panel.vue';
+import Picker from './Picker.vue';
+
+// Draws into an element of the page. show() takes fresh props each time, or null to put it away,
+// and resolves once the element has its new size.
+const mounting = (component) => (el, onAct) => {
+  const shown = shallowRef(null);
+  const app = createApp(() => shown.value && h(component, { ...shown.value, onAct }));
+  app.mount(el);
+  return {
+    show(props) {
+      shown.value = props;
+      el.hidden = !props;
+      return nextTick();
+    },
+    unmount: () => app.unmount(),
+  };
+};
+
+export const mountPanel = mounting(Panel);
+export const mountPicker = mounting(Picker);
+export const mountMenu = mounting(Menu);
