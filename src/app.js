@@ -396,19 +396,26 @@ const quiet = () => settings.mode === 'quiet';
 let rampage = null;
 const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
 document.addEventListener('pointermove', (e) => Object.assign(pointer, { x: e.clientX, y: e.clientY }));
+const windows = [panel, menu, picker];
+let finger = matchMedia('(pointer: coarse)').matches;
 if (guest) {
   // WebKit hands a touch to the frame even while the page lets everything through it,
   // and drops the click unless the page hears of the touch.
   for (const type of ['pointermove', 'pointerdown']) {
-    addEventListener(type, (e) => parent.postMessage({ x: e.clientX, y: e.clientY }, '*'));
+    addEventListener(type, (e) => {
+      finger = e.pointerType === 'touch' && windows.some((el) => el.contains(e.target));
+      parent.postMessage({ x: e.clientX, y: e.clientY }, '*');
+    });
   }
   addEventListener('message', ({ source, data }) => {
     if (source !== parent) return;
     Object.assign(pointer, { x: data.x, y: data.y });
+    finger = Boolean(data.tap);
     if (!data.tap) return;
     const el = document.elementFromPoint(data.x, data.y);
     if (gooseEl.contains(el)) greet();
-    else el?.click();
+    // The page around her can make a tap up, so it reaches her toys and never a window with something to decide.
+    else if (el?.closest('.thing, .scrap, .egg, .lamp, .answers')) el.click();
   });
 }
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -425,7 +432,7 @@ function deal(key) {
 function showLanguage() {
   if (document.documentElement.lang !== spoken()) hands = {};
   document.documentElement.lang = spoken();
-  for (const el of [panel, menu, picker]) el.dir = direction();
+  for (const el of windows) el.dir = direction();
 }
 showLanguage();
 
@@ -1233,14 +1240,21 @@ function sendHits(now) {
   };
   const rects = gone ? [] : drag || document.querySelector('.window.settings, .tilting')
     ? [{ x: 0, y: 0, w: innerWidth, h: innerHeight }]
-    : [{ x: artLeft() + 12, y: g.y + (g.hanging ? GH : 6), w: GW - 24, h: GH - 6 }, ...[panel, menu, picker, ...stage.querySelectorAll(`${LOOSE}, .egg, .thing button, .thing.cage, .lamp, .answers`)].filter((el) => el.checkVisibility()).map(box)];
+    : [{ x: artLeft() + 12, y: g.y + (g.hanging ? GH : 6), w: GW - 24, h: GH - 6 }, ...[...windows, ...stage.querySelectorAll(`${LOOSE}, .egg, .thing button, .thing.cage, .lamp, .answers`)].filter((el) => el.checkVisibility()).map(box)];
   const robbed = document.body.classList.contains('robbed');
   const json = JSON.stringify([robbed, ...rects.map((r) => [r.x, r.y, r.w, r.h].map(Math.round))]);
   if (json === sentHits) return;
   sentHits = json;
   sentAt = now;
   if (desktop) invoke('set_hit_rects', { rects });
-  else parent.postMessage({ hits: rects, robbed, scheme: getComputedStyle(document.documentElement).colorScheme }, '*');
+  else {
+    parent.postMessage({ hits: rects, robbed, scheme: getComputedStyle(document.documentElement).colorScheme }, '*');
+    // The frame has to be open before the finger comes down on one of her windows.
+    const open = finger && windows.find((el) => el.checkVisibility());
+    if (!open) return;
+    const { x, y, w, h } = box(open);
+    parent.postMessage({ x: x + w / 2, y: y + h / 2 }, '*');
+  }
 }
 
 let last = performance.now();
