@@ -77,6 +77,14 @@ mod tests {
     }
 
     #[test]
+    fn a_honk_may_be_of_any_usual_kind() {
+        let kinds: [&[u8]; 3] = [include_bytes!("kinds/duck.flac"), include_bytes!("kinds/duck.m4a"), include_bytes!("kinds/duck.ogg")];
+        for (i, file) in kinds.into_iter().enumerate() {
+            assert!(Clip::read(file.to_vec()).is_some_and(|clip| clip.seconds() > 0.05), "{i}");
+        }
+    }
+
+    #[test]
     fn a_place_between_two_frames_is_a_bit_of_both() {
         let clip = Clip { rate: 1., frames: vec![[0., 1.], [1., 0.]] };
         assert_eq!((clip.at(0.25), clip.at(1.5), clip.at(2.)), ([0.25, 0.75], [1., 0.], [0., 0.]));

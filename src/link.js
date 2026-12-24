@@ -11,7 +11,6 @@ const base64 = (blob) =>
     reader.readAsDataURL(blob);
   });
 
-// A web view plays every kind of sound and the program only a few, so all of them travel as wav.
 async function wav(url) {
   const file = await (await fetch(url)).arrayBuffer();
   const sound = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(file);
@@ -37,6 +36,17 @@ async function wav(url) {
   return base64(new Blob([view]));
 }
 
+// The program reads the common kinds itself. A web view knows a few more, which travel as wav, but without the
+// right plugins on Linux it never answers.
+const READS = /^data:audio\/(mpeg|mp3|(x-)?flac|(x-|x-pn-|vnd\.)?wave?)[;,]/;
+const PATIENCE = 5000;
+
+async function honk(url) {
+  const raw = url.split(',')[1];
+  if (READS.test(url)) return raw;
+  return Promise.race([wav(url).catch(() => raw), new Promise((done) => setTimeout(done, PATIENCE, raw))]);
+}
+
 // She never holds up a picture larger than this, not even on a sharp screen.
 const WIDE = 1260;
 
@@ -57,7 +67,7 @@ async function png(file) {
 // What cannot be read could not be heard or seen before either.
 const packed = async (files, pack) => (await Promise.allSettled(files.map(pack))).flatMap((done) => done.value ?? []);
 
-export const honks = () => packed(ownHonks(), wav);
+export const honks = () => packed(ownHonks(), honk);
 export const memes = async () => ({ goose: await packed(await ownMemes('goose'), png), booh: await packed(await ownMemes('booh'), png) });
 
 const KEY = 'goose-settings';

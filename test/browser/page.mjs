@@ -57,7 +57,11 @@ async function open(browser, address, { saved = settings, ...options } = {}) {
     frame,
     errors,
     // What the page around her frame sees takes a moment to reach her.
-    told: () => page.waitForTimeout(100).then(() => frame.evaluate(() => window.told.splice(0))),
+    told: async () => {
+      await frame.waitForFunction(() => window.told.length, null, { timeout: 1000 }).catch(() => {});
+      await page.waitForTimeout(100);
+      return frame.evaluate(() => window.told.splice(0));
+    },
     ask: (...deed) => frame.evaluate((deed) => void window.deeds.push(deed), deed),
     set: (values) => frame.evaluate((values) => void Object.assign(window, values), values),
   };

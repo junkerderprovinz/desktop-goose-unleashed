@@ -9,7 +9,7 @@ globalThis.getSelection = page.getSelection.bind(page);
 // A real one would keep the test running.
 globalThis.BroadcastChannel = class {};
 page.__TAURI__ = { core: {}, event: { listen() {} } };
-await import('../src/link.js');
+const { honks } = await import('../src/link.js');
 
 function rightClick(el) {
   const e = new page.MouseEvent('contextmenu', { bubbles: true, cancelable: true });
@@ -25,4 +25,15 @@ test('a right click opens the menu of the browser only over text one can copy or
   assert.equal(rightClick(field), false);
   page.getSelection().selectAllChildren(text);
   assert.equal(rightClick(text), false);
+});
+
+test('her own honks arrive although the web view never gets around to reading them', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  globalThis.OfflineAudioContext = class {
+    decodeAudioData = () => new Promise(() => {});
+  };
+  localStorage.setItem('goose-honks', JSON.stringify(['data:audio/mpeg;base64,bXAz', 'data:audio/ogg;base64,b2dn']));
+  const sent = honks();
+  t.mock.timers.tick(5000);
+  assert.deepEqual(await sent, ['bXAz', 'b2dn']);
 });
