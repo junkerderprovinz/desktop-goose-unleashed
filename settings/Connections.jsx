@@ -294,7 +294,7 @@ function ConnectWindow({ kinds, wording, edited, onSave, onClose }) {
           </FieldRowGroup>
           {('link' in kind.fields || kind.group === 'ready') && <Notice tone="neutral">{wording.kinds[kind.id][1]}</Notice>}
           {kind.id === 'found' && <Notice tone="warn">{wording.stranger}</Notice>}
-          {starter && <Notice tone="neutral">{fill(wording.needs, { name: starter })}</Notice>}
+          {starter && <Notice tone="neutral">{fill(t().toolWindow.needs, { name: starter })}</Notice>}
           <Manners kind={kind} name={label} />
           {trouble && <Notice tone="fail">{trouble}</Notice>}
         </div>
