@@ -17,8 +17,8 @@
   },
   "devDependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",
-    "@glimstone/core": "^5.3.5",
-    "@glimstone/vue": "^5.3.5",
+    "@glimstone/core": "^5.3.6",
+    "@glimstone/vue": "^5.3.6",
     "@tauri-apps/cli": "^2",
     "@vitejs/plugin-vue": "^6.1.2",
     "@zag-js/menu": "^1.49.5",
