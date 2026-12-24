@@ -33,6 +33,9 @@ pub struct Pane {
     /// What the page takes, without the margin.
     pub size: Option<Size>,
     place: Option<Place>,
+    /// The page without the margin, seen from the goose, while the window is up.
+    spot: Option<Rect>,
+    through: bool,
     since: Instant,
 }
 
@@ -56,7 +59,7 @@ impl Pane {
     }
 
     fn new(out: Box<dyn Write>, pid: u32) -> Self {
-        Self { out, pid, ready: false, shown: None, size: None, place: None, since: Instant::now() }
+        Self { out, pid, ready: false, shown: None, size: None, place: None, spot: None, through: false, since: Instant::now() }
     }
 
     pub fn tell(&mut self, order: &Order) {
@@ -93,7 +96,9 @@ impl Pane {
     /// Puts the content at a point of the screen, whose own corner and scale are given.
     pub fn put(&mut self, at: Point, corner: Point, scale: f64) {
         let Some(size) = self.size.filter(|_| self.shown.is_some()) else { return };
-        let window = Rect::from_origin_size(at, size).inset(MARGIN).scale_from_origin(scale) + corner.to_vec2();
+        let spot = Rect::from_origin_size(at, size);
+        self.spot = Some(spot);
+        let window = spot.inset(MARGIN).scale_from_origin(scale) + corner.to_vec2();
         let place = Place {
             x: window.x0.round() as i32,
             y: window.y0.round() as i32,
@@ -107,6 +112,16 @@ impl Pane {
             self.let_forward();
         }
         self.tell(&Order::Place(place));
+    }
+
+    /// The margin is not to be seen, so clicks there go to whatever lies below.
+    pub fn follow(&mut self, pointer: Point) {
+        let Some(spot) = self.spot else { return };
+        let through = !spot.contains(pointer);
+        if self.through != through {
+            self.through = through;
+            self.tell(&Order::LetThrough(through));
+        }
     }
 
     pub fn front(&mut self) {
@@ -125,6 +140,7 @@ impl Pane {
     pub fn hide(&mut self) {
         self.since = Instant::now();
         self.shown = None;
+        self.spot = None;
         if self.place.take().is_some() {
             self.tell(&Order::Hide);
         }
@@ -211,5 +227,19 @@ mod tests {
         pane.hide();
         put(&mut pane);
         assert_eq!(paper.read(), [Order::Hide]);
+    }
+
+    #[test]
+    fn clicks_beside_the_page_go_through_the_margin() {
+        let (mut pane, paper) = pane();
+        pane.show(json!(1));
+        pane.size = Some(Size::new(360., 200.));
+        pane.put(Point::new(100., 50.), Point::ZERO, 1.);
+        paper.read();
+        pane.follow(Point::new(150., 260.));
+        pane.follow(Point::new(150., 270.));
+        assert_eq!(paper.read(), [Order::LetThrough(true)]);
+        pane.follow(Point::new(150., 240.));
+        assert_eq!(paper.read(), [Order::LetThrough(false)]);
     }
 }

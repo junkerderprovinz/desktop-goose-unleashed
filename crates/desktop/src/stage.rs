@@ -31,7 +31,8 @@ pub struct Stage {
     shown: Sketch,
     next: Sketch,
     changed: Instant,
-    through: bool,
+    /// The boxes that take clicks, in pixels.
+    taken: Vec<Rect>,
     /// Nothing while she has the pointer.
     cursor: Option<Cursor>,
     aside: bool,
@@ -61,7 +62,7 @@ impl Stage {
             crate::desk::front::stand_apart(u64::from(window.id()) as u32);
             window.set_visible(true);
         }
-        cover::let_through(&window, true);
+        cover::take(&window, &[]);
         let glass = Glass::new(window.clone(), events.owned_display_handle(), letters.clone(), files.clone())?;
         let mut stage = Self {
             window,
@@ -74,7 +75,7 @@ impl Stage {
             shown: Sketch::default(),
             next: Sketch::default(),
             changed: Instant::now(),
-            through: true,
+            taken: vec![],
             cursor: Some(Cursor::Arrow),
             aside: false,
         };
@@ -152,10 +153,17 @@ impl Stage {
         let _ = self.window.set_cursor_position(LogicalPosition::new(at.x, at.y));
     }
 
-    pub fn let_through(&mut self, on: bool) {
-        if self.through != on {
-            self.through = on;
-            cover::let_through(&self.window, on);
+    /// Only these boxes take clicks.
+    pub fn take(&mut self, mut boxes: Vec<Rect>) {
+        // Only X11 knows windows with holes, elsewhere it depends on where the pointer is.
+        if !cfg!(target_os = "linux") {
+            let over = self.pointer().is_some_and(|at| boxes.iter().any(|area| area.contains(at)));
+            boxes = if over { vec![self.size().to_rect()] } else { vec![] };
+        }
+        let boxes: Vec<Rect> = boxes.into_iter().map(|area| area.scale_from_origin(self.scale)).collect();
+        if self.taken != boxes {
+            cover::take(&self.window, &boxes);
+            self.taken = boxes;
         }
     }
 

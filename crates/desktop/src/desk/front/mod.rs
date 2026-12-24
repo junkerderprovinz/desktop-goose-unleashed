@@ -16,7 +16,7 @@ mod system;
 
 pub use system::shift;
 #[cfg(target_os = "linux")]
-pub use system::{pointer, shared_settings, stand_apart};
+pub use system::{pointer, shared_settings, stand_apart, take};
 
 /// The window in front, unless it belongs to one of our processes, is maximized or part of the desktop.
 pub fn find(ours: &[u32]) -> Option<(u64, Rect)> {

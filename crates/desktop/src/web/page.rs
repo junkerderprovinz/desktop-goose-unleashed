@@ -11,7 +11,9 @@ use tauri::{
     App, AppHandle, Context, Emitter, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
 };
 
-use super::wire::{Ask, Kind, Order};
+#[cfg(target_os = "linux")]
+use super::MARGIN;
+use super::wire::{Ask, Kind, Order, Place};
 use crate::store::web_folder;
 
 // Windows of one program share a browser process only when they ask for the same arguments.
@@ -92,12 +94,35 @@ fn open(app: &App, kind: Kind, title: &str, settings: &Value) -> tauri::Result<W
         Kind::Handover => return window.visible(false).build(),
         Kind::Settings => window.inner_size(960., 760.).min_inner_size(420., 480.).center(),
         _ => {
-            window.visible(false).decorations(false).transparent(true).shadow(false).resizable(false).always_on_top(true).skip_taskbar(true)
+            let window = window.visible(false).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true);
+            // GTK keeps a window that cannot be resized at the size it started with.
+            window.resizable(cfg!(target_os = "linux"))
         }
     };
     let link = include_str!("link.js").replace("SETTINGS", &settings.to_string());
     window.initialization_script(link).build()
 }
+
+/// The margin takes no clicks. On X11 a window can say so once and for all, without a word about the pointer,
+/// which is hard to come by under Wayland.
+#[cfg(target_os = "linux")]
+fn cut_margin(window: &WebviewWindow, place: Place) {
+    use gtk::cairo::{RectangleInt, Region};
+    use gtk::prelude::WidgetExt;
+
+    let scale = window.scale_factor().unwrap_or(1.);
+    let inner = |side: u32| (f64::from(side) / scale - 2. * MARGIN) as i32;
+    let page = RectangleInt::new(MARGIN as i32, MARGIN as i32, inner(place.width), inner(place.height));
+    let own = window.clone();
+    let _ = window.run_on_main_thread(move || {
+        if let Ok(window) = own.gtk_window() {
+            window.input_shape_combine_region(Some(&Region::create_rectangle(&page)));
+        }
+    });
+}
+
+#[cfg(not(target_os = "linux"))]
+fn cut_margin(_: &WebviewWindow, _: Place) {}
 
 fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Order) {
     let done = match order {
@@ -106,8 +131,10 @@ fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Orde
             let moved = window
                 .set_size(PhysicalSize::new(place.width, place.height))
                 .and_then(|()| window.set_position(PhysicalPosition::new(place.x, place.y)));
+            cut_margin(window, place);
             if window.is_visible().unwrap_or(false) { moved } else { moved.and_then(|()| window.show()).and_then(|()| window.set_focus()) }
         }
+        Order::LetThrough(on) => window.set_ignore_cursor_events(on),
         Order::Hide => window.hide(),
         Order::Front => window.unminimize().and_then(|()| window.set_focus()),
         Order::Event { name, payload } => app.emit(&name, payload),

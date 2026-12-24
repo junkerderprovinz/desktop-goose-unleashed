@@ -61,6 +61,7 @@ objc2-core-graphics = { version = "0.3", default-features = false, features = ["
 wgpu = { version = "29.0.4", default-features = false, features = ["std", "wgsl", "metal"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
 keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
 wgpu = { version = "29.0.4", default-features = false, features = ["std", "wgsl", "vulkan", "gles"] }
-x11rb = "0.14"
+x11rb = { version = "0.14", features = ["shape"] }

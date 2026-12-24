@@ -2127,6 +2127,7 @@ dependencies = [
  "glifo",
  "goose-brain",
  "goose-core",
+ "gtk",
  "image",
  "interprocess",
  "jiff",

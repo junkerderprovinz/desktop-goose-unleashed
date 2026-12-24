@@ -342,14 +342,12 @@ impl Overlay {
 
     fn follow_pointer(&mut self) {
         let (Some(stage), Some(goose)) = (&mut self.stage, &mut self.goose) else { return };
-        let Some(at) = stage.pointer() else { return };
-        if at != self.pointer {
+        if let Some(at) = stage.pointer().filter(|at| *at != self.pointer) {
             self.pointer = at;
             goose.input(Input::Pointer(at, Look::Arrow));
         }
         let robbed = goose.robbed();
-        let over = self.pressed || robbed || goose.reach().iter().any(|rect| rect.contains(at));
-        stage.let_through(!over);
+        stage.take(if self.pressed || robbed { vec![stage.size().to_rect()] } else { goose.reach() });
         stage.show_cursor((!robbed).then(|| goose.cursor()));
     }
 
@@ -546,6 +544,10 @@ impl Overlay {
             };
             if let Some(at) = at {
                 pane.put(at, corner, scale);
+                // On Linux the window sees to its margin itself.
+                if !cfg!(target_os = "linux") {
+                    pane.follow(self.pointer);
+                }
             }
         }
     }

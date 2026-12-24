@@ -52,6 +52,8 @@ pub enum Order {
     },
     /// Moves the window there and shows it, if it was not to be seen.
     Place(Place),
+    /// Clicks on the window go to whatever lies below, or stay there.
+    LetThrough(bool),
     Hide,
     Front,
     /// Something happened that the page listens for.
@@ -85,6 +87,7 @@ mod tests {
         let orders = [
             Order::Open { title: "Settings".into(), settings: json!({ "note": "two\nlines" }) },
             Order::Place(Place { x: -5, y: 7, width: 440, height: 300 }),
+            Order::LetThrough(true),
             Order::Hide,
             Order::Front,
             Order::Event { name: "update".into(), payload: json!({ "kind": "checking" }) },

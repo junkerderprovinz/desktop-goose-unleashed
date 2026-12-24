@@ -1,5 +1,6 @@
 //! What the window over the whole screen needs beyond what winit knows.
 
+use goose_core::kurbo::Rect;
 use winit::window::Window;
 
 #[cfg(windows)]
@@ -12,9 +13,10 @@ fn handle(window: &Window) -> windows_sys::Win32::Foundation::HWND {
     }
 }
 
-/// Clicks go through to whatever lies below, or stay here. The window never takes the focus either way.
+/// Only these boxes take clicks, everywhere else they go to whatever lies below. Outside Linux a window takes
+/// all of them or none. It never takes the focus either way.
 #[cfg(windows)]
-pub fn let_through(window: &Window, on: bool) {
+pub fn take(window: &Window, boxes: &[Rect]) {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         GWL_EXSTYLE, GetWindowLongPtrW, SetWindowLongPtrW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TRANSPARENT,
     };
@@ -23,14 +25,18 @@ pub fn let_through(window: &Window, on: bool) {
     let through = (WS_EX_LAYERED | WS_EX_TRANSPARENT) as isize;
     unsafe {
         let style = GetWindowLongPtrW(window, GWL_EXSTYLE) | WS_EX_NOACTIVATE as isize;
-        SetWindowLongPtrW(window, GWL_EXSTYLE, if on { style | through } else { style & !through });
+        SetWindowLongPtrW(window, GWL_EXSTYLE, if boxes.is_empty() { style | through } else { style & !through });
     }
 }
 
-#[cfg(not(windows))]
-pub fn let_through(window: &Window, on: bool) {
-    // Only a very old X server cannot do this, and there she takes every click.
-    let _ = window.set_cursor_hittest(!on);
+#[cfg(target_os = "macos")]
+pub fn take(window: &Window, boxes: &[Rect]) {
+    let _ = window.set_cursor_hittest(!boxes.is_empty());
+}
+
+#[cfg(target_os = "linux")]
+pub fn take(window: &Window, boxes: &[Rect]) {
+    super::front::take(u64::from(window.id()) as u32, boxes);
 }
 
 /// A see-through window on top still slows a game down, so on Windows it goes away altogether.

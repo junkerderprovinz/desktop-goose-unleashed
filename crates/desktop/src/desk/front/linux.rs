@@ -4,7 +4,8 @@ use std::sync::OnceLock;
 
 use goose_core::kurbo::{Point, Rect};
 use x11rb::connection::Connection;
-use x11rb::protocol::xproto::{Atom, AtomEnum, ClientMessageEvent, ConnectionExt, EventMask, PropMode, Window};
+use x11rb::protocol::shape::{ConnectionExt as _, SK, SO};
+use x11rb::protocol::xproto::{Atom, AtomEnum, ClientMessageEvent, ClipOrdering, ConnectionExt, EventMask, PropMode, Rectangle, Window};
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 
@@ -17,6 +18,7 @@ x11rb::atom_manager! {
         _NET_MOVERESIZE_WINDOW,
         _NET_WM_PID,
         _NET_WM_STATE,
+        _NET_WM_STATE_ABOVE,
         _NET_WM_STATE_FULLSCREEN,
         _NET_WM_STATE_HIDDEN,
         _NET_WM_STATE_MAXIMIZED_HORZ,
@@ -118,14 +120,27 @@ pub fn shared_settings() -> Option<Vec<u8>> {
     Some(all.reply().ok()?.value)
 }
 
-/// Keeps a window out of the lists of the desktop and away from the keyboard. This has to happen before
-/// it is shown, after that only the window manager may change it.
+/// Keeps a window above all others, out of the lists of the desktop and away from the keyboard. This has to
+/// happen before it is shown, after that only the window manager may change it.
 pub fn stand_apart(window: u32) {
     let Some(d) = display() else { return };
-    let state = [d.atoms._NET_WM_STATE_SKIP_TASKBAR, d.atoms._NET_WM_STATE_SKIP_PAGER];
+    let state = [d.atoms._NET_WM_STATE_ABOVE, d.atoms._NET_WM_STATE_SKIP_TASKBAR, d.atoms._NET_WM_STATE_SKIP_PAGER];
     let _ = d.link.change_property32(PropMode::APPEND, window, d.atoms._NET_WM_STATE, AtomEnum::ATOM, &state);
     // The first number says that only the second one counts, which is whether the window wants the keyboard.
     let hints = [1, 0, 0, 0, 0, 0, 0, 0, 0];
     let _ = d.link.change_property32(PropMode::REPLACE, window, AtomEnum::WM_HINTS, AtomEnum::WM_HINTS, &hints);
+    let _ = d.link.flush();
+}
+
+/// Only these boxes of a window take clicks. That holds without knowing where the pointer is, which Wayland
+/// tells late or not at all.
+pub fn take(window: u32, boxes: &[Rect]) {
+    let Some(d) = display() else { return };
+    let boxes: Vec<Rectangle> = boxes
+        .iter()
+        .map(|area| area.expand())
+        .map(|area| Rectangle { x: area.x0 as i16, y: area.y0 as i16, width: area.width() as u16, height: area.height() as u16 })
+        .collect();
+    let _ = d.link.shape_rectangles(SO::SET, SK::INPUT, ClipOrdering::UNSORTED, window, 0, 0, &boxes);
     let _ = d.link.flush();
 }
