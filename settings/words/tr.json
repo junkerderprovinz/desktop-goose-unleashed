@@ -1,0 +1,545 @@
+{
+  "title": "Ayarlar",
+  "groups": {
+    "basics": "Temeller",
+    "pest": "Baş belası",
+    "work": "İş",
+    "rest": "Gerisi"
+  },
+  "pages": {
+    "general": "Genel",
+    "look": "Görünüm",
+    "pranks": "Yaramazlık",
+    "sound": "Gürültü",
+    "brain": "Beyin",
+    "calendar": "Takvim",
+    "app": "Uygulama",
+    "info": "Bilgi"
+  },
+  "helper": "Seni kim rahatsız etsin?",
+  "gooseSub": "Bir kaz. Gürültücü, ıslak ve haklı olduğundan emin.",
+  "boohSub": "Bir hayalet. Asırlardır ölü, yine de keyfi yerinde.",
+  "name": "Ad",
+  "nameHint": "İstediğin adı ver. İkisi de dönüp bakmaz zaten.",
+  "mode": "Ne kadar azıtsın?",
+  "modes": {
+    "quiet": [
+      "Sakin",
+      "Köşede oturur, sadece randevu ve faydalı şeyler için konuşur. Sıkıcılık istemiştin."
+    ],
+    "normal": [
+      "Normal",
+      "Dolaşır, not getirir, iş bitirir. Genelde bu sırayla."
+    ],
+    "steroids": [
+      "Dopingli",
+      "Bıçak, tehdit, imleç avı. Önce işini kaydet."
+    ]
+  },
+  "modesBooh": {
+    "quiet": [
+      "Sakin",
+      "Köşeye musallat olur, sadece randevu ve faydalı şeyler için konuşur. Sıkıcılık istemiştin."
+    ],
+    "normal": [
+      "Normal",
+      "Süzülür, böö der, iş bitirir. Genelde bu sırayla."
+    ],
+    "steroids": [
+      "Dopingli",
+      "İmlecini avlar ve üç katına şişer. Önce işini kaydet."
+    ]
+  },
+  "pranks": "İzinli yaramazlıklar",
+  "rate": "Ne sıklıkta",
+  "rateHint": "Hepsini yasaklamak yalnızca sakin modda olur.",
+  "rates": {
+    "rare": "Nadiren",
+    "normal": "Normal",
+    "often": "Durmadan"
+  },
+  "prank": {
+    "shout": [
+      "Sebepsiz bağırma",
+      "Sebebi var, sadece sana söylenmiyor."
+    ],
+    "note": [
+      "Not sürükleme",
+      "Kimsenin ısmarlamadığı mesajlarla."
+    ],
+    "meme": [
+      "Caps sürükleme",
+      "Dışarıdan taze çalınmış."
+    ],
+    "peek": [
+      "Dışarıdan bakma",
+      "Sonunda gitti. Derken kenarda bir kafa belirir."
+    ],
+    "peck": [
+      "Masaüstünü gagalama",
+      "O simgenin altında kırıntı olabilir."
+    ],
+    "twirl": [
+      "Piruet",
+      "Dört yüz yıldır çalışıyor."
+    ],
+    "chase": [
+      "İmleci avlama",
+      "Yalnız dopingliyken, koşa koşa."
+    ],
+    "mouse": [
+      "İmleci çalma",
+      "Geri alırsın. Bir ara."
+    ],
+    "windows": [
+      "Pencereleri itme",
+      "Yolda duruyorlardı."
+    ],
+    "mud": [
+      "Çamurlu ayak izleri",
+      "Kurur, kendiliğinden dökülür."
+    ],
+    "egg": [
+      "Yumurtlama",
+      "Her şeyin ortasına, bir de gurur duyar."
+    ],
+    "fetch": [
+      "Getir götür",
+      "Sen atarsın, koşup koşmayacağına o karar verir."
+    ],
+    "feather": [
+      "Tüy dökme",
+      "Sende kalabilir. Yedeği var."
+    ],
+    "nap": [
+      "Görevde uyuma",
+      "Uyanana kadar. Sonra hiçbir şey görmemiştir."
+    ],
+    "goslings": [
+      "Aileyi getirme",
+      "Tek sıra üç yavru, hiçbiri tuvalet eğitimli değil."
+    ],
+    "flock": [
+      "Akraba geçişi",
+      "Güneye gidiyorlar, onsuz."
+    ],
+    "ceiling": [
+      "Tavanda yürüme",
+      "Yerçekimi bir öneridir."
+    ],
+    "scribble": [
+      "Ekrana resim çizme",
+      "Mum boyayla. Çıkar, söz."
+    ],
+    "photo": [
+      "Fotoğraf çekme",
+      "Kimse portre istemedi."
+    ],
+    "dialog": [
+      "Önemli sorular",
+      "Düğmelerden biri seni sevmiyor."
+    ],
+    "visit": [
+      "Misafir ağırlama",
+      "Öbür yardımcı uğrar ve fikir belirtir."
+    ],
+    "ball": [
+      "Futbol",
+      "Bir top çıkar, ekranın her yerinde tekmeler."
+    ],
+    "eggball": [
+      "Yumurta topu",
+      "Kendi yumurtasını tekmeliyor. Sorma."
+    ],
+    "duck": [
+      "Ördeğini getirme",
+      "Canı pahasına koruduğu plastik ördek. Sık da gör."
+    ],
+    "puddle": [
+      "Yüzmeye gitme",
+      "Su birikintisi çıkar, bir tur yüzüp silkinir."
+    ],
+    "brood": [
+      "İmlece kuluçka",
+      "Bir şey çıkana kadar imlecin üstünde oturur."
+    ],
+    "newspaper": [
+      "Gazete getirme",
+      "Günlük Gak, bir kazın bilmesi gereken her şeyle."
+    ],
+    "lights": [
+      "Işığı söndürme",
+      "İçinde gözler olan birkaç saniyelik karanlık."
+    ],
+    "vanish": [
+      "Sırra kadem basma",
+      "Sonra tam baktığın yerde belirme."
+    ],
+    "fog": [
+      "Buğulu cama yazma",
+      "Ekranına hohlar ve buna edebiyat der."
+    ],
+    "giggle": [
+      "Arkandan kıkırdama",
+      "İmlece sinsice yaklaşır, nedenini söylemez."
+    ],
+    "crack": [
+      "Ekranı çatlatma",
+      "Çatlak boydan boya uzayana kadar gagalar. Birkaç saniyede kapanır."
+    ],
+    "hostage": [
+      "İmleci rehin alma",
+      "Fidye notuyla. Bir tık ve geri alırsın."
+    ],
+    "army": [
+      "Kaz ordusu",
+      "Koca bir birlik bıçak, davul ve gaklarla yürür."
+    ],
+    "tilt": [
+      "Ekranı yamultma",
+      "Her şey eğilene kadar kenara yaslanır. Bir tık düzeltir."
+    ],
+    "graffiti": [
+      "Duvar yazısı",
+      "KAZ BURADAYDI, bir metrelik harflerle. Zamanla solar."
+    ],
+    "tantrum": [
+      "Öfke nöbeti",
+      "Kıpkırmızı, kabarmış, ekran titreyene kadar tıslar."
+    ],
+    "poltergeist": [
+      "Poltergeist",
+      "Eşyalar havalanır, bir tur atıp başka yere konar."
+    ],
+    "behind": [
+      "Arkanda",
+      "Ekran boyunca titrek harfler. Ardından kıkırtı."
+    ],
+    "editor": [
+      "Editöre musallat olma",
+      "Bir metin penceresi kendi kendine “Böö böö böö” yazar. Dosyalarına dokunmaz."
+    ],
+    "castle": [
+      "Kale fethetme",
+      "Zırhını giyer, öndeki pencereye saldırır ve tepesine sancağını diker."
+    ],
+    "party": [
+      "Gizli parti",
+      "Işık kapalıyken polka oynar. Açarsan sadece öylece asılıdır."
+    ]
+  },
+  "show": "Göster",
+  "ownMemes": {
+    "goose": "Kaz için caps",
+    "booh": "Sir Booh için caps"
+  },
+  "ownMemesHint": {
+    "goose": "Bunları yalnız o getirir. Bu bilgisayarda kalır.",
+    "booh": "Bunları yalnız o getirir. Bu bilgisayarda kalır."
+  },
+  "addMemes": "Resim ekle",
+  "clearMemes": "{count} tanesini at",
+  "quietNotice": "Sakin mod bütün yaramazlıkları kapattı. Geri açtıkların serbest kalır. Surat asma bedava.",
+  "quietAction": "Normale dön",
+  "sound": "Gürültü",
+  "soundOn": "Ses çıkar",
+  "volume": "Ses düzeyi",
+  "night": "Sessiz saatler",
+  "nightHint": "Bu saatler arasında gaga kapalı.",
+  "ownHonk": "Kendi gakın",
+  "ownHonkHint": "Ne yedirirsen onu söyler. Birden fazlaysa sırayla. Toplam en çok bir megabayt.",
+  "chooseHonk": "Dosya seç",
+  "dropHonk": "Onunkine dön",
+  "badHonk": "Bunu yutamıyor",
+  "brain": "Ödünç beyin",
+  "brainHint": "Kaz beyni bir üzüm tanesi kadardır, o yüzden ödünç alır.",
+  "noBrain": "Beyin yok",
+  "thinking": "Düşünüyor",
+  "use": "Kullan",
+  "test": "Dene",
+  "edit": "Düzenle",
+  "remove": "Kaldır",
+  "reallyRemove": "Cidden kaldırılsın mı?",
+  "save": "Kaydet",
+  "someoneHome": "Evde birileri var.",
+  "toolsFound": "Yanında {n} alet getiriyor.",
+  "eventsFound": "Önümüzdeki yedi gündeki randevular: {n}",
+  "locked": "Önce yardımcına tıkla ve parolayı söyle.",
+  "window": {
+    "search": "Ara",
+    "none": "{query} adında bir şey yok",
+    "clear": "Temizle",
+    "close": "Kapat",
+    "cancel": "Vazgeç",
+    "back": "Geri"
+  },
+  "brainWindow": {
+    "title": "Kim düşünecek?",
+    "hint": "Kimin beyni ödünç alınacak, seç. Birkaçını bağlayıp aralarında geçebilirsin.",
+    "groups": {
+      "installed": "Bu bilgisayarda hazır",
+      "key": "Anahtarla",
+      "local": "Senin evinde çalışır"
+    },
+    "kinds": {
+      "own": [
+        "Başka komut",
+        "ACP, yani Agent Client Protocol konuşan herhangi bir ajan."
+      ],
+      "other": [
+        "Başka bir şey",
+        "OpenAI API’sini konuşan her şey."
+      ]
+    }
+  },
+  "fields": {
+    "command": [
+      "Komut",
+      "Terminale yazacağın şey."
+    ],
+    "address": [
+      "Adres"
+    ],
+    "key": [
+      "Anahtar",
+      "Kilit altında durur, masaüstünde asla bağırılmaz."
+    ],
+    "model": [
+      "Model"
+    ],
+    "user": [
+      "Kullanıcı adı"
+    ],
+    "password": [
+      "Parola"
+    ],
+    "link": [
+      "Bağlantı",
+      "Kimdeyse okuyabilir, o yüzden kilit altında."
+    ],
+    "email": [
+      "E-posta adresi"
+    ],
+    "imap": [
+      "Gelen posta",
+      "Sağlayıcının IMAP sunucusu."
+    ],
+    "smtp": [
+      "Giden posta",
+      "Sağlayıcının SMTP sunucusu."
+    ],
+    "writeTo": [
+      "Kime yazabilir",
+      "Yıldız herkes demek. Adresleri virgülle ayır ya da boş bırak, o zaman yalnızca okur."
+    ]
+  },
+  "modelPlaceholder": "İlk hangisi gelirse",
+  "modelPick": "Birini seç",
+  "keyKept": "Zaten kilit altında",
+  "loose": {
+    "some": "{name} her şeyi sormaz. Sormadan yaptıkları balonda işaretlenir.",
+    "never": "{name} hiç sormaz. Yapar geçer, sen sonradan görürsün.",
+    "own": "Önce sorup sormayacağına bu ajan karar verir.",
+    "noTools": "{name} alet çantasına uzanamıyor."
+  },
+  "tools": "Alet çantası",
+  "toolsHint": "Gagasından başka neyi kullanabilir. MCP konuşur.",
+  "noTools": "Çanta boş",
+  "toolWindow": {
+    "title": "Neyi kullanabilsin?",
+    "hint": "Her MCP sunucusu olur, mesela notların, akıllı evin ya da depoların.",
+    "groups": {
+      "ready": "Kullanıma hazır",
+      "mcp": "Seninkiler",
+      "best": "En yakını",
+      "found": "MCP dizininden"
+    },
+    "kinds": {
+      "mail": [
+        "E-posta",
+        "Postanı okur ve cevap yazar. Birçok sağlayıcı bunun için uygulama parolası ister."
+      ],
+      "github": [
+        "GitHub",
+        "GitHub ayarlarından aldığın bir erişim belirteciyle."
+      ],
+      "browser": [
+        "Tarayıcı",
+        "Web sayfalarını açar, tıklar ve form doldurur, hepsi kendi penceresinde."
+      ],
+      "knightsight": [
+        "KnightSight",
+        "Paylaştığın pencereye bakar, içinde tıklar ve yazar. Komuta knightsight-mcp.mjs dosyanın yolu gerekir."
+      ],
+      "server": [
+        "Ağ üzerinden",
+        "Adresi olan bir sunucu."
+      ],
+      "program": [
+        "Bu bilgisayarda",
+        "Kendisinin başlattığı bir program."
+      ]
+    },
+    "search": "Burada ve MCP dizininde ara",
+    "looking": "Dizini karıştırıyor",
+    "stranger": "Dizinde herkes yayın yapabilir. Yalnızca güvendiğini bağla.",
+    "needs": "Bu bilgisayarda {name} gerekir."
+  },
+  "leash": "Tasma",
+  "ask": "Önce sor",
+  "askHint": "Kazların toparlama anlayışı kendine özgüdür.",
+  "asks": {
+    "always": "Her seferinde",
+    "changes": "Değişiklikten önce",
+    "never": "Asla"
+  },
+  "reallyNever": "Gerçekten asla mı?",
+  "neverHint": "O zaman her şeyi hemen yapar, silmeyi de.",
+  "folder": "Oyun alanı",
+  "folderHint": "Yeni dosyalar buraya düşer. Görev gerektirirse dışarı çıkabilir.",
+  "calendars": "Takvimlerin",
+  "noCalendars": "Takvim yoksa randevu da yok",
+  "add": "Bağla",
+  "calendarWindow": {
+    "title": "Takvimin nerede?",
+    "hint": "O sadece okur.",
+    "groups": {
+      "account": "Hesapla",
+      "address": "Adresle"
+    },
+    "kinds": {
+      "google": [
+        "Google",
+        "iCal biçimindeki gizli adresle. Takvim ayarlarında, Takvimi entegre et bölümünde."
+      ],
+      "outlook": [
+        "Outlook",
+        "Web’de Outlook’ta takvimi yayımlayınca verilen ICS bağlantısıyla."
+      ],
+      "icloud": [
+        "iCloud",
+        "Apple uygulama parolasıyla."
+      ],
+      "fastmail": [
+        "Fastmail",
+        "Uygulama parolasıyla."
+      ],
+      "gmx": [
+        "GMX",
+        "E-posta adresin ve bir uygulama parolasıyla."
+      ],
+      "yahoo": [
+        "Yahoo",
+        "Uygulama parolasıyla."
+      ],
+      "proton": [
+        "Proton",
+        "Proton Calendar paylaşım bağlantısıyla."
+      ],
+      "caldav": [
+        "CalDAV",
+        "Başka herhangi bir sunucu, mesela mailbox.org ya da Posteo."
+      ],
+      "link": [
+        "Takvim bağlantısı",
+        ".ics ile biten bir bağlantı yeter."
+      ]
+    }
+  },
+  "remind": "Hatırlatmalar",
+  "lead": "Kaç dakika önce",
+  "wildPranks": "Yalnız dopingliyken",
+  "extras": "Ufak tefek",
+  "hat": "Şapka",
+  "hatHint": "Özel günler kendi şapkasını zaten getirir.",
+  "hats": {
+    "none": "Yok",
+    "crown": "Taç",
+    "tophat": "Silindir",
+    "party": "Parti külahı"
+  },
+  "specialDays": "Özel günler",
+  "specialDaysHint": "Cuma öğleden sonraları parti külahı, Cadılar Bayramı’nda balkabağı, Noel’de Noel şapkası, Aziz Martin Günü’nde ise kaz ortalıkta görünmez.",
+  "steps": "Adım sayar",
+  "stepsHint": "Akşam olunca ekranında bugün ne kadar gezdiğini söyler.",
+  "sleepy": "Beni uyandır",
+  "sleepyHint": "İmleç on dakika kımıldamazsa iyice yaklaşıp cama vurur.",
+  "stubborn": "Umursamazsam geri gel",
+  "stubbornHint": "Beş dakikada bir, sen pes edene kadar.",
+  "digest": "Gün tek notta",
+  "digestHint": "Sabah bütün randevularını bir notla getirir.",
+  "tryIt": "Hemen rahatsız et",
+  "useful": "Faydalı şeyler",
+  "usefulHint": "Bunlar sakin modda da çalışır.",
+  "water": "Bir şeyler iç",
+  "waterHint": "Saatte bir. Kazlar sudan anlar.",
+  "breaks": "Mola ver",
+  "breaksHint": "Sandalyeden kalkmadan 90 dakika geçince.",
+  "home": "Paydos",
+  "homeHint": "Bu saatte sana dik dik bakmaya başlar.",
+  "display": "Ekran",
+  "language": "Dil",
+  "learning": "Bu dili henüz sökemedi. O zamana kadar İngilizce gaklar.",
+  "theme": "Tema",
+  "themes": {
+    "dark": "Koyu",
+    "light": "Açık",
+    "system": "Sistem"
+  },
+  "oled": "OLED",
+  "oledHint": "OLED ve AMOLED ekranlar için koyu temayı gerçekten siyah yapar.",
+  "oledLight": "Yalnızca {dark} veya {system} ile. Yukarıda {light} seçili.",
+  "shape": "Köşeler",
+  "shapes": {
+    "round": "Yuvarlak",
+    "soft": "Yumuşak",
+    "square": "Keskin"
+  },
+  "colours": "Renkler",
+  "accent": "Vurgu rengi",
+  "start": "Açılışta",
+  "autostart": "Bilgisayarla başlat",
+  "autostartHint": "Senden önce orada olsun diye.",
+  "fullscreen": "Tam ekranda gizlen",
+  "fullscreenHint": "Ne filminde kaz ne sunumunda.",
+  "desktopApp": "Bilgisayarında",
+  "serverApp": "Sunucunda",
+  "soon": "Daha yumurtada",
+  "serverAppHint": "Sunucuda panelinin üstüne oturur ve konteynerde çalışır.",
+  "desktopAppHint": "Her indirme en yeni sürümdür.",
+  "source": "Kaynak kodu",
+  "copyCommand": "Komutu kopyala",
+  "dockerHint": "Bir tık, başlatma komutunu kopyalar. Kendi parolanı, adresini ve klasörünü yaz:",
+  "copy": "Kopyala",
+  "copied": "Kopyalandı",
+  "icalHint": "Takvimlerini okur.",
+  "cannotSelf": {
+    "packed": "Bu kopya paket olarak geldi, yeni sürümler de paket olarak gelir.",
+    "server": "Konteyner kendini değiştiremez, yeni sürümler bir sonraki imajla gelir."
+  },
+  "help": {
+    "title": "Yardım",
+    "report": "Sorun, dilek ya da öneri mi var? GitHub’da bir issue açabilir ya da Discord’a uğrayıp merhaba diyebilirsin.",
+    "repoButton": "GitHub",
+    "discordButton": "Discord"
+  },
+  "about": {
+    "title": "Hakkında",
+    "body": "Desktop Goose Unleashed’ı tamamen tek başıma, boş zamanlarımda, daha iyi kaleler görmüş bir masada dövüyorum. Dolu bir hazinesi olmayan sıradan bir şövalyeyim ve uygulamalarım bana tek bir sikke bile kazandırmıyor. Her kod satırı, her çeviri ve düzelttiğim her hata boş saatlerimden çıkıyor.",
+    "coffee": "Desktop Goose Unleashed sana iyi hizmet ediyorsa şövalyene bir sikke at. Gerçekten işe yarıyor, demirhanedeki ateşi yanık tutuyor ve kahvenin ya da kolanın parasını ödüyor. Keyfime göre.",
+    "coffeeButton": "Bana bir kahve ısmarla",
+    "paypalButton": "PayPal",
+    "cryptoButton": "Kripto"
+  },
+  "give": {
+    "appeal": "Şövalyene bir sikke at. Gerçekten işe yarıyor ve demirhanedeki ateşi yanık tutuyor. Yaptığım her şey ücretsiz ve reklam göstermiyor.",
+    "coffee": "Ödeme Buy Me a Coffee üzerinden yapılır. Hesaba ihtiyacın yok.",
+    "crypto": {
+      "title": "Kripto ile bağış",
+      "appeal": "Şövalyene biraz kripto para at. Gerçekten işe yarıyor ve demirhanedeki ateşi yanık tutuyor. Yaptığım her şey ücretsiz ve reklam göstermiyor.",
+      "intro": "Bir kripto para ve ağ seç, sonra kodu tara veya adresi kopyala.",
+      "networks": "Ağlar"
+    },
+    "untagged": "Destination tag ya da memo gerekmez."
+  }
+}

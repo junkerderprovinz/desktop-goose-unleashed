@@ -1,0 +1,545 @@
+{
+  "title": "Impostazioni",
+  "groups": {
+    "basics": "Le basi",
+    "pest": "Scocciatura",
+    "work": "Lavoro",
+    "rest": "Il resto"
+  },
+  "pages": {
+    "general": "Generale",
+    "look": "Aspetto",
+    "pranks": "Scemenze",
+    "sound": "Chiasso",
+    "brain": "Cervello",
+    "calendar": "Calendario",
+    "app": "App",
+    "info": "Info"
+  },
+  "helper": "Chi ti deve scocciare?",
+  "gooseSub": "Un’oca. Rumorosa, bagnata e convinta di aver ragione.",
+  "boohSub": "Un fantasma. Morto da secoli, eppure di ottimo umore.",
+  "name": "Nome",
+  "nameHint": "Chiamali come vuoi. Tanto non ascolta nessuno dei due.",
+  "mode": "Quanto può degenerare?",
+  "modes": {
+    "quiet": [
+      "Tranquillo",
+      "Sta nel suo angolo e parla solo per appuntamenti e cose utili. Volevi la noia."
+    ],
+    "normal": [
+      "Normale",
+      "Gironzola, porta biglietti e sbriga il lavoro. Di solito in quest’ordine."
+    ],
+    "steroids": [
+      "Sotto steroidi",
+      "Coltello, minacce e caccia al puntatore. Prima salva."
+    ]
+  },
+  "modesBooh": {
+    "quiet": [
+      "Tranquillo",
+      "Infesta il suo angolo e parla solo per appuntamenti e cose utili. Volevi la noia."
+    ],
+    "normal": [
+      "Normale",
+      "Svolazza, fa bu e sbriga il lavoro. Di solito in quest’ordine."
+    ],
+    "steroids": [
+      "Sotto steroidi",
+      "Dà la caccia al puntatore e diventa tre volte più grande. Prima salva."
+    ]
+  },
+  "pranks": "Scemenze permesse",
+  "rate": "Quanto spesso",
+  "rateHint": "Vietare tutto si può solo in modalità tranquilla.",
+  "rates": {
+    "rare": "Di rado",
+    "normal": "Normale",
+    "often": "Di continuo"
+  },
+  "prank": {
+    "shout": [
+      "Urlare senza motivo",
+      "Un motivo c’è, solo che non te lo dicono."
+    ],
+    "note": [
+      "Trascinare biglietti",
+      "Con messaggi che nessuno ha ordinato."
+    ],
+    "meme": [
+      "Trascinare meme",
+      "Appena rubati là fuori."
+    ],
+    "peek": [
+      "Sbirciare da fuori",
+      "Finalmente sparita. Poi spunta una testa dal bordo."
+    ],
+    "peck": [
+      "Beccare il desktop",
+      "Sotto quell’icona potrebbe esserci una briciola."
+    ],
+    "twirl": [
+      "Piroette",
+      "Si allena da quattrocento anni."
+    ],
+    "chase": [
+      "Cacciare il puntatore",
+      "Solo sotto steroidi, con la rincorsa."
+    ],
+    "mouse": [
+      "Rubare il puntatore",
+      "Te lo ridà. Prima o poi."
+    ],
+    "windows": [
+      "Spostare finestre",
+      "Stavano in mezzo."
+    ],
+    "mud": [
+      "Lasciare impronte di fango",
+      "Si asciugano e cadono da sole."
+    ],
+    "egg": [
+      "Fare un uovo",
+      "Proprio nel mezzo, e ne va fiera."
+    ],
+    "fetch": [
+      "Riportare cose",
+      "Tu lanci, lei decide se correre."
+    ],
+    "feather": [
+      "Perdere piume",
+      "Puoi tenerle. Ne ha di scorta."
+    ],
+    "nap": [
+      "Dormire in servizio",
+      "Finché si sveglia e non ha visto niente."
+    ],
+    "goslings": [
+      "Portare la famiglia",
+      "Tre paperi in fila indiana, nessuno sa usare il bagno."
+    ],
+    "flock": [
+      "Parenti di passaggio",
+      "Diretti a sud, senza di lei."
+    ],
+    "ceiling": [
+      "Camminare sul soffitto",
+      "La gravità è un suggerimento."
+    ],
+    "scribble": [
+      "Disegnare sullo schermo",
+      "Coi pastelli a cera. Va via, promesso."
+    ],
+    "photo": [
+      "Fare foto",
+      "Nessuno ha chiesto un ritratto."
+    ],
+    "dialog": [
+      "Domande importanti",
+      "A uno dei pulsanti non piaci."
+    ],
+    "visit": [
+      "Ricevere visite",
+      "L’altro aiutante passa e ha da ridire."
+    ],
+    "ball": [
+      "Giocare a calcio",
+      "Spunta un pallone e lei lo calcia per tutto lo schermo."
+    ],
+    "eggball": [
+      "Calcio con l’uovo",
+      "Il suo stesso uovo, preso a calci. Non chiedere."
+    ],
+    "duck": [
+      "Portare la papera",
+      "Una paperella di gomma che difende con la vita. Strizzala e vedi."
+    ],
+    "puddle": [
+      "Andare a nuotare",
+      "Compare una pozzanghera, fa una vasca e si scrolla."
+    ],
+    "brood": [
+      "Covare il puntatore",
+      "Si siede sul puntatore finché non si schiude qualcosa."
+    ],
+    "newspaper": [
+      "Portare il giornale",
+      "La Gazzetta dell’Oca, con tutto quello che serve a un’oca."
+    ],
+    "lights": [
+      "Spegnere la luce",
+      "Qualche secondo di buio con dentro due occhi."
+    ],
+    "vanish": [
+      "Sparire nel nulla",
+      "E ricomparire proprio dove guardi."
+    ],
+    "fog": [
+      "Scrivere sul vetro appannato",
+      "Alita sul tuo schermo e la chiama letteratura."
+    ],
+    "giggle": [
+      "Ridacchiarti alle spalle",
+      "Si avvicina di soppiatto al puntatore e non dice perché."
+    ],
+    "crack": [
+      "Crepare lo schermo",
+      "Becca il vetro finché parte una crepa. Dopo pochi secondi sparisce."
+    ],
+    "hostage": [
+      "Puntatore in ostaggio",
+      "Con richiesta di riscatto. Un clic e torna."
+    ],
+    "army": [
+      "Esercito di oche",
+      "Un’intera truppa marcia con coltelli, tamburo e honk."
+    ],
+    "tilt": [
+      "Stortare lo schermo",
+      "Si appoggia al bordo finché tutto pende. Un clic raddrizza."
+    ],
+    "graffiti": [
+      "Graffiti",
+      "L’OCA È STATA QUI, a lettere alte un metro. Poi sbiadisce."
+    ],
+    "tantrum": [
+      "Scenata",
+      "Rossa, gonfia e sibilante finché lo schermo trema."
+    ],
+    "poltergeist": [
+      "Poltergeist",
+      "Le cose si alzano, fanno un giro e atterrano altrove."
+    ],
+    "behind": [
+      "Dietro di te",
+      "Lettere tremolanti sullo schermo. Poi risatine."
+    ],
+    "editor": [
+      "Infestare l’editor",
+      "Una finestra di testo scrive da sola «Buu buu buu». I tuoi file non li tocca."
+    ],
+    "castle": [
+      "Conquistare un castello",
+      "Si mette l’armatura, assalta la finestra davanti e ci pianta il vessillo."
+    ],
+    "party": [
+      "Festa segreta",
+      "A luce spenta balla la polka. Accendi, e stava solo lì."
+    ]
+  },
+  "show": "Mostra",
+  "ownMemes": {
+    "goose": "Meme per l’oca",
+    "booh": "Meme per Sir Booh"
+  },
+  "ownMemesHint": {
+    "goose": "Li porta solo lei. Restano su questo computer.",
+    "booh": "Li porta solo lui. Restano su questo computer."
+  },
+  "addMemes": "Aggiungi immagini",
+  "clearMemes": "Butta via {count}",
+  "quietNotice": "La modalità tranquilla ha spento tutte le scemenze. Quello che riaccendi resta permesso. Il broncio è gratis.",
+  "quietAction": "Torna normale",
+  "sound": "Chiasso",
+  "soundOn": "Fai rumore",
+  "volume": "Volume",
+  "night": "Ore di silenzio",
+  "nightHint": "Becco chiuso in questo orario.",
+  "ownHonk": "Il tuo honk",
+  "ownHonkHint": "Canta quello che le dai da mangiare. Se sono più di uno, fa a turno. In tutto al massimo un megabyte.",
+  "chooseHonk": "Scegli i file",
+  "dropHonk": "Torna al suo",
+  "badHonk": "Questo non lo manda giù",
+  "brain": "Cervello in prestito",
+  "brainHint": "Un cervello d’oca pesa come un acino d’uva, quindi ne prende uno in prestito.",
+  "noBrain": "Nessun cervello",
+  "thinking": "Ci pensa",
+  "use": "Usa",
+  "test": "Prova",
+  "edit": "Modifica",
+  "remove": "Rimuovi",
+  "reallyRemove": "Rimuovere davvero?",
+  "save": "Salva",
+  "someoneHome": "C’è qualcuno in casa.",
+  "toolsFound": "Attrezzi in dote: {n}",
+  "eventsFound": "Appuntamenti nei prossimi sette giorni: {n}",
+  "locked": "Prima clicca sul tuo aiutante e digli la password.",
+  "window": {
+    "search": "Cerca",
+    "none": "Niente che si chiami {query}",
+    "clear": "Svuota",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "back": "Indietro"
+  },
+  "brainWindow": {
+    "title": "Chi fa da cervello?",
+    "hint": "Scegli a chi prendere il cervello. Puoi collegarne più di uno e cambiare.",
+    "groups": {
+      "installed": "Già su questo computer",
+      "key": "Con una chiave",
+      "local": "Gira a casa tua"
+    },
+    "kinds": {
+      "own": [
+        "Altro comando",
+        "Qualsiasi altro agente che parli ACP, l’Agent Client Protocol."
+      ],
+      "other": [
+        "Qualcos’altro",
+        "Qualsiasi cosa che parli l’API di OpenAI."
+      ]
+    }
+  },
+  "fields": {
+    "command": [
+      "Comando",
+      "Quello che scriveresti in un terminale."
+    ],
+    "address": [
+      "Indirizzo"
+    ],
+    "key": [
+      "Chiave",
+      "Finisce sotto chiave e nessuno la urla sul desktop."
+    ],
+    "model": [
+      "Modello"
+    ],
+    "user": [
+      "Nome utente"
+    ],
+    "password": [
+      "Password"
+    ],
+    "link": [
+      "Link",
+      "Chi ce l’ha può leggere con te, quindi va sotto chiave."
+    ],
+    "email": [
+      "Indirizzo email"
+    ],
+    "imap": [
+      "Posta in arrivo",
+      "Il server IMAP del tuo provider."
+    ],
+    "smtp": [
+      "Posta in uscita",
+      "Il server SMTP del tuo provider."
+    ],
+    "writeTo": [
+      "Può scrivere a",
+      "Un asterisco vuol dire tutti. Separa gli indirizzi con virgole, o lascia vuoto e leggerà soltanto."
+    ]
+  },
+  "modelPlaceholder": "Il primo che capita",
+  "modelPick": "Scegline uno",
+  "keyKept": "Già sotto chiave",
+  "loose": {
+    "some": "{name} non chiede per tutto. Quello che fa senza chiedere viene segnato nel fumetto.",
+    "never": "{name} non chiede mai. Fa e basta, e tu lo vedi dopo.",
+    "own": "Se chiedere prima, lo decide questo agente.",
+    "noTools": "{name} non arriva alla cassetta degli attrezzi."
+  },
+  "tools": "Cassetta degli attrezzi",
+  "toolsHint": "Cosa può usare oltre al becco. Parla MCP.",
+  "noTools": "Cassetta vuota",
+  "toolWindow": {
+    "title": "Cosa può usare?",
+    "hint": "Va bene qualsiasi server MCP, come i tuoi appunti, la casa domotica o i tuoi repository.",
+    "groups": {
+      "ready": "Pronti all’uso",
+      "mcp": "I tuoi",
+      "best": "Il più vicino",
+      "found": "Dalla directory MCP"
+    },
+    "kinds": {
+      "mail": [
+        "Email",
+        "Legge la tua posta e risponde. Molti provider vogliono una password per le app."
+      ],
+      "github": [
+        "GitHub",
+        "Con un token di accesso dalle tue impostazioni di GitHub."
+      ],
+      "browser": [
+        "Browser",
+        "Apre pagine web, clicca e compila moduli in una finestra tutta sua."
+      ],
+      "knightsight": [
+        "KnightSight",
+        "Guarda una finestra che condividi, ci clicca e ci scrive. Al comando serve il percorso del tuo knightsight-mcp.mjs."
+      ],
+      "server": [
+        "Via rete",
+        "Un server con un indirizzo."
+      ],
+      "program": [
+        "Su questo computer",
+        "Un programma che avvia lei."
+      ]
+    },
+    "search": "Cerca qui e nella directory MCP",
+    "looking": "Rovista nella directory",
+    "stranger": "Nella directory può pubblicare chiunque. Collega solo ciò di cui ti fidi.",
+    "needs": "Serve {name} su questo computer."
+  },
+  "leash": "Guinzaglio",
+  "ask": "Chiedi prima",
+  "askHint": "Le oche hanno una loro idea di riordino.",
+  "asks": {
+    "always": "Ogni volta",
+    "changes": "Prima di modificare",
+    "never": "Mai"
+  },
+  "reallyNever": "Davvero mai?",
+  "neverHint": "Allora fa tutto subito, anche cancellare.",
+  "folder": "Recinto",
+  "folderHint": "Qui finiscono i file nuovi. Può uscirne se un compito lo richiede.",
+  "calendars": "I tuoi calendari",
+  "noCalendars": "Niente calendario, niente appuntamenti",
+  "add": "Collega",
+  "calendarWindow": {
+    "title": "Dov’è il tuo calendario?",
+    "hint": "Legge soltanto.",
+    "groups": {
+      "account": "Con un account",
+      "address": "Con un indirizzo"
+    },
+    "kinds": {
+      "google": [
+        "Google",
+        "Con l’indirizzo segreto in formato iCal, nelle impostazioni del calendario, sotto Integra calendario."
+      ],
+      "outlook": [
+        "Outlook",
+        "Con il link ICS che Outlook sul web ti dà quando pubblichi il calendario."
+      ],
+      "icloud": [
+        "iCloud",
+        "Con una password per le app di Apple."
+      ],
+      "fastmail": [
+        "Fastmail",
+        "Con una password per le app."
+      ],
+      "gmx": [
+        "GMX",
+        "Con la tua email e una password per le app."
+      ],
+      "yahoo": [
+        "Yahoo",
+        "Con una password per le app."
+      ],
+      "proton": [
+        "Proton",
+        "Con il link di condivisione di Proton Calendar."
+      ],
+      "caldav": [
+        "CalDAV",
+        "Qualsiasi altro server, come mailbox.org o Posteo."
+      ],
+      "link": [
+        "Link del calendario",
+        "Basta un link che finisce in .ics."
+      ]
+    }
+  },
+  "remind": "Promemoria",
+  "lead": "Minuti prima",
+  "wildPranks": "Solo sotto steroidi",
+  "extras": "Piccoli tocchi",
+  "hat": "Cappello",
+  "hatHint": "Nei giorni speciali il cappello arriva comunque.",
+  "hats": {
+    "none": "Nessuno",
+    "crown": "Corona",
+    "tophat": "Cilindro",
+    "party": "Cappellino"
+  },
+  "specialDays": "Giorni speciali",
+  "specialDaysHint": "Cappellino da festa il venerdì pomeriggio, zucca a Halloween, cappello di Babbo Natale a Natale, e a San Martino l’oca si nasconde.",
+  "steps": "Contapassi",
+  "stepsHint": "La sera ti dice quanta strada ha fatto il tuo aiutante sullo schermo.",
+  "sleepy": "Svegliami",
+  "sleepyHint": "Se il puntatore non si muove per dieci minuti, il tuo aiutante si avvicina e bussa al vetro.",
+  "stubborn": "Torna se ignorato",
+  "stubbornHint": "Ogni cinque minuti, finché cedi.",
+  "digest": "La giornata su un biglietto",
+  "digestHint": "La mattina ti porta un biglietto con tutti gli appuntamenti.",
+  "tryIt": "Scocciami ora",
+  "useful": "Cose utili",
+  "usefulHint": "Funzionano anche in modalità tranquilla.",
+  "water": "Bevi qualcosa",
+  "waterHint": "Una volta all’ora. Di acqua le oche se ne intendono.",
+  "breaks": "Fai una pausa",
+  "breaksHint": "Dopo 90 minuti senza schiodarti dalla sedia.",
+  "home": "Stacca dal lavoro",
+  "homeHint": "A quest’ora comincia a fissarti.",
+  "display": "Schermo",
+  "language": "Lingua",
+  "learning": "Quella lingua la sta ancora imparando. Intanto starnazza in inglese.",
+  "theme": "Tema",
+  "themes": {
+    "dark": "Scuro",
+    "light": "Chiaro",
+    "system": "Sistema"
+  },
+  "oled": "OLED",
+  "oledHint": "Rende il tema scuro nero vero, per schermi OLED e AMOLED.",
+  "oledLight": "Solo con {dark} o {system}. Sopra è scelto {light}.",
+  "shape": "Angoli",
+  "shapes": {
+    "round": "Tondi",
+    "soft": "Morbidi",
+    "square": "Squadrati"
+  },
+  "colours": "Colori",
+  "accent": "Colore d’accento",
+  "start": "All’avvio",
+  "autostart": "Avvia col computer",
+  "autostartHint": "Così c’è già prima di te.",
+  "fullscreen": "Nascondi a schermo intero",
+  "fullscreenHint": "Nessuna oca nel tuo film né nella tua presentazione.",
+  "desktopApp": "Sul tuo computer",
+  "serverApp": "Sul tuo server",
+  "soon": "Ancora nell’uovo",
+  "serverAppHint": "Su un server si piazza sopra la tua dashboard e lavora nel container.",
+  "desktopAppHint": "Ogni download è l’ultima versione.",
+  "source": "Codice sorgente",
+  "copyCommand": "Copia comando",
+  "dockerHint": "Un clic copia il comando di avvio. Metti la tua password, l’indirizzo e la cartella:",
+  "copy": "Copia",
+  "copied": "Copiato",
+  "icalHint": "Legge i tuoi calendari.",
+  "cannotSelf": {
+    "packed": "Questa copia è arrivata come pacchetto, quindi anche le nuove versioni.",
+    "server": "Un container non può sostituirsi da solo, le nuove versioni arrivano con la prossima immagine."
+  },
+  "help": {
+    "title": "Aiuto",
+    "report": "Problemi, desideri o suggerimenti? Apri pure una issue su GitHub, oppure passa a salutare su Discord.",
+    "repoButton": "GitHub",
+    "discordButton": "Discord"
+  },
+  "about": {
+    "title": "Informazioni",
+    "body": "Forgio Desktop Goose Unleashed tutto da solo, nel tempo libero, a una scrivania che ha visto castelli migliori. Sono un semplice cavaliere senza un tesoro pieno, e le mie app non mi fanno guadagnare nemmeno una moneta. Ogni riga di codice, ogni traduzione e ogni bug che correggo nasce dalle mie ore libere.",
+    "coffee": "Se Desktop Goose Unleashed ti serve bene, getta una moneta al tuo cavaliere. Aiuta davvero, tiene acceso il fuoco della fucina e paga il caffè o la cola. Dipende dall’umore.",
+    "coffeeButton": "Offrimi un caffè",
+    "paypalButton": "PayPal",
+    "cryptoButton": "Cripto"
+  },
+  "give": {
+    "appeal": "Getta una moneta al tuo cavaliere. Aiuta davvero e tiene acceso il fuoco della fucina. Tutto ciò che costruisco è gratuito e non mostra pubblicità.",
+    "coffee": "Il pagamento avviene tramite Buy Me a Coffee. Non serve un account.",
+    "crypto": {
+      "title": "Donare in cripto",
+      "appeal": "Getta una valuta al tuo cavaliere. Aiuta davvero e tiene acceso il fuoco della fucina. Tutto ciò che costruisco è gratuito e non mostra pubblicità.",
+      "intro": "Scegli una valuta e una rete, poi scansiona il codice o copia l’indirizzo.",
+      "networks": "Reti"
+    },
+    "untagged": "Non servono Destination Tag né memo."
+  }
+}

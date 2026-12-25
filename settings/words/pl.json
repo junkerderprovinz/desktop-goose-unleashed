@@ -1,0 +1,545 @@
+{
+  "title": "Ustawienia",
+  "groups": {
+    "basics": "Podstawy",
+    "pest": "Utrapienie",
+    "work": "Praca",
+    "rest": "Cała reszta"
+  },
+  "pages": {
+    "general": "Ogólne",
+    "look": "Wygląd",
+    "pranks": "Wygłupy",
+    "sound": "Hałas",
+    "brain": "Mózg",
+    "calendar": "Kalendarz",
+    "app": "Aplikacja",
+    "info": "Info"
+  },
+  "helper": "Kto ma cię dręczyć?",
+  "gooseSub": "Gęś. Głośna, mokra i przekonana, że ma rację.",
+  "boohSub": "Duch. Od wieków martwy, a mimo to w świetnym humorze.",
+  "name": "Imię",
+  "nameHint": "Nazywaj, jak chcesz. I tak żadne nie słucha.",
+  "mode": "Jak źle ma być?",
+  "modes": {
+    "quiet": [
+      "Cicho",
+      "Siedzi w kącie i odzywa się tylko przy terminach i pożytecznych sprawach. Nuda na życzenie."
+    ],
+    "normal": [
+      "Normalnie",
+      "Łazi, znosi karteczki i robi robotę. Zwykle w tej kolejności."
+    ],
+    "steroids": [
+      "Na sterydach",
+      "Nóż, groźby, polowanie na kursor. Najpierw zapisz pracę."
+    ]
+  },
+  "modesBooh": {
+    "quiet": [
+      "Cicho",
+      "Straszy w kącie i odzywa się tylko przy terminach i pożytecznych sprawach. Nuda na życzenie."
+    ],
+    "normal": [
+      "Normalnie",
+      "Unosi się, mówi buu i robi robotę. Zwykle w tej kolejności."
+    ],
+    "steroids": [
+      "Na sterydach",
+      "Poluje na kursor i puchnie do potrójnych rozmiarów. Najpierw zapisz pracę."
+    ]
+  },
+  "pranks": "Dozwolone wygłupy",
+  "rate": "Jak często",
+  "rateHint": "Całkiem zakazać można tylko w trybie cichym.",
+  "rates": {
+    "rare": "Rzadko",
+    "normal": "Normalnie",
+    "often": "Bez przerwy"
+  },
+  "prank": {
+    "shout": [
+      "Wrzaski bez powodu",
+      "Powód jest, tylko go nie poznasz."
+    ],
+    "note": [
+      "Znoszenie karteczek",
+      "Z wiadomościami, których nikt nie zamawiał."
+    ],
+    "meme": [
+      "Znoszenie memów",
+      "Świeżo zwinięte z zewnątrz."
+    ],
+    "peek": [
+      "Zaglądanie z zewnątrz",
+      "Nareszcie spokój. A potem z brzegu wychyla się głowa."
+    ],
+    "peck": [
+      "Dziobanie pulpitu",
+      "Pod tą ikoną może być okruszek."
+    ],
+    "twirl": [
+      "Piruety",
+      "On ćwiczy od czterystu lat."
+    ],
+    "chase": [
+      "Pogoń za kursorem",
+      "Tylko na sterydach, za to z rozbiegu."
+    ],
+    "mouse": [
+      "Kradzież kursora",
+      "Odzyskasz go. Kiedyś."
+    ],
+    "windows": [
+      "Przesuwanie okien",
+      "Stały na drodze."
+    ],
+    "mud": [
+      "Błotne ślady",
+      "Wysychają i same odpadają."
+    ],
+    "egg": [
+      "Zniesienie jajka",
+      "W samym środku wszystkiego, i jeszcze jest z tego dumna."
+    ],
+    "fetch": [
+      "Aportowanie",
+      "Ty rzucasz, ona decyduje, czy pobiegnie."
+    ],
+    "feather": [
+      "Gubienie piór",
+      "Możesz je zatrzymać. Ma zapas."
+    ],
+    "nap": [
+      "Drzemka w pracy",
+      "Aż się ocknie i nic nie widziała."
+    ],
+    "goslings": [
+      "Rodzina w gości",
+      "Trzy gąsięta gęsiego, żadne nie umie się zachować."
+    ],
+    "flock": [
+      "Przelot krewnych",
+      "Na południe, bez niej."
+    ],
+    "ceiling": [
+      "Chodzenie po suficie",
+      "Grawitacja to tylko sugestia."
+    ],
+    "scribble": [
+      "Bazgranie po ekranie",
+      "Kredką świecową. Zmyje się, słowo."
+    ],
+    "photo": [
+      "Robienie zdjęć",
+      "Nikt nie prosił o portret."
+    ],
+    "dialog": [
+      "Ważne pytania",
+      "Jeden z przycisków cię nie lubi."
+    ],
+    "visit": [
+      "Odwiedziny",
+      "Drugi pomocnik wpada i ma swoje zdanie."
+    ],
+    "ball": [
+      "Piłka nożna",
+      "Zjawia się piłka, a ona kopie ją po całym ekranie."
+    ],
+    "eggball": [
+      "Jajko nożne",
+      "Jej własne jajko w roli piłki. Nie pytaj."
+    ],
+    "duck": [
+      "Przyniesienie kaczki",
+      "Gumowa kaczka, której broni jak życia. Ściśnij i zobacz."
+    ],
+    "puddle": [
+      "Pływanie",
+      "Pojawia się kałuża, ona robi jedno kółko i się otrzepuje."
+    ],
+    "brood": [
+      "Wysiadywanie kursora",
+      "Siada na kursorze, aż coś się wykluje."
+    ],
+    "newspaper": [
+      "Przynoszenie gazety",
+      "Kurier Gęgacz, ze wszystkim, co gęś powinna wiedzieć."
+    ],
+    "lights": [
+      "Gaszenie światła",
+      "Kilka sekund ciemności z oczami w środku."
+    ],
+    "vanish": [
+      "Rozpłynięcie się",
+      "I powrót dokładnie tam, gdzie patrzysz."
+    ],
+    "fog": [
+      "Pisanie po szybie",
+      "Chucha na twój ekran i nazywa to literaturą."
+    ],
+    "giggle": [
+      "Chichot za plecami",
+      "Podkrada się do kursora i nie powie, o co chodzi."
+    ],
+    "crack": [
+      "Pęknięty ekran",
+      "Dziobie w szkło, aż pójdzie rysa. Po kilku sekundach się zrasta."
+    ],
+    "hostage": [
+      "Kursor jako zakładnik",
+      "Z listem od porywacza. Jedno kliknięcie i go odzyskasz."
+    ],
+    "army": [
+      "Gęsia armia",
+      "Cały oddział maszeruje z nożami, bębnem i gęganiem."
+    ],
+    "tilt": [
+      "Przekrzywianie ekranu",
+      "Napiera na krawędź, aż wszystko się przechyli. Kliknięcie prostuje."
+    ],
+    "graffiti": [
+      "Graffiti",
+      "GĘŚ TU BYŁA, metrowymi literami. Z czasem blednie."
+    ],
+    "tantrum": [
+      "Napad złości",
+      "Czerwona, napuszona i sycząca, aż trzęsie się ekran."
+    ],
+    "poltergeist": [
+      "Poltergeist",
+      "Rzeczy się unoszą, robią kółko i lądują gdzie indziej."
+    ],
+    "behind": [
+      "Za tobą",
+      "Drżące litery przez cały ekran. Potem chichot."
+    ],
+    "editor": [
+      "Nawiedzony edytor",
+      "Okno tekstowe samo wystukuje „Buu buu buu”. Twoje pliki są bezpieczne."
+    ],
+    "castle": [
+      "Zdobywanie zamku",
+      "Zakłada zbroję, szturmuje okno z przodu i wbija na nim sztandar."
+    ],
+    "party": [
+      "Tajna impreza",
+      "Po ciemku tańczy polkę. Zapalasz światło, a on tylko sobie wisi."
+    ]
+  },
+  "show": "Pokaż",
+  "ownMemes": {
+    "goose": "Memy dla gęsi",
+    "booh": "Memy dla Sir Booh"
+  },
+  "ownMemesHint": {
+    "goose": "Przynosi je tylko ona. Zostają na tym komputerze.",
+    "booh": "Przynosi je tylko on. Zostają na tym komputerze."
+  },
+  "addMemes": "Dodaj obrazki",
+  "clearMemes": "Wyrzuć: {count}",
+  "quietNotice": "Tryb cichy wyłączył wszystkie wygłupy. To, co włączysz z powrotem, nadal wolno. Fochy w gratisie.",
+  "quietAction": "Wróć do normy",
+  "sound": "Hałas",
+  "soundOn": "Hałasuj",
+  "volume": "Głośność",
+  "night": "Cisza nocna",
+  "nightHint": "W tych godzinach dziób zostaje zamknięty.",
+  "ownHonk": "Własne gęganie",
+  "ownHonkHint": "Zaśpiewa, czym ją nakarmisz. Przy kilku plikach śpiewa na zmianę. Razem do jednego megabajta.",
+  "chooseHonk": "Wybierz pliki",
+  "dropHonk": "Wróć do jej głosu",
+  "badHonk": "Tego nie przełknie",
+  "brain": "Pożyczony mózg",
+  "brainHint": "Gęsi mózg waży mniej więcej tyle co winogrono, więc pożycza cudzy.",
+  "noBrain": "Bez mózgu",
+  "thinking": "Myślenie",
+  "use": "Użyj",
+  "test": "Testuj",
+  "edit": "Edytuj",
+  "remove": "Usuń",
+  "reallyRemove": "Na pewno usunąć?",
+  "save": "Zapisz",
+  "someoneHome": "Ktoś jest w domu.",
+  "toolsFound": "Liczba przyniesionych narzędzi: {n}",
+  "eventsFound": "Terminy w najbliższych siedmiu dniach: {n}",
+  "locked": "Najpierw kliknij pomocnika i podaj mu hasło.",
+  "window": {
+    "search": "Szukaj",
+    "none": "Brak wyników dla: {query}",
+    "clear": "Wyczyść",
+    "close": "Zamknij",
+    "cancel": "Anuluj",
+    "back": "Wstecz"
+  },
+  "brainWindow": {
+    "title": "Kto będzie myśleć?",
+    "hint": "Wybierz, czyj mózg pożyczyć. Możesz podłączyć kilka i je zmieniać.",
+    "groups": {
+      "installed": "Już na tym komputerze",
+      "key": "Z kluczem",
+      "local": "Działa u ciebie"
+    },
+    "kinds": {
+      "own": [
+        "Inne polecenie",
+        "Dowolny inny agent mówiący w ACP, czyli Agent Client Protocol."
+      ],
+      "other": [
+        "Coś innego",
+        "Wszystko, co mówi przez API OpenAI."
+      ]
+    }
+  },
+  "fields": {
+    "command": [
+      "Polecenie",
+      "To, co wpisujesz w terminalu."
+    ],
+    "address": [
+      "Adres"
+    ],
+    "key": [
+      "Klucz",
+      "Ląduje pod kluczem i nikt nie wykrzyczy go na pulpicie."
+    ],
+    "model": [
+      "Model"
+    ],
+    "user": [
+      "Nazwa użytkownika"
+    ],
+    "password": [
+      "Hasło"
+    ],
+    "link": [
+      "Link",
+      "Kto go ma, może podglądać, więc trafia pod klucz."
+    ],
+    "email": [
+      "Adres e-mail"
+    ],
+    "imap": [
+      "Poczta przychodząca",
+      "Serwer IMAP twojego dostawcy."
+    ],
+    "smtp": [
+      "Poczta wychodząca",
+      "Serwer SMTP twojego dostawcy."
+    ],
+    "writeTo": [
+      "Może pisać do",
+      "Gwiazdka to wszyscy. Adresy oddziel przecinkami albo zostaw puste, a będzie tylko czytać."
+    ]
+  },
+  "modelPlaceholder": "Pierwszy z brzegu",
+  "modelPick": "Wybierz",
+  "keyKept": "Już pod kluczem",
+  "loose": {
+    "some": "{name} nie o wszystko pyta. To, co robi bez pytania, dostaje znaczek w dymku.",
+    "never": "{name} nigdy nie pyta. Po prostu działa, a ty widzisz to po fakcie.",
+    "own": "Czy najpierw pytać, decyduje sam agent.",
+    "noTools": "{name} nie sięga do przybornika."
+  },
+  "tools": "Przybornik",
+  "toolsHint": "Czego może używać oprócz dzioba. Mówi w MCP.",
+  "noTools": "Przybornik pusty",
+  "toolWindow": {
+    "title": "Czego może używać?",
+    "hint": "Pasuje każdy serwer MCP, na przykład notatki, inteligentny dom albo repozytoria.",
+    "groups": {
+      "ready": "Gotowe do użycia",
+      "mcp": "Własne",
+      "best": "Najbliżej",
+      "found": "Z katalogu MCP"
+    },
+    "kinds": {
+      "mail": [
+        "E-mail",
+        "Czyta twoją pocztę i odpisuje. Wielu dostawców chce do tego hasła aplikacji."
+      ],
+      "github": [
+        "GitHub",
+        "Z tokenem dostępu z ustawień GitHuba."
+      ],
+      "browser": [
+        "Przeglądarka",
+        "Otwiera strony, klika i wypełnia formularze we własnym oknie."
+      ],
+      "knightsight": [
+        "KnightSight",
+        "Patrzy na okno, które udostępniasz, klika i pisze w nim. Polecenie potrzebuje ścieżki do twojego knightsight-mcp.mjs."
+      ],
+      "server": [
+        "Przez sieć",
+        "Serwer z adresem."
+      ],
+      "program": [
+        "Na tym komputerze",
+        "Program, który sama uruchamia."
+      ]
+    },
+    "search": "Szukaj tutaj i w katalogu MCP",
+    "looking": "Grzebie w katalogu",
+    "stranger": "W katalogu publikować może każdy. Podłączaj tylko to, czemu ufasz.",
+    "needs": "Potrzebuje {name} na tym komputerze."
+  },
+  "leash": "Smycz",
+  "ask": "Najpierw pytaj",
+  "askHint": "Gęsi mają własne pojęcie o sprzątaniu.",
+  "asks": {
+    "always": "Za każdym razem",
+    "changes": "Przed zmianami",
+    "never": "Nigdy"
+  },
+  "reallyNever": "Naprawdę nigdy?",
+  "neverHint": "Wtedy robi wszystko od razu, nawet usuwa.",
+  "folder": "Kojec",
+  "folderHint": "Tu lądują nowe pliki. Jeśli zadanie tego wymaga, może wyjść poza niego.",
+  "calendars": "Twoje kalendarze",
+  "noCalendars": "Nie ma kalendarza, nie ma terminów",
+  "add": "Połącz",
+  "calendarWindow": {
+    "title": "Gdzie masz kalendarz?",
+    "hint": "Ona tylko czyta.",
+    "groups": {
+      "account": "Z kontem",
+      "address": "Z adresem"
+    },
+    "kinds": {
+      "google": [
+        "Google",
+        "Tajnym adresem w formacie iCal. Jest w ustawieniach kalendarza, w sekcji Integrowanie kalendarza."
+      ],
+      "outlook": [
+        "Outlook",
+        "Linkiem ICS, który daje Outlook w sieci po opublikowaniu kalendarza."
+      ],
+      "icloud": [
+        "iCloud",
+        "Hasłem aplikacji od Apple."
+      ],
+      "fastmail": [
+        "Fastmail",
+        "Hasłem aplikacji."
+      ],
+      "gmx": [
+        "GMX",
+        "Adresem e-mail i hasłem aplikacji."
+      ],
+      "yahoo": [
+        "Yahoo",
+        "Hasłem aplikacji."
+      ],
+      "proton": [
+        "Proton",
+        "Linkiem udostępniania z Proton Calendar."
+      ],
+      "caldav": [
+        "CalDAV",
+        "Każdy inny serwer, na przykład mailbox.org albo Posteo."
+      ],
+      "link": [
+        "Link do kalendarza",
+        "Wystarczy jeden link kończący się na .ics."
+      ]
+    }
+  },
+  "remind": "Przypomnienia",
+  "lead": "Minut wcześniej",
+  "wildPranks": "Tylko na sterydach",
+  "extras": "Drobiazgi",
+  "hat": "Czapka",
+  "hatHint": "Na specjalne dni i tak jest osobna.",
+  "hats": {
+    "none": "Brak",
+    "crown": "Korona",
+    "tophat": "Cylinder",
+    "party": "Imprezowa"
+  },
+  "specialDays": "Specjalne dni",
+  "specialDaysHint": "W piątek po południu imprezowa czapeczka, na Halloween dynia, na święta czapka Mikołaja, a na świętego Marcina gęś się ukrywa.",
+  "steps": "Licznik kroków",
+  "stepsHint": "Wieczorem dowiesz się, ile drogi pomocnik zrobił dziś po twoim ekranie.",
+  "sleepy": "Budzenie",
+  "sleepyHint": "Gdy kursor stoi dziesięć minut, pomocnik podchodzi blisko i puka w szybę.",
+  "stubborn": "Wracaj, gdy ignoruję",
+  "stubbornHint": "Co pięć minut, aż się poddasz.",
+  "digest": "Dzień na karteczce",
+  "digestHint": "Rano przynosi karteczkę ze wszystkimi terminami.",
+  "tryIt": "Pomęcz mnie teraz",
+  "useful": "Pożyteczne",
+  "usefulHint": "Działają też w trybie cichym.",
+  "water": "Napij się",
+  "waterHint": "Raz na godzinę. Na wodzie gęsi się znają.",
+  "breaks": "Zrób przerwę",
+  "breaksHint": "Po 90 minutach bez wstawania z krzesła.",
+  "home": "Fajrant",
+  "homeHint": "Od tej godziny zaczyna się gapić.",
+  "display": "Wyświetlanie",
+  "language": "Język",
+  "learning": "Tego języka jeszcze się uczy. Na razie gęga po angielsku.",
+  "theme": "Motyw",
+  "themes": {
+    "dark": "Ciemny",
+    "light": "Jasny",
+    "system": "Systemowy"
+  },
+  "oled": "OLED",
+  "oledHint": "Robi z ciemnego motywu prawdziwą czerń, dla ekranów OLED i AMOLED.",
+  "oledLight": "Tylko z opcją {dark} lub {system}. Wyżej wybrano: {light}.",
+  "shape": "Narożniki",
+  "shapes": {
+    "round": "Okrągłe",
+    "soft": "Łagodne",
+    "square": "Ostre"
+  },
+  "colours": "Kolory",
+  "accent": "Kolor akcentu",
+  "start": "Na początek",
+  "autostart": "Uruchamiaj z komputerem",
+  "autostartHint": "Żeby ktoś tu był przed tobą.",
+  "fullscreen": "Chowaj na pełnym ekranie",
+  "fullscreenHint": "Zero gęsi w twoim filmie i w prezentacji.",
+  "desktopApp": "Na twoim komputerze",
+  "serverApp": "Na twoim serwerze",
+  "soon": "Jeszcze w jajku",
+  "serverAppHint": "Na serwerze siedzi na twoim panelu i pracuje w kontenerze.",
+  "desktopAppHint": "Każde pobranie to najnowsza wersja.",
+  "source": "Kod źródłowy",
+  "copyCommand": "Kopiuj polecenie",
+  "dockerHint": "Kliknięcie kopiuje polecenie startowe. Wstaw własne hasło, adres i folder:",
+  "copy": "Kopiuj",
+  "copied": "Skopiowane",
+  "icalHint": "Czyta twoje kalendarze.",
+  "cannotSelf": {
+    "packed": "Ta kopia przyszła jako paczka, więc nowe wersje też przychodzą paczką.",
+    "server": "Kontener sam się nie podmieni, nowe wersje przychodzą z kolejnym obrazem."
+  },
+  "help": {
+    "title": "Pomoc",
+    "report": "Problemy, życzenia albo pomysły? Śmiało otwórz zgłoszenie na GitHub albo wpadnij się przywitać na Discordzie.",
+    "repoButton": "GitHub",
+    "discordButton": "Discord"
+  },
+  "about": {
+    "title": "O programie",
+    "body": "Desktop Goose Unleashed wykuwam zupełnie sam, w wolnym czasie, przy biurku, które widziało lepsze zamki. Jestem zwykłym rycerzem bez pełnego skarbca, a moje aplikacje nie przynoszą mi ani grosza. Każda linijka kodu, każde tłumaczenie i każdy poprawiony błąd powstaje w moich wolnych godzinach.",
+    "coffee": "Jeśli Desktop Goose Unleashed dobrze ci służy, rzuć monetę swojemu rycerzowi. To naprawdę pomaga, podtrzymuje ogień w kuźni i płaci za kawę albo colę. Zależnie od nastroju.",
+    "coffeeButton": "Postaw mi kawę",
+    "paypalButton": "PayPal",
+    "cryptoButton": "Krypto"
+  },
+  "give": {
+    "appeal": "Rzuć monetę swojemu rycerzowi. To naprawdę pomaga i podtrzymuje ogień w kuźni. Wszystko, co tworzę, jest darmowe i nie wyświetla reklam.",
+    "coffee": "Płatność odbywa się przez Buy Me a Coffee. Nie potrzebujesz konta.",
+    "crypto": {
+      "title": "Wesprzyj kryptowalutą",
+      "appeal": "Rzuć walutę swojemu rycerzowi. To naprawdę pomaga i podtrzymuje ogień w kuźni. Wszystko, co tworzę, jest darmowe i nie wyświetla reklam.",
+      "intro": "Wybierz walutę i sieć, a potem zeskanuj kod albo skopiuj adres.",
+      "networks": "Sieci"
+    },
+    "untagged": "Destination Tag ani memo nie są potrzebne."
+  }
+}

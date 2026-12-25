@@ -25,24 +25,19 @@ function compare(a, b, path, wrong) {
   for (const key of here) compare(a[key], b[key], path ? `${path}.${key}` : key, wrong);
 }
 
-const load = {
-  json: (file) => JSON.parse(readFileSync(file, 'utf8')),
-  js: async (file) => (await import(file)).default,
-};
-
-for (const [place, kind] of [['src', 'json'], ['settings', 'js']]) {
+for (const place of ['src', 'settings']) {
   const folder = new URL(`../${place}/words/`, import.meta.url);
-  const read = (lang) => load[kind](new URL(`${lang}.${kind}`, folder));
-  const en = await read('en');
+  const read = (lang) => JSON.parse(readFileSync(new URL(`${lang}.json`, folder), 'utf8'));
+  const en = read('en');
 
   test(`${place} speaks every language`, () => {
-    assert.deepEqual(readdirSync(folder).sort(), LANGUAGES.map((lang) => `${lang}.${kind}`));
+    assert.deepEqual(readdirSync(folder).sort(), LANGUAGES.map((lang) => `${lang}.json`));
   });
 
   for (const lang of LANGUAGES.filter((lang) => lang !== 'en')) {
-    test(`${place} has every text in ${lang}`, async () => {
+    test(`${place} has every text in ${lang}`, () => {
       const wrong = [];
-      const words = await read(lang);
+      const words = read(lang);
       compare(en, words, '', wrong);
       // The first word of a meme picks its picture, the last one of a question its sound or prop.
       for (const list of ['memes', 'memesBooh'].filter((list) => en[list])) {

@@ -1,0 +1,545 @@
+{
+  "title": "Axustes",
+  "groups": {
+    "basics": "O básico",
+    "pest": "A praga",
+    "work": "Traballo",
+    "rest": "O resto"
+  },
+  "pages": {
+    "general": "Xeral",
+    "look": "Aspecto",
+    "pranks": "Trasnadas",
+    "sound": "Barullo",
+    "brain": "Cerebro",
+    "calendar": "Calendario",
+    "app": "App",
+    "info": "Info"
+  },
+  "helper": "Quen queres que che dea a lata?",
+  "gooseSub": "Unha oca. Ruidosa, mollada e convencida de que ten razón.",
+  "boohSub": "Unha pantasma. Morta hai séculos e cun humor estupendo.",
+  "name": "Nome",
+  "nameHint": "Chámalles como queiras. Ningún dos dous vai facer caso.",
+  "mode": "Ata onde pode chegar?",
+  "modes": {
+    "quiet": [
+      "Tranquilo",
+      "Senta nun recuncho e só fala para citas e cousas útiles. Querías aburrimento."
+    ],
+    "normal": [
+      "Normal",
+      "Anda por aí, trae notas e fai tarefas. Case sempre nesa orde."
+    ],
+    "steroids": [
+      "Con esteroides",
+      "Coitelo, ameazas e caza do punteiro. Garda o traballo antes."
+    ]
+  },
+  "modesBooh": {
+    "quiet": [
+      "Tranquilo",
+      "Asombra un recuncho e só fala para citas e cousas útiles. Querías aburrimento."
+    ],
+    "normal": [
+      "Normal",
+      "Flota por aí, di buu e fai tarefas. Case sempre nesa orde."
+    ],
+    "steroids": [
+      "Con esteroides",
+      "Caza o punteiro e faise tres veces máis grande. Garda o traballo antes."
+    ]
+  },
+  "pranks": "Trasnadas permitidas",
+  "rate": "Frecuencia",
+  "rateHint": "Prohibilo todo só se pode no modo tranquilo.",
+  "rates": {
+    "rare": "Pouco",
+    "normal": "Normal",
+    "often": "Sen parar"
+  },
+  "prank": {
+    "shout": [
+      "Berrar porque si",
+      "Hai un motivo, pero non cho din."
+    ],
+    "note": [
+      "Arrastrar notas",
+      "Con mensaxes que ninguén pediu."
+    ],
+    "meme": [
+      "Arrastrar memes",
+      "Recén roubados de fóra."
+    ],
+    "peek": [
+      "Asomarse desde fóra",
+      "Por fin marchou. E aparece unha cabeza no bordo."
+    ],
+    "peck": [
+      "Peteirar o escritorio",
+      "Debaixo desa icona pode haber unha faragulla."
+    ],
+    "twirl": [
+      "Piruetas",
+      "Leva catrocentos anos ensaiando."
+    ],
+    "chase": [
+      "Cazar o punteiro",
+      "Só con esteroides, e con carreiriña."
+    ],
+    "mouse": [
+      "Roubar o punteiro",
+      "Devólvecho. Algún día."
+    ],
+    "windows": [
+      "Empurrar xanelas",
+      "Estaban no medio."
+    ],
+    "mud": [
+      "Pegadas de lama",
+      "Secan e caen soas."
+    ],
+    "egg": [
+      "Poñer un ovo",
+      "No medio de todo, e ben orgullosa que está."
+    ],
+    "fetch": [
+      "Ir buscar cousas",
+      "Ti tiras, ela decide se corre."
+    ],
+    "feather": [
+      "Perder plumas",
+      "Podes quedar con elas. Ten de reposto."
+    ],
+    "nap": [
+      "Durmir no traballo",
+      "Ata que esperta e non viu nada."
+    ],
+    "goslings": [
+      "Traer a familia",
+      "Tres ansariños en fila, ningún educado."
+    ],
+    "flock": [
+      "Parentes voando",
+      "Rumbo ao sur, sen ela."
+    ],
+    "ceiling": [
+      "Camiñar polo teito",
+      "A gravidade é unha suxestión."
+    ],
+    "scribble": [
+      "Pintar na pantalla",
+      "Con cera. Sae, palabra."
+    ],
+    "photo": [
+      "Sacar fotos",
+      "Ninguén pediu un retrato."
+    ],
+    "dialog": [
+      "Preguntas importantes",
+      "A un dos botóns non lle caes ben."
+    ],
+    "visit": [
+      "Recibir visitas",
+      "O outro axudante asómase e opina."
+    ],
+    "ball": [
+      "Xogar ao fútbol",
+      "Aparece un balón e ela dálle patadas por toda a pantalla."
+    ],
+    "eggball": [
+      "Fútbol con ovo",
+      "O seu propio ovo, a patadas. Non preguntes."
+    ],
+    "duck": [
+      "Traer o seu pato",
+      "Un pato de goma que defende coa vida. Apértao e verás."
+    ],
+    "puddle": [
+      "Ir nadar",
+      "Aparece unha poza, fai un largo e sacódese."
+    ],
+    "brood": [
+      "Chocar o punteiro",
+      "Senta enriba do punteiro ata que nace algo."
+    ],
+    "newspaper": [
+      "Traer o xornal",
+      "O Cuac Diario, con todo o que unha oca precisa saber."
+    ],
+    "lights": [
+      "Apagar a luz",
+      "Uns segundos de escuridade con ollos dentro."
+    ],
+    "vanish": [
+      "Esvaecerse",
+      "E aparecer xusto onde estás mirando."
+    ],
+    "fog": [
+      "Escribir no bafo",
+      "Bótalle o alento á pantalla e chámalle literatura."
+    ],
+    "giggle": [
+      "Rir ás túas costas",
+      "Achégase ao punteiro a modiño e non di por que."
+    ],
+    "crack": [
+      "Rachar a pantalla",
+      "Peteira no cristal ata que sae unha fenda. Cura en poucos segundos."
+    ],
+    "hostage": [
+      "Secuestrar o punteiro",
+      "Con nota de rescate. Un clic e recupéralo."
+    ],
+    "army": [
+      "Exército de ocas",
+      "Toda unha tropa desfila con coitelos, tambor e cuacs."
+    ],
+    "tilt": [
+      "Torcer a pantalla",
+      "Apóiase no bordo ata que todo se inclina. Un clic endereítao."
+    ],
+    "graffiti": [
+      "Grafiti",
+      "A OCA ESTIVO AQUÍ, en letras dun metro. Vaise borrando."
+    ],
+    "tantrum": [
+      "Perrencha",
+      "Vermella, inchada e bufando ata que treme a pantalla."
+    ],
+    "poltergeist": [
+      "Poltergeist",
+      "As cousas flotan, dan unha volta e aterran noutro sitio."
+    ],
+    "behind": [
+      "Detrás de ti",
+      "Letras tremelicantes pola pantalla. Despois, risiñas."
+    ],
+    "editor": [
+      "Enfeitizar o editor",
+      "Unha xanela de texto escribe soa «Buu buu buu». Os teus ficheiros nin os toca."
+    ],
+    "castle": [
+      "Conquistar un castelo",
+      "Pon a armadura, asalta a xanela de diante e planta nela o seu estandarte."
+    ],
+    "party": [
+      "Festa secreta",
+      "Coa luz apagada baila unha polca. Acéndela e só andaba por alí colgado."
+    ]
+  },
+  "show": "Amósame",
+  "ownMemes": {
+    "goose": "Memes para a oca",
+    "booh": "Memes para Sir Booh"
+  },
+  "ownMemesHint": {
+    "goose": "Só os trae ela. Quedan neste computador.",
+    "booh": "Só os trae el. Quedan neste computador."
+  },
+  "addMemes": "Engadir imaxes",
+  "clearMemes": "Botar fóra {count}",
+  "quietNotice": "O modo tranquilo apagou todas as trasnadas. O que volvas acender segue permitido. O enfado vai de balde.",
+  "quietAction": "Volver ao normal",
+  "sound": "Barullo",
+  "soundOn": "Facer barullo",
+  "volume": "Volume",
+  "night": "Horas de silencio",
+  "nightHint": "Nese tempo o peteiro non se abre.",
+  "ownHonk": "O teu cuac",
+  "ownHonkHint": "Canta o que lle deas. Se hai varios, vai alternando. Ata un megabyte en total.",
+  "chooseHonk": "Escoller ficheiros",
+  "dropHonk": "Volver ao dela",
+  "badHonk": "Iso non o traga",
+  "brain": "Cerebro prestado",
+  "brainHint": "Un cerebro de oca pesa como unha uva, así que pide un prestado.",
+  "noBrain": "Sen cerebro",
+  "thinking": "Pensando",
+  "use": "Usar",
+  "test": "Probar",
+  "edit": "Editar",
+  "remove": "Quitar",
+  "reallyRemove": "Quitar de verdade?",
+  "save": "Gardar",
+  "someoneHome": "Hai alguén na casa.",
+  "toolsFound": "Trae {n} ferramentas.",
+  "eventsFound": "Citas nos vindeiros sete días: {n}",
+  "locked": "Preme no teu axudante e dille antes o contrasinal.",
+  "window": {
+    "search": "Buscar",
+    "none": "Nada que se chame {query}",
+    "clear": "Limpar",
+    "close": "Pechar",
+    "cancel": "Cancelar",
+    "back": "Atrás"
+  },
+  "brainWindow": {
+    "title": "Quen pensa aquí?",
+    "hint": "Escolle de quen é o cerebro prestado. Podes conectar varios e ir cambiando.",
+    "groups": {
+      "installed": "Xa está neste computador",
+      "key": "Con chave",
+      "local": "Funciona na túa casa"
+    },
+    "kinds": {
+      "own": [
+        "Outra orde",
+        "Calquera outro axente que fale ACP, o Agent Client Protocol."
+      ],
+      "other": [
+        "Outra cousa",
+        "Calquera cousa que fale a API de OpenAI."
+      ]
+    }
+  },
+  "fields": {
+    "command": [
+      "Orde",
+      "O que escribirías nun terminal."
+    ],
+    "address": [
+      "Enderezo"
+    ],
+    "key": [
+      "Chave",
+      "Gárdase baixo chave e nunca se berra polo escritorio."
+    ],
+    "model": [
+      "Modelo"
+    ],
+    "user": [
+      "Nome de usuario"
+    ],
+    "password": [
+      "Contrasinal"
+    ],
+    "link": [
+      "Ligazón",
+      "Quen a teña pode ler, así que vai baixo chave."
+    ],
+    "email": [
+      "Enderezo electrónico"
+    ],
+    "imap": [
+      "Correo entrante",
+      "O servidor IMAP do teu provedor."
+    ],
+    "smtp": [
+      "Correo saínte",
+      "O servidor SMTP do teu provedor."
+    ],
+    "writeTo": [
+      "Pode escribir a",
+      "Un asterisco é todo o mundo. Separa os enderezos con comas, ou déixao baleiro e só lerá."
+    ]
+  },
+  "modelPlaceholder": "O primeiro que apareza",
+  "modelPick": "Escolle un",
+  "keyKept": "Xa está baixo chave",
+  "loose": {
+    "some": "{name} non pregunta por todo. O que fai sen preguntar queda marcado no globo.",
+    "never": "{name} nunca pregunta. Faino e xa, e ti velo despois.",
+    "own": "Se pregunta antes ou non, decídeo este axente.",
+    "noTools": "{name} non chega á caixa de ferramentas."
+  },
+  "tools": "Ferramentas",
+  "toolsHint": "O que pode usar ademais do peteiro. Fala MCP.",
+  "noTools": "Caixa baleira",
+  "toolWindow": {
+    "title": "Que pode usar?",
+    "hint": "Vale calquera servidor MCP, como as túas notas, a domótica ou os repositorios.",
+    "groups": {
+      "ready": "Listas para usar",
+      "mcp": "As túas",
+      "best": "O máis parecido",
+      "found": "Do directorio MCP"
+    },
+    "kinds": {
+      "mail": [
+        "Correo",
+        "Le o teu correo e responde. Moitos provedores piden un contrasinal de aplicación para iso."
+      ],
+      "github": [
+        "GitHub",
+        "Cun token de acceso dos teus axustes de GitHub."
+      ],
+      "browser": [
+        "Navegador",
+        "Abre páxinas web, preme e enche formularios nunha xanela propia."
+      ],
+      "knightsight": [
+        "KnightSight",
+        "Mira unha xanela que compartes, preme e escribe nela. O comando precisa a ruta ao teu knightsight-mcp.mjs."
+      ],
+      "server": [
+        "Pola rede",
+        "Un servidor con enderezo."
+      ],
+      "program": [
+        "Neste computador",
+        "Un programa que arrinca ela."
+      ]
+    },
+    "search": "Busca aquí e no directorio MCP",
+    "looking": "Remexendo no directorio",
+    "stranger": "No directorio pode publicar calquera. Conecta só aquilo no que confíes.",
+    "needs": "Precisa {name} neste computador."
+  },
+  "leash": "Correa",
+  "ask": "Preguntar antes",
+  "askHint": "As ocas teñen a súa propia idea do que é ordenar.",
+  "asks": {
+    "always": "Sempre",
+    "changes": "Antes de cambios",
+    "never": "Nunca"
+  },
+  "reallyNever": "Nunca de verdade?",
+  "neverHint": "Entón faino todo ao momento, tamén borrar.",
+  "folder": "Cortello",
+  "folderHint": "Os ficheiros novos caen aquí. Pode saír se unha tarefa o pide.",
+  "calendars": "Os teus calendarios",
+  "noCalendars": "Sen calendario non hai citas",
+  "add": "Conectar",
+  "calendarWindow": {
+    "title": "Onde tes o calendario?",
+    "hint": "Ela só le.",
+    "groups": {
+      "account": "Con conta",
+      "address": "Con enderezo"
+    },
+    "kinds": {
+      "google": [
+        "Google",
+        "Co enderezo secreto en formato iCal. Está nos axustes do calendario, en Integrar o calendario."
+      ],
+      "outlook": [
+        "Outlook",
+        "Coa ligazón ICS que che dá Outlook na web ao publicar o calendario."
+      ],
+      "icloud": [
+        "iCloud",
+        "Cun contrasinal de aplicación de Apple."
+      ],
+      "fastmail": [
+        "Fastmail",
+        "Cun contrasinal de aplicación."
+      ],
+      "gmx": [
+        "GMX",
+        "Co teu correo e un contrasinal de aplicación."
+      ],
+      "yahoo": [
+        "Yahoo",
+        "Cun contrasinal de aplicación."
+      ],
+      "proton": [
+        "Proton",
+        "Coa ligazón para compartir de Proton Calendar."
+      ],
+      "caldav": [
+        "CalDAV",
+        "Calquera outro servidor, como mailbox.org ou Posteo."
+      ],
+      "link": [
+        "Ligazón ao calendario",
+        "Abonda cunha ligazón rematada en .ics."
+      ]
+    }
+  },
+  "remind": "Recordatorios",
+  "lead": "Minutos antes",
+  "wildPranks": "Só con esteroides",
+  "extras": "Detalliños",
+  "hat": "Sombreiro",
+  "hatHint": "Os días sinalados xa traen o seu sombreiro.",
+  "hats": {
+    "none": "Ningún",
+    "crown": "Coroa",
+    "tophat": "Chisteira",
+    "party": "De festa"
+  },
+  "specialDays": "Días sinalados",
+  "specialDaysHint": "Gorro de festa os venres á tarde, cabaza en Halloween, gorro de Nadal no Nadal, e por San Martiño a oca agóchase.",
+  "steps": "Contapasos",
+  "stepsHint": "Á noitiña dille canto andou hoxe pola túa pantalla.",
+  "sleepy": "Espertarme",
+  "sleepyHint": "Se o punteiro non se move en dez minutos, achégase e peta no cristal.",
+  "stubborn": "Volver se non fago caso",
+  "stubbornHint": "Cada cinco minutos, ata que cedas.",
+  "digest": "O día nunha nota",
+  "digestHint": "Pola mañá tráeche unha nota con todas as citas.",
+  "tryIt": "Dáme a lata xa",
+  "useful": "Cousas útiles",
+  "usefulHint": "Tamén funcionan no modo tranquilo.",
+  "water": "Bebe algo",
+  "waterHint": "Cada hora. De auga as ocas saben.",
+  "breaks": "Fai unha pausa",
+  "breaksHint": "Tras 90 minutos sen moverte da cadeira.",
+  "home": "Fin da xornada",
+  "homeHint": "A esta hora empeza a mirarte fixamente.",
+  "display": "Pantalla",
+  "language": "Idioma",
+  "learning": "Ese idioma aínda non o domina. Ata entón grazna en inglés.",
+  "theme": "Tema",
+  "themes": {
+    "dark": "Escuro",
+    "light": "Claro",
+    "system": "Sistema"
+  },
+  "oled": "OLED",
+  "oledHint": "Pon o tema escuro negro de verdade, para pantallas OLED e AMOLED.",
+  "oledLight": "Só con {dark} ou {system}. Arriba está escollido {light}.",
+  "shape": "Esquinas",
+  "shapes": {
+    "round": "Redondas",
+    "soft": "Suaves",
+    "square": "Rectas"
+  },
+  "colours": "Cores",
+  "accent": "Cor de realce",
+  "start": "Ao comezar",
+  "autostart": "Arrincar co computador",
+  "autostartHint": "Así está aí antes ca ti.",
+  "fullscreen": "Agochar a pantalla completa",
+  "fullscreenHint": "Nin oca na película nin na presentación.",
+  "desktopApp": "No teu computador",
+  "serverApp": "No teu servidor",
+  "soon": "Aínda no ovo",
+  "serverAppHint": "Nun servidor senta enriba do teu panel e traballa no contedor.",
+  "desktopAppHint": "Cada descarga é a última versión.",
+  "source": "Código fonte",
+  "copyCommand": "Copiar a orde",
+  "dockerHint": "Un clic copia a orde para arrincalo. Pon o teu contrasinal, enderezo e cartafol:",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "icalHint": "Le os teus calendarios.",
+  "cannotSelf": {
+    "packed": "Esta copia chegou como paquete, así que as versións novas tamén.",
+    "server": "Un contedor non se pode substituír a si mesmo, as versións novas chegan coa seguinte imaxe."
+  },
+  "help": {
+    "title": "Axuda",
+    "report": "Problemas, desexos ou suxestións? Abre unha incidencia en GitHub cando queiras, ou pasa a saudar por Discord.",
+    "repoButton": "GitHub",
+    "discordButton": "Discord"
+  },
+  "about": {
+    "title": "Sobre",
+    "body": "Forxo Desktop Goose Unleashed eu só, no meu tempo libre, nun escritorio que xa viu castelos mellores. Son un simple cabaleiro sen o tesouro cheo, e as miñas apps non me dan nin unha moeda. Cada liña de código, cada tradución e cada erro que arranxo sae das miñas horas libres.",
+    "coffee": "Se Desktop Goose Unleashed che serve ben, bótalle unha moeda ao teu cabaleiro. Axuda de verdade, mantén aceso o lume da forxa e paga o café ou a cola. Segundo o humor.",
+    "coffeeButton": "Convídame a un café",
+    "paypalButton": "PayPal",
+    "cryptoButton": "Cripto"
+  },
+  "give": {
+    "appeal": "Bótalle unha moeda ao teu cabaleiro. Axuda de verdade e mantén aceso o lume da forxa. Todo o que constrúo é gratuíto e non mostra anuncios.",
+    "coffee": "O pagamento faise a través de Buy Me a Coffee. Non precisas ningunha conta.",
+    "crypto": {
+      "title": "Doar con cripto",
+      "appeal": "Bótalle unha divisa ao teu cabaleiro. Axuda de verdade e mantén aceso o lume da forxa. Todo o que constrúo é gratuíto e non mostra anuncios.",
+      "intro": "Escolle unha criptomoeda e unha rede, despois escanea o código ou copia o enderezo.",
+      "networks": "Redes"
+    },
+    "untagged": "Non fai falta destination tag nin memo."
+  }
+}

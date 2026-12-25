@@ -1,0 +1,545 @@
+{
+  "title": "Nastavitve",
+  "groups": {
+    "basics": "Osnove",
+    "pest": "Nadloga",
+    "work": "Delo",
+    "rest": "Vse drugo"
+  },
+  "pages": {
+    "general": "Splošno",
+    "look": "Videz",
+    "pranks": "Neumnosti",
+    "sound": "Hrup",
+    "brain": "Možgani",
+    "calendar": "Koledar",
+    "app": "Aplikacija",
+    "info": "Info"
+  },
+  "helper": "Kdo naj ti teži?",
+  "gooseSub": "Gos. Glasna, mokra in prepričana, da ima prav.",
+  "boohSub": "Duh. Že stoletja mrtev, a vseeno odlično razpoložen.",
+  "name": "Ime",
+  "nameHint": "Kliči ju, kakor hočeš. Tako ali tako ne uboga nobeden.",
+  "mode": "Kako hudo naj bo?",
+  "modes": {
+    "quiet": [
+      "Mirno",
+      "Sedi v kotu in se oglasi le zaradi terminov in koristnih reči. Dolgčas po naročilu."
+    ],
+    "normal": [
+      "Običajno",
+      "Tava naokoli, nosi listke in opravlja delo. Ponavadi v tem vrstnem redu."
+    ],
+    "steroids": [
+      "Na steroidih",
+      "Nož, grožnje, lov na kazalec. Najprej shrani delo."
+    ]
+  },
+  "modesBooh": {
+    "quiet": [
+      "Mirno",
+      "Straši v kotu in se oglasi le zaradi terminov in koristnih reči. Dolgčas po naročilu."
+    ],
+    "normal": [
+      "Običajno",
+      "Lebdi naokoli, reče bu in opravlja delo. Ponavadi v tem vrstnem redu."
+    ],
+    "steroids": [
+      "Na steroidih",
+      "Lovi kazalec in zraste na trikratno velikost. Najprej shrani delo."
+    ]
+  },
+  "pranks": "Dovoljene neumnosti",
+  "rate": "Kako pogosto",
+  "rateHint": "Vse prepovedati se da le v mirnem načinu.",
+  "rates": {
+    "rare": "Redko",
+    "normal": "Običajno",
+    "often": "Nenehno"
+  },
+  "prank": {
+    "shout": [
+      "Vpitje brez razloga",
+      "Razlog je, samo ne izveš ga."
+    ],
+    "note": [
+      "Vlačenje listkov",
+      "S sporočili, ki jih nihče ni naročil."
+    ],
+    "meme": [
+      "Vlačenje memov",
+      "Sveže ukradeni od zunaj."
+    ],
+    "peek": [
+      "Kukanje od zunaj",
+      "Končno je ni. Potem se ob robu pokaže glava."
+    ],
+    "peck": [
+      "Kljuvanje po namizju",
+      "Pod tisto ikono je morda drobtina."
+    ],
+    "twirl": [
+      "Piruete",
+      "Vadi jih že štiristo let."
+    ],
+    "chase": [
+      "Lov na kazalec",
+      "Samo na steroidih, zato pa z zaletom."
+    ],
+    "mouse": [
+      "Kraja kazalca",
+      "Dobiš ga nazaj. Nekoč."
+    ],
+    "windows": [
+      "Porivanje oken",
+      "Bila so v napoto."
+    ],
+    "mud": [
+      "Blatne stopinje",
+      "Posušijo se in odpadejo same."
+    ],
+    "egg": [
+      "Znesti jajce",
+      "Sredi vsega, in še ponosna je nanj."
+    ],
+    "fetch": [
+      "Prinašanje",
+      "Ti vržeš, ona se odloči, ali bo tekla."
+    ],
+    "feather": [
+      "Izpadanje perja",
+      "Lahko ga obdržiš. Ima ga še."
+    ],
+    "nap": [
+      "Spanje v službi",
+      "Dokler se ne zdrzne in ni nič videla."
+    ],
+    "goslings": [
+      "Družina na obisku",
+      "Tri goske v gosjem redu, nobena vzgojena."
+    ],
+    "flock": [
+      "Prelet sorodnikov",
+      "Proti jugu, brez nje."
+    ],
+    "ceiling": [
+      "Hoja po stropu",
+      "Gravitacija je samo predlog."
+    ],
+    "scribble": [
+      "Risanje po zaslonu",
+      "Z voščenko. Gre dol, častna beseda."
+    ],
+    "photo": [
+      "Fotografiranje",
+      "Portreta ni prosil nihče."
+    ],
+    "dialog": [
+      "Pomembna vprašanja",
+      "Eden od gumbov te ne mara."
+    ],
+    "visit": [
+      "Obiski",
+      "Drugi pomočnik pokuka noter in ima mnenje."
+    ],
+    "ball": [
+      "Nogomet",
+      "Pojavi se žoga in ona jo brca po vsem zaslonu."
+    ],
+    "eggball": [
+      "Jajčni nogomet",
+      "Brca lastno jajce. Ne sprašuj."
+    ],
+    "duck": [
+      "Prinese račko",
+      "Gumijasto račko brani z življenjem. Stisni jo in boš videl."
+    ],
+    "puddle": [
+      "Plavanje",
+      "Pojavi se luža, ona preplava krog in se otrese."
+    ],
+    "brood": [
+      "Valjenje kazalca",
+      "Sedi na kazalcu, dokler se nekaj ne izvali."
+    ],
+    "newspaper": [
+      "Prinašanje časopisa",
+      "Gosji glasnik z vsem, kar mora gos vedeti."
+    ],
+    "lights": [
+      "Ugasne luč",
+      "Nekaj sekund teme z očmi v njej."
+    ],
+    "vanish": [
+      "Izgine v zrak",
+      "In se pojavi točno tam, kamor gledaš."
+    ],
+    "fog": [
+      "Pisanje po zarošenem steklu",
+      "Dahne ti na zaslon in temu reče književnost."
+    ],
+    "giggle": [
+      "Hihitanje za hrbtom",
+      "Priplazi se do kazalca in noče povedati zakaj."
+    ],
+    "crack": [
+      "Počen zaslon",
+      "Kljuva po steklu, dokler ne poči. Po nekaj sekundah se zaceli."
+    ],
+    "hostage": [
+      "Kazalec za talca",
+      "Z izsiljevalskim pismom. En klik in ga imaš nazaj."
+    ],
+    "army": [
+      "Gosja vojska",
+      "Cela četa koraka z noži, bobnom in gaganjem."
+    ],
+    "tilt": [
+      "Postrani zaslon",
+      "Nasloni se na rob, da se vse nagne. S klikom ga poravnaš."
+    ],
+    "graffiti": [
+      "Grafiti",
+      "GOS JE BILA TU, v metrskih črkah. Sčasoma zbledi."
+    ],
+    "tantrum": [
+      "Izpad besa",
+      "Rdeča, naščeperjena in sika, da se zaslon trese."
+    ],
+    "poltergeist": [
+      "Poltergeist",
+      "Stvari vzletijo, naredijo krog in pristanejo drugje."
+    ],
+    "behind": [
+      "Za tabo",
+      "Tresoče črke čez ves zaslon. Potem hihitanje."
+    ],
+    "editor": [
+      "Strašenje v urejevalniku",
+      "Okno z besedilom samo tipka „Bu bu bu“. Tvoje datoteke ostanejo nedotaknjene."
+    ],
+    "castle": [
+      "Zavzetje gradu",
+      "Nadene si oklep, naskoči sprednje okno in na vrhu zapiči zastavo."
+    ],
+    "party": [
+      "Skrivna zabava",
+      "V temi pleše polko. Prižgeš luč in on samo visi naokoli."
+    ]
+  },
+  "show": "Pokaži",
+  "ownMemes": {
+    "goose": "Memi za gos",
+    "booh": "Memi za Sir Booh"
+  },
+  "ownMemesHint": {
+    "goose": "Nosi jih samo ona. Ostanejo na tem računalniku.",
+    "booh": "Nosi jih samo on. Ostanejo na tem računalniku."
+  },
+  "addMemes": "Dodaj slike",
+  "clearMemes": "Vrzi ven: {count}",
+  "quietNotice": "Mirni način je izklopil vse neumnosti. Kar spet vklopiš, je dovoljeno. Kujanje je zastonj.",
+  "quietAction": "Nazaj na običajno",
+  "sound": "Hrup",
+  "soundOn": "Delaj hrup",
+  "volume": "Glasnost",
+  "night": "Nočni mir",
+  "nightHint": "Ob teh urah ostane kljun zaprt.",
+  "ownHonk": "Svoje gaganje",
+  "ownHonkHint": "Zapoje, s čimer jo nahraniš. Če je datotek več, jih menjuje. Skupaj največ en megabajt.",
+  "chooseHonk": "Izberi datoteke",
+  "dropHonk": "Nazaj na njeno",
+  "badHonk": "Tega ne pogoltne",
+  "brain": "Izposojeni možgani",
+  "brainHint": "Gosji možgani tehtajo približno kot grozdna jagoda, zato si jih sposodi.",
+  "noBrain": "Brez možganov",
+  "thinking": "Razmišlja",
+  "use": "Uporabi",
+  "test": "Preizkusi",
+  "edit": "Uredi",
+  "remove": "Odstrani",
+  "reallyRemove": "Res odstranim?",
+  "save": "Shrani",
+  "someoneHome": "Nekdo je doma.",
+  "toolsFound": "Število prinesenih orodij: {n}",
+  "eventsFound": "Termini v naslednjih sedmih dneh: {n}",
+  "locked": "Najprej klikni pomočnika in mu povej geslo.",
+  "window": {
+    "search": "Išči",
+    "none": "Ni zadetkov za: {query}",
+    "clear": "Počisti",
+    "close": "Zapri",
+    "cancel": "Prekliči",
+    "back": "Nazaj"
+  },
+  "brainWindow": {
+    "title": "Kdo bo razmišljal?",
+    "hint": "Izberi, čigave možgane si sposoditi. Povežeš jih lahko več in menjaš.",
+    "groups": {
+      "installed": "Že na tem računalniku",
+      "key": "S ključem",
+      "local": "Teče pri tebi"
+    },
+    "kinds": {
+      "own": [
+        "Drug ukaz",
+        "Katerikoli drug agent, ki govori ACP, Agent Client Protocol."
+      ],
+      "other": [
+        "Nekaj drugega",
+        "Vse, kar govori API od OpenAI."
+      ]
+    }
+  },
+  "fields": {
+    "command": [
+      "Ukaz",
+      "To, kar bi vtipkal v terminal."
+    ],
+    "address": [
+      "Naslov"
+    ],
+    "key": [
+      "Ključ",
+      "Gre pod ključ in ga nihče ne kriči po namizju."
+    ],
+    "model": [
+      "Model"
+    ],
+    "user": [
+      "Uporabniško ime"
+    ],
+    "password": [
+      "Geslo"
+    ],
+    "link": [
+      "Povezava",
+      "Kdor jo ima, lahko bere zraven, zato gre pod ključ."
+    ],
+    "email": [
+      "E-poštni naslov"
+    ],
+    "imap": [
+      "Dohodna pošta",
+      "Strežnik IMAP tvojega ponudnika."
+    ],
+    "smtp": [
+      "Odhodna pošta",
+      "Strežnik SMTP tvojega ponudnika."
+    ],
+    "writeTo": [
+      "Sme pisati",
+      "Zvezdica pomeni vsem. Naslove loči z vejicami ali pusti prazno in samo brala bo."
+    ]
+  },
+  "modelPlaceholder": "Kar pride prvo",
+  "modelPick": "Izberi",
+  "keyKept": "Že pod ključem",
+  "loose": {
+    "some": "{name} ne vpraša za vse. Kar naredi brez vprašanja, dobi v oblačku oznako.",
+    "never": "{name} nikoli ne vpraša. Kar naredi, ti pa vidiš pozneje.",
+    "own": "Ali prej vpraša, odloča agent sam.",
+    "noTools": "{name} ne doseže zaboja z orodjem."
+  },
+  "tools": "Zaboj z orodjem",
+  "toolsHint": "Kaj sme uporabljati poleg kljuna. Govori MCP.",
+  "noTools": "Zaboj je prazen",
+  "toolWindow": {
+    "title": "Kaj sme uporabljati?",
+    "hint": "Deluje vsak strežnik MCP, na primer tvoji zapiski, pametni dom ali repozitoriji.",
+    "groups": {
+      "ready": "Takoj za rabo",
+      "mcp": "Tvoja",
+      "best": "Najbližje",
+      "found": "Iz imenika MCP"
+    },
+    "kinds": {
+      "mail": [
+        "E-pošta",
+        "Bere tvojo pošto in odgovarja. Veliko ponudnikov za to zahteva geslo za aplikacije."
+      ],
+      "github": [
+        "GitHub",
+        "Z dostopnim žetonom iz tvojih nastavitev GitHub."
+      ],
+      "browser": [
+        "Brskalnik",
+        "Odpira spletne strani, klika in izpolnjuje obrazce v svojem oknu."
+      ],
+      "knightsight": [
+        "KnightSight",
+        "Gleda okno, ki ga deliš, klika in piše vanj. Ukaz potrebuje pot do tvojega knightsight-mcp.mjs."
+      ],
+      "server": [
+        "Po omrežju",
+        "Strežnik z naslovom."
+      ],
+      "program": [
+        "Na tem računalniku",
+        "Program, ki ga zažene sama."
+      ]
+    },
+    "search": "Išči tukaj in v imeniku MCP",
+    "looking": "Brska po imeniku",
+    "stranger": "V imeniku lahko objavlja kdorkoli. Poveži samo tisto, čemur zaupaš.",
+    "needs": "Potrebuje {name} na tem računalniku."
+  },
+  "leash": "Povodec",
+  "ask": "Najprej vprašaj",
+  "askHint": "Gosi imajo o pospravljanju svoje mnenje.",
+  "asks": {
+    "always": "Vsakič",
+    "changes": "Pred spremembami",
+    "never": "Nikoli"
+  },
+  "reallyNever": "Res nikoli?",
+  "neverHint": "Potem naredi vse takoj, tudi brisanje.",
+  "folder": "Ogradica",
+  "folderHint": "Tu pristanejo nove datoteke. Če naloga zahteva, sme tudi ven.",
+  "calendars": "Tvoji koledarji",
+  "noCalendars": "Ni koledarja, ni terminov",
+  "add": "Poveži",
+  "calendarWindow": {
+    "title": "Kje imaš koledar?",
+    "hint": "Ona samo bere.",
+    "groups": {
+      "account": "Z računom",
+      "address": "Z naslovom"
+    },
+    "kinds": {
+      "google": [
+        "Google",
+        "S skrivnim naslovom v obliki iCal. Najdeš ga v nastavitvah koledarja pod Integracija koledarja."
+      ],
+      "outlook": [
+        "Outlook",
+        "S povezavo ICS, ki jo dobiš v spletnem Outlooku, ko objaviš koledar."
+      ],
+      "icloud": [
+        "iCloud",
+        "Z geslom za aplikacije od Applea."
+      ],
+      "fastmail": [
+        "Fastmail",
+        "Z geslom za aplikacije."
+      ],
+      "gmx": [
+        "GMX",
+        "Z e-poštnim naslovom in geslom za aplikacije."
+      ],
+      "yahoo": [
+        "Yahoo",
+        "Z geslom za aplikacije."
+      ],
+      "proton": [
+        "Proton",
+        "S povezavo za skupno rabo iz Proton Calendar."
+      ],
+      "caldav": [
+        "CalDAV",
+        "Katerikoli drug strežnik, na primer mailbox.org ali Posteo."
+      ],
+      "link": [
+        "Povezava do koledarja",
+        "Dovolj je ena povezava, ki se konča na .ics."
+      ]
+    }
+  },
+  "remind": "Opomniki",
+  "lead": "Minut prej",
+  "wildPranks": "Samo na steroidih",
+  "extras": "Malenkosti",
+  "hat": "Klobuk",
+  "hatHint": "Posebni dnevi tako ali tako prinesejo svojega.",
+  "hats": {
+    "none": "Brez",
+    "crown": "Krona",
+    "tophat": "Cilinder",
+    "party": "Zabavni klobuček"
+  },
+  "specialDays": "Posebni dnevi",
+  "specialDaysHint": "V petek popoldne zabavni klobuček, za noč čarovnic buča, za božič Božičkova kapa, na martinovo pa se gos skrije.",
+  "steps": "Števec korakov",
+  "stepsHint": "Zvečer izveš, koliko je pomočnik danes prehodil po tvojem zaslonu.",
+  "sleepy": "Bujenje",
+  "sleepyHint": "Če se kazalec deset minut ne premakne, pride pomočnik čisto blizu in potrka na steklo.",
+  "stubborn": "Vrni se, če ga prezrem",
+  "stubbornHint": "Vsakih pet minut, dokler ne popustiš.",
+  "digest": "Dan na listku",
+  "digestHint": "Zjutraj ti prinese listek z vsemi termini.",
+  "tryIt": "Teži mi zdaj",
+  "useful": "Koristno",
+  "usefulHint": "Deluje tudi v mirnem načinu.",
+  "water": "Nekaj popij",
+  "waterHint": "Enkrat na uro. Na vodo se gosi spoznajo.",
+  "breaks": "Vzemi odmor",
+  "breaksHint": "Po 90 minutah, ne da bi vstal s stola.",
+  "home": "Konec šihta",
+  "homeHint": "Od te ure začne buljiti vate.",
+  "display": "Prikaz",
+  "language": "Jezik",
+  "learning": "Tega jezika se še uči. Do takrat gaga po angleško.",
+  "theme": "Tema",
+  "themes": {
+    "dark": "Temna",
+    "light": "Svetla",
+    "system": "Sistemska"
+  },
+  "oled": "OLED",
+  "oledHint": "Temna tema postane zares črna, za zaslone OLED in AMOLED.",
+  "oledLight": "Samo z izbiro {dark} ali {system}. Zgoraj je izbrano: {light}.",
+  "shape": "Vogali",
+  "shapes": {
+    "round": "Okrogli",
+    "soft": "Mehki",
+    "square": "Oglati"
+  },
+  "colours": "Barve",
+  "accent": "Barva poudarka",
+  "start": "Za začetek",
+  "autostart": "Zaženi z računalnikom",
+  "autostartHint": "Da je nekdo tu, še preden prideš ti.",
+  "fullscreen": "Skrij v celozaslonskem načinu",
+  "fullscreenHint": "Nobene gosi v filmu ali predstavitvi.",
+  "desktopApp": "Na tvojem računalniku",
+  "serverApp": "Na tvojem strežniku",
+  "soon": "Še v jajcu",
+  "serverAppHint": "Na strežniku sedi na tvoji nadzorni plošči in dela v vsebniku.",
+  "desktopAppHint": "Vsak prenos je najnovejša različica.",
+  "source": "Izvorna koda",
+  "copyCommand": "Kopiraj ukaz",
+  "dockerHint": "S klikom kopiraš ukaz za zagon. Vstavi svoje geslo, naslov in mapo:",
+  "copy": "Kopiraj",
+  "copied": "Kopirano",
+  "icalHint": "Bere tvoje koledarje.",
+  "cannotSelf": {
+    "packed": "Ta kopija je prišla kot paket, zato tudi nove različice pridejo kot paket.",
+    "server": "Vsebnik se ne more zamenjati sam, nove različice dobi z naslednjo sliko."
+  },
+  "help": {
+    "title": "Pomoč",
+    "report": "Težave, želje ali predlogi? Kar odpri issue na GitHubu ali se oglasi na Discordu.",
+    "repoButton": "GitHub",
+    "discordButton": "Discord"
+  },
+  "about": {
+    "title": "O programu",
+    "body": "Desktop Goose Unleashed kujem čisto sam, v prostem času, za mizo, ki je videla že boljše gradove. Sem preprost vitez brez polne zakladnice in moje aplikacije mi ne prinesejo niti enega kovanca. Vsaka vrstica kode, vsak prevod in vsaka popravljena napaka nastane v mojih prostih urah.",
+    "coffee": "Če ti Desktop Goose Unleashed dobro služi, vrzi kovanec svojemu vitezu. Res pomaga, ohranja ogenj v kovačnici in plača kavo ali kolo. Odvisno od razpoloženja.",
+    "coffeeButton": "Časti kavo",
+    "paypalButton": "PayPal",
+    "cryptoButton": "Kripto"
+  },
+  "give": {
+    "appeal": "Vrzi kovanec svojemu vitezu. Res pomaga in ohranja ogenj v kovačnici. Vse, kar gradim, je brezplačno in brez oglasov.",
+    "coffee": "Plačilo poteka prek Buy Me a Coffee. Računa ne potrebuješ.",
+    "crypto": {
+      "title": "Podpri s kripto",
+      "appeal": "Vrzi valuto svojemu vitezu. Res pomaga in ohranja ogenj v kovačnici. Vse, kar gradim, je brezplačno in brez oglasov.",
+      "intro": "Izberi valuto in omrežje, nato skeniraj kodo ali kopiraj naslov.",
+      "networks": "Omrežja"
+    },
+    "untagged": "Destination Tag in memo nista potrebna."
+  }
+}

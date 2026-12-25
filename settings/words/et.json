@@ -1,0 +1,545 @@
+{
+  "title": "Seaded",
+  "groups": {
+    "basics": "Põhiasjad",
+    "pest": "Nuhtlus",
+    "work": "Töö",
+    "rest": "Kõik muu"
+  },
+  "pages": {
+    "general": "Üldine",
+    "look": "Välimus",
+    "pranks": "Lollused",
+    "sound": "Lärm",
+    "brain": "Aju",
+    "calendar": "Kalender",
+    "app": "Äpp",
+    "info": "Info"
+  },
+  "helper": "Kes sind tüütab?",
+  "gooseSub": "Hani. Lärmakas, märg ja veendunud, et tal on õigus.",
+  "boohSub": "Vaim. Sajandeid surnud, aga ikka heas tujus.",
+  "name": "Nimi",
+  "nameHint": "Kutsu neid kuidas tahad. Kumbki ei kuula nagunii.",
+  "mode": "Kui hulluks võib minna?",
+  "modes": {
+    "quiet": [
+      "Vaikne",
+      "Istub nurgas ja räägib ainult kohtumistest ja kasulikust. Sina tahtsid igavat."
+    ],
+    "normal": [
+      "Tavaline",
+      "Uitab ringi, toob sedeleid ja teeb tööd ära. Tavaliselt selles järjekorras."
+    ],
+    "steroids": [
+      "Steroididel",
+      "Nuga, ähvardused ja jaht kursorile. Salvesta enne töö."
+    ]
+  },
+  "modesBooh": {
+    "quiet": [
+      "Vaikne",
+      "Kummitab nurgas ja räägib ainult kohtumistest ja kasulikust. Sina tahtsid igavat."
+    ],
+    "normal": [
+      "Tavaline",
+      "Hõljub ringi, ütleb böö ja teeb tööd ära. Tavaliselt selles järjekorras."
+    ],
+    "steroids": [
+      "Steroididel",
+      "Jahib su kursorit ja paisub kolm korda suuremaks. Salvesta enne töö."
+    ]
+  },
+  "pranks": "Lubatud lollused",
+  "rate": "Kui tihti",
+  "rateHint": "Päriselt ära keelata saab ainult vaikses režiimis.",
+  "rates": {
+    "rare": "Harva",
+    "normal": "Tavaliselt",
+    "often": "Kogu aeg"
+  },
+  "prank": {
+    "shout": [
+      "Karju niisama",
+      "Põhjus on, sulle lihtsalt ei öelda."
+    ],
+    "note": [
+      "Vea sedeleid",
+      "Sõnumitega, mida keegi ei tellinud."
+    ],
+    "meme": [
+      "Vea meeme",
+      "Värskelt väljast näpatud."
+    ],
+    "peek": [
+      "Piilu väljast",
+      "Lõpuks läinud. Siis ilmub servale pea."
+    ],
+    "peck": [
+      "Noki töölauda",
+      "Selle ikooni all võib olla puru."
+    ],
+    "twirl": [
+      "Piruetid",
+      "Ta on harjutanud nelisada aastat."
+    ],
+    "chase": [
+      "Jahi kursorit",
+      "Ainult steroididel, hoojooksuga."
+    ],
+    "mouse": [
+      "Varasta kursor",
+      "Saad tagasi. Kunagi."
+    ],
+    "windows": [
+      "Lükka aknaid",
+      "Need olid ees."
+    ],
+    "mud": [
+      "Jäta porised jäljed",
+      "Kuivavad ja kukuvad ise maha."
+    ],
+    "egg": [
+      "Mune muna",
+      "Keset kõike, ja ta on selle üle uhke."
+    ],
+    "fetch": [
+      "Too kepp",
+      "Sina viskad, tema otsustab, kas joosta."
+    ],
+    "feather": [
+      "Pillu sulgi",
+      "Võid endale jätta. Tal on veel."
+    ],
+    "nap": [
+      "Maga töö ajal",
+      "Kuni ta ärkab ja pole midagi näinud."
+    ],
+    "goslings": [
+      "Too pere kaasa",
+      "Kolm hanepoega reas, ükski pole toapuhas."
+    ],
+    "flock": [
+      "Sugulased lendavad mööda",
+      "Lõuna poole, ilma temata."
+    ],
+    "ceiling": [
+      "Kõnni laes",
+      "Gravitatsioon on soovituslik."
+    ],
+    "scribble": [
+      "Joonista ekraanile",
+      "Vahakriidiga. Tuleb maha, ausõna."
+    ],
+    "photo": [
+      "Tee pilte",
+      "Keegi ei tellinud portreed."
+    ],
+    "dialog": [
+      "Küsi tähtsaid asju",
+      "Üks nupp ei salli sind."
+    ],
+    "visit": [
+      "Külalised",
+      "Teine abiline vaatab sisse ja tal on arvamus."
+    ],
+    "ball": [
+      "Mängi jalgpalli",
+      "Ilmub pall ja ta taob seda mööda ekraani."
+    ],
+    "eggball": [
+      "Munajalgpall",
+      "Ta enda muna, jalaga togitud. Ära küsi."
+    ],
+    "duck": [
+      "Too oma part",
+      "Kummipart, mida ta kaitseb eluga. Pigista ja näed."
+    ],
+    "puddle": [
+      "Mine ujuma",
+      "Tekib loik, ta ujub ringi ja raputab end kuivaks."
+    ],
+    "brood": [
+      "Haudu kursorit",
+      "Ta istub kursorile, kuni midagi koorub."
+    ],
+    "newspaper": [
+      "Too leht",
+      "Hane Teataja, kõik uudised, mida hani vajab."
+    ],
+    "lights": [
+      "Kustuta tuled",
+      "Mõni sekund pimedust, kus on silmad."
+    ],
+    "vanish": [
+      "Kao õhku",
+      "Ja ilmu välja täpselt sinna, kuhu vaatad."
+    ],
+    "fog": [
+      "Kirjuta udusele klaasile",
+      "Ta hingab su ekraanile ja nimetab seda kirjanduseks."
+    ],
+    "giggle": [
+      "Itsita selja taga",
+      "Hiilib kursori juurde ega ütle, miks."
+    ],
+    "crack": [
+      "Mõrane ekraan",
+      "Ta toksib klaasi, kuni mõra jookseb üle ekraani. Mõne sekundiga paraneb."
+    ],
+    "hostage": [
+      "Võta kursor pantvangi",
+      "Lunarahakirjaga. Üks klõps ja saad tagasi."
+    ],
+    "army": [
+      "Hanearmee",
+      "Terve salk marsib üle nugade, trummi ja kaagutamisega."
+    ],
+    "tilt": [
+      "Lükka ekraan viltu",
+      "Ta toetub servale, kuni kõik kaldub. Klõps ajab sirgeks."
+    ],
+    "graffiti": [
+      "Grafiti",
+      "HANI KÄIS SIIN, meetrikõrguste tähtedega. See tuhmub."
+    ],
+    "tantrum": [
+      "Jonnihoog",
+      "Punane, turris ja susiseb, kuni ekraan väriseb."
+    ],
+    "poltergeist": [
+      "Poltergeist",
+      "Asjad tõusevad õhku, teevad tiiru ja maanduvad mujale."
+    ],
+    "behind": [
+      "Su selja taga",
+      "Värisevad tähed üle ekraani. Siis itsitamine."
+    ],
+    "editor": [
+      "Kummita redaktoris",
+      "Tekstiaken trükib ise „Böö böö böö“. Su failid jäävad puutumata."
+    ],
+    "castle": [
+      "Valluta linnus",
+      "Ta paneb turvise selga, tormab eesmisele aknale ja torkab lipu otsa."
+    ],
+    "party": [
+      "Salapidu",
+      "Tuli kustus ja ta tantsib polkat. Paned tule põlema ja ta lihtsalt tolgendas."
+    ]
+  },
+  "show": "Näita",
+  "ownMemes": {
+    "goose": "Meemid hanele",
+    "booh": "Meemid Sir Boohile"
+  },
+  "ownMemesHint": {
+    "goose": "Neid toob ainult tema. Need jäävad siia arvutisse.",
+    "booh": "Neid toob ainult tema. Need jäävad siia arvutisse."
+  },
+  "addMemes": "Lisa pilte",
+  "clearMemes": "Viska välja {count}",
+  "quietNotice": "Vaikne režiim lülitas kõik lollused välja. Mis sa tagasi lülitad, on ikka lubatud. Mossitamine on tasuta.",
+  "quietAction": "Tagasi tavaliseks",
+  "sound": "Lärm",
+  "soundOn": "Tee lärmi",
+  "volume": "Helitugevus",
+  "night": "Vaikne aeg",
+  "nightHint": "Nendel kellaaegadel püsib nokk kinni.",
+  "ownHonk": "Oma kaagutus",
+  "ownHonkHint": "Ta laulab, mida talle söödad. Mitme faili puhul kordamööda. Kokku kuni üks megabait.",
+  "chooseHonk": "Vali failid",
+  "dropHonk": "Tagasi ta enda häälele",
+  "badHonk": "Seda ta alla ei neela",
+  "brain": "Laenatud aju",
+  "brainHint": "Hane aju kaalub umbes sama palju kui viinamari, seega ta laenab ühe.",
+  "noBrain": "Aju pole",
+  "thinking": "Mõtleb",
+  "use": "Kasuta",
+  "test": "Proovi",
+  "edit": "Muuda",
+  "remove": "Eemalda",
+  "reallyRemove": "Kas tõesti eemaldada?",
+  "save": "Salvesta",
+  "someoneHome": "Keegi on kodus.",
+  "toolsFound": "Toob kaasa tööriistu: {n}.",
+  "eventsFound": "Kohtumisi järgmise seitsme päeva jooksul: {n}",
+  "locked": "Klõpsa abilisel ja ütle talle enne parool.",
+  "window": {
+    "search": "Otsi",
+    "none": "Päringule {query} pole vasteid",
+    "clear": "Puhasta",
+    "close": "Sulge",
+    "cancel": "Loobu",
+    "back": "Tagasi"
+  },
+  "brainWindow": {
+    "title": "Kes mõtlemise ära teeb?",
+    "hint": "Vali, kelle aju laenata. Võid ühendada mitu ja vahetada.",
+    "groups": {
+      "installed": "Juba selles arvutis",
+      "key": "Võtmega",
+      "local": "Jookseb sinu juures"
+    },
+    "kinds": {
+      "own": [
+        "Muu käsk",
+        "Mis tahes muu agent, mis räägib ACP-d ehk Agent Client Protocolit."
+      ],
+      "other": [
+        "Midagi muud",
+        "Kõik, mis räägib OpenAI API-t."
+      ]
+    }
+  },
+  "fields": {
+    "command": [
+      "Käsk",
+      "See, mille sa terminali trükiksid."
+    ],
+    "address": [
+      "Aadress"
+    ],
+    "key": [
+      "Võti",
+      "Pannakse luku taha ja seda ei hüüta kunagi üle töölaua."
+    ],
+    "model": [
+      "Mudel"
+    ],
+    "user": [
+      "Kasutajanimi"
+    ],
+    "password": [
+      "Parool"
+    ],
+    "link": [
+      "Link",
+      "Kellel see on, saab kaasa lugeda, seega pannakse luku taha."
+    ],
+    "email": [
+      "E-posti aadress"
+    ],
+    "imap": [
+      "Sissetulev post",
+      "Sinu teenusepakkuja IMAP-server."
+    ],
+    "smtp": [
+      "Väljuv post",
+      "Sinu teenusepakkuja SMTP-server."
+    ],
+    "writeTo": [
+      "Tohib kirjutada",
+      "Tärn tähendab kõiki. Eralda aadressid komadega või jäta tühjaks ja ta ainult loeb."
+    ]
+  },
+  "modelPlaceholder": "Mis esimesena ette satub",
+  "modelPick": "Vali üks",
+  "keyKept": "Juba luku taga",
+  "loose": {
+    "some": "{name} ei küsi kõige kohta. Küsimata tehtu saab mullis märgi.",
+    "never": "{name} ei küsi kunagi. Lihtsalt teeb ära ja sina näed pärast.",
+    "own": "Kas küsida enne, otsustab see agent ise.",
+    "noTools": "{name} ei pääse tööriistakasti juurde."
+  },
+  "tools": "Tööriistakast",
+  "toolsHint": "Mida ta tohib peale noka veel kasutada. Räägib MCP-d.",
+  "noTools": "Tööriistakast tühi",
+  "toolWindow": {
+    "title": "Mida ta tohib kasutada?",
+    "hint": "Sobib iga MCP-server, näiteks su märkmed, nutikodu või repod.",
+    "groups": {
+      "ready": "Kohe valmis",
+      "mcp": "Sinu omad",
+      "best": "Parim vaste",
+      "found": "MCP kataloogist"
+    },
+    "kinds": {
+      "mail": [
+        "E-post",
+        "Loeb su kirju ja vastab neile. Paljud teenusepakkujad tahavad selleks rakendusparooli."
+      ],
+      "github": [
+        "GitHub",
+        "GitHubi seadetest võetud ligipääsuvõtmega."
+      ],
+      "browser": [
+        "Brauser",
+        "Avab veebilehti, klõpsab ja täidab vorme omaenda aknas."
+      ],
+      "knightsight": [
+        "KnightSight",
+        "Vaatab akent, mida sa jagad, klõpsab ja kirjutab selles. Käsk vajab teed sinu failini knightsight-mcp.mjs."
+      ],
+      "server": [
+        "Üle võrgu",
+        "Aadressiga server."
+      ],
+      "program": [
+        "Selles arvutis",
+        "Programm, mille ta ise käivitab."
+      ]
+    },
+    "search": "Otsi siit ja MCP kataloogist",
+    "looking": "Tuhnib kataloogis",
+    "stranger": "Kataloogi võib igaüks midagi panna. Ühenda ainult seda, mida usaldad.",
+    "needs": "Vajab selles arvutis: {name}."
+  },
+  "leash": "Rihm",
+  "ask": "Küsi enne",
+  "askHint": "Hanedel on koristamisest oma arusaam.",
+  "asks": {
+    "always": "Iga kord",
+    "changes": "Enne muudatusi",
+    "never": "Mitte kunagi"
+  },
+  "reallyNever": "Tõesti mitte kunagi?",
+  "neverHint": "Siis teeb ta kõik kohe ära, ka kustutamise.",
+  "folder": "Mänguaed",
+  "folderHint": "Uued failid maanduvad siia. Kui ülesanne nõuab, tohib ta sealt välja.",
+  "calendars": "Sinu kalendrid",
+  "noCalendars": "Pole kalendrit, pole kohtumisi",
+  "add": "Ühenda",
+  "calendarWindow": {
+    "title": "Kus su kalender on?",
+    "hint": "Ta ainult loeb kaasa.",
+    "groups": {
+      "account": "Kontoga",
+      "address": "Aadressiga"
+    },
+    "kinds": {
+      "google": [
+        "Google",
+        "Salajase iCal-vormingus aadressiga, mille leiad kalendri seadetes jaotises Kalendri integreerimine."
+      ],
+      "outlook": [
+        "Outlook",
+        "ICS-lingiga, mille saad Outlooki veebis kalendrit avaldades."
+      ],
+      "icloud": [
+        "iCloud",
+        "Apple’i rakendusparooliga."
+      ],
+      "fastmail": [
+        "Fastmail",
+        "Rakendusparooliga."
+      ],
+      "gmx": [
+        "GMX",
+        "E-posti aadressi ja rakendusparooliga."
+      ],
+      "yahoo": [
+        "Yahoo",
+        "Rakendusparooliga."
+      ],
+      "proton": [
+        "Proton",
+        "Proton Calendari jagamislingiga."
+      ],
+      "caldav": [
+        "CalDAV",
+        "Mis tahes muu server, näiteks mailbox.org või Posteo."
+      ],
+      "link": [
+        "Kalendrilink",
+        "Piisab ühest lingist, mille lõpus on .ics."
+      ]
+    }
+  },
+  "remind": "Meeldetuletused",
+  "lead": "Minuteid enne",
+  "wildPranks": "Ainult steroididel",
+  "extras": "Pisiasjad",
+  "hat": "Müts",
+  "hatHint": "Erilistel päevadel tuleb nagunii oma müts.",
+  "hats": {
+    "none": "Pole",
+    "crown": "Kroon",
+    "tophat": "Silinder",
+    "party": "Peomüts"
+  },
+  "specialDays": "Erilised päevad",
+  "specialDaysHint": "Reede pärastlõunal peomüts, halloweeniks kõrvits, jõuludeks päkapiku müts ja mardipäeval hoiab hani end peidus.",
+  "steps": "Sammulugeja",
+  "stepsHint": "Õhtul ütleb, kui kaugele ta täna su ekraanil jõudis.",
+  "sleepy": "Ärata mind",
+  "sleepyHint": "Kui kursor pole kümme minutit liikunud, tuleb ta päris lähedale ja koputab klaasile.",
+  "stubborn": "Tule tagasi, kui eiran",
+  "stubbornHint": "Iga viie minuti järel, kuni annad alla.",
+  "digest": "Päev ühel sedelil",
+  "digestHint": "Toob hommikul sedeli kõigi päeva kohtumistega.",
+  "tryIt": "Tüüta mind kohe",
+  "useful": "Kasulik",
+  "usefulHint": "Need töötavad ka vaikses režiimis.",
+  "water": "Joo midagi",
+  "waterHint": "Kord tunnis. Vett haned tunnevad.",
+  "breaks": "Tee paus",
+  "breaksHint": "Pärast 90 minutit toolil ilma liikumata.",
+  "home": "Töö lõpp",
+  "homeHint": "Sellest kellaajast alates hakkab ta sind jõllitama.",
+  "display": "Kuva",
+  "language": "Keel",
+  "learning": "Seda keelt ta veel ei valda. Seni kaagutab ta inglise keeles.",
+  "theme": "Kujundus",
+  "themes": {
+    "dark": "Tume",
+    "light": "Hele",
+    "system": "Süsteem"
+  },
+  "oled": "OLED",
+  "oledHint": "Teeb tumeda kujunduse päris mustaks, OLED- ja AMOLED-ekraanidele.",
+  "oledLight": "Ainult koos valikuga {dark} või {system}. Üleval on valitud {light}.",
+  "shape": "Nurgad",
+  "shapes": {
+    "round": "Ümarad",
+    "soft": "Pehmed",
+    "square": "Teravad"
+  },
+  "colours": "Värvid",
+  "accent": "Rõhuvärv",
+  "start": "Käivitumisel",
+  "autostart": "Käivitu koos arvutiga",
+  "autostartHint": "Et ta oleks kohal enne sind.",
+  "fullscreen": "Peida täisekraanil",
+  "fullscreenHint": "Ei mingit hane su filmis ega esitluses.",
+  "desktopApp": "Sinu arvutisse",
+  "serverApp": "Sinu serverisse",
+  "soon": "Veel munas",
+  "serverAppHint": "Serveris istub ta su armatuurlaua peal ja töötab konteineris.",
+  "desktopAppHint": "Iga allalaadimine on uusim väljalase.",
+  "source": "Lähtekood",
+  "copyCommand": "Kopeeri käsk",
+  "dockerHint": "Klõps kopeerib käivituskäsu. Pane sisse oma parool, aadress ja kaust:",
+  "copy": "Kopeeri",
+  "copied": "Kopeeritud",
+  "icalHint": "Loeb su kalendreid.",
+  "cannotSelf": {
+    "packed": "See koopia tuli paketina, seega tulevad ka uued versioonid paketina.",
+    "server": "Konteiner ei saa end ise asendada, uued versioonid tulevad järgmise tõmmisega."
+  },
+  "help": {
+    "title": "Abi",
+    "report": "Probleemid, soovid või ettepanekud? Ava julgelt GitHubis issue või astu läbi ja ütle Discordis tere.",
+    "repoButton": "GitHub",
+    "discordButton": "Discord"
+  },
+  "about": {
+    "title": "Teave",
+    "body": "Sepistan Desktop Goose Unleashed täiesti üksi, oma vabast ajast, kirjutuslaua taga, mis on näinud paremaid losse. Olen lihtne rüütel ilma täis varakambrita ja mu äpid ei too mulle ühtki münti. Iga koodirida, iga tõlge ja iga parandatud viga sünnib mu vabadel tundidel.",
+    "coffee": "Kui Desktop Goose Unleashed teenib sind hästi, viska oma rüütlile münt. See aitab päriselt, hoiab sepikoja tule põlemas ja maksab kohvi või koola eest. Oleneb tujust.",
+    "coffeeButton": "Osta mulle kohv",
+    "paypalButton": "PayPal",
+    "cryptoButton": "Krüpto"
+  },
+  "give": {
+    "appeal": "Viska oma rüütlile münt. See aitab päriselt ja hoiab sepikoja tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.",
+    "coffee": "Makse toimub Buy Me a Coffee kaudu. Kontot pole vaja.",
+    "crypto": {
+      "title": "Anneta krüptoga",
+      "appeal": "Viska oma rüütlile valuutat. See aitab päriselt ja hoiab sepikoja tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.",
+      "intro": "Vali valuuta ja võrk, seejärel skanni kood või kopeeri aadress.",
+      "networks": "Võrgud"
+    },
+    "untagged": "Destination tagi ega memot pole vaja."
+  }
+}

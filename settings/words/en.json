@@ -1,0 +1,545 @@
+{
+  "title": "Settings",
+  "groups": {
+    "basics": "Basics",
+    "pest": "Nuisance",
+    "work": "Work",
+    "rest": "Everything else"
+  },
+  "pages": {
+    "general": "General",
+    "look": "Look",
+    "pranks": "Nonsense",
+    "sound": "Noise",
+    "brain": "Brain",
+    "calendar": "Calendar",
+    "app": "App",
+    "info": "Info"
+  },
+  "helper": "Who is bothering you?",
+  "gooseSub": "A goose. Loud, wet, convinced she is right.",
+  "boohSub": "A ghost. Dead for centuries, in a splendid mood anyway.",
+  "name": "Name",
+  "nameHint": "Call them what you like. Neither of them listens to it anyway.",
+  "mode": "How bad should it get?",
+  "modes": {
+    "quiet": [
+      "Quiet",
+      "Sits in the corner and only speaks up for appointments and useful things. You wanted boring."
+    ],
+    "normal": [
+      "Normal",
+      "Wanders about, brings notes and gets work done. Usually in that order."
+    ],
+    "steroids": [
+      "On steroids",
+      "Knife, threats, hunting your pointer. Save your work first."
+    ]
+  },
+  "modesBooh": {
+    "quiet": [
+      "Quiet",
+      "Haunts the corner and only speaks up for appointments and useful things. You wanted boring."
+    ],
+    "normal": [
+      "Normal",
+      "Floats about, says boo and gets work done. Usually in that order."
+    ],
+    "steroids": [
+      "On steroids",
+      "Hunts your pointer and swells to three times his size. Save your work first."
+    ]
+  },
+  "pranks": "Allowed nonsense",
+  "rate": "How often",
+  "rateHint": "Forbidding it altogether only works in quiet mode.",
+  "rates": {
+    "rare": "Rarely",
+    "normal": "Normal",
+    "often": "Constantly"
+  },
+  "prank": {
+    "shout": [
+      "Shout for no reason",
+      "There is a reason, you just do not get told."
+    ],
+    "note": [
+      "Drag in notes",
+      "With messages nobody ordered."
+    ],
+    "meme": [
+      "Drag in memes",
+      "Freshly stolen from outside."
+    ],
+    "peek": [
+      "Peek in from outside",
+      "Gone at last. Then a head appears at the edge."
+    ],
+    "peck": [
+      "Peck at the desktop",
+      "There might be a crumb under that icon."
+    ],
+    "twirl": [
+      "Pirouettes",
+      "He has been practising for four hundred years."
+    ],
+    "chase": [
+      "Hunt the pointer",
+      "Only on steroids, with a running start."
+    ],
+    "mouse": [
+      "Steal the pointer",
+      "You get it back. Eventually."
+    ],
+    "windows": [
+      "Push windows around",
+      "They were in the way."
+    ],
+    "mud": [
+      "Leave muddy footprints",
+      "They dry and then fall off by themselves."
+    ],
+    "egg": [
+      "Lay an egg",
+      "In the middle of everything, and she is proud of it."
+    ],
+    "fetch": [
+      "Fetch things",
+      "You throw, she decides whether to run."
+    ],
+    "feather": [
+      "Lose feathers",
+      "You may keep them. She has spares."
+    ],
+    "nap": [
+      "Sleep on the job",
+      "Until she wakes up and has seen nothing."
+    ],
+    "goslings": [
+      "Bring the family",
+      "Three goslings in single file, none of them house-trained."
+    ],
+    "flock": [
+      "Relatives flying past",
+      "Heading south, without her."
+    ],
+    "ceiling": [
+      "Walk on the ceiling",
+      "Gravity is a suggestion."
+    ],
+    "scribble": [
+      "Draw on the screen",
+      "With wax crayon. It comes off, promise."
+    ],
+    "photo": [
+      "Take pictures",
+      "Nobody asked for a portrait."
+    ],
+    "dialog": [
+      "Ask important questions",
+      "One of the buttons does not like you."
+    ],
+    "visit": [
+      "Have visitors",
+      "The other helper looks in and has opinions."
+    ],
+    "ball": [
+      "Play football",
+      "A ball turns up and she kicks it all over the screen."
+    ],
+    "eggball": [
+      "Egg football",
+      "Her own egg, kicked about. Do not ask."
+    ],
+    "duck": [
+      "Bring her duck",
+      "A rubber duck she guards with her life. Squeeze it and see."
+    ],
+    "puddle": [
+      "Go swimming",
+      "A puddle appears, she swims a lap and shakes herself dry."
+    ],
+    "brood": [
+      "Hatch the pointer",
+      "She sits on the pointer until something hatches."
+    ],
+    "newspaper": [
+      "Bring the paper",
+      "The Daily Honk, with all the news a goose needs."
+    ],
+    "lights": [
+      "Turn off the lights",
+      "A few seconds of darkness with eyes in it."
+    ],
+    "vanish": [
+      "Vanish into thin air",
+      "And turn up exactly where you are looking."
+    ],
+    "fog": [
+      "Write on fogged glass",
+      "He breathes on your screen and calls it literature."
+    ],
+    "giggle": [
+      "Giggle behind your back",
+      "Sneaks up to the pointer and will not say why."
+    ],
+    "crack": [
+      "Crack the screen",
+      "She pecks at the glass until a crack runs across. It heals after a few seconds."
+    ],
+    "hostage": [
+      "Take the pointer hostage",
+      "With a ransom note. One click and you get it back."
+    ],
+    "army": [
+      "Goose army",
+      "A whole troop marches across with knives, a drum and honks."
+    ],
+    "tilt": [
+      "Push the screen crooked",
+      "She leans on the edge until everything tilts. A click puts it straight."
+    ],
+    "graffiti": [
+      "Graffiti",
+      "GOOSE WAS HERE, in letters a metre high. It fades."
+    ],
+    "tantrum": [
+      "Tantrum",
+      "Red, puffed up and hissing until the screen shakes."
+    ],
+    "poltergeist": [
+      "Poltergeist",
+      "Things float up, circle once and land somewhere else."
+    ],
+    "behind": [
+      "Behind you",
+      "Shaky letters across the screen. Then giggling."
+    ],
+    "editor": [
+      "Haunt the editor",
+      "A text window types \"Booh booh booh\" by itself. Your files stay untouched."
+    ],
+    "castle": [
+      "Conquer a castle",
+      "He puts on his armour, storms the window in front and plants his banner on top."
+    ],
+    "party": [
+      "Secret party",
+      "With the light off he dances to a polka. Turn it on, and he was only hanging around."
+    ]
+  },
+  "show": "Show me",
+  "ownMemes": {
+    "goose": "Memes for the goose",
+    "booh": "Memes for Sir Booh"
+  },
+  "ownMemesHint": {
+    "goose": "Only she brings them. They stay on this computer.",
+    "booh": "Only he brings them. They stay on this computer."
+  },
+  "addMemes": "Add pictures",
+  "clearMemes": "Throw out {count}",
+  "quietNotice": "Quiet mode switched all the nonsense off. Whatever you switch back on is still allowed. The sulking is free.",
+  "quietAction": "Back to normal",
+  "sound": "Noise",
+  "soundOn": "Make noise",
+  "volume": "Volume",
+  "night": "Quiet hours",
+  "nightHint": "Keeps the beak shut between these times.",
+  "ownHonk": "Your own honk",
+  "ownHonkHint": "She sings whatever you feed her. With several she takes turns. Up to one megabyte in total.",
+  "chooseHonk": "Choose files",
+  "dropHonk": "Back to hers",
+  "badHonk": "She cannot swallow that",
+  "brain": "Borrowed brain",
+  "brainHint": "A goose brain weighs about as much as a grape, so it borrows one.",
+  "noBrain": "No brain",
+  "thinking": "Thinking",
+  "use": "Use",
+  "test": "Test",
+  "edit": "Edit",
+  "remove": "Remove",
+  "reallyRemove": "Really remove?",
+  "save": "Save",
+  "someoneHome": "Somebody is home.",
+  "toolsFound": "Brings {n} tools.",
+  "eventsFound": "Appointments in the next seven days: {n}",
+  "locked": "Click your helper and tell it the password first.",
+  "window": {
+    "search": "Search",
+    "none": "Nothing called {query}",
+    "clear": "Clear",
+    "close": "Close",
+    "cancel": "Cancel",
+    "back": "Back"
+  },
+  "brainWindow": {
+    "title": "Who does the thinking?",
+    "hint": "Pick whose brain gets borrowed. You can connect several and switch.",
+    "groups": {
+      "installed": "Already on this computer",
+      "key": "With a key",
+      "local": "Runs at your place"
+    },
+    "kinds": {
+      "own": [
+        "Another command",
+        "Any other agent that speaks ACP, the Agent Client Protocol."
+      ],
+      "other": [
+        "Something else",
+        "Anything that speaks the OpenAI API."
+      ]
+    }
+  },
+  "fields": {
+    "command": [
+      "Command",
+      "What you would type in a terminal."
+    ],
+    "address": [
+      "Address"
+    ],
+    "key": [
+      "Key",
+      "Gets locked away and never shouted across the desktop."
+    ],
+    "model": [
+      "Model"
+    ],
+    "user": [
+      "User name"
+    ],
+    "password": [
+      "Password"
+    ],
+    "link": [
+      "Link",
+      "Whoever has it can read along, so it gets locked away."
+    ],
+    "email": [
+      "Email address"
+    ],
+    "imap": [
+      "Incoming mail",
+      "The IMAP server of your provider."
+    ],
+    "smtp": [
+      "Outgoing mail",
+      "The SMTP server of your provider."
+    ],
+    "writeTo": [
+      "May write to",
+      "An asterisk is everybody. Separate addresses with commas, or leave it empty and she only reads."
+    ]
+  },
+  "modelPlaceholder": "Whichever comes first",
+  "modelPick": "Pick one",
+  "keyKept": "Already locked away",
+  "loose": {
+    "some": "{name} does not ask about everything. What it does without asking gets a mark in the bubble.",
+    "never": "{name} never asks. It just does things, and you see them afterwards.",
+    "own": "Whether it asks first is up to this agent.",
+    "noTools": "{name} cannot reach the toolbox."
+  },
+  "tools": "Toolbox",
+  "toolsHint": "What she may use besides her beak. Speaks MCP.",
+  "noTools": "Toolbox empty",
+  "toolWindow": {
+    "title": "What may she use?",
+    "hint": "Any MCP server works, such as your notes, your smart home or your repositories.",
+    "groups": {
+      "ready": "Ready to go",
+      "mcp": "Your own",
+      "best": "Best match",
+      "found": "From the MCP directory"
+    },
+    "kinds": {
+      "mail": [
+        "Email",
+        "Reads your mail and writes back. Many providers want an app password for that."
+      ],
+      "github": [
+        "GitHub",
+        "With an access token from your GitHub settings."
+      ],
+      "browser": [
+        "Browser",
+        "Opens web pages, clicks and fills in forms in a window of its own."
+      ],
+      "knightsight": [
+        "KnightSight",
+        "Looks at a window you share, clicks and types in it. The command needs the path to your knightsight-mcp.mjs."
+      ],
+      "server": [
+        "Over the network",
+        "A server with an address."
+      ],
+      "program": [
+        "On this computer",
+        "A program she starts herself."
+      ]
+    },
+    "search": "Search here and in the MCP directory",
+    "looking": "Rummaging through the directory",
+    "stranger": "Anybody can publish in the directory. Only connect what you trust.",
+    "needs": "Needs {name} on this computer."
+  },
+  "leash": "Leash",
+  "ask": "Ask first",
+  "askHint": "Geese have their own idea of tidying up.",
+  "asks": {
+    "always": "Every time",
+    "changes": "Before changes",
+    "never": "Never"
+  },
+  "reallyNever": "Really never?",
+  "neverHint": "Then everything happens right away, deleting included.",
+  "folder": "Playpen",
+  "folderHint": "New files land here. She may leave it when a task needs it.",
+  "calendars": "Your calendars",
+  "noCalendars": "No calendar, no appointments",
+  "add": "Connect",
+  "calendarWindow": {
+    "title": "Where is your calendar?",
+    "hint": "She only reads along.",
+    "groups": {
+      "account": "With an account",
+      "address": "With an address"
+    },
+    "kinds": {
+      "google": [
+        "Google",
+        "With the secret address in iCal format, found in the settings of the calendar under Integrate calendar."
+      ],
+      "outlook": [
+        "Outlook",
+        "With the ICS link you get in Outlook on the web when you publish the calendar."
+      ],
+      "icloud": [
+        "iCloud",
+        "With an app password from Apple."
+      ],
+      "fastmail": [
+        "Fastmail",
+        "With an app password."
+      ],
+      "gmx": [
+        "GMX",
+        "With your email address and an app password."
+      ],
+      "yahoo": [
+        "Yahoo",
+        "With an app password."
+      ],
+      "proton": [
+        "Proton",
+        "With the share link from Proton Calendar."
+      ],
+      "caldav": [
+        "CalDAV",
+        "Any other server, such as mailbox.org or Posteo."
+      ],
+      "link": [
+        "Calendar link",
+        "One link ending in .ics is enough."
+      ]
+    }
+  },
+  "remind": "Reminders",
+  "lead": "Minutes before",
+  "wildPranks": "Only on steroids",
+  "extras": "Little touches",
+  "hat": "Hat",
+  "hatHint": "Special days bring their own hat anyway.",
+  "hats": {
+    "none": "None",
+    "crown": "Crown",
+    "tophat": "Top hat",
+    "party": "Party hat"
+  },
+  "specialDays": "Special days",
+  "specialDaysHint": "A party hat on Friday afternoons, a pumpkin at Halloween, a Santa hat at Christmas, and on St Martin's Day the goose keeps out of sight.",
+  "steps": "Step counter",
+  "stepsHint": "In the evening it tells you how far it got around your screen today.",
+  "sleepy": "Wake me up",
+  "sleepyHint": "If the pointer has not moved for ten minutes, it comes up close and knocks on the glass.",
+  "stubborn": "Come back if ignored",
+  "stubbornHint": "Every five minutes, until you give in.",
+  "digest": "The day on a note",
+  "digestHint": "Brings you a note with all appointments in the morning.",
+  "tryIt": "Bother me now",
+  "useful": "Useful things",
+  "usefulHint": "These also work in quiet mode.",
+  "water": "Drink something",
+  "waterHint": "Once an hour. Geese know about water.",
+  "breaks": "Take a break",
+  "breaksHint": "After 90 minutes without moving from the chair.",
+  "home": "Knock off work",
+  "homeHint": "At this time it starts staring at you.",
+  "display": "Display",
+  "language": "Language",
+  "learning": "Not fluent in that one yet. She honks in English until then.",
+  "theme": "Design",
+  "themes": {
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
+  },
+  "oled": "OLED",
+  "oledHint": "Makes the dark design truly black, for OLED and AMOLED screens.",
+  "oledLight": "Only with {dark} or {system}. {light} is chosen above.",
+  "shape": "Corners",
+  "shapes": {
+    "round": "Round",
+    "soft": "Soft",
+    "square": "Square"
+  },
+  "colours": "Colours",
+  "accent": "Accent colour",
+  "start": "At the start",
+  "autostart": "Start with the computer",
+  "autostartHint": "So it is there before you are.",
+  "fullscreen": "Hide in full screen",
+  "fullscreenHint": "No goose in your film or your presentation.",
+  "desktopApp": "On your computer",
+  "serverApp": "On your server",
+  "soon": "Still in the egg",
+  "serverAppHint": "On a server she sits on top of your dashboard and works in the container.",
+  "desktopAppHint": "Every download is the newest release.",
+  "source": "Source code",
+  "copyCommand": "Copy command",
+  "dockerHint": "A click copies the command that starts it. Put your own password, address and folder in:",
+  "copy": "Copy",
+  "copied": "Copied",
+  "icalHint": "Reads your calendars.",
+  "cannotSelf": {
+    "packed": "This copy came as a package, so new versions come as a package too.",
+    "server": "A container cannot replace itself, it gets new versions with the next image."
+  },
+  "help": {
+    "title": "Help",
+    "report": "Problems, wishes or suggestions? You're welcome to open an issue on GitHub, or come say hi on Discord.",
+    "repoButton": "GitHub",
+    "discordButton": "Discord"
+  },
+  "about": {
+    "title": "About",
+    "body": "I forge Desktop Goose Unleashed all on my own, in my spare time, at a desk that has seen better castles. I'm a simple knight without a full treasury, and my apps don't earn me a single coin. Every line of code, every translation and every bug I fix comes out of my free hours.",
+    "coffee": "If Desktop Goose Unleashed serves you well, toss a coin to your knight. It really helps, keeps the fire in the forge burning and pays for the coffee or the cola. Depends on my mood.",
+    "coffeeButton": "Buy me a coffee",
+    "paypalButton": "PayPal",
+    "cryptoButton": "Crypto"
+  },
+  "give": {
+    "appeal": "Toss a coin to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads.",
+    "coffee": "The payment runs through Buy Me a Coffee. You do not need an account.",
+    "crypto": {
+      "title": "Donate with crypto",
+      "appeal": "Toss a currency to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads.",
+      "intro": "Pick a currency and a network, then scan the code or copy the address.",
+      "networks": "Networks"
+    },
+    "untagged": "No destination tag and no memo needed."
+  }
+}
