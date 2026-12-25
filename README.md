@@ -10,7 +10,7 @@
   <a href="https://hub.docker.com/r/junkerderprovinz/desktop-goose-unleashed"><img src="https://img.shields.io/docker/pulls/junkerderprovinz/desktop-goose-unleashed?style=for-the-badge&logo=docker&logoColor=white&label=Pulls&color=1d99f3" alt="Docker Pulls" height="36"></a>&nbsp;
   <a href="https://hub.docker.com/r/junkerderprovinz/desktop-goose-unleashed/tags"><img src="https://img.shields.io/badge/Arch-amd64%20%7C%20arm64-success?style=for-the-badge&logo=linux&logoColor=white" alt="Arch" height="36"></a>&nbsp;
   <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Language-Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" height="36"></a>&nbsp;
-  <a href="https://tauri.app"><img src="https://img.shields.io/badge/Built%20with-Tauri-24c8db?style=for-the-badge&logo=tauri&logoColor=white" alt="Tauri" height="36"></a>&nbsp;
+  <a href="https://vuejs.org"><img src="https://img.shields.io/badge/Framework-Vue-42b883?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue" height="36"></a>&nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge&logo=gnu&logoColor=white" alt="License: AGPL-3.0" height="36"></a>
 </p>
 
