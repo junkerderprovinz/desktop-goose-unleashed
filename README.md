@@ -11,7 +11,6 @@
   <a href="https://hub.docker.com/r/junkerderprovinz/desktop-goose-unleashed/tags"><img src="https://img.shields.io/badge/Arch-amd64%20%7C%20arm64-success?style=for-the-badge&logo=linux&logoColor=white" alt="Arch" height="36"></a>&nbsp;
   <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Language-Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" height="36"></a>&nbsp;
   <a href="https://tauri.app"><img src="https://img.shields.io/badge/Built%20with-Tauri-24c8db?style=for-the-badge&logo=tauri&logoColor=white" alt="Tauri" height="36"></a>&nbsp;
-  <a href="https://ca.unraid.net/apps/desktop-goose-unleashed-06i3ebx1r31sex"><img src="https://img.shields.io/badge/Unraid-Template-f15a2c?style=for-the-badge&logo=unraid&logoColor=white" alt="Unraid" height="36"></a>&nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge&logo=gnu&logoColor=white" alt="License: AGPL-3.0" height="36"></a>
 </p>
 
