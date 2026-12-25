@@ -3,10 +3,12 @@
 pub mod page;
 mod wire;
 
+use std::fs;
 use std::io::{self, BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use goose_core::kurbo::{Point, Rect, Size};
 use serde_json::Value;
@@ -40,8 +42,9 @@ pub struct Pane {
 }
 
 impl Pane {
-    pub fn open(kind: Kind, title: String, settings: Value, ear: impl Fn(Heard) + Send + 'static) -> io::Result<Self> {
-        let mut child = Command::new(program()?).args(["--window", kind.name()]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
+    pub fn open(program: &Program, kind: Kind, title: String, settings: Value, ear: impl Fn(Heard) + Send + 'static) -> io::Result<Self> {
+        let mut child =
+            Command::new(program.file()).args(["--window", kind.name()]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
         let (out, said) = (child.stdin.take().unwrap(), child.stdout.take().unwrap());
         let mut pane = Self::new(Box::new(out), child.id());
         thread::spawn(move || {
@@ -155,12 +158,28 @@ impl Pane {
     }
 }
 
-fn program() -> io::Result<std::path::PathBuf> {
-    let program = std::env::current_exe()?;
-    // Once an update has taken the place of the running program, the windows still have to match it.
-    let mut old = program.clone().into_os_string();
-    old.push(".old");
-    Ok(if cfg!(windows) && std::path::Path::new(&old).exists() { old.into() } else { program })
+/// The file this program runs from, told apart by what a rename leaves as it is.
+pub struct Program {
+    path: PathBuf,
+    mark: (SystemTime, u64),
+}
+
+impl Program {
+    pub fn at(path: PathBuf) -> io::Result<Self> {
+        Ok(Self { mark: mark(&path)?, path })
+    }
+
+    fn file(&self) -> PathBuf {
+        // Once an update has taken the place of the running program, the windows still have to match it.
+        let mut old = self.path.clone().into_os_string();
+        old.push(".old");
+        if mark(Path::new(&old)).is_ok_and(|mark| mark == self.mark) { old.into() } else { self.path.clone() }
+    }
+}
+
+fn mark(file: &Path) -> io::Result<(SystemTime, u64)> {
+    let about = fs::metadata(file)?;
+    Ok((about.modified()?, about.len()))
 }
 
 #[cfg(test)]
@@ -194,6 +213,21 @@ mod tests {
     fn pane() -> (Pane, Paper) {
         let paper = Paper::default();
         (Pane::new(Box::new(paper.clone()), 0), paper)
+    }
+
+    #[test]
+    fn windows_come_from_the_file_that_runs() {
+        let dir = std::env::temp_dir().join(format!("goose-program-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let (path, old) = (dir.join("goose.exe"), dir.join("goose.exe.old"));
+        fs::write(&path, "second").unwrap();
+        fs::write(&old, "first").unwrap();
+        let program = Program::at(path.clone()).unwrap();
+        assert_eq!(program.file(), path);
+        fs::rename(&path, &old).unwrap();
+        fs::write(&path, "the third").unwrap();
+        assert_eq!(program.file(), old);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     fn show(payload: Value) -> Order {

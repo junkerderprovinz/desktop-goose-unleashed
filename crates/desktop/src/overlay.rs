@@ -27,7 +27,7 @@ use crate::paint::{Letters, Pixels};
 use crate::sound::Speaker;
 use crate::stage::Stage;
 use crate::store::{self, Store};
-use crate::web::{Ask, Heard, Kind, Order, Pane};
+use crate::web::{Ask, Heard, Kind, Order, Pane, Program};
 use crate::words::Words;
 
 /// The desktop needs a frame to take the goose out of its picture.
@@ -89,6 +89,7 @@ pub fn run(store: Store, files: Files, version: Version, config: &Path, place: L
         store,
         words,
         updates,
+        program: Program::at(std::env::current_exe()?)?,
         panes: HashMap::new(),
         stage: None,
         goose: None,
@@ -124,6 +125,7 @@ struct Overlay {
     words: Words,
     brain: Brain,
     updates: Arc<Updates>,
+    program: Program,
     panes: HashMap<Kind, Pane>,
     stage: Option<Stage>,
     /// Not there before the settings are.
@@ -472,7 +474,7 @@ impl Overlay {
                 Heard::Ask(ask) => tell(News::Ask(kind, ask)),
                 Heard::Gone => tell(News::Gone(kind)),
             };
-            match Pane::open(kind, title, self.store.saved(), ear) {
+            match Pane::open(&self.program, kind, title, self.store.saved(), ear) {
                 Ok(pane) => drop(self.panes.insert(kind, pane)),
                 Err(e) => eprintln!("the {} did not open: {e}", kind.name()),
             }
