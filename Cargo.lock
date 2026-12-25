@@ -2080,7 +2080,7 @@ dependencies = [
 
 [[package]]
 name = "goose-brain"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -2105,7 +2105,7 @@ dependencies = [
 
 [[package]]
 name = "goose-core"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "fastrand",
  "kurbo",
@@ -2117,7 +2117,7 @@ dependencies = [
 
 [[package]]
 name = "goose-desktop"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "auto-launch",
  "base64 0.23.1",
@@ -2159,7 +2159,7 @@ dependencies = [
 
 [[package]]
 name = "goose-server"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "axum",
  "futures-util",
@@ -2178,7 +2178,7 @@ dependencies = [
 
 [[package]]
 name = "goose-web"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "goose-core",
  "js-sys",
