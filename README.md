@@ -103,29 +103,52 @@ https://github.com/user-attachments/assets/4b115b5d-f0dd-4dbd-ac7b-be97494e5d55
 The dashboard, the files and the notes in these pictures are made up. The goose is not.
 
 <p align="center">
-  <img src=".github/assets/screenshots/server.png" alt="A dashboard in a browser with the goose standing on it and honking" width="100%">
-  <br><em>Lady Honk on a homelab dashboard. One line of HTML put her there.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/server.png"><img src=".github/assets/screenshots/server-light.png" alt="A dashboard in a browser with the goose standing on it and honking" width="100%"></picture>
 </p>
 
-<p align="center">
-  <img src=".github/assets/screenshots/desktop.png" alt="Seven geese with spiked helmets and knives marching across a desktop" width="100%">
-  <br><em>The goose army marches. Helmets and knives are standard issue.</em>
-</p>
+### Your dashboard has a goose now
+
+Lady Honk on a homelab dashboard. One line of HTML put her there.
+
+<br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/task.png" alt="The speech bubble of the goose with a task, its steps and the question whether she may run a command" width="100%">
-  <br><em>She found something to tidy up and waits for your yes.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/desktop.png"><img src=".github/assets/screenshots/desktop-light.png" alt="Seven geese with spiked helmets and knives marching across a desktop" width="100%"></picture>
 </p>
 
-<p align="center">
-  <img src=".github/assets/screenshots/booh.png" alt="Sir Booh, a small ghost in armour, standing on a window with his banner" width="100%">
-  <br><em>Sir Booh has taken a window and wants you to know.</em>
-</p>
+### Much, much naughtier
+
+The goose army marches. Helmets and knives are standard issue.
+
+<br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/settings.png" alt="The settings window with the list of pranks, each with a switch" width="100%">
-  <br><em>Every prank has its own switch and a button to try it.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/task.png"><img src=".github/assets/screenshots/task-light.png" alt="The speech bubble of the goose with a task, its steps and the question whether she may run a command" width="100%"></picture>
 </p>
+
+### She asks before she acts
+
+She found something to tidy up and waits for your yes.
+
+<br>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/booh.png"><img src=".github/assets/screenshots/booh-light.png" alt="Sir Booh, a small ghost in armour, standing on a window with his banner" width="100%"></picture>
+</p>
+
+### Not a goose person? Boo.
+
+Sir Booh has taken a window and wants you to know.
+
+<br>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/settings.png"><img src=".github/assets/screenshots/settings-light.png" alt="The settings window with the list of pranks, each with a switch" width="100%"></picture>
+</p>
+
+### Forty kinds of nonsense
+
+Every prank has its own switch and a button to try it.
 
 <br>
 
