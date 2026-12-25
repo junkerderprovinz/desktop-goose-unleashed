@@ -55,8 +55,9 @@ impl Store {
         Self { folder, settings, memory }
     }
 
+    /// The rest can be there before anybody has met her, because the installer lets her start with the computer.
     pub fn is_new(&self) -> bool {
-        !self.folder.join("settings.json").exists()
+        self.settings.get("helper").is_none_or(Value::is_null)
     }
 
     /// The settings as she reads them.
@@ -141,16 +142,26 @@ mod tests {
     fn a_change_outlives_the_program_and_leaves_the_rest_alone() {
         let folder = folder("change");
         let mut store = Store::open(folder.clone());
-        assert!(store.is_new());
         store.change(object(json!({ "volume": 30, "theme": "dark" }))).unwrap();
         store.change(object(json!({ "volume": 40 }))).unwrap();
         store.keep("goose-told", "[1]".into()).unwrap();
 
         let store = Store::open(folder.clone());
-        assert!(!store.is_new());
         assert_eq!(store.saved(), json!({ "volume": 40, "theme": "dark" }));
         assert_eq!(store.settings().volume, 40.);
         assert_eq!(store.memory()["goose-told"], "[1]");
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn she_is_new_until_somebody_picks_a_helper() {
+        let folder = folder("new");
+        let mut store = Store::open(folder.clone());
+        assert!(store.is_new());
+        store.change(object(json!({ "autostart": true, "helper": null }))).unwrap();
+        assert!(store.is_new());
+        store.change(object(json!({ "helper": "booh" }))).unwrap();
+        assert!(!store.is_new());
         fs::remove_dir_all(folder).unwrap();
     }
 
