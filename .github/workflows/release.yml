@@ -166,6 +166,23 @@ jobs:
           GH_TOKEN: ${{ secrets.REPOWATCH_PAT }}
         run: gh api repos/junkerderprovinz/flatpak/dispatches -f event_type=release
 
+  itch-io:
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/itch-io.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
+    with:
+      game: desktop-goose-unleashed
+      files: |
+        windows-amd64 desktop-goose-unleashed-windows-amd64-installer.exe
+        windows-arm64 desktop-goose-unleashed-windows-arm64-installer.exe
+        mac-universal desktop-goose-unleashed-macos-universal.dmg
+        linux-amd64-appimage desktop-goose-unleashed-linux-amd64.AppImage
+        linux-amd64-deb desktop-goose-unleashed-linux-amd64.deb
+        linux-arm64-appimage desktop-goose-unleashed-linux-arm64.AppImage
+        linux-arm64-deb desktop-goose-unleashed-linux-arm64.deb
+    secrets:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+
   # `latest` on the image means the newest released version. It follows the
   # answer publish-release.sh gave for the release's "Latest" badge, so a
   # version whose release never came out cannot take it and re-cutting an older
