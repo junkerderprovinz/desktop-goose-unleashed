@@ -29,6 +29,15 @@ pub struct Toolbox {
     pub tools: Vec<Offer>,
 }
 
+/// What came of using a tool.
+#[derive(Default)]
+pub struct Answer {
+    pub text: String,
+    /// The address of a picture that came along, which holds the picture itself.
+    pub picture: Option<String>,
+    pub failed: bool,
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Offer {
@@ -64,18 +73,20 @@ pub async fn connect(server: &Server, host: &Host, dir: &str) -> Result<Toolbox,
 }
 
 impl Toolbox {
-    /// Uses a tool and returns what it says and whether it failed.
-    pub async fn call(&mut self, name: &str, input: &Value) -> Result<(String, bool), Problem> {
+    pub async fn call(&mut self, name: &str, input: &Value) -> Result<Answer, Problem> {
         let params = json!({ "name": name, "arguments": input });
         let answer = self.link.call("tools/call", params).await?;
-        let content = answer["content"].as_array().into_iter().flatten();
+        let content = answer["content"].as_array().map_or(&[][..], Vec::as_slice);
         let said: Vec<String> = content
+            .iter()
             .map(|c| match c["text"].as_str() {
                 Some(text) => text.into(),
                 None => format!("[{}]", c["type"].as_str().unwrap_or_default()),
             })
             .collect();
-        Ok((said.join("\n"), answer["isError"] == true))
+        let picture = content.iter().rfind(|c| c["type"] == "image");
+        let picture = picture.and_then(|c| Some(format!("data:{};base64,{}", c["mimeType"].as_str()?, c["data"].as_str()?)));
+        Ok(Answer { text: said.join("\n"), picture, failed: answer["isError"] == true })
     }
 }
 

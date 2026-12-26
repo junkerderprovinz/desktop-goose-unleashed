@@ -21,6 +21,8 @@ const FREE: &str = "Nobody checks your actions before they happen. You may work 
 const BUBBLE: &str = "Your words appear in a small speech bubble that shows plain text only. Use \
     no Markdown and no tables, and keep an answer to a few sentences unless the user asks for more.";
 
+const SIGHT: &str = "With the knightsight tools you can see and use the windows on this computer.";
+
 const GOOSE: &str = "You are a cheeky goose. Do every task well and completely, but grumble about \
     it: one short, dry remark before you start and one when you are done. Tease the user, never \
     insult them. Facts, warnings and what a command will change stay plain and exact, and whatever \
@@ -52,7 +54,11 @@ impl Errand {
         if !task.name.is_empty() {
             place.about += &format!("\nThe user calls you {}.\n", task.name);
         }
-        let mut tools: Vec<Server> = Vec::new();
+        let sight = host.sight.clone().filter(|_| task.sight && agent.tools);
+        if sight.is_some() {
+            place.about += &format!("\n{SIGHT}\n");
+        }
+        let mut tools: Vec<Server> = sight.into_iter().collect();
         for tool in &task.tools {
             let mut server = unfold(tool, &host).await?;
             while tools.iter().any(|t| t.name == server.name) {

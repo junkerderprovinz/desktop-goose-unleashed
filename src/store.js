@@ -29,6 +29,7 @@ const defaults = {
   ask: 'always',
   folder: 'goose-work',
   tools: [],
+  sight: true,
   calendars: [],
   feeds: [],
   lead: 10,

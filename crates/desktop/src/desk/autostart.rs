@@ -42,17 +42,12 @@ mod system {
         Ok(config.join("autostart").join(format!("{ID}.desktop")))
     }
 
-    // An AppImage runs from a mount that is gone after a restart, so its own file is started.
-    fn line() -> Outcome<String> {
-        if package::sandboxed() {
-            return Ok(format!("flatpak run {ID}"));
-        }
-        let program = match env::var_os("APPIMAGE") {
-            Some(image) => PathBuf::from(image),
-            None => env::current_exe().map_err(text)?,
+    fn line() -> io::Result<String> {
+        let quoted = |word: &String| {
+            let word = word.replace('\\', "\\\\\\\\").replace('"', "\\\\\"").replace('$', "\\\\$");
+            format!("\"{}\"", word.replace('`', "\\\\`").replace('%', "%%"))
         };
-        let path = program.display().to_string().replace('\\', "\\\\\\\\").replace('"', "\\\\\"").replace('$', "\\\\$");
-        Ok(format!("\"{}\"", path.replace('`', "\\\\`").replace('%', "%%")))
+        Ok(package::program()?.iter().map(quoted).collect::<Vec<_>>().join(" "))
     }
 
     pub fn is_on() -> Outcome<bool> {
@@ -63,7 +58,7 @@ mod system {
         let file = file()?;
         let done = if on {
             fs::create_dir_all(file.parent().unwrap()).and_then(|_| {
-                let exec = line().map_err(io::Error::other)?;
+                let exec = line()?;
                 fs::write(&file, format!("[Desktop Entry]\nType=Application\nName=Desktop Goose Unleashed\nExec={exec}\nTerminal=false\n"))
             })
         } else {

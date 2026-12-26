@@ -306,6 +306,45 @@ async fn tools_of_the_same_name_stay_apart() {
     assert_eq!(servers[1]["name"], "server-2");
 }
 
+/// The computer somebody sits at, with a program that shows its windows.
+fn desk() -> Stage {
+    let host = Host::desk(Keys::default()).with_sight("goose".into(), vec!["--sight".into()], vec![("DISPLAY".into(), ":0".into())]);
+    Stage { host, ..Stage::new() }
+}
+
+#[tokio::test]
+async fn a_brain_at_a_desk_can_see_its_windows_unless_that_is_switched_off() {
+    let stage = desk();
+    let tool = json!({ "client": "server", "name": "knightsight", "address": "http://notes/mcp" });
+    let mut seeing = fake(json!({})).tools(json!([tool]));
+    seeing.task["sight"] = true.into();
+    let servers = stage.act(seeing, true).await.told()["servers"].take();
+    let env = json!([{ "name": "DISPLAY", "value": ":0" }]);
+    assert_eq!(servers[0], json!({ "name": "knightsight", "command": "goose", "args": ["--sight"], "env": env }));
+    assert_eq!(servers[1]["name"], "knightsight-2");
+    assert_eq!(stage.act(fake(json!({})), true).await.told()["servers"], json!([]));
+}
+
+#[tokio::test]
+async fn a_model_does_its_task_even_when_nothing_can_show_it_the_windows() {
+    let mut chat = Chat::new().await;
+    chat.stage.host = Host::desk(Keys::default()).with_sight("no-such-goose".into(), vec![], vec![]);
+    chat.model.says([say("Done.")]);
+    assert_eq!(chat.play(json!({ "sight": true }), true).await.how, Ok("Done.".into()));
+}
+
+#[tokio::test]
+async fn only_a_brain_that_can_see_the_windows_hears_about_them() {
+    let about = async |stage: &Stage, sight: bool| {
+        let task = json!({ "brain": claude(""), "sight": sight });
+        let told = stage.play(agent("claude-code"), task, true).await.told();
+        told["about"].as_str().unwrap().contains("windows on this computer")
+    };
+    assert!(about(&desk(), true).await);
+    assert!(!about(&desk(), false).await);
+    assert!(!about(&Stage::new(), true).await);
+}
+
 #[tokio::test]
 async fn greet_names_the_agent_or_says_that_nobody_is_there() {
     let stage = Stage::new();
@@ -603,6 +642,43 @@ async fn a_model_uses_a_tool_from_the_toolbox() {
     assert_eq!(step["args"][1]["title"], "sky: weather");
     assert_eq!(step["args"][1]["detail"], "{\n \"town\": \"Ulm\"\n}");
     assert_eq!(chat.model.result(), "Rain in Ulm");
+}
+
+/// The pictures a model was shown last, by their addresses.
+fn pictures(asked: &Value) -> Vec<&str> {
+    let parts = asked["messages"].as_array().unwrap().iter().filter_map(|m| m["content"].as_array()).flatten();
+    parts.filter_map(|part| part["image_url"]["url"].as_str()).collect()
+}
+
+fn photo(picture: &str) -> Value {
+    call("sky__weather", json!({ "town": "Ulm", "picture": picture }))
+}
+
+#[tokio::test]
+async fn a_model_sees_the_latest_picture_of_a_tool_and_only_that_one() {
+    let chat = Chat::new().await;
+    let sky = json!({ "client": "program", "name": "sky", "command": script("fake-mcp.mjs") });
+    chat.model.says([photo("Zmlyc3Q="), photo("c2Vjb25k"), call("list_files", json!({ "path": "." })), say("Sunny.")]);
+    assert_eq!(chat.play(json!({ "tools": [sky] }), true).await.how, Ok("Sunny.".into()));
+    let asked = chat.model.asked.lock().unwrap();
+    assert_eq!(pictures(&asked[1]), ["data:image/png;base64,Zmlyc3Q="]);
+    assert_eq!(asked[1]["messages"].as_array().unwrap().last().unwrap()["role"], "user");
+    assert_eq!(pictures(&asked[2]), ["data:image/png;base64,c2Vjb25k"]);
+    assert_eq!(pictures(&asked[3]), ["data:image/png;base64,c2Vjb25k"]);
+}
+
+#[tokio::test]
+async fn a_model_that_takes_no_pictures_goes_on_with_the_text() {
+    let chat = Chat::new().await;
+    let sky = json!({ "client": "program", "name": "sky", "command": script("fake-mcp.mjs") });
+    let refusal = json!({ "error": "small has no eyes" });
+    chat.model.says([photo("Zmlyc3Q="), refusal, photo("c2Vjb25k"), say("Rain.")]);
+    assert_eq!(chat.play(json!({ "tools": [sky] }), true).await.how, Ok("Rain.".into()));
+    let asked = chat.model.asked.lock().unwrap();
+    let shown: Vec<usize> = asked.iter().map(|asked| pictures(asked).len()).collect();
+    assert_eq!(shown, [0, 1, 0, 0]);
+    let messages = asked[3]["messages"].as_array().unwrap();
+    assert!(messages.last().unwrap()["content"].as_str().unwrap().starts_with("Rain in Ulm"));
 }
 
 #[tokio::test]
