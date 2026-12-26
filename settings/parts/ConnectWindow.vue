@@ -54,11 +54,10 @@ const items = computed(() => [
   ...directory.value.hits.map((hit) => ({
     id: hit.id,
     label: hit.title,
-    sub: hit.id.split('/')[0],
-    tip: hit.description,
+    tip: `${hit.description} (${hit.id.split('/')[0]})`,
     mark: found(hit).mark,
     group: hit.best ? 'best' : 'found',
-    terms: [directory.value.query],
+    terms: [directory.value.query, hit.id],
   })),
 ]);
 const groups = props.kinds.groups.map((id) => ({ id, title: props.wording.groups[id], hint: id === 'found' ? props.wording.stranger : undefined }));
