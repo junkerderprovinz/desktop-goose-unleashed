@@ -1,5 +1,6 @@
 //! Reads feeds: RSS, Atom and JSON Feed.
 
+use std::borrow::Cow;
 use std::cmp::Reverse;
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -7,7 +8,7 @@ use std::time::Duration;
 use feed_rs::model::{Entry, Text};
 use feed_rs::parser;
 use futures_util::future::join_all;
-use regex::Regex;
+use regex::{Regex, bytes};
 use reqwest::header::LOCATION;
 use serde::Serialize;
 use url::{Position, Url};
@@ -80,12 +81,21 @@ fn notice(entry: Entry) -> Option<Notice> {
     (!title.is_empty()).then_some(Notice { id: entry.id, title, link })
 }
 
+/// Leaves out text elements with nothing in them, because one of those makes the parser give up the whole Atom feed.
+fn without_blanks(file: &[u8]) -> Cow<'_, [u8]> {
+    static BLANK: LazyLock<bytes::Regex> = LazyLock::new(|| {
+        let text = "(?:title|subtitle|summary|content|rights)";
+        bytes::Regex::new(&format!(r"<{text}(?:\s[^>]*)?(?:/>|>(?:\s|<!\[CDATA\[\s*\]\]>)*</{text}\s*>)")).unwrap()
+    });
+    BLANK.replace_all(file, &b""[..])
+}
+
 async fn read(feed: &Feed, host: &Host) -> Result<Source, Problem> {
     let address = host.key(&feed.id, "").await?;
     let file = get(host, Url::parse(address.trim())?).await?;
     // Entries without an id get one made from this address, so it has to stay the same.
     let parser = parser::Builder::new().base_uri(Some(address.trim())).build();
-    let mut found = parser.parse(file.as_slice()).map_err(|_| Problem::new("noFeed"))?;
+    let mut found = parser.parse(&*without_blanks(&file)).map_err(|_| Problem::new("noFeed"))?;
     let date = |e: &Entry| e.published.clone().or(e.updated.clone()).map(|d| d.timestamp());
     if found.entries.iter().all(|e| date(e).is_some()) {
         found.entries.sort_by_key(|e| Reverse(date(e)));
@@ -123,6 +133,10 @@ mod tests {
             <link rel="edit" href="https://example.com/edit"/><link href="file:///etc/passwd"/></entry>
         <entry><id>blank</id><title> </title><updated>2027-01-01T09:00:00Z</updated></entry></feed>"#;
 
+    const BLANKS: &str = r#"<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><id>nest</id><title>Nest</title><subtitle type="text"></subtitle><rights/>
+        <entry><id>egg</id><title>Egg</title><summary type="html"><![CDATA[]]></summary><content type="html" xml:base="https://example.com/">
+            </content></entry></feed>"#;
+
     const RSS: &[u8] = b"<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><rss version=\"2.0\"><channel><title>K\xe4se</title>
         <item><title>Gouda &amp; Brie</title><link>http://example.com/gouda</link></item><item><title>Edam</title></item></channel></rss>";
 
@@ -131,6 +145,7 @@ mod tests {
     async fn site(uri: Uri) -> Response {
         match uri.path() {
             "/atom" => ATOM.into_response(),
+            "/blanks" => BLANKS.into_response(),
             "/rss" => RSS.into_response(),
             "/json" => JSON.into_response(),
             "/moved" => (StatusCode::FOUND, [("location", "/atom")]).into_response(),
@@ -156,6 +171,12 @@ mod tests {
         ]);
         let feed = json!({ "id": "feed", "source": "Pond board", "notices": notices });
         assert_eq!(follow("/atom", "").await, json!({ "feeds": [feed], "troubles": [] }));
+    }
+
+    #[tokio::test]
+    async fn empty_texts_do_not_spoil_a_feed() {
+        let feed = json!({ "id": "feed", "source": "Nest", "notices": [{ "id": "egg", "title": "Egg", "link": null }] });
+        assert_eq!(follow("/blanks", "").await, json!({ "feeds": [feed], "troubles": [] }));
     }
 
     #[tokio::test]
