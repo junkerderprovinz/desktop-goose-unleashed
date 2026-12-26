@@ -20,6 +20,10 @@ const FREE: &str = "Nobody checks your actions before they happen. You may work 
     asks for exactly that.";
 const BUBBLE: &str = "Your words appear in a small speech bubble that shows plain text only. Use \
     no Markdown and no tables, and keep an answer to a few sentences unless the user asks for more.";
+/// A task can take minutes, and the user should see at once that it was understood.
+const FIRST: &str = "Before you use the first tool, say in one short sentence of your own what you \
+    are about to look at or do for this request, and then get on with it. What you can answer right \
+    away needs no such sentence.";
 
 const GOOSE: &str = "You are a cheeky goose. Do every task well and completely, but grumble about \
     it: one short, dry remark before you start and one when you are done. Tease the user, never \
@@ -43,7 +47,7 @@ impl Errand {
     async fn prepare(task: Task, agent: Agent, host: Host) -> Result<Self, Problem> {
         let mut place = host.prepare(&task.folder).await?;
         let leash = if task.ask == Leash::Never { FREE } else { APPROVED };
-        place.about += &format!("\n{leash}\n\n{BUBBLE}\n");
+        place.about += &format!("\n{leash}\n\n{BUBBLE} {FIRST}\n");
         match task.helper.as_deref() {
             Some("goose") => place.about += &format!("\n{GOOSE}\n"),
             Some("booh") => place.about += &format!("\n{BOOH}\n"),

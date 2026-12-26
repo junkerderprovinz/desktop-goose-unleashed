@@ -364,6 +364,7 @@ async fn claude_asks_before_it_writes_and_hears_the_answer() {
     let told = yes.told();
     assert_eq!(told["prompt"], "Write a list");
     assert!(told["about"].as_str().unwrap().contains("speech bubble"));
+    assert!(told["about"].as_str().unwrap().contains("Before you use the first tool"));
     assert_eq!((&told["asks"], &told["hook"]), (&json!(true), &json!("ask")));
     assert_eq!(told["updatedInput"], input);
 
