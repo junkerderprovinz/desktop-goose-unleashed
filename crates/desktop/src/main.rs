@@ -14,7 +14,7 @@ mod words;
 
 use std::process::ExitCode;
 
-use desk::{ID, autostart, single};
+use desk::{ID, autostart, session, single};
 use semver::Version;
 use store::Store;
 use web::Kind;
@@ -54,6 +54,10 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
+    // Nobody would see her there, and she would keep the place of the one on the desktop in use.
+    if session::is_hidden() {
+        return ExitCode::SUCCESS;
+    }
     let Some(place) = single::claim(ID) else { return ExitCode::SUCCESS };
     let (Some(home), Some(config)) = (store::home(), store::config_folder()) else {
         eprintln!("there is no folder for the settings");
