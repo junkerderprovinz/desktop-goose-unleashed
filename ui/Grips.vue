@@ -59,7 +59,7 @@ function nudge(e) {
     <span class="grip x" @pointerdown="pull($event, 1, 0)"></span>
     <span class="grip y" @pointerdown="pull($event, 0, 1)"></span>
     <button class="grip corner" type="button" :aria-label="t('resize')" :title="t('resize')" @pointerdown="pull($event, 1, 1)" @keydown="nudge" @keydown.enter="reset">
-      <svg viewBox="0 0 12 12"><path d="M11 3 3 11M11 7.5 7.5 11" /></svg>
+      <svg viewBox="0 0 12 12"><path d="M9.5 1.5 1.5 9.5M9.5 6 6 9.5" /></svg>
     </button>
   </div>
 </template>
