@@ -610,6 +610,15 @@
     "PowerShell": "Komando bat exekutatzen",
     "WebSearch": "Sarean bilatzen",
     "WebFetch": "{url} irekitzen",
+    "knightsight": {
+      "windows": "Zein leiho dauden irekita begiratzen",
+      "look": "Leiho bati begiratzen",
+      "click": "Leiho batean klik egiten",
+      "scroll": "Leiho batean korritzen",
+      "type": "Leiho batean idazten",
+      "key": "Leiho batean teklak sakatzen",
+      "wait": "Leiho batean zerbaiten zain"
+    },
     "other": "{tool} erabiltzen"
   },
   "demoText": {

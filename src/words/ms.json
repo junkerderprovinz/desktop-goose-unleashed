@@ -609,6 +609,15 @@
     "PowerShell": "Menjalankan arahan",
     "WebSearch": "Mencari di web",
     "WebFetch": "Membuka {url}",
+    "knightsight": {
+      "windows": "Melihat tetingkap mana yang terbuka",
+      "look": "Melihat satu tetingkap",
+      "click": "Mengklik dalam satu tetingkap",
+      "scroll": "Menatal dalam satu tetingkap",
+      "type": "Menaip dalam satu tetingkap",
+      "key": "Menekan kekunci dalam satu tetingkap",
+      "wait": "Menunggu sesuatu dalam satu tetingkap"
+    },
     "other": "Menggunakan {tool}"
   },
   "demoText": {

@@ -609,6 +609,15 @@
     "PowerShell": "正在运行命令",
     "WebSearch": "正在上网搜",
     "WebFetch": "正在打开{url}",
+    "knightsight": {
+      "windows": "正在看哪些窗口开着",
+      "look": "正在看一个窗口",
+      "click": "正在窗口里点击",
+      "scroll": "正在窗口里滚动",
+      "type": "正在往窗口里打字",
+      "key": "正在窗口里按键",
+      "wait": "正在窗口里等东西出现"
+    },
     "other": "正在使用{tool}"
   },
   "demoText": {

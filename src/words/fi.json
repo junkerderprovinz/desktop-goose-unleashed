@@ -610,6 +610,15 @@
     "PowerShell": "Ajan komentoa",
     "WebSearch": "Etsin netistä",
     "WebFetch": "Avaan: {url}",
+    "knightsight": {
+      "windows": "Katson, mitkä ikkunat ovat auki",
+      "look": "Katson ikkunaa",
+      "click": "Klikkaan ikkunassa",
+      "scroll": "Vieritän ikkunassa",
+      "type": "Kirjoitan ikkunaan",
+      "key": "Painan näppäimiä ikkunassa",
+      "wait": "Odotan jotain ikkunassa"
+    },
     "other": "Käytän: {tool}"
   },
   "demoText": {

@@ -609,6 +609,15 @@
     "PowerShell": "A executar um comando",
     "WebSearch": "A pesquisar na web",
     "WebFetch": "A abrir {url}",
+    "knightsight": {
+      "windows": "A ver que janelas estão abertas",
+      "look": "A olhar para uma janela",
+      "click": "A clicar numa janela",
+      "scroll": "A deslocar numa janela",
+      "type": "A escrever numa janela",
+      "key": "A premir teclas numa janela",
+      "wait": "À espera de algo numa janela"
+    },
     "other": "A usar {tool}"
   },
   "demoText": {

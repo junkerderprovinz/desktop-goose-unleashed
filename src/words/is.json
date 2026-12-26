@@ -609,6 +609,15 @@
     "PowerShell": "Keyri skipun",
     "WebSearch": "Leita á netinu",
     "WebFetch": "Opna {url}",
+    "knightsight": {
+      "windows": "Gái hvaða gluggar eru opnir",
+      "look": "Horfi á glugga",
+      "click": "Smelli í glugga",
+      "scroll": "Fletti í glugga",
+      "type": "Skrifa í glugga",
+      "key": "Ýti á takka í glugga",
+      "wait": "Bíð eftir einhverju í glugga"
+    },
     "other": "Nota {tool}"
   },
   "demoText": {

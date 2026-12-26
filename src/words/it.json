@@ -609,6 +609,15 @@
     "PowerShell": "Eseguo un comando",
     "WebSearch": "Cerco sul web",
     "WebFetch": "Apro {url}",
+    "knightsight": {
+      "windows": "Guardo quali finestre sono aperte",
+      "look": "Guardo una finestra",
+      "click": "Clicco in una finestra",
+      "scroll": "Scorro in una finestra",
+      "type": "Scrivo in una finestra",
+      "key": "Premo dei tasti in una finestra",
+      "wait": "Aspetto qualcosa in una finestra"
+    },
     "other": "Uso {tool}"
   },
   "demoText": {

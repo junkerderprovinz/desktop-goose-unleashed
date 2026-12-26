@@ -610,6 +610,15 @@
     "PowerShell": "Käivitan käsku",
     "WebSearch": "Otsin veebist",
     "WebFetch": "Avan: {url}",
+    "knightsight": {
+      "windows": "Vaatan, millised aknad on lahti",
+      "look": "Vaatan akent",
+      "click": "Klõpsan aknas",
+      "scroll": "Kerin aknas",
+      "type": "Kirjutan aknasse",
+      "key": "Vajutan aknas klahve",
+      "wait": "Ootan aknas midagi"
+    },
     "other": "Kasutan: {tool}"
   },
   "demoText": {

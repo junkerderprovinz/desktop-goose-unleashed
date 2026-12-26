@@ -610,6 +610,15 @@
     "PowerShell": "Izvršavam naredbu",
     "WebSearch": "Tražim po webu",
     "WebFetch": "Otvaram {url}",
+    "knightsight": {
+      "windows": "Gledam koji su prozori otvoreni",
+      "look": "Gledam prozor",
+      "click": "Klikam u prozoru",
+      "scroll": "Pomičem se u prozoru",
+      "type": "Pišem u prozor",
+      "key": "Pritišćem tipke u prozoru",
+      "wait": "Čekam nešto u prozoru"
+    },
     "other": "Koristim {tool}"
   },
   "demoText": {

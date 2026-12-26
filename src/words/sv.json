@@ -609,6 +609,15 @@
     "PowerShell": "Kör ett kommando",
     "WebSearch": "Söker på nätet",
     "WebFetch": "Öppnar {url}",
+    "knightsight": {
+      "windows": "Kollar vilka fönster som är öppna",
+      "look": "Tittar på ett fönster",
+      "click": "Klickar i ett fönster",
+      "scroll": "Rullar i ett fönster",
+      "type": "Skriver i ett fönster",
+      "key": "Trycker på tangenter i ett fönster",
+      "wait": "Väntar på något i ett fönster"
+    },
     "other": "Använder {tool}"
   },
   "demoText": {

@@ -609,6 +609,15 @@
     "PowerShell": "Een opdracht uitvoeren",
     "WebSearch": "Op het web zoeken",
     "WebFetch": "{url} openen",
+    "knightsight": {
+      "windows": "Kijken welke vensters open zijn",
+      "look": "Naar een venster kijken",
+      "click": "In een venster klikken",
+      "scroll": "In een venster scrollen",
+      "type": "In een venster typen",
+      "key": "Toetsen indrukken in een venster",
+      "wait": "Op iets wachten in een venster"
+    },
     "other": "{tool} gebruiken"
   },
   "demoText": {

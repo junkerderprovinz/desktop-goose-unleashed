@@ -609,6 +609,15 @@
     "PowerShell": "Đang chạy lệnh",
     "WebSearch": "Đang tìm trên mạng",
     "WebFetch": "Đang mở {url}",
+    "knightsight": {
+      "windows": "Đang xem cửa sổ nào đang mở",
+      "look": "Đang nhìn một cửa sổ",
+      "click": "Đang bấm trong một cửa sổ",
+      "scroll": "Đang cuộn trong một cửa sổ",
+      "type": "Đang gõ vào một cửa sổ",
+      "key": "Đang nhấn phím trong một cửa sổ",
+      "wait": "Đang chờ gì đó trong một cửa sổ"
+    },
     "other": "Đang dùng {tool}"
   },
   "demoText": {

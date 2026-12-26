@@ -610,6 +610,15 @@
     "PowerShell": "Izpildu komandu",
     "WebSearch": "Meklēju tīmeklī",
     "WebFetch": "Atveru: {url}",
+    "knightsight": {
+      "windows": "Skatos, kuri logi ir atvērti",
+      "look": "Skatos logā",
+      "click": "Klikšķinu logā",
+      "scroll": "Ritinu logā",
+      "type": "Rakstu logā",
+      "key": "Spiežu taustiņus logā",
+      "wait": "Gaidu kaut ko logā"
+    },
     "other": "Izmantoju: {tool}"
   },
   "demoText": {

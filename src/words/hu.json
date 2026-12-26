@@ -610,6 +610,15 @@
     "PowerShell": "Parancsot futtatok",
     "WebSearch": "Keresek a neten",
     "WebFetch": "Megnyitom: {url}",
+    "knightsight": {
+      "windows": "Megnézem, milyen ablakok vannak nyitva",
+      "look": "Megnézek egy ablakot",
+      "click": "Kattintok egy ablakban",
+      "scroll": "Görgetek egy ablakban",
+      "type": "Gépelek egy ablakba",
+      "key": "Billentyűket nyomok egy ablakban",
+      "wait": "Várok valamire egy ablakban"
+    },
     "other": "Ezt használom: {tool}"
   },
   "demoText": {

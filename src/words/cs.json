@@ -610,6 +610,15 @@
     "PowerShell": "Spouštím příkaz",
     "WebSearch": "Hledám na webu",
     "WebFetch": "Otevírám {url}",
+    "knightsight": {
+      "windows": "Koukám, která okna jsou otevřená",
+      "look": "Koukám do okna",
+      "click": "Klikám v okně",
+      "scroll": "Posouvám v okně",
+      "type": "Píšu do okna",
+      "key": "Mačkám klávesy v okně",
+      "wait": "Čekám na něco v okně"
+    },
     "other": "Používám {tool}"
   },
   "demoText": {

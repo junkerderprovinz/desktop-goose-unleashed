@@ -609,6 +609,15 @@
     "PowerShell": "Rulez o comandă",
     "WebSearch": "Caut pe web",
     "WebFetch": "Deschid {url}",
+    "knightsight": {
+      "windows": "Mă uit ce ferestre sunt deschise",
+      "look": "Mă uit la o fereastră",
+      "click": "Dau clic într-o fereastră",
+      "scroll": "Derulez într-o fereastră",
+      "type": "Scriu într-o fereastră",
+      "key": "Apăs taste într-o fereastră",
+      "wait": "Aștept ceva într-o fereastră"
+    },
     "other": "Folosesc {tool}"
   },
   "demoText": {
