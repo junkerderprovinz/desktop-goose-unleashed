@@ -39,6 +39,17 @@ pub fn take(window: &Window, boxes: &[Rect]) {
     super::front::take(u64::from(window.id()) as u32, boxes);
 }
 
+/// Windows takes one of this size for a full-screen app and keeps a taskbar that hides itself below every other
+/// window, unless this mark says otherwise. It reads the mark when a window appears.
+#[cfg(windows)]
+pub fn spare_taskbar(window: &Window) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::SetPropW;
+
+    unsafe { SetPropW(handle(window), windows_sys::w!("NonRudeHWND"), 1 as _) };
+    step_aside(window, true);
+    step_aside(window, false);
+}
+
 /// A see-through window on top still slows a game down, so on Windows it goes away altogether.
 /// winit's own way to show it again would take the focus from whatever somebody is working in.
 #[cfg(windows)]

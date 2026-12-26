@@ -63,6 +63,8 @@ impl Stage {
             window.set_visible(true);
         }
         cover::take(&window, &[]);
+        #[cfg(windows)]
+        cover::spare_taskbar(&window);
         let glass = Glass::new(window.clone(), events.owned_display_handle(), letters.clone(), files.clone())?;
         let mut stage = Self {
             window,
