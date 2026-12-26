@@ -364,6 +364,7 @@
   },
   "tools": "Szerszámosláda",
   "toolsHint": "Amit a csőrén kívül használhat. MCP-t beszél.",
+  "sightHint": "Látja az ablakokat a képernyődön, és tud bennük kattintani és gépelni.",
   "noTools": "Üres a láda",
   "toolWindow": {
     "title": "Mit használhat?",

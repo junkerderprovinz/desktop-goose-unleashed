@@ -364,6 +364,7 @@
   },
   "tools": "Debnička s náradím",
   "toolsHint": "Čo smie používať okrem zobáka. Hovorí MCP.",
+  "sightHint": "Vidí okná na tvojej obrazovke a môže v nich klikať a písať.",
   "noTools": "Debnička je prázdna",
   "toolWindow": {
     "title": "Čo smie používať?",

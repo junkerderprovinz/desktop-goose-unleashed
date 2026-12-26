@@ -364,6 +364,7 @@
   },
   "tools": "Instrumentu kaste",
   "toolsHint": "Ko viņa drīkst lietot bez knābja. Runā MCP.",
+  "sightHint": "Viņa redz logus tavā ekrānā un var tajos klikšķināt un rakstīt.",
   "noTools": "Instrumentu kaste tukša",
   "toolWindow": {
     "title": "Ko viņa drīkst lietot?",

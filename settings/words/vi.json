@@ -364,6 +364,7 @@
   },
   "tools": "Hộp đồ nghề",
   "toolsHint": "Những thứ cô ấy được dùng ngoài cái mỏ. Nói chuyện qua MCP.",
+  "sightHint": "Cô ấy thấy các cửa sổ trên màn hình của bạn và có thể bấm và gõ trong đó.",
   "noTools": "Hộp trống",
   "toolWindow": {
     "title": "Cho cô ấy dùng gì?",

@@ -364,6 +364,7 @@
   },
   "tools": "工具箱",
   "toolsHint": "除了嘴之外她还能用什么。走MCP协议。",
+  "sightHint": "她能看到你屏幕上的窗口，并在里面点击和打字。",
   "noTools": "工具箱空空",
   "toolWindow": {
     "title": "让她用什么？",

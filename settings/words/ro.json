@@ -364,6 +364,7 @@
   },
   "tools": "Trusa de unelte",
   "toolsHint": "Ce are voie să folosească în afară de cioc. Vorbește MCP.",
+  "sightHint": "Vede ferestrele de pe ecranul tău și poate da clic și scrie în ele.",
   "noTools": "Trusă goală",
   "toolWindow": {
     "title": "Ce are voie să folosească?",

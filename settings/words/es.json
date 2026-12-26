@@ -364,6 +364,7 @@
   },
   "tools": "Caja de herramientas",
   "toolsHint": "Lo que puede usar además del pico. Habla MCP.",
+  "sightHint": "Ve las ventanas de tu pantalla y puede hacer clic y escribir en ellas.",
   "noTools": "Caja vacía",
   "toolWindow": {
     "title": "¿Qué puede usar?",

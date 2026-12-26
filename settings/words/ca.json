@@ -364,6 +364,7 @@
   },
   "tools": "Caixa d’eines",
   "toolsHint": "El que pot fer servir a més del bec. Parla MCP.",
+  "sightHint": "Veu les finestres de la teva pantalla i hi pot fer clic i escriure.",
   "noTools": "Caixa buida",
   "toolWindow": {
     "title": "Què pot fer servir?",

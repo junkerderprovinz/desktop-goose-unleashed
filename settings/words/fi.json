@@ -364,6 +364,7 @@
   },
   "tools": "Työkalupakki",
   "toolsHint": "Mitä hän saa käyttää nokkansa lisäksi. Puhuu MCP:tä.",
+  "sightHint": "Hän näkee näyttösi ikkunat ja voi klikata ja kirjoittaa niissä.",
   "noTools": "Työkalupakki tyhjä",
   "toolWindow": {
     "title": "Mitä hän saa käyttää?",

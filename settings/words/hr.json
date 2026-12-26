@@ -364,6 +364,7 @@
   },
   "tools": "Kutija s alatom",
   "toolsHint": "Što smije koristiti osim kljuna. Govori MCP.",
+  "sightHint": "Vidi prozore na tvom zaslonu i može u njima klikati i pisati.",
   "noTools": "Kutija je prazna",
   "toolWindow": {
     "title": "Što smije koristiti?",

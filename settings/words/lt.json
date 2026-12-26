@@ -364,6 +364,7 @@
   },
   "tools": "Įrankių dėžė",
   "toolsHint": "Ką ji gali naudoti be snapo. Kalba MCP.",
+  "sightHint": "Ji mato langus tavo ekrane ir gali juose spustelėti bei rašyti.",
   "noTools": "Įrankių dėžė tuščia",
   "toolWindow": {
     "title": "Ką ji gali naudoti?",

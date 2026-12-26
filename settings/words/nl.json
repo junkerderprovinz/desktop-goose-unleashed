@@ -364,6 +364,7 @@
   },
   "tools": "Gereedschapskist",
   "toolsHint": "Wat ze naast haar snavel mag gebruiken. Spreekt MCP.",
+  "sightHint": "Ze ziet de vensters op je scherm en kan erin klikken en typen.",
   "noTools": "Gereedschapskist leeg",
   "toolWindow": {
     "title": "Wat mag ze gebruiken?",

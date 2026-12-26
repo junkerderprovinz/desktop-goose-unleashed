@@ -364,6 +364,7 @@
   },
   "tools": "Verktøykasse",
   "toolsHint": "Det hun får bruke i tillegg til nebbet. Snakker MCP.",
+  "sightHint": "Hun ser vinduene på skjermen din og kan klikke og skrive i dem.",
   "noTools": "Verktøykassa er tom",
   "toolWindow": {
     "title": "Hva får hun bruke?",

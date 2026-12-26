@@ -364,6 +364,7 @@
   },
   "tools": "Toolbox",
   "toolsHint": "What she may use besides her beak. Speaks MCP.",
+  "sightHint": "She sees the windows on your screen and can click and type in them.",
   "noTools": "Toolbox empty",
   "toolWindow": {
     "title": "What may she use?",

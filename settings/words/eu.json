@@ -364,6 +364,7 @@
   },
   "tools": "Tresna kutxa",
   "toolsHint": "Mokoaz gain erabil dezakeena. MCP hitz egiten du.",
+  "sightHint": "Zure pantailako leihoak ikusten ditu, eta haietan klik egin eta idatzi dezake.",
   "noTools": "Kutxa hutsik",
   "toolWindow": {
     "title": "Zer erabil dezake?",

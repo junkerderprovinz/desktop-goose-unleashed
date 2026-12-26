@@ -364,6 +364,7 @@
   },
   "tools": "Kotak alat",
   "toolsHint": "Yang boleh dia pakai selain paruhnya. Bisa MCP.",
+  "sightHint": "Dia melihat jendela di layarmu dan bisa mengeklik serta mengetik di dalamnya.",
   "noTools": "Kotak alat kosong",
   "toolWindow": {
     "title": "Dia boleh pakai apa?",

@@ -364,6 +364,7 @@
   },
   "tools": "Werkzeugkiste",
   "toolsHint": "Was sie außer ihrem Schnabel benutzen darf. Spricht MCP.",
+  "sightHint": "Sie sieht die Fenster auf deinem Bildschirm und kann darin klicken und tippen.",
   "noTools": "Werkzeugkiste leer",
   "toolWindow": {
     "title": "Was darf sie benutzen?",

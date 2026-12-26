@@ -364,6 +364,7 @@
   },
   "tools": "Cassetta degli attrezzi",
   "toolsHint": "Cosa può usare oltre al becco. Parla MCP.",
+  "sightHint": "Vede le finestre sul tuo schermo e può cliccarci e scriverci.",
   "noTools": "Cassetta vuota",
   "toolWindow": {
     "title": "Cosa può usare?",
