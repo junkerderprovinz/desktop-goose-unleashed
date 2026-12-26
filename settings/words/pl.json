@@ -374,6 +374,7 @@
   },
   "tools": "Przybornik",
   "toolsHint": "Czego może używać oprócz dzioba. Mówi w MCP.",
+  "sightHint": "Widzi okna na twoim ekranie i może w nich klikać i pisać.",
   "noTools": "Przybornik pusty",
   "toolWindow": {
     "title": "Czego może używać?",

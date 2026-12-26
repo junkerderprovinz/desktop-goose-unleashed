@@ -7,6 +7,7 @@ use std::time::Duration;
 use reqwest::header::HeaderMap;
 use reqwest::{Client, RequestBuilder, redirect};
 
+use crate::mcp::{Server, Way};
 use crate::problem::Problem;
 use crate::settings::Id;
 use crate::system;
@@ -28,6 +29,8 @@ pub struct Host {
     pub(crate) web: Client,
     /// The PATH of the programs, where it is not the one of this process.
     pub(crate) path: Option<OsString>,
+    /// What shows the windows of the desk.
+    pub(crate) sight: Option<Server>,
     secrets: Arc<dyn Secrets>,
 }
 
@@ -53,14 +56,20 @@ pub(crate) struct Reply {
 impl Host {
     /// A server that takes its tasks from a web page. Work folders lie below the current one.
     pub fn server(secrets: impl Secrets) -> Self {
-        Host { seat: Seat::Server, web: client(Client::builder().no_proxy()), path: None, secrets: Arc::new(secrets) }
+        Host { seat: Seat::Server, web: client(Client::builder().no_proxy()), path: None, sight: None, secrets: Arc::new(secrets) }
     }
 
     /// The computer the user is sitting at. Work folders lie in the user's home.
     ///
     /// This waits for the login shell to say where the user's programs are.
     pub fn desk(secrets: impl Secrets) -> Self {
-        Host { seat: Seat::Desk, web: client(Client::builder()), path: system::login_path(), secrets: Arc::new(secrets) }
+        Host { seat: Seat::Desk, web: client(Client::builder()), path: system::login_path(), sight: None, secrets: Arc::new(secrets) }
+    }
+
+    /// Lets the brains see the windows of this computer through a program that speaks MCP.
+    pub fn with_sight(self, command: String, args: Vec<String>, env: Vec<(String, String)>) -> Self {
+        let sight = Server { name: "knightsight".into(), way: Way::Program { command, args, env } };
+        Host { sight: Some(sight), ..self }
     }
 
     /// The key typed in, or else the one kept, or else nothing.

@@ -617,6 +617,15 @@
     "PowerShell": "Führe einen Befehl aus",
     "WebSearch": "Suche im Netz",
     "WebFetch": "Öffne {url}",
+    "knightsight": {
+      "windows": "Schaue, welche Fenster offen sind",
+      "look": "Schaue ein Fenster an",
+      "click": "Klicke in ein Fenster",
+      "scroll": "Scrolle in einem Fenster",
+      "type": "Tippe in ein Fenster",
+      "key": "Drücke Tasten in einem Fenster",
+      "wait": "Warte auf etwas in einem Fenster"
+    },
     "other": "Nutze {tool}"
   },
   "demoText": {

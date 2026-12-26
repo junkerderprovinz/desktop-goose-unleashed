@@ -617,6 +617,15 @@
     "PowerShell": "Executant una ordre",
     "WebSearch": "Cercant a la web",
     "WebFetch": "Obrint {url}",
+    "knightsight": {
+      "windows": "Mirant quines finestres hi ha obertes",
+      "look": "Mirant una finestra",
+      "click": "Fent clic en una finestra",
+      "scroll": "Desplaçant una finestra",
+      "type": "Escrivint en una finestra",
+      "key": "Prement tecles en una finestra",
+      "wait": "Esperant alguna cosa en una finestra"
+    },
     "other": "Fent servir {tool}"
   },
   "demoText": {

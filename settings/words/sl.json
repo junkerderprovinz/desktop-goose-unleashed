@@ -374,6 +374,7 @@
   },
   "tools": "Zaboj z orodjem",
   "toolsHint": "Kaj sme uporabljati poleg kljuna. Govori MCP.",
+  "sightHint": "Vidi okna na tvojem zaslonu in lahko v njih klika in piše.",
   "noTools": "Zaboj je prazen",
   "toolWindow": {
     "title": "Kaj sme uporabljati?",

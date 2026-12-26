@@ -616,6 +616,15 @@
     "PowerShell": "Exécution d’une commande",
     "WebSearch": "Recherche sur le web",
     "WebFetch": "Ouverture de {url}",
+    "knightsight": {
+      "windows": "Je regarde quelles fenêtres sont ouvertes",
+      "look": "Je regarde une fenêtre",
+      "click": "Clic dans une fenêtre",
+      "scroll": "Défilement dans une fenêtre",
+      "type": "Saisie dans une fenêtre",
+      "key": "Appui sur des touches dans une fenêtre",
+      "wait": "J’attends quelque chose dans une fenêtre"
+    },
     "other": "Utilisation de {tool}"
   },
   "demoText": {

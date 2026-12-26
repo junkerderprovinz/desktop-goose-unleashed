@@ -1,10 +1,11 @@
 <script setup>
-import { Card, FieldRow, FieldRowGroup, TextField } from '@glimstone/vue';
+import { Card, ConnectionRow, FieldRow, FieldRowGroup, TextField } from '@glimstone/vue';
 import { agent } from '../../src/agent.js';
 import { change } from '../../src/store.js';
-import { BRAINS, TOOLS } from '../kinds.js';
+import { BRAINS, KNIGHTSIGHT, onServer, TOOLS } from '../kinds.js';
 import AskRow from '../parts/AskRow.vue';
 import ConnectionsCard from '../parts/ConnectionsCard.vue';
+import Switch from '../parts/Switch.vue';
 import { state } from '../state.js';
 import { t } from '../text.js';
 
@@ -35,12 +36,18 @@ const knock = async (tool) => t().toolsFound.replace('{n}', (await agent.knock(t
     :hint="t().toolsHint"
     :kinds="TOOLS"
     :wording="t().toolWindow"
-    :empty="t().noTools"
+    :empty="onServer || !state.sight ? t().noTools : undefined"
     art="tools"
     :list="state.tools"
     :test="knock"
     @change="change({ tools: $event })"
-  />
+  >
+    <template v-if="!onServer" #default>
+      <ConnectionRow :name="KNIGHTSIGHT.label" :mark="KNIGHTSIGHT.mark" :status="t().sightHint" :text="{}">
+        <template #control><Switch name="sight" :label="KNIGHTSIGHT.label" hide-label /></template>
+      </ConnectionRow>
+    </template>
+  </ConnectionsCard>
   <Card :title="t().leash">
     <FieldRowGroup>
       <AskRow />

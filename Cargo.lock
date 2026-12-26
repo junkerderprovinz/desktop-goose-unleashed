@@ -2197,6 +2197,7 @@ dependencies = [
  "glifo",
  "goose-brain",
  "goose-core",
+ "goose-sight",
  "gtk",
  "image",
  "interprocess",
@@ -2245,6 +2246,16 @@ dependencies = [
  "tokio",
  "tokio-tungstenite 0.30.0",
  "url",
+]
+
+[[package]]
+name = "goose-sight"
+version = "1.0.4"
+dependencies = [
+ "knightsight-desk",
+ "knightsight-protocol",
+ "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3169,6 +3180,27 @@ name = "khronos_api"
 version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
+
+[[package]]
+name = "knightsight-desk"
+version = "2.0.0-dev"
+source = "git+https://github.com/junkerderprovinz/knightsight?rev=56033f8a30308ba4c9c8175edbd88d9515ead2c7#56033f8a30308ba4c9c8175edbd88d9515ead2c7"
+dependencies = [
+ "base64 0.22.1",
+ "image",
+ "knightsight-protocol",
+ "serde_json",
+ "windows",
+]
+
+[[package]]
+name = "knightsight-protocol"
+version = "2.0.0-dev"
+source = "git+https://github.com/junkerderprovinz/knightsight?rev=56033f8a30308ba4c9c8175edbd88d9515ead2c7#56033f8a30308ba4c9c8175edbd88d9515ead2c7"
+dependencies = [
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "ksni"

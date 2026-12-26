@@ -617,6 +617,15 @@
     "PowerShell": "Menjalankan perintah",
     "WebSearch": "Mencari di web",
     "WebFetch": "Membuka {url}",
+    "knightsight": {
+      "windows": "Melihat jendela mana yang terbuka",
+      "look": "Melihat sebuah jendela",
+      "click": "Mengeklik di sebuah jendela",
+      "scroll": "Menggulir di sebuah jendela",
+      "type": "Mengetik di sebuah jendela",
+      "key": "Menekan tombol di sebuah jendela",
+      "wait": "Menunggu sesuatu di sebuah jendela"
+    },
     "other": "Memakai {tool}"
   },
   "demoText": {

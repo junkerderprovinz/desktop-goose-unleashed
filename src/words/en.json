@@ -616,6 +616,15 @@
     "PowerShell": "Running a command",
     "WebSearch": "Searching the web",
     "WebFetch": "Opening {url}",
+    "knightsight": {
+      "windows": "Seeing which windows are open",
+      "look": "Looking at a window",
+      "click": "Clicking in a window",
+      "scroll": "Scrolling in a window",
+      "type": "Typing into a window",
+      "key": "Pressing keys in a window",
+      "wait": "Waiting for something in a window"
+    },
     "other": "Using {tool}"
   },
   "demoText": {

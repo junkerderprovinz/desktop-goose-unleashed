@@ -374,6 +374,7 @@
   },
   "tools": "Kotak alat",
   "toolsHint": "Apa dia boleh guna selain paruh. Bercakap MCP.",
+  "sightHint": "Dia nampak tetingkap pada skrin kamu dan boleh mengklik serta menaip di dalamnya.",
   "noTools": "Kotak alat kosong",
   "toolWindow": {
     "title": "Dia boleh guna apa?",

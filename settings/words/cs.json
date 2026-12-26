@@ -374,6 +374,7 @@
   },
   "tools": "Brašna s nářadím",
   "toolsHint": "Co smí používat kromě zobáku. Mluví MCP.",
+  "sightHint": "Vidí okna na tvé obrazovce a může v nich klikat a psát.",
   "noTools": "Brašna je prázdná",
   "toolWindow": {
     "title": "Co smí používat?",

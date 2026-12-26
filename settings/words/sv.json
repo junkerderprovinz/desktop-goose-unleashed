@@ -374,6 +374,7 @@
   },
   "tools": "Verktygslåda",
   "toolsHint": "Vad hon får använda förutom näbben. Talar MCP.",
+  "sightHint": "Hon ser fönstren på din skärm och kan klicka och skriva i dem.",
   "noTools": "Verktygslådan är tom",
   "toolWindow": {
     "title": "Vad får hon använda?",

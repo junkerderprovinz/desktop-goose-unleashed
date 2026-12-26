@@ -374,6 +374,7 @@
   },
   "tools": "Alet çantası",
   "toolsHint": "Gagasından başka neyi kullanabilir. MCP konuşur.",
+  "sightHint": "Ekranındaki pencereleri görür, içlerinde tıklayıp yazabilir.",
   "noTools": "Çanta boş",
   "toolWindow": {
     "title": "Neyi kullanabilsin?",

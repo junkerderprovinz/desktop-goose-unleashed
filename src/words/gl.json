@@ -617,6 +617,15 @@
     "PowerShell": "Executando unha orde",
     "WebSearch": "Buscando na web",
     "WebFetch": "Abrindo {url}",
+    "knightsight": {
+      "windows": "Mirando que xanelas están abertas",
+      "look": "Mirando unha xanela",
+      "click": "Premendo nunha xanela",
+      "scroll": "Desprazando unha xanela",
+      "type": "Escribindo nunha xanela",
+      "key": "Premendo teclas nunha xanela",
+      "wait": "Agardando algo nunha xanela"
+    },
     "other": "Usando {tool}"
   },
   "demoText": {

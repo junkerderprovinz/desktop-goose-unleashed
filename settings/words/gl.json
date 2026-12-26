@@ -374,6 +374,7 @@
   },
   "tools": "Ferramentas",
   "toolsHint": "O que pode usar ademais do peteiro. Fala MCP.",
+  "sightHint": "Ve as xanelas da túa pantalla e pode premer e escribir nelas.",
   "noTools": "Caixa baleira",
   "toolWindow": {
     "title": "Que pode usar?",

@@ -616,6 +616,15 @@
     "PowerShell": "명령 실행 중",
     "WebSearch": "웹 검색 중",
     "WebFetch": "{url} 여는 중",
+    "knightsight": {
+      "windows": "열린 창 확인하는 중",
+      "look": "창 보는 중",
+      "click": "창에서 클릭하는 중",
+      "scroll": "창에서 스크롤하는 중",
+      "type": "창에 입력하는 중",
+      "key": "창에서 키 누르는 중",
+      "wait": "창에서 뭔가 기다리는 중"
+    },
     "other": "{tool} 쓰는 중"
   },
   "demoText": {

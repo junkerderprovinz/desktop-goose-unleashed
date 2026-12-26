@@ -374,6 +374,7 @@
   },
   "tools": "Boîte à outils",
   "toolsHint": "Ce qu’elle peut utiliser en plus de son bec. Parle MCP.",
+  "sightHint": "Elle voit les fenêtres sur ton écran et peut y cliquer et y écrire.",
   "noTools": "Boîte à outils vide",
   "toolWindow": {
     "title": "Elle peut utiliser quoi ?",

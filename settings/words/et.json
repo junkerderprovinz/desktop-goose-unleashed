@@ -374,6 +374,7 @@
   },
   "tools": "Tööriistakast",
   "toolsHint": "Mida ta tohib peale noka veel kasutada. Räägib MCP-d.",
+  "sightHint": "Ta näeb su ekraanil olevaid aknaid ning saab neis klõpsata ja kirjutada.",
   "noTools": "Tööriistakast tühi",
   "toolWindow": {
     "title": "Mida ta tohib kasutada?",

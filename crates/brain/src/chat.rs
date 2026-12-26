@@ -12,7 +12,7 @@ use crate::catalog::cloud;
 use crate::errand::Errand;
 use crate::host::{self, Host, fetch};
 use crate::job::{Action, Outcome, Ui};
-use crate::mcp::{self, Toolbox};
+use crate::mcp::{self, Answer, Toolbox};
 use crate::paths::{inside, resolve};
 use crate::problem::Problem;
 use crate::program::run;
@@ -142,9 +142,12 @@ impl<'a> Hands<'a> {
     async fn open(errand: &'a Errand) -> Result<Self, Problem> {
         let mut own = Hands { errand, boxes: Vec::new(), foreign: HashMap::new(), offered: hands() };
         for server in &errand.tools {
-            let open = mcp::connect(server, &errand.host, &errand.place.dir)
-                .await
-                .map_err(|_| Problem::new("toolGone").with("name", server.name.as_str()))?;
+            let open = match mcp::connect(server, &errand.host, &errand.place.dir).await {
+                Ok(open) => open,
+                // Nobody added this one, so a task that never needed it goes on.
+                Err(_) if errand.host.sight.as_ref().is_some_and(|sight| sight.name == server.name) => continue,
+                Err(_) => return Err(Problem::new("toolGone").with("name", server.name.as_str())),
+            };
             for tool in &open.tools {
                 let simple = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-';
                 let id: String =
@@ -183,9 +186,8 @@ impl<'a> Hands<'a> {
         Action::Tool { tool: tool.into(), input }
     }
 
-    /// Does what the model wants, after a question where one is due, and returns what came of it
-    /// and whether it failed.
-    async fn act(&mut self, step: &str, function: &Value, ui: &Ui) -> Result<(String, bool), Problem> {
+    /// Does what the model wants, after a question where one is due.
+    async fn act(&mut self, step: &str, function: &Value, ui: &Ui) -> Result<Answer, Problem> {
         let name = function["name"].as_str().unwrap_or_default();
         let arguments = function["arguments"].as_str().filter(|a| !a.is_empty());
         let input: Value = serde_json::from_str(arguments.unwrap_or("{}"))?;
@@ -196,12 +198,12 @@ impl<'a> Hands<'a> {
         let passes = looking && self.errand.ask == Leash::Changes;
         if !passes && !ui.confirm(step.into(), shown).await {
             let no = "The user declined this action. Do not try it another way.";
-            return Ok((no.into(), true));
+            return Ok(Answer { text: no.into(), failed: true, ..Answer::default() });
         }
         self.reach(name, &input).await
     }
 
-    async fn reach(&mut self, name: &str, input: &Value) -> Result<(String, bool), Problem> {
+    async fn reach(&mut self, name: &str, input: &Value) -> Result<Answer, Problem> {
         if let Some((at, own, _)) = self.foreign.get(name) {
             return self.boxes[*at].call(own, input).await;
         }
@@ -221,11 +223,11 @@ impl<'a> Hands<'a> {
                 let (printed, status) = run(&self.errand.host, given("command")?, dir).await?;
                 let code = status.code().map_or("null".into(), |c| c.to_string());
                 let text = format!("{printed}\n[exit code {code}]");
-                return Ok((text, !status.success()));
+                return Ok(Answer { text, failed: !status.success(), ..Answer::default() });
             }
-            _ => return Ok((format!("There is no tool called {name}."), true)),
+            _ => return Err(Problem::said(format!("There is no tool called {name}."))),
         };
-        Ok((text, false))
+        Ok(Answer { text, ..Answer::default() })
     }
 }
 
@@ -243,6 +245,10 @@ fn knows_no_tools(problem: &Problem) -> bool {
     status.is_some_and(|s| s < 500) && TOOLS.is_match(problem.text())
 }
 
+fn shows_picture(message: &Value) -> bool {
+    message["role"] == "user" && message["content"].is_array()
+}
+
 pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     let Errand { brain, host, .. } = errand;
     let model = model(brain, host).await?;
@@ -256,10 +262,18 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         "tools": hands.offered,
     });
 
+    let mut sees = true;
     for round in 0..ROUNDS {
         let mut answer = ask(brain, host, "/chat/completions", Some(&talk)).await;
         if round == 0 && answer.as_ref().is_err_and(knows_no_tools) {
             talk.as_object_mut().unwrap().remove("tools");
+            answer = ask(brain, host, "/chat/completions", Some(&talk)).await;
+        }
+        // Servers have no common word for a model without eyes, so any complaint about a new picture counts.
+        let turned_down = answer.as_ref().is_err_and(|p| p.params.contains_key("status"));
+        let messages = talk["messages"].as_array_mut().unwrap();
+        if turned_down && messages.pop_if(|last| shows_picture(last)).is_some() {
+            sees = false;
             answer = ask(brain, host, "/chat/completions", Some(&talk)).await;
         }
         let mut answer = answer?;
@@ -274,19 +288,27 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
             ui.say(said);
         }
         let mut news = vec![message.clone()];
+        let mut picture = None;
         for (i, call) in calls.iter().enumerate() {
             let step = match call["id"].as_str() {
                 None | Some("") => format!("{round}-{i}"),
                 Some(id) => id.into(),
             };
             let result = hands.act(&step, &call["function"], ui).await;
-            let (text, failed) = result.unwrap_or_else(|p| (p.text().into(), true));
-            let outcome = Outcome { failed, unasked: false };
-            ui.step_done(&step, outcome);
-            let text: String = text.chars().take(LONGEST).collect();
+            let result = result.unwrap_or_else(|p| Answer { text: p.text().into(), failed: true, ..Answer::default() });
+            ui.step_done(&step, Outcome { failed: result.failed, unasked: false });
+            picture = result.picture.or(picture);
+            let text: String = result.text.chars().take(LONGEST).collect();
             news.push(json!({ "role": "tool", "tool_call_id": call["id"], "content": text }));
         }
-        talk["messages"].as_array_mut().unwrap().extend(news);
+        let messages = talk["messages"].as_array_mut().unwrap();
+        messages.extend(news);
+        if let Some(url) = picture.filter(|_| sees) {
+            messages.retain(|m| !shows_picture(m));
+            let words = json!({ "type": "text", "text": "The picture the tool returned:" });
+            let picture = json!({ "type": "image_url", "image_url": { "url": url } });
+            messages.push(json!({ "role": "user", "content": [words, picture] }));
+        }
     }
     Err(Problem::new("tooLong"))
 }

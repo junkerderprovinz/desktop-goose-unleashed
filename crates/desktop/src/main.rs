@@ -19,11 +19,12 @@ use semver::Version;
 use store::Store;
 use web::Kind;
 
-/// The installer and the update task start the program with arguments for a job without a window.
+/// The installer, the update task and the brains start the program with arguments for a job without a window.
 #[cfg_attr(not(windows), expect(unused_variables, reason = "only Windows has an installer with an update task"))]
 fn job(args: &[&str], version: &Version) -> Option<Result<(), String>> {
     Some(match args {
         ["--autostart", on] => autostart::set(*on == "on"),
+        ["--sight"] => desk::sight::serve(),
         #[cfg(windows)]
         ["--update"] => desk::update::installed::update(version, false),
         #[cfg(windows)]

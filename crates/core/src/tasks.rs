@@ -102,11 +102,33 @@ fn known_as(client: &str) -> Option<&'static str> {
     })
 }
 
+/// The tool that sees or uses a window behind a name such as `mcp__knightsight__click` or
+/// `knightsight: click`. Every kind of brain spells it in its own way.
+fn sight(name: &str) -> Option<&'static str> {
+    const TOOLS: [&str; 7] = ["windows", "look", "click", "scroll", "type", "key", "wait"];
+    let name = name.to_lowercase();
+    let mut words: Vec<&str> = name.split(|c: char| !c.is_alphanumeric()).collect();
+    words.retain(|word| !matches!(*word, "" | "mcp" | "tool" | "server"));
+    let tool = match words[..] {
+        ["knightsight", tool] | [tool, "knightsight"] => tool,
+        _ => return None,
+    };
+    TOOLS.into_iter().find(|known| *known == tool)
+}
+
 impl World {
     /// Puts what an agent does into words. Known tools have a sentence, the others bring a title
     /// or show everything they were given.
     fn describe(&self, action: &Value) -> Question {
         let text = |v: &Value| v.as_str().map(str::to_owned);
+        if let Some(tool) = action["tool"].as_str().or(action["title"].as_str()).and_then(sight) {
+            let label = self.words.text(&format!("tool.knightsight.{tool}"), &[]);
+            let said = text(&action["detail"]);
+            let given = said.as_deref().and_then(|said| serde_json::from_str(said).ok());
+            let input: Option<&Value> = given.as_ref().or(action.get("input"));
+            let detail = input.map_or(said.clone(), |input| ["text", "keys"].into_iter().find_map(|key| text(&input[key])));
+            return Question { label, path: None, detail };
+        }
         let other = |tool: &str| self.words.text("tool.other", &[("tool", tool)]);
         let Some(tool) = action["tool"].as_str().filter(|t| !t.is_empty()) else {
             let path = text(&action["path"]);

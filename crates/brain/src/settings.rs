@@ -106,5 +106,7 @@ pub struct Task {
     pub ask: Leash,
     pub folder: String,
     pub tools: Vec<Tool>,
+    /// Whether the brain may see and use the windows of the computer.
+    pub sight: bool,
     pub prompt: String,
 }

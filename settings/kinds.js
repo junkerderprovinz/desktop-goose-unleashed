@@ -92,15 +92,13 @@ export const FEEDS = {
   items: [link('github', 'GitHub', GLYPHS.GitHub), { ...link('feed', 'RSS', GLYPHS.Link), last: true }],
 };
 
-const onServer = 'agent' in document.body.dataset;
+export const onServer = 'agent' in document.body.dataset;
 
 // A server has no screen to look at.
-const DESK = onServer
-  ? []
-  : [
-      { id: 'browser', label: 'Browser', mark: GLYPHS.Browser, group: 'ready', fields: {}, needs: 'npx' },
-      { id: 'knightsight', label: 'KnightSight', mark: MARKS.knightsight, group: 'ready', fields: { command: 'node "knightsight-mcp.mjs"' } },
-    ];
+const DESK = onServer ? [] : [{ id: 'browser', label: 'Browser', mark: GLYPHS.Browser, group: 'ready', fields: {}, needs: 'npx' }];
+
+// She brings it along, so nobody picks it, but somebody may have one of their own in the list.
+export const KNIGHTSIGHT = { id: 'knightsight', label: 'KnightSight', mark: MARKS.knightsight, group: 'ready', fields: { command: '' } };
 
 export const TOOLS = {
   groups: ['ready', 'mcp', 'best', 'found'],
@@ -125,7 +123,7 @@ export const found = (item) => ({
   mark: item.command ? GLYPHS.Code : GLYPHS.Network,
   fields: item.command ? { command: item.command } : { address: item.address, key: '' },
 });
-export const kindOf = (kinds, item) => (item.client === 'found' ? found(item) : kinds.items.find((i) => i.id === item.client));
+export const kindOf = (kinds, item) => (item.client === 'found' ? found(item) : [...kinds.items, KNIGHTSIGHT].find((i) => i.id === item.client));
 
 export const labelOf = (kind, wording) => wording.kinds?.[kind.id]?.[0] ?? kind.label;
 

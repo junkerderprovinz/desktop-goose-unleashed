@@ -617,6 +617,15 @@
     "PowerShell": "Vykdau komandą",
     "WebSearch": "Ieškau internete",
     "WebFetch": "Atidarau: {url}",
+    "knightsight": {
+      "windows": "Žiūriu, kurie langai atidaryti",
+      "look": "Žiūriu į langą",
+      "click": "Spusteliu lange",
+      "scroll": "Slenku lange",
+      "type": "Rašau lange",
+      "key": "Spaudžiu klavišus lange",
+      "wait": "Laukiu kažko lange"
+    },
     "other": "Naudoju: {tool}"
   },
   "demoText": {

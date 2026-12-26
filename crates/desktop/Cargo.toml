@@ -16,6 +16,7 @@ tauri-build = "2"
 [dependencies]
 goose-core = { path = "../core" }
 goose-brain = { path = "../brain" }
+goose-sight = { path = "../sight" }
 serde.workspace = true
 serde_json.workspace = true
 base64 = "0.23"

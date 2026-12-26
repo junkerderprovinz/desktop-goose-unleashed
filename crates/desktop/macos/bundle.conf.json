@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "macOS": {
+      "files": {
+        "Resources/KnightSight.app": "../../target/knightsight/KnightSight.app",
+        "Resources/LICENSE": "../../LICENSE"
+      }
+    }
+  }
+}

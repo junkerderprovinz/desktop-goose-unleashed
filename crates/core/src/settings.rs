@@ -58,6 +58,8 @@ pub struct Settings {
     pub ask: String,
     pub folder: String,
     pub tools: Vec<Value>,
+    /// Whether her brain may see and use the windows on the desktop.
+    pub sight: bool,
     pub calendars: Vec<Value>,
     pub feeds: Vec<Value>,
     pub lead: f64,
@@ -95,6 +97,7 @@ impl Default for Settings {
             ask: "always".into(),
             folder: "goose-work".into(),
             tools: vec![],
+            sight: true,
             calendars: vec![],
             feeds: vec![],
             lead: 10.,

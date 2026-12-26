@@ -374,6 +374,7 @@
   },
   "tools": "Caixa de ferramentas",
   "toolsHint": "O que pode usar além do bico. Fala MCP.",
+  "sightHint": "Ela vê as janelas no teu ecrã e pode clicar e escrever nelas.",
   "noTools": "Caixa vazia",
   "toolWindow": {
     "title": "O que pode usar?",

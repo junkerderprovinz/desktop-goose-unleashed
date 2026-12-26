@@ -11,7 +11,7 @@ use tokio::sync::OnceCell;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::task::AbortHandle;
 
-use crate::desk::keys;
+use crate::desk::{keys, sight};
 
 /// Hears the news of a running task.
 pub type Ear = Arc<dyn Fn(News) + Send + Sync>;
@@ -77,7 +77,8 @@ impl Secrets for KeyRing {
 
 // Finding out where the programs of the user are takes a moment, so nobody waits for it at the start.
 async fn at_home(host: &OnceCell<Host>) -> &Host {
-    host.get_or_init(async || tokio::task::spawn_blocking(|| Host::desk(KeyRing)).await.expect("looking around never panics")).await
+    host.get_or_init(async || tokio::task::spawn_blocking(|| sight::offer(Host::desk(KeyRing))).await.expect("looking around never panics"))
+        .await
 }
 
 async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ear: &Ear) {
@@ -107,6 +108,7 @@ pub fn task(prompt: &str, settings: &Settings) -> Value {
         "ask": settings.ask,
         "folder": settings.folder,
         "tools": settings.tools,
+        "sight": settings.sight,
     })
 }
 
@@ -124,7 +126,7 @@ mod tests {
         });
         let task = task("Tidy up", &serde_json::from_value(settings).unwrap());
         assert_eq!((&task["prompt"], &task["name"], &task["brain"]["client"]), (&json!("Tidy up"), &json!("Sir Booh"), &json!("codex")));
-        assert_eq!((&task["ask"], &task["tools"]), (&json!("always"), &json!([])));
+        assert_eq!((&task["ask"], &task["tools"], &task["sight"]), (&json!("always"), &json!([]), &json!(true)));
     }
 
     #[test]

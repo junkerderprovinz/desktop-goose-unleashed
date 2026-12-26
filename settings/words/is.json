@@ -374,6 +374,7 @@
   },
   "tools": "Verkfærakista",
   "toolsHint": "Það sem hún má nota auk goggsins. Talar MCP.",
+  "sightHint": "Hún sér gluggana á skjánum þínum og getur smellt og skrifað í þá.",
   "noTools": "Verkfærakistan er tóm",
   "toolWindow": {
     "title": "Hvað má hún nota?",

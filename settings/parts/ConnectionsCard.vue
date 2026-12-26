@@ -14,7 +14,7 @@ const props = defineProps({
   hint: { type: String, default: undefined },
   kinds: { type: Object, required: true },
   wording: { type: Object, required: true },
-  empty: { type: String, required: true },
+  empty: { type: String, default: undefined },
   art: { type: String, required: true },
   list: { type: Array, required: true },
   active: { type: Number, default: undefined },
@@ -28,6 +28,8 @@ const scene = computed(() => {
   const src = `${scenes}${state.value.helper ?? 'goose'}-${props.art}.webp`;
   return () => h('img', { class: 'scene', src, alt: '' });
 });
+
+const bare = computed(() => Boolean(props.empty) && props.list.length === 0);
 
 const open = shallowRef(null);
 
@@ -47,27 +49,23 @@ function remove({ id, asks = [] }) {
 
 <template>
   <Card :title="title" :hint="hint">
-    <template v-if="list.length === 0">
-      <EmptyState nested :glyph="scene" :title="empty" />
-      <div class="glim-empty-foot"><Button :label="t().add" label-key="Add" @click="open = {}" /></div>
-    </template>
-    <template v-else>
-      <div class="connections">
-        <ConnectionItem
-          v-for="item in list"
-          :key="item.id"
-          :item="item"
-          :kind="kindOf(kinds, item)"
-          :wording="wording"
-          :active="item.id === active"
-          :test="test"
-          :use="use && (() => use(item.id))"
-          @edit="open = { edited: item }"
-          @remove="remove(item)"
-        />
-      </div>
-      <div class="foot"><Button :label="t().add" label-key="Add" @click="open = {}" /></div>
-    </template>
+    <div v-if="$slots.default || list.length" class="connections">
+      <slot />
+      <ConnectionItem
+        v-for="item in list"
+        :key="item.id"
+        :item="item"
+        :kind="kindOf(kinds, item)"
+        :wording="wording"
+        :active="item.id === active"
+        :test="test"
+        :use="use && (() => use(item.id))"
+        @edit="open = { edited: item }"
+        @remove="remove(item)"
+      />
+    </div>
+    <EmptyState v-if="bare" nested :glyph="scene" :title="empty" />
+    <div :class="bare ? 'glim-empty-foot' : 'foot'"><Button :label="t().add" label-key="Add" @click="open = {}" /></div>
     <ConnectWindow v-if="open" :kinds="kinds" :wording="wording" :edited="open.edited" :save="save" @close="open = null" />
   </Card>
 </template>

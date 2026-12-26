@@ -374,6 +374,7 @@
   },
   "tools": "도구 상자",
   "toolsHint": "부리 말고 써도 되는 것들. MCP를 써요.",
+  "sightHint": "화면의 창을 보고 그 안에서 클릭하고 입력할 수 있어요.",
   "noTools": "도구 상자 비었음",
   "toolWindow": {
     "title": "뭘 쓰게 할까요?",

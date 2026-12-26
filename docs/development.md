@@ -21,6 +21,7 @@ You need Node and Rust.
 | `crates/web`, `src/web.js` | The same goose on a web page |
 | `crates/server` | Serves that page and runs the agent behind it |
 | `crates/brain` | Talks to agents, tools and calendars, on the desktop and on the server |
+| `crates/sight` | The tool server behind `desktop-goose-unleashed --sight`, which shows a brain the windows of the computer |
 | `src/` | The pages with their pictures, sounds and words |
 | `settings/`, `ui/` | The settings and her own windows, written in Vue |
 
@@ -89,7 +90,7 @@ Whoever knows the password can give the agent tasks and approve them. Put HTTPS 
 
 `.github/workflows/build.yml` runs the tests on Windows, macOS and Linux on every push. It also builds the installers, the Linux packages and the server image, starts each of them once and keeps the files as artifacts. A tag `v*` runs `release.yml`, which puts them on the release. The tag needs its notes in `.github/release-notes/`, its version in `package.json` and a release entry in the Flatpak's metainfo.
 
-`npx tauri build` makes the packages for macOS and Linux. The Windows installer is [PommelPorter](https://github.com/junkerderprovinz/pommelporter), set up in `installer/`, and needs Go:
+`npx tauri build` makes the packages for macOS and Linux. `node scripts/knightsight.mjs` fetches the KnightSight they bring along, and `--config` with the files in `crates/desktop/macos` and `crates/desktop/linux` puts it in. On Windows `crates/sight` uses KnightSight's own crates instead. The Windows installer is [PommelPorter](https://github.com/junkerderprovinz/pommelporter), set up in `installer/`, and needs Go:
 
 ```
 npm run build

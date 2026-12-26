@@ -13,6 +13,7 @@ pub mod links;
 pub mod package;
 pub mod pointer;
 pub mod screen;
+pub mod sight;
 pub mod single;
 pub mod tray;
 pub mod update;

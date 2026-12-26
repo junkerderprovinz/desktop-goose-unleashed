@@ -58,3 +58,25 @@ fn it_shows_everything_an_unknown_tool_gets() {
     let send = json!({ "tool": "mcp__mail__send", "input": { "to": "someone@example.com" } });
     assert!(question(send).detail.unwrap().contains(r#""to": "someone@example.com""#));
 }
+
+#[test]
+fn what_she_does_in_a_window_is_said_in_words_whichever_way_the_brain_names_it() {
+    let input = json!({ "text": "milk", "look": true });
+    let typing = question(json!({ "tool": "mcp__knightsight__type", "input": input }));
+    assert_eq!((typing.label.as_str(), typing.detail.as_deref()), ("Typing into a window", Some("milk")));
+    for title in ["knightsight: type", "knightsight_type", "type (knightsight MCP Server)", "Tool: knightsight/type"] {
+        let asked = question(json!({ "title": title, "detail": input.to_string() }));
+        assert_eq!((asked.label.as_str(), asked.detail.as_deref()), ("Typing into a window", Some("milk")), "{title}");
+    }
+    let keys = question(json!({ "title": "knightsight: key", "detail": "keys: ctrl+s" }));
+    assert_eq!((keys.label.as_str(), keys.detail.as_deref()), ("Pressing keys in a window", Some("keys: ctrl+s")));
+    let click = question(json!({ "tool": "mcp__knightsight__click", "input": { "ref": "e12" } }));
+    assert_eq!((click.label.as_str(), click.detail), ("Clicking in a window", None));
+}
+
+#[test]
+fn a_tool_that_only_mentions_the_windows_keeps_its_own_title() {
+    for title in ["Type notes about knightsight", "knightsight: steps", "other: click"] {
+        assert_eq!(question(json!({ "title": title, "detail": "x" })).label, title);
+    }
+}

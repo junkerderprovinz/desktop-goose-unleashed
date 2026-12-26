@@ -617,6 +617,15 @@
     "PowerShell": "Komut çalıştırılıyor",
     "WebSearch": "İnternette aranıyor",
     "WebFetch": "{url} açılıyor",
+    "knightsight": {
+      "windows": "Hangi pencereler açık, bakılıyor",
+      "look": "Bir pencereye bakılıyor",
+      "click": "Bir pencerede tıklanıyor",
+      "scroll": "Bir pencerede kaydırılıyor",
+      "type": "Bir pencereye yazılıyor",
+      "key": "Bir pencerede tuşlara basılıyor",
+      "wait": "Bir pencerede bir şey bekleniyor"
+    },
     "other": "{tool} kullanılıyor"
   },
   "demoText": {

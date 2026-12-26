@@ -374,6 +374,7 @@
   },
   "tools": "Værktøjskasse",
   "toolsHint": "Hvad hun må bruge ud over næbbet. Taler MCP.",
+  "sightHint": "Hun ser vinduerne på din skærm og kan klikke og skrive i dem.",
   "noTools": "Værktøjskassen er tom",
   "toolWindow": {
     "title": "Hvad må hun bruge?",
