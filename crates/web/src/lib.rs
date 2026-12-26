@@ -127,9 +127,11 @@ impl Shell {
         self.goose.robbed()
     }
 
-    /// The left and top of the panel and the outline of its bubble.
+    /// The left and top of the panel, the outline of its bubble and both numbers of its grip.
     pub fn seat(&self) -> Option<Array> {
-        self.goose.panel().map(|seat| Array::of3(&seat.at.x.into(), &seat.at.y.into(), &seat.outline.into()))
+        self.goose
+            .panel()
+            .map(|seat| Array::of5(&seat.at.x.into(), &seat.at.y.into(), &seat.outline.into(), &seat.grip.x.into(), &seat.grip.y.into()))
     }
 
     /// How the stage has been moved, as the numbers of a matrix in CSS, unless it is where it belongs.
@@ -223,6 +225,11 @@ impl Shell {
     pub fn feeds(&mut self, feeds: &str) -> Result<(), JsError> {
         self.goose.input(Input::Feeds(read::<Vec<Feed>>(feeds)?));
         Ok(())
+    }
+
+    /// Whether the word that goes with a letter arrived.
+    pub fn replied(&mut self, arrived: bool) {
+        self.goose.input(Input::Replied(arrived));
     }
 
     pub fn poke(&mut self, what: String) {

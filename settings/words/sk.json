@@ -244,6 +244,16 @@
   "sound": "Rámus",
   "soundOn": "Robiť rámus",
   "volume": "Hlasitosť",
+  "doneSound": "Keď je úloha hotová",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Drevo",
+    "drop": "Kvapka",
+    "bowl": "Spievajúca misa",
+    "chime": "Zvonček",
+    "tada": "Tadá",
+    "none": "Žiadny zvuk"
+  },
   "night": "Nočný pokoj",
   "nightHint": "V tomto čase ostane zobák zavretý.",
   "ownHonk": "Vlastný gágot",

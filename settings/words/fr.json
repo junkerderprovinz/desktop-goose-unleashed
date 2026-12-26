@@ -244,6 +244,16 @@
   "sound": "Boucan",
   "soundOn": "Faire du bruit",
   "volume": "Volume",
+  "doneSound": "Quand une tâche est finie",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Bois",
+    "drop": "Goutte",
+    "bowl": "Bol chantant",
+    "chime": "Clochette",
+    "tada": "Tadam",
+    "none": "Aucun son"
+  },
   "night": "Heures calmes",
   "nightHint": "Bec fermé pendant ces heures.",
   "ownHonk": "Ton propre honk",

@@ -19,6 +19,13 @@
   "newTask": "Nowe zadanie",
   "stop": "Stop",
   "close": "Zamknij",
+  "resize": "Pociągnij, aby zmienić rozmiar. Podwójne kliknięcie go przywraca.",
+  "letter": {
+    "note": "Odpisz notatką",
+    "read": "Przeczytane",
+    "send": "Wyślij",
+    "failed": "Nie dotarło. Spróbuj jeszcze raz."
+  },
   "honks": [
     "Gęg!",
     "Gęg!",

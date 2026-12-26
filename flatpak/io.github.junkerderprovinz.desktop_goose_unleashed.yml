@@ -28,6 +28,8 @@ finish-args:
   - --filesystem=host
   # Where the keys from the settings are kept.
   - --talk-name=org.freedesktop.secrets
+  # Her icon beside the clock.
+  - --talk-name=org.kde.StatusNotifierWatcher
 modules:
   - name: desktop-goose-unleashed
     buildsystem: simple

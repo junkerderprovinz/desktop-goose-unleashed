@@ -19,6 +19,13 @@
   "newTask": "Nueva tarea",
   "stop": "Parar",
   "close": "Cerrar",
+  "resize": "Tira para cambiar el tamaño. Un doble clic lo deja como estaba.",
+  "letter": {
+    "note": "Responde con una nota",
+    "read": "Leído",
+    "send": "Enviar",
+    "failed": "No ha llegado. Inténtalo otra vez, por favor."
+  },
   "honks": [
     "¡Honk!",
     "¡Honk!",

@@ -19,6 +19,13 @@
   "newTask": "Nova naloga",
   "stop": "Stoj",
   "close": "Zapri",
+  "resize": "Povleci, da spremeniš velikost. Dvojni klik jo povrne.",
+  "letter": {
+    "note": "Napiši sporočilo nazaj",
+    "read": "Prebrano",
+    "send": "Pošlji",
+    "failed": "Ni prispelo. Poskusi znova, prosim."
+  },
   "honks": [
     "Ga!",
     "Ga!",

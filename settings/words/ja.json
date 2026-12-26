@@ -244,6 +244,16 @@
   "sound": "騒音",
   "soundOn": "音を出す",
   "volume": "音量",
+  "doneSound": "用事が終わったとき",
+  "doneSounds": {
+    "kalimba": "カリンバ",
+    "wood": "木",
+    "drop": "しずく",
+    "bowl": "シンギングボウル",
+    "chime": "チャイム",
+    "tada": "ジャジャーン",
+    "none": "音なし"
+  },
   "night": "おやすみ時間",
   "nightHint": "この時間帯はくちばしを閉じます。",
   "ownHonk": "自前の鳴き声",

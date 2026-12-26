@@ -244,6 +244,16 @@
   "sound": "Barulho",
   "soundOn": "Fazer barulho",
   "volume": "Volume",
+  "doneSound": "Quando uma tarefa acaba",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Madeira",
+    "drop": "Gota",
+    "bowl": "Taça tibetana",
+    "chime": "Sineta",
+    "tada": "Tcharam",
+    "none": "Sem som"
+  },
   "night": "Horas de silêncio",
   "nightHint": "Bico calado entre estas horas.",
   "ownHonk": "O teu honk",

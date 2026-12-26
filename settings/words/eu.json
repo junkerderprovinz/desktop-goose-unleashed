@@ -244,6 +244,16 @@
   "sound": "Zarata",
   "soundOn": "Zarata atera",
   "volume": "Bolumena",
+  "doneSound": "Zeregin bat amaitzean",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Zura",
+    "drop": "Tanta",
+    "bowl": "Tibetar katilua",
+    "chime": "Txilina",
+    "tada": "Tatxan",
+    "none": "Soinurik ez"
+  },
   "night": "Isiltasun orduak",
   "nightHint": "Tarte horretan mokoa itxita.",
   "ownHonk": "Zure karranka",

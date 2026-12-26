@@ -14,7 +14,8 @@ pub fn deed(effect: Effect) -> Option<Value> {
         Effect::MoveWindow { x, .. } => json!(["moveWindow", x]),
         Effect::Haunt => json!(["haunt"]),
         Effect::Agenda { from, to } => json!(["agenda", from, to]),
-        Effect::Feeds => json!(["feeds"]),
+        Effect::Feeds(feeds) => json!(["feeds", feeds]),
+        Effect::Reply { feed, to, note } => json!(["reply", feed, to, note]),
         Effect::OpenLink(url) => json!(["openLink", url]),
         Effect::Keep { key, value } => json!(["keep", key, value]),
         Effect::Password(text) => json!(["password", text]),
@@ -49,8 +50,8 @@ mod tests {
 
     #[test]
     fn a_deed_carries_what_the_page_needs_for_it() {
-        let menu = Effect::Menu { at: Point::new(3., 4.), name: "Lady Honk".into(), acts: vec![MenuAct::Meme, MenuAct::Settings] };
-        assert_eq!(deed(menu), Some(json!(["menu", { "x": 3., "y": 4., "name": "Lady Honk", "acts": ["meme", "settings"] }])));
+        let menu = Effect::Menu { at: Point::new(3., 4.), name: "Lady Honk".into(), acts: vec![MenuAct::Crumbs, MenuAct::Settings] };
+        assert_eq!(deed(menu), Some(json!(["menu", { "x": 3., "y": 4., "name": "Lady Honk", "acts": ["crumbs", "settings"] }])));
         let clip = Cue::Clip { name: "paper".into(), level: 0.5 };
         assert_eq!(deed(Effect::Sound(clip)), Some(json!(["clip", "paper", 0.5])));
         assert_eq!(deed(Effect::Panel(None)), Some(json!(["panel", null])));

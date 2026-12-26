@@ -244,6 +244,16 @@
   "sound": "Bising",
   "soundOn": "Buat bising",
   "volume": "Kelantangan",
+  "doneSound": "Apabila tugas selesai",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Kayu",
+    "drop": "Titisan",
+    "bowl": "Mangkuk bernyanyi",
+    "chime": "Loceng",
+    "tada": "Tada",
+    "none": "Tiada bunyi"
+  },
   "night": "Waktu senyap",
   "nightHint": "Paruh terkatup antara masa-masa ini.",
   "ownHonk": "Ngak awak sendiri",

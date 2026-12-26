@@ -19,6 +19,13 @@
   "newTask": "Nieuwe taak",
   "stop": "Stop",
   "close": "Sluiten",
+  "resize": "Trek om de grootte te veranderen. Dubbelklikken zet hem terug.",
+  "letter": {
+    "note": "Schrijf een berichtje terug",
+    "read": "Gelezen",
+    "send": "Versturen",
+    "failed": "Dat is niet aangekomen. Probeer het nog eens."
+  },
   "honks": [
     "Gak!",
     "Gak!",

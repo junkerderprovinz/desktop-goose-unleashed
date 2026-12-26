@@ -9,9 +9,10 @@ mod toys;
 pub(crate) mod wild;
 
 pub(crate) use basics::{run_for, throw_stick, tidy_up};
-pub(crate) use toys::jealous;
+pub(crate) use toys::{ball, cage, crumbs, jealous, laser};
 
 use crate::settings::Helper;
+use crate::shell::MenuAct;
 use crate::world::Play;
 
 /// The ones that come up twice as often.
@@ -58,10 +59,10 @@ pub(crate) fn wild_of(who: Helper) -> &'static [&'static str] {
     }
 }
 
-pub(crate) fn toys_of(who: Helper) -> &'static [&'static str] {
+pub(crate) fn toys_of(who: Helper) -> &'static [MenuAct] {
     match who {
-        Helper::Goose => &["crumbs", "laser", "ball", "cage"],
-        Helper::Booh => &["laser", "ball", "cage"],
+        Helper::Goose => &[MenuAct::Crumbs, MenuAct::Laser, MenuAct::Ball, MenuAct::Cage],
+        Helper::Booh => &[MenuAct::Laser, MenuAct::Ball, MenuAct::Cage],
     }
 }
 
@@ -111,13 +112,14 @@ pub(crate) fn start(play: &Play, id: &str) {
     }
 }
 
-/// Something picked from the toys in the panel.
-pub(crate) fn toy(play: &Play, id: &str) {
-    match id {
-        "crumbs" => toys::crumbs(play),
-        "laser" => toys::laser(play),
-        "ball" => toys::ball(play),
-        "cage" => toys::cage(play),
-        _ => {}
+/// Gives her a toy in place of whatever she is up to.
+pub(crate) fn play_with(play: &Play, toy: fn(&Play)) {
+    if play.with(|w| w.works()) {
+        return;
     }
+    if play.with(|w| w.open) {
+        play.close_panel();
+    }
+    play.drop_everything();
+    toy(play);
 }

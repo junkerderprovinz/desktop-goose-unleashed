@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use goose_core::kurbo::{Point, Size};
+use goose_core::kurbo::{Point, Size, Vec2};
 use goose_core::{Effect, Goose, Helper, Input, Look, MenuAct, Start, WindowInFront};
 use interprocess::local_socket::Listener;
 use semver::Version;
@@ -20,6 +20,7 @@ use winit::window::WindowId;
 use crate::brain::{self, Brain};
 use crate::clock::moment;
 use crate::desk::front::{self, Cinema};
+use crate::desk::tray::Tray;
 use crate::desk::update::{Stand, Updates};
 use crate::desk::{autostart, calm, dark, links, screen, single};
 use crate::files::Files;
@@ -43,8 +44,11 @@ enum News {
     Brain(goose_core::Brain),
     Agenda(Value),
     Feeds(Value),
+    Replied(Value),
     Update(Stand),
     Screenshot(Option<Pixels>),
+    /// Somebody picked something beside the clock.
+    Menu(MenuAct),
     Again,
     #[cfg(windows)]
     Quit,
@@ -93,12 +97,14 @@ pub fn run(store: Store, files: Files, version: Version, config: &Path, place: L
         program: Program::at(std::env::current_exe()?)?,
         panes: HashMap::new(),
         stage: None,
+        tray: None,
         goose: None,
         cinema: Cinema::default(),
         film: false,
         autostart: false,
         view: None,
         outline: String::new(),
+        grip: Vec2::new(1., 1.),
         menu: Point::ZERO,
         pointer: Point::ZERO,
         pressed: false,
@@ -129,6 +135,8 @@ struct Overlay {
     program: Program,
     panes: HashMap<Kind, Pane>,
     stage: Option<Stage>,
+    /// Not every desktop has room for one.
+    tray: Option<Tray>,
     /// Not there before the settings are.
     goose: Option<Goose>,
     cinema: Cinema,
@@ -138,6 +146,7 @@ struct Overlay {
     /// What the panel shows, while it is open.
     view: Option<Value>,
     outline: String,
+    grip: Vec2,
     menu: Point,
     pointer: Point,
     /// A button went down on her and is not up yet.
@@ -182,6 +191,7 @@ impl ApplicationHandler<News> for Overlay {
             News::Brain(news) => self.input(Input::Brain(news)),
             News::Agenda(answer) => self.input(agenda(&answer)),
             News::Feeds(answer) => self.input(feeds(&answer)),
+            News::Replied(answer) => self.input(Input::Replied(answer.get("result").is_some())),
             News::Update(stand) => {
                 let payload = json!(stand);
                 self.order(Kind::Settings, &Order::Event { name: "update".into(), payload });
@@ -196,6 +206,7 @@ impl ApplicationHandler<News> for Overlay {
                 let worked = studio.map(|(pixels, studio)| studio.screen(pixels)).is_some();
                 self.input(Input::Screenshot(worked));
             }
+            News::Menu(act) => self.input(Input::Menu(act)),
             News::Again => self.open_settings(),
             #[cfg(windows)]
             News::Quit => self.end = Some(End::Quit),
@@ -277,6 +288,8 @@ impl Overlay {
                 self.change(object(json!({ "autostart": on })), None);
             }
         }
+        let tell = self.tell.clone();
+        self.tray = Tray::open(move |act| tell(News::Menu(act))).inspect_err(|e| eprintln!("no icon beside the clock: {e}")).ok();
         self.pick();
         self.updates.clone().watch();
     }
@@ -335,6 +348,9 @@ impl Overlay {
             self.input(Input::FullScreen(film));
         }
         self.heed_system();
+        if let (Some(tray), Some(goose)) = (&mut self.tray, &self.goose) {
+            tray.offer(goose.acts(), self.store.settings().sound, &self.words);
+        }
     }
 
     fn heed_system(&mut self) {
@@ -376,7 +392,7 @@ impl Overlay {
             Effect::Change(patch) => self.change(object(patch), None),
             Effect::Menu { at, name, acts } => {
                 self.menu = at;
-                let view = menu(&name, &acts, &self.store.saved());
+                let view = json!({ "name": name, "acts": acts, "sound": self.store.settings().sound });
                 if let Some(pane) = self.pane(Kind::Menu) {
                     pane.show(json!({ "view": view }));
                 }
@@ -417,10 +433,15 @@ impl Overlay {
                 let tell = self.tell.clone();
                 self.brain.wish(wish, move |answer| tell(News::Agenda(answer)));
             }
-            Effect::Feeds => {
-                let wish = json!({ "wish": "news", "feeds": self.store.saved()["feeds"] });
+            Effect::Feeds(feeds) => {
+                let wish = json!({ "wish": "news", "feeds": feeds });
                 let tell = self.tell.clone();
                 self.brain.wish(wish, move |answer| tell(News::Feeds(answer)));
+            }
+            Effect::Reply { feed, to, note } => {
+                let wish = json!({ "wish": "reply", "feed": feed, "to": to, "note": note });
+                let tell = self.tell.clone();
+                self.brain.wish(wish, move |answer| tell(News::Replied(answer)));
             }
             Effect::OpenLink(url) => {
                 if let Err(e) = links::open(&url) {
@@ -519,7 +540,7 @@ impl Overlay {
 
     fn show_panel(&mut self) {
         let Some(view) = &self.view else { return };
-        let props = json!({ "view": view, "outline": self.outline });
+        let props = json!({ "view": view, "outline": self.outline, "grip": [self.grip.x, self.grip.y] });
         if let Some(pane) = self.pane(Kind::Panel) {
             pane.show(props);
         }
@@ -541,9 +562,10 @@ impl Overlay {
     fn arrange(&mut self) {
         let seat = self.goose.as_ref().and_then(Goose::panel);
         if let Some(seat) = &seat
-            && seat.outline != self.outline
+            && (seat.outline != self.outline || seat.grip != self.grip)
         {
             self.outline.clone_from(&seat.outline);
+            self.grip = seat.grip;
             self.show_panel();
         }
         let Some(stage) = &self.stage else { return };
@@ -575,6 +597,12 @@ impl Overlay {
                 Ok(Value::Null)
             }
             "size" => read(args).map(|Room { width, height }| self.measured(kind, Size::new(width, height))),
+            "hold" => {
+                if let Some(pane) = self.panes.get_mut(&kind) {
+                    pane.held = args["on"] == true;
+                }
+                Ok(Value::Null)
+            }
             "act" => self.act(kind, args),
             "escape" => {
                 self.input(Input::Escape);
@@ -732,12 +760,6 @@ fn complain(done: std::io::Result<()>) {
     }
 }
 
-/// The menu as `ui/Menu.vue` reads it.
-fn menu(name: &str, acts: &[MenuAct], settings: &Value) -> Value {
-    let errands: Vec<_> = acts.iter().filter(|act| !matches!(act, MenuAct::Sound | MenuAct::Settings | MenuAct::Quit)).collect();
-    json!({ "name": name, "errands": errands, "sound": settings["sound"] != false, "desktop": true })
-}
-
 /// The answer of the calendars. One nobody could read makes the plan incomplete.
 fn agenda(answer: &Value) -> Input {
     let found = &answer["result"];
@@ -767,13 +789,6 @@ mod tests {
         assert_eq!(beside(Point::new(300., 300.), size, room), Point::new(300., 300.));
         assert_eq!(beside(Point::new(1900., 1070.), size, room), Point::new(1716., 836.));
         assert_eq!(beside(Point::new(-5., 0.), size, room), Point::new(4., 4.));
-    }
-
-    #[test]
-    fn the_menu_lists_only_errands_above_the_line() {
-        let acts = [MenuAct::Meme, MenuAct::Tidy, MenuAct::Sound, MenuAct::Settings, MenuAct::Quit];
-        let view = menu("Lady Honk", &acts, &json!({}));
-        assert_eq!(view, json!({ "name": "Lady Honk", "errands": ["meme", "tidy"], "sound": true, "desktop": true }));
     }
 
     #[test]

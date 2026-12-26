@@ -244,6 +244,16 @@
   "sound": "Noise",
   "soundOn": "Make noise",
   "volume": "Volume",
+  "doneSound": "When a task is done",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Wood",
+    "drop": "Drop",
+    "bowl": "Singing bowl",
+    "chime": "Chime",
+    "tada": "Tada",
+    "none": "No sound"
+  },
   "night": "Quiet hours",
   "nightHint": "Keeps the beak shut between these times.",
   "ownHonk": "Your own honk",

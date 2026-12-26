@@ -1,9 +1,13 @@
 // Plays what she wants to be heard. Small noises are synthesized, everything else is a file in sounds/.
 
+// What a finished task can sound like.
+export const DONE = ['kalimba', 'wood', 'drop', 'bowl', 'chime', 'tada'];
+
 const CLIPS = [
-  'honk-1', 'honk-2', 'honk-3', 'honk-4', 'step-1', 'step-2', 'step-3', 'step-4', 'ask', 'done', 'egg', 'gust', 'hiss', 'horn', 'knife', 'mud', 'paper', 'peck', 'wind', 'wings',
+  'honk-1', 'honk-2', 'honk-3', 'honk-4', 'step-1', 'step-2', 'step-3', 'step-4', 'ask', 'egg', 'gust', 'hiss', 'horn', 'knife', 'mud', 'paper', 'peck', 'wind', 'wings',
   'cackle', 'crack', 'crayon', 'flock', 'knock', 'spray', 'moan', 'scrape', 'snap', 'squeak', 'whoosh', 'giggle', 'fail', 'snore', 'slide', 'duck', 'typing', 'inhale', 'tap',
   'boo-1', 'boo-2', 'boo-3', 'boo-4', 'bigboo', 'hoo-1', 'hoo-2', 'hoo-3',
+  ...DONE.map((name) => `done-${name}`),
 ];
 const TUNES = ['march', 'polka'];
 const BREATH = 2;

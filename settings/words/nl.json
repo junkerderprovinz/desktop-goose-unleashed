@@ -244,6 +244,16 @@
   "sound": "Herrie",
   "soundOn": "Herrie maken",
   "volume": "Volume",
+  "doneSound": "Als een taak klaar is",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Hout",
+    "drop": "Druppel",
+    "bowl": "Klankschaal",
+    "chime": "Belletje",
+    "tada": "Tada",
+    "none": "Geen geluid"
+  },
   "night": "Nachtrust",
   "nightHint": "Tussen deze tijden blijft de snavel dicht.",
   "ownHonk": "Je eigen gak",

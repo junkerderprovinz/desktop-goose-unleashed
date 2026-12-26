@@ -19,6 +19,13 @@
   "newTask": "Uus ülesanne",
   "stop": "Stopp",
   "close": "Sulge",
+  "resize": "Tõmba, et suurust muuta. Topeltklõps taastab selle.",
+  "letter": {
+    "note": "Kirjuta vastu sõnum",
+    "read": "Loetud",
+    "send": "Saada",
+    "failed": "See ei jõudnud kohale. Palun proovi uuesti."
+  },
   "honks": [
     "Gaa!",
     "Gaa!",

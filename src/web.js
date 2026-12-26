@@ -13,7 +13,6 @@ const page = document.documentElement;
 const reach = document.getElementById('reach');
 const desktop = document.getElementById('backdrop');
 const memory = ['goose-told', 'goose-steps', 'goose-news'];
-const errands = ['meme', 'note', 'stick', 'tidy'];
 // Memes are shown 420 pixels wide, which this covers on the sharpest screens.
 const MEME = 1260;
 
@@ -24,7 +23,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const shadow = document.getElementById('ui').attachShadow({ mode: 'open' });
 shadow.innerHTML = '<link rel="stylesheet" href="style.css"><div id="stage"><section class="panel" hidden></section><div class="menu" hidden></div><section class="picker" hidden></section></div>';
 const [panelEl, menuEl, pickerEl] = shadow.getElementById('stage').children;
-const panel = mountPanel(panelEl, (act) => goose.panel(JSON.stringify(act)));
+const panel = mountPanel(panelEl, (act) => (act.act === 'resize' ? change({ bubble: act.size }) : goose.panel(JSON.stringify(act))));
 const menu = mountMenu(menuEl, ({ act }) => {
   menu.show(null);
   goose.menu(act);
@@ -59,6 +58,7 @@ const goose = new Shell(document.getElementById('sheet'), JSON.stringify(opening
 const sound = speaker(ownHonks);
 let view = null;
 let outline = '';
+let grip = [1, 1];
 let task = null;
 let agendaRead = Promise.resolve();
 
@@ -72,7 +72,7 @@ const deeds = {
   },
   change,
   menu({ x, y, name, acts }) {
-    menu.show({ view: { name, errands: errands.filter((id) => acts.includes(id)), sound: settings.sound, desktop: acts.includes('quit') } }).then(() => {
+    menu.show({ view: { name, acts, sound: settings.sound } }).then(() => {
       menuEl.style.left = `${clamp(x, 4, innerWidth - menuEl.offsetWidth - 4)}px`;
       menuEl.style.top = `${clamp(y, 4, innerHeight - menuEl.offsetHeight - 4)}px`;
     });
@@ -80,7 +80,7 @@ const deeds = {
   noMenu: () => menu.show(null),
   panel(next) {
     view = next;
-    panel.show(view && { view, outline });
+    panel.show(view && { view, outline, grip });
   },
   openSettings,
   askFront() {
@@ -108,10 +108,14 @@ const deeds = {
     const read = () => (demo ? null : wish({ wish: 'agenda', calendars: settings.calendars, from, to }));
     agendaRead = agendaRead.then(read).catch(() => null).then((got) => goose.agenda(JSON.stringify(got?.events ?? []), got?.troubles.length === 0));
   },
-  feeds() {
+  feeds(feeds) {
     if (demo) return;
-    const found = wish({ wish: 'news', feeds: settings.feeds });
+    const found = wish({ wish: 'news', feeds });
     found.then((got) => goose.feeds(JSON.stringify(got.feeds))).catch(() => {});
+  },
+  reply(feed, to, note) {
+    const sent = demo ? Promise.resolve() : wish({ wish: 'reply', feed, to, note });
+    sent.then(() => goose.replied(true), () => goose.replied(false));
   },
   openLink: (url) => open(url, '_blank', 'noopener'),
   keep: (key, value) => localStorage.setItem(key, value),
@@ -240,6 +244,12 @@ for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(typ
 const tell = (message) => parent.postMessage(message, '*');
 const windows = () => [...[panelEl, menuEl, pickerEl].filter((el) => !el.hidden), ...document.querySelectorAll('.window.settings')];
 
+// While somebody pulls at a corner the pointer may be anywhere.
+let pulling = false;
+for (const type of ['pointerdown', 'pointerup', 'pointercancel']) {
+  panelEl.addEventListener(type, (e) => (pulling = type === 'pointerdown' && Boolean(e.composedPath()[0].closest('.grip'))), true);
+}
+
 let told = '';
 let toldAt = 0;
 let opened = 0;
@@ -296,7 +306,7 @@ function tellHits(now, boxes) {
   const places = windows().map((el) => el.getBoundingClientRect());
   if (finger && places.length > opened) resting = true;
   opened = places.length;
-  const everything = holding || document.querySelector('.window.settings');
+  const everything = holding || pulling || document.querySelector('.window.settings');
   const all = everything ? [[0, 0, innerWidth, innerHeight]] : [...boxes, ...places.map((r) => [r.x, r.y, r.width, r.height])];
   const hits = all.map((box) => box.map(Math.round)).map(([x, y, w, h]) => ({ x, y, w, h }));
   const news = { hits, robbed: goose.robbed(), scheme: getComputedStyle(page).colorScheme };
@@ -319,11 +329,11 @@ function placePanel() {
   // Something invisible could not take the focus.
   panelEl.style.opacity = seat ? 1 : 0;
   if (!seat) return;
-  const [x, y, path] = seat;
+  const [x, y, path, ...pull] = seat;
   panelEl.style.transform = `translate(${x}px, ${y}px)`;
-  if (path === outline) return;
-  outline = path;
-  panel.show({ view, outline });
+  if (path === outline && String(pull) === String(grip)) return;
+  [outline, grip] = [path, pull];
+  panel.show({ view, outline, grip });
 }
 
 function pass(ms) {

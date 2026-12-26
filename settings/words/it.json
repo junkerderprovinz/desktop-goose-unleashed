@@ -244,6 +244,16 @@
   "sound": "Chiasso",
   "soundOn": "Fai rumore",
   "volume": "Volume",
+  "doneSound": "Quando un compito è finito",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Legno",
+    "drop": "Goccia",
+    "bowl": "Campana tibetana",
+    "chime": "Campanellino",
+    "tada": "Tadà",
+    "none": "Nessun suono"
+  },
   "night": "Ore di silenzio",
   "nightHint": "Becco chiuso in questo orario.",
   "ownHonk": "Il tuo honk",

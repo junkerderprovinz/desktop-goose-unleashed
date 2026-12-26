@@ -244,6 +244,16 @@
   "sound": "Hrup",
   "soundOn": "Delaj hrup",
   "volume": "Glasnost",
+  "doneSound": "Ko je naloga končana",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Les",
+    "drop": "Kaplja",
+    "bowl": "Pojoča skleda",
+    "chime": "Zvonček",
+    "tada": "Tada",
+    "none": "Brez zvoka"
+  },
   "night": "Nočni mir",
   "nightHint": "Ob teh urah ostane kljun zaprt.",
   "ownHonk": "Svoje gaganje",

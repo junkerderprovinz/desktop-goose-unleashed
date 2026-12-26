@@ -244,6 +244,16 @@
   "sound": "Zaj",
   "soundOn": "Zajongás",
   "volume": "Hangerő",
+  "doneSound": "Ha kész egy feladat",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Fa",
+    "drop": "Csepp",
+    "bowl": "Hangtál",
+    "chime": "Csengő",
+    "tada": "Tádá",
+    "none": "Nincs hang"
+  },
   "night": "Csendes órák",
   "nightHint": "Ilyenkor csukva marad a csőr.",
   "ownHonk": "Saját gágogás",

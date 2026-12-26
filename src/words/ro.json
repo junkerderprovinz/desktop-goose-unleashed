@@ -19,6 +19,13 @@
   "newTask": "Sarcină nouă",
   "stop": "Stop",
   "close": "Închide",
+  "resize": "Trage ca să schimbi mărimea. Un dublu clic o readuce la loc.",
+  "letter": {
+    "note": "Scrie o notă înapoi",
+    "read": "Citit",
+    "send": "Trimite",
+    "failed": "Nu a ajuns. Încearcă din nou, te rog."
+  },
   "honks": [
     "Ga!",
     "Ga!",

@@ -19,6 +19,13 @@
   "newTask": "Tasca nova",
   "stop": "Atura",
   "close": "Tanca",
+  "resize": "Estira per canviar la mida. Un doble clic la torna com estava.",
+  "letter": {
+    "note": "Respon amb una nota",
+    "read": "Llegit",
+    "send": "Envia",
+    "failed": "No ha arribat. Torna-ho a provar, si us plau."
+  },
   "honks": [
     "Nyac!",
     "Nyac!",

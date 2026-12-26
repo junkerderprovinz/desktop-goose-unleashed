@@ -244,6 +244,16 @@
   "sound": "Hałas",
   "soundOn": "Hałasuj",
   "volume": "Głośność",
+  "doneSound": "Gdy zadanie jest gotowe",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Drewno",
+    "drop": "Kropla",
+    "bowl": "Misa dźwiękowa",
+    "chime": "Dzwonek",
+    "tada": "Tada",
+    "none": "Bez dźwięku"
+  },
   "night": "Cisza nocna",
   "nightHint": "W tych godzinach dziób zostaje zamknięty.",
   "ownHonk": "Własne gęganie",

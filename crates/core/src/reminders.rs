@@ -156,8 +156,8 @@ pub(crate) fn look(play: &Play) {
     }
 }
 
-/// She walks to the middle of the screen and stays until somebody answers. Every answer comes with
-/// what she says to it, and `then` hears which one it was.
+/// She walks to the middle of the screen, or in quiet mode to her corner, and stays until somebody answers.
+/// Every answer comes with what she says to it, and `then` hears which one it was.
 pub(crate) fn insist(play: &Play, text: String, answers: [(String, String); 2], then: impl FnOnce(&Play, usize) + 'static) {
     play.drop_everything();
     let born = play.with(|w| {
@@ -168,13 +168,16 @@ pub(crate) fn insist(play: &Play, text: String, answers: [(String, String); 2], 
         w.now
     });
     play.perform(|play| async move {
-        let middle = play.with(|w| {
+        let place = play.with(|w| {
             w.errand.as_mut().unwrap().waiting = true;
+            if w.quiet() {
+                return w.corner();
+            }
             let x = held((w.size.width - w.width()) / 2., 20., w.size.width - w.width() - 20.);
             kurbo::Point::new(x, w.size.height * 0.62)
         });
-        play.walk_to(middle).await;
-        // Once in the middle she honks, and Sir Booh waves until somebody answers.
+        play.walk_to(place).await;
+        // Once there she honks, and Sir Booh waves until somebody answers.
         play.act(Act::Honk, Some(2600.));
         std::future::pending().await
     });
@@ -254,9 +257,15 @@ fn bring_plan(play: &Play) {
 
 fn bring_news(play: &Play, item: Item) {
     let link = item.link().map(String::from);
-    let first = if link.is_some() { "open" } else { "gotIt" };
-    let answers = play.with(|w| [(w.text(first), String::new()), (w.text("later"), String::new())]);
-    insist(play, item.text(), answers, |play, picked| {
+    let first = if link.is_some() || item.letter().is_some() { "open" } else { "gotIt" };
+    let (text, answers) = play.with(|w| {
+        let teller = w.who.map(|who| w.settings.name(who)).unwrap_or_default();
+        (item.text(teller), [(w.text(first), String::new()), (w.text("later"), String::new())])
+    });
+    insist(play, text, answers, |play, picked| {
+        if picked == 0 && item.letter().is_some() {
+            return play.open_letter(item);
+        }
         play.with(|w| match link {
             _ if picked == 1 => w.news.later(item, w.moment.unix),
             Some(link) => w.effects.push(Effect::OpenLink(link)),

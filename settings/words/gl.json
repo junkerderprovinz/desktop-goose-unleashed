@@ -244,6 +244,16 @@
   "sound": "Barullo",
   "soundOn": "Facer barullo",
   "volume": "Volume",
+  "doneSound": "Cando remata unha tarefa",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Madeira",
+    "drop": "Pinga",
+    "bowl": "Cunca tibetana",
+    "chime": "Campaíña",
+    "tada": "Tachán",
+    "none": "Sen son"
+  },
   "night": "Horas de silencio",
   "nightHint": "Nese tempo o peteiro non se abre.",
   "ownHonk": "O teu cuac",

@@ -19,6 +19,13 @@
   "newTask": "Yeni görev",
   "stop": "Durdur",
   "close": "Kapat",
+  "resize": "Boyutu değiştirmek için çek. Çift tıklama eski haline getirir.",
+  "letter": {
+    "note": "Geriye bir not yaz",
+    "read": "Okundu",
+    "send": "Gönder",
+    "failed": "Ulaşmadı. Lütfen tekrar dene."
+  },
   "honks": [
     "Gak!",
     "Gak!",

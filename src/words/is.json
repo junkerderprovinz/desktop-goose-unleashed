@@ -19,6 +19,13 @@
   "newTask": "Nýtt verk",
   "stop": "Stopp",
   "close": "Loka",
+  "resize": "Togaðu til að breyta stærðinni. Tvísmellur setur hana til baka.",
+  "letter": {
+    "note": "Skrifaðu skilaboð til baka",
+    "read": "Lesið",
+    "send": "Senda",
+    "failed": "Þetta komst ekki til skila. Reyndu aftur."
+  },
   "honks": [
     "Garg!",
     "Garg!",

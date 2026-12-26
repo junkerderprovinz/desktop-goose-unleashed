@@ -37,7 +37,7 @@ const dashboard = `<!doctype html><title>Dashboard</title>
 const inner = `<!doctype html><body style="margin: 0; height: 300px; background: #cde" onclick="parent.inside = (parent.inside ?? 0) + 1">A frame of the page`;
 
 const settings = { helper: 'goose', language: 'en', night: false, sound: false };
-const question = { phase: 'ask', name: 'Lady Honk', prompt: '', log: [], examples: ['Tidy up'], toys: ['ball'], demo: false };
+const question = { phase: 'ask', name: 'Lady Honk', prompt: '', log: [], examples: ['Tidy up'], demo: false };
 const src = join(root, 'src');
 
 async function open(browser, address, { saved = settings, ...options } = {}) {
@@ -107,7 +107,7 @@ for (const [where, address] of [['over a page', 'http://dash.test/'], ['on her o
     await frame.waitForFunction(() => window.told.length);
     const [[what, width]] = await told();
     assert.deepEqual([what, width], ['panelSize', 360]);
-    await set({ seat: [300, 200, 'M0 0H360V200H0Z'] });
+    await set({ seat: [300, 200, 'M0 0H360V200H0Z', 1, 1] });
     await frame.waitForTimeout(400);
     const box = await frame.locator('.panel').boundingBox();
     assert.deepEqual([box.x, box.y], [300, 200]);
@@ -173,7 +173,7 @@ everywhere('a finger needs one tap for her and one for the field in the panel', 
   const { page, frame, told, ask, set } = await open(browser, 'http://dash.test/', { hasTouch: true });
   await page.touchscreen.tap(150, 140);
   assert.deepEqual(await told(), [['press', 150, 140], ['release', 150, 140]]);
-  await set({ seat: [300, 200, 'M0 0H360V200H0Z'] });
+  await set({ seat: [300, 200, 'M0 0H360V200H0Z', 1, 1] });
   await ask('panel', question);
   const field = frame.locator('.panel textarea');
   await field.waitFor();
@@ -216,7 +216,7 @@ everywhere('a script on the page can touch her but press no button', async (brow
     assert.ok(all.length);
     assert.deepEqual(all.filter(([name]) => !['press', 'release', 'panelSize'].includes(name)), []);
   };
-  await set({ seat: [300, 200, 'M0 0H360V200H0Z'] });
+  await set({ seat: [300, 200, 'M0 0H360V200H0Z', 1, 1] });
   await ask('panel', question);
   await frame.locator('.panel textarea').fill('rm -rf bread');
   await pretend(page, frame);

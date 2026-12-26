@@ -244,6 +244,16 @@
   "sound": "Triukšmas",
   "soundOn": "Triukšmauti",
   "volume": "Garsumas",
+  "doneSound": "Kai užduotis baigta",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Medis",
+    "drop": "Lašas",
+    "bowl": "Dainuojantis dubuo",
+    "chime": "Varpelis",
+    "tada": "Tada",
+    "none": "Be garso"
+  },
   "night": "Ramybės valandos",
   "nightHint": "Tuo metu snapas užčiauptas.",
   "ownHonk": "Savas gagenimas",

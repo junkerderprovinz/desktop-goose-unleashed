@@ -6,8 +6,4 @@ section.panel, section.menu, section.picker {
   translate: none;
 }
 
-section.panel { width: 360px; }
-section.menu, section.picker { width: max-content; }
-
-/* The window follows the size of the text and not the other way round. */
-.talk { max-height: min(540px, calc(var(--screen) - 16px)); }
+section { width: max-content; }

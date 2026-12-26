@@ -244,6 +244,16 @@
   "sound": "噪音",
   "soundOn": "出声",
   "volume": "音量",
+  "doneSound": "任务完成时",
+  "doneSounds": {
+    "kalimba": "拇指琴",
+    "wood": "木头",
+    "drop": "水滴",
+    "bowl": "颂钵",
+    "chime": "铃声",
+    "tada": "当当当",
+    "none": "无声"
+  },
   "night": "安静时段",
   "nightHint": "这段时间鸟嘴紧闭。",
   "ownHonk": "自定义叫声",

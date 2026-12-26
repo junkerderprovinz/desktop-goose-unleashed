@@ -244,6 +244,16 @@
   "sound": "Buka",
   "soundOn": "Stvaraj buku",
   "volume": "Glasnoća",
+  "doneSound": "Kad je zadatak gotov",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Drvo",
+    "drop": "Kap",
+    "bowl": "Pjevajuća zdjela",
+    "chime": "Zvončić",
+    "tada": "Tada",
+    "none": "Bez zvuka"
+  },
   "night": "Noćni mir",
   "nightHint": "U tim satima kljun ostaje zatvoren.",
   "ownHonk": "Vlastito gakanje",

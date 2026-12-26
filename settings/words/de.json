@@ -244,6 +244,16 @@
   "sound": "Krach",
   "soundOn": "Krach machen",
   "volume": "Lautstärke",
+  "doneSound": "Wenn eine Aufgabe fertig ist",
+  "doneSounds": {
+    "kalimba": "Daumenklavier",
+    "wood": "Holz",
+    "drop": "Tropfen",
+    "bowl": "Klangschale",
+    "chime": "Glöckchen",
+    "tada": "Tada",
+    "none": "Kein Ton"
+  },
   "night": "Nachtruhe",
   "nightHint": "In dieser Zeit bleibt der Schnabel zu.",
   "ownHonk": "Eigener Honk",

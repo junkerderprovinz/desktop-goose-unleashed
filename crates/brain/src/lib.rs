@@ -31,7 +31,7 @@ mod tests;
 pub use calendar::{Agenda, Trouble, agenda};
 pub use chat::models;
 pub use errand::{greet, knock, work};
-pub use feed::{News, Notice, Source, news};
+pub use feed::{Letter, News, Notice, Source, news, reply};
 pub use host::{Host, Secrets};
 pub use ics::Appointment;
 pub use job::{Action, Event, Job, Outcome};

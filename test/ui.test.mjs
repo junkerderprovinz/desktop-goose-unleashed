@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Window } from 'happy-dom';
+import { nextTick } from 'vue';
 
 const page = new Window();
 Object.assign(globalThis, { window: page, document: page.document, localStorage: page.localStorage, FormData: page.FormData });
@@ -23,7 +24,7 @@ async function open(mount, props) {
 }
 const panel = (view) => open(mountPanel, { view });
 
-const ask = { phase: 'ask', name: 'Lady Honk', examples: ['Tidy up', 'Write a list'], toys: ['ball', 'cage'], demo: false };
+const ask = { phase: 'ask', name: 'Lady Honk', examples: ['Tidy up', 'Write a list'], demo: false };
 const work = { phase: 'work', prompt: 'Tidy up', log: [], confirm: null };
 const step = (more) => ({ kind: 'step', label: 'Reading a.txt', status: 'ok', ...more });
 const HOSTILE = '<img src=x onerror=alert(1)>';
@@ -53,12 +54,11 @@ test('an empty wish is not sent', async () => {
   assert.deepEqual(acts, []);
 });
 
-test('examples and toys say which one was pressed', async () => {
+test('examples say which one was pressed', async () => {
   const { acts, press } = await panel(ask);
   press('Write a list');
-  press('Cage');
   press('×');
-  assert.deepEqual(acts, [{ act: 'example', i: 1 }, { act: 'toy', id: 'cage' }, { act: 'close' }]);
+  assert.deepEqual(acts, [{ act: 'example', i: 1 }, { act: 'close' }]);
 });
 
 test('the password goes out as typed and a wrong one is named', async () => {
@@ -95,7 +95,7 @@ test('a question waits for one of three answers', async () => {
 
 test('the end shows the result and offers a new task', async () => {
   const { acts, find, press, show } = await panel({ ...work, phase: 'done', result: 'All done', failed: false });
-  assert.equal(find('.said').className, 'said');
+  assert.equal(find('.said').className, 'said result');
   press('New task');
   press('Close');
   assert.deepEqual(acts, [{ act: 'new' }, { act: 'close' }]);
@@ -130,13 +130,80 @@ test('the picker offers both helpers by name', async () => {
   assert.deepEqual(acts, [{ act: 'pick', helper: 'goose' }, { act: 'pick', helper: 'booh' }]);
 });
 
-test('the menu lists the errands of the moment', async () => {
-  const { acts, el, press, show } = await open(mountMenu, { view: { name: 'Lady Honk', errands: ['meme', 'tidy'], sound: true, desktop: false } });
-  const labels = () => [...el.querySelectorAll('button')].map((b) => b.textContent);
-  assert.deepEqual(labels(), ['Bring me a meme', 'Tidy up', 'Sound off', 'Settings']);
-  press('Tidy up');
-  press('Sound off');
-  assert.deepEqual(acts, [{ act: 'tidy' }, { act: 'sound' }]);
-  await show({ view: { name: 'Lady Honk', errands: [], sound: false, desktop: true } });
+test('the menu sorts what makes sense at the moment into errands, toys and the program', async () => {
+  const acts = ['meme', 'tidy', 'laser', 'sound', 'settings'];
+  const menu = await open(mountMenu, { view: { name: 'Lady Honk', acts, sound: true } });
+  const labels = () => [...menu.el.querySelectorAll('button')].map((b) => b.textContent);
+  assert.deepEqual(labels(), ['Bring me a meme', 'Tidy up', 'Laser pointer', 'Sound off', 'Settings']);
+  assert.deepEqual([...menu.el.querySelectorAll('p')].map((p) => p.textContent), ['Lady Honk', 'Toys']);
+  menu.press('Tidy up');
+  menu.press('Laser pointer');
+  assert.deepEqual(menu.acts, [{ act: 'tidy' }, { act: 'laser' }]);
+  await menu.show({ view: { name: 'Lady Honk', acts: ['sound', 'settings', 'quit'], sound: false } });
   assert.deepEqual(labels(), ['Sound on', 'Settings', 'Quit']);
+  assert.equal(menu.el.querySelectorAll('p').length, 1);
+});
+
+const letter = { from: 'Board', title: 'Two answers', text: '# Is it done?\n\nYes, see https://example.com/a.\n\nOne more line.', state: 'open' };
+
+test('a letter shows its headings and links and goes back as read', async () => {
+  const { acts, el, find, press } = await panel({ phase: 'letter', letter });
+  assert.equal(find('.title').textContent, 'BoardTwo answers');
+  assert.deepEqual([...el.querySelectorAll('.said')].map((p) => [p.tagName, p.textContent]), [
+    ['H2', 'Is it done?'],
+    ['P', 'Yes, see https://example.com/a.'],
+    ['P', 'One more line.'],
+  ]);
+  find('a').click();
+  press('Read');
+  assert.deepEqual(acts, [{ act: 'link', url: 'https://example.com/a' }, { act: 'read', note: '' }]);
+});
+
+test('a note goes along and stays in the field when it does not arrive', async () => {
+  const { acts, find, press, show } = await panel({ phase: 'letter', letter });
+  find('textarea').value = ' Thanks ';
+  find('textarea').dispatchEvent(new page.Event('input'));
+  await show({ view: { phase: 'letter', letter } });
+  press('Send');
+  assert.deepEqual(acts, [{ act: 'read', note: 'Thanks' }]);
+  await show({ view: { phase: 'letter', letter: { ...letter, state: 'sending' } } });
+  assert.equal(find('.note button').disabled, true);
+  await show({ view: { phase: 'letter', letter: { ...letter, state: 'failed' } } });
+  assert.match(find('.err').textContent, /did not go through/);
+  assert.equal(find('textarea').value, ' Thanks ');
+  assert.equal(find('.note button').disabled, false);
+});
+
+/** Pulls at a grip of a bubble of 360 by 200. */
+async function pull(grip, selector, x, y) {
+  const { acts, find } = await open(mountPanel, { view: ask, grip });
+  const box = find('.talk');
+  Object.defineProperties(box, { offsetWidth: { value: 360 }, offsetHeight: { value: 200 } });
+  const el = find(selector);
+  el.setPointerCapture = () => {};
+  const point = (type, screenX, screenY) => el.dispatchEvent(Object.assign(new page.Event(type, { bubbles: true }), { button: 0, screenX, screenY }));
+  point('pointerdown', 500, 500);
+  point('pointermove', 500 + x, 500 + y);
+  await nextTick();
+  const size = ['--wide', '--high'].map((name) => box.style.getPropertyValue(name));
+  point('pointerup', 500 + x, 500 + y);
+  return { size, acts };
+}
+
+test('the free corner pulls the bubble larger, whichever corner that is', async () => {
+  const right = await pull([1, -1], '.corner', 40, -30);
+  assert.deepEqual(right.size, ['400px', '230px']);
+  assert.deepEqual(right.acts.map(({ act }) => act), ['resize']);
+  assert.deepEqual((await pull([-1, 0.5], '.corner', -40, 30)).size, ['400px', '260px']);
+});
+
+test('an edge changes one side only, and the bubble stays large enough to use', async () => {
+  assert.deepEqual((await pull([1, 1], '.grip.x', 40, 90)).size, ['400px', '']);
+  assert.deepEqual((await pull([1, 1], '.corner', -900, -900)).size, ['280px', '150px']);
+});
+
+test('a double click lets the bubble pick its own size again', async () => {
+  const { acts, find } = await open(mountPanel, { view: ask, grip: [1, 1] });
+  find('.corner').dispatchEvent(new page.Event('dblclick', { bubbles: true }));
+  assert.deepEqual(acts, [{ act: 'resize', size: [] }]);
 });

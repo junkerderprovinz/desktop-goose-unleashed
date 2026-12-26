@@ -53,6 +53,13 @@ impl World {
         self.cue(Cue::Clip { name: name.into(), level });
     }
 
+    /// A task is done.
+    pub(crate) fn chime(&mut self) {
+        if self.settings.done_sound != "none" {
+            self.sound(&format!("done-{}", self.settings.done_sound));
+        }
+    }
+
     pub(crate) fn voice_of_hers(&mut self, pitch: f64) {
         self.cue(Cue::Honk { pitch });
     }

@@ -244,6 +244,16 @@
   "sound": "Ruido",
   "soundOn": "Hacer ruido",
   "volume": "Volumen",
+  "doneSound": "Cuando termina una tarea",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Madera",
+    "drop": "Gota",
+    "bowl": "Cuenco tibetano",
+    "chime": "Campanilla",
+    "tada": "Tachán",
+    "none": "Sin sonido"
+  },
   "night": "Horas de silencio",
   "nightHint": "Pico cerrado entre estas horas.",
   "ownHonk": "Tu propio honk",

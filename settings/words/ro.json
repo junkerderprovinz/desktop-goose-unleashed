@@ -244,6 +244,16 @@
   "sound": "Gălăgie",
   "soundOn": "Fă gălăgie",
   "volume": "Volum",
+  "doneSound": "Când o sarcină e gata",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Lemn",
+    "drop": "Picătură",
+    "bowl": "Bol tibetan",
+    "chime": "Clopoțel",
+    "tada": "Tada",
+    "none": "Fără sunet"
+  },
   "night": "Ore de liniște",
   "nightHint": "Ciocul închis între orele astea.",
   "ownHonk": "Ga-ul tău",

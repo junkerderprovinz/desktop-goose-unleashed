@@ -244,6 +244,16 @@
   "sound": "Læti",
   "soundOn": "Vera með læti",
   "volume": "Hljóðstyrkur",
+  "doneSound": "Þegar verkefni er lokið",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Viður",
+    "drop": "Dropi",
+    "bowl": "Tónskál",
+    "chime": "Bjalla",
+    "tada": "Tada",
+    "none": "Ekkert hljóð"
+  },
   "night": "Næturró",
   "nightHint": "Goggurinn er lokaður á þessum tíma.",
   "ownHonk": "Þitt eigið garg",

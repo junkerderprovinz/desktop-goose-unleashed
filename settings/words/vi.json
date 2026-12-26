@@ -244,6 +244,16 @@
   "sound": "Ồn ào",
   "soundOn": "Cho kêu",
   "volume": "Âm lượng",
+  "doneSound": "Khi xong một việc",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Gỗ",
+    "drop": "Giọt nước",
+    "bowl": "Chuông xoay",
+    "chime": "Chuông nhỏ",
+    "tada": "Tada",
+    "none": "Không có tiếng"
+  },
   "night": "Giờ yên tĩnh",
   "nightHint": "Trong khung giờ này mỏ ngậm chặt.",
   "ownHonk": "Tiếng quạc riêng",

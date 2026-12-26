@@ -244,6 +244,16 @@
   "sound": "Gürültü",
   "soundOn": "Ses çıkar",
   "volume": "Ses düzeyi",
+  "doneSound": "Bir görev bitince",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Ahşap",
+    "drop": "Damla",
+    "bowl": "Tibet çanağı",
+    "chime": "Çıngırak",
+    "tada": "Tada",
+    "none": "Ses yok"
+  },
   "night": "Sessiz saatler",
   "nightHint": "Bu saatler arasında gaga kapalı.",
   "ownHonk": "Kendi gakın",

@@ -244,6 +244,16 @@
   "sound": "Larm",
   "soundOn": "Lav larm",
   "volume": "Lydstyrke",
+  "doneSound": "Når en opgave er færdig",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Træ",
+    "drop": "Dråbe",
+    "bowl": "Syngeskål",
+    "chime": "Klokke",
+    "tada": "Tada",
+    "none": "Ingen lyd"
+  },
   "night": "Nattero",
   "nightHint": "I det tidsrum holder næbbet lukket.",
   "ownHonk": "Dit eget honk",

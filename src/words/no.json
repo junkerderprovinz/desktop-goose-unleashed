@@ -19,6 +19,13 @@
   "newTask": "Ny oppgave",
   "stop": "Stopp",
   "close": "Lukk",
+  "resize": "Dra for å endre størrelsen. Et dobbeltklikk setter den tilbake.",
+  "letter": {
+    "note": "Skriv en beskjed tilbake",
+    "read": "Lest",
+    "send": "Send",
+    "failed": "Den kom ikke fram. Prøv igjen."
+  },
   "honks": [
     "Gakk!",
     "Gakk!",

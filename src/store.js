@@ -22,6 +22,7 @@ const defaults = {
   pranks: Object.fromEntries(['chase', ...PRANKS_OF.goose, ...PRANKS_OF.booh, ...WILD_OF.goose, ...WILD_OF.booh].map((id) => [id, true])),
   sound: true,
   volume: 60,
+  doneSound: 'kalimba',
   night: true,
   nightHours: ['22:00', '07:00'],
   brains: [{ id: 1, client: 'claude-code', command: 'claude' }],
@@ -52,6 +53,8 @@ const defaults = {
   specialDays: true,
   steps: true,
   sleepy: true,
+  // The width and the height of the speech bubble, once somebody pulled at it.
+  bubble: [],
 };
 
 function load() {

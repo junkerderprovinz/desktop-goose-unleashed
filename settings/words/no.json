@@ -244,6 +244,16 @@
   "sound": "Bråk",
   "soundOn": "Lag bråk",
   "volume": "Volum",
+  "doneSound": "Når en oppgave er ferdig",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Tre",
+    "drop": "Dråpe",
+    "bowl": "Syngebolle",
+    "chime": "Klokke",
+    "tada": "Tada",
+    "none": "Ingen lyd"
+  },
   "night": "Nattero",
   "nightHint": "I dette tidsrommet holdes nebbet lukket.",
   "ownHonk": "Ditt eget gakk",

@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use kurbo::{Affine, Point, Rect, Size, Vec2};
 
-use crate::bubble::{Side, seat};
+use crate::bubble::{Side, grip, seat};
 use crate::canvas::{Canvas, Group, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::{self, Habits};
@@ -160,6 +160,7 @@ impl Goose {
             }),
             Input::Agenda { events, complete } => play.with(|w| w.agenda(events, complete)),
             Input::Feeds(feeds) => play.with(|w| w.hear(feeds)),
+            Input::Replied(arrived) => play.replied(arrived),
             Input::Band(beat) => play.with(|w| w.band = beat),
             Input::Poke(what) => poke(play, &what),
             Input::Molted => reminders::molt(play),
@@ -337,12 +338,21 @@ impl Goose {
         self.play.with(|w| w.errand.as_ref().is_some_and(|e| e.pointer))
     }
 
+    /// What the tray offers at the moment.
+    pub fn acts(&self) -> Vec<MenuAct> {
+        self.play.with(|w| {
+            let ask = (w.who.is_some() && !w.aside).then_some(MenuAct::Ask);
+            ask.into_iter().chain(w.acts()).collect()
+        })
+    }
+
     pub fn panel(&self) -> Option<Seat> {
         // Until the shell has measured it, a usual size gives it a place to appear.
         let size = self.panel.unwrap_or(Size::new(360., 260.));
         self.play.with(|w| {
             let place = w.open.then(|| seat(w.size, &w.speaker(), size))?;
-            Some(Seat { at: place.at, outline: place.outline(size).to_svg() })
+            let grip = grip(w.size, &w.speaker(), size);
+            Some(Seat { at: place.at, outline: place.outline(size).to_svg(), grip })
         })
     }
 }
@@ -445,23 +455,33 @@ impl World {
         self.count_steps();
     }
 
-    fn show_menu(&mut self, at: Point) {
-        let Some(who) = self.who else { return };
+    fn acts(&self) -> Vec<MenuAct> {
         let mut acts = vec![];
-        if !self.quiet() {
-            acts.push(MenuAct::Meme);
-            if who == Helper::Goose {
-                acts.extend([MenuAct::Note, MenuAct::Stick]);
+        if let Some(who) = self.who.filter(|_| !self.aside) {
+            if !self.quiet() {
+                acts.push(MenuAct::Meme);
+                if who == Helper::Goose {
+                    acts.extend([MenuAct::Note, MenuAct::Stick]);
+                }
             }
-        }
-        if !self.around().is_empty() {
-            acts.push(MenuAct::Tidy);
+            if !self.around().is_empty() {
+                acts.push(MenuAct::Tidy);
+            }
+            if !self.works() {
+                acts.extend(pranks::toys_of(who));
+            }
         }
         acts.extend([MenuAct::Sound, MenuAct::Settings]);
         // A page in the browser cannot be quit.
         if self.real_pointer {
             acts.push(MenuAct::Quit);
         }
+        acts
+    }
+
+    fn show_menu(&mut self, at: Point) {
+        let Some(who) = self.who else { return };
+        let acts = self.acts();
         let name = self.settings.name(who).to_owned();
         self.effects.push(Effect::Menu { at, name, acts });
     }
@@ -478,10 +498,20 @@ impl World {
 
 fn pick(play: &Play, act: MenuAct) {
     match act {
+        MenuAct::Ask => {
+            if play.with(|w| w.who.is_some() && !w.aside && !w.open) {
+                play.open_panel();
+                play.with(World::startle);
+            }
+        }
         MenuAct::Meme => pranks::start(play, "meme"),
         MenuAct::Note => pranks::start(play, "note"),
         MenuAct::Stick => pranks::throw_stick(play),
         MenuAct::Tidy => pranks::tidy_up(play),
+        MenuAct::Crumbs => pranks::play_with(play, pranks::crumbs),
+        MenuAct::Laser => pranks::play_with(play, pranks::laser),
+        MenuAct::Ball => pranks::play_with(play, pranks::ball),
+        MenuAct::Cage => pranks::play_with(play, pranks::cage),
         MenuAct::Sound => play.with(|w| {
             let change = serde_json::json!({ "sound": !w.settings.sound });
             w.effects.push(Effect::Change(change));
@@ -492,6 +522,9 @@ fn pick(play: &Play, act: MenuAct) {
 }
 
 fn poke(play: &Play, what: &str) {
+    if what == "done" {
+        return play.with(World::chime);
+    }
     if play.with(|w| w.who.is_none() || w.open) {
         return;
     }
@@ -518,7 +551,7 @@ pub(crate) mod tests {
 
     use super::*;
     use crate::canvas::{Block, Font, Ink, Picture, Tint};
-    use crate::shell::{PanelAct, PanelView};
+    use crate::shell::{Cue, Feed, Letter, Notice, PanelAct, PanelView};
 
     /// Every letter is half as wide as it is high.
     struct Ruler;
@@ -647,6 +680,140 @@ pub(crate) mod tests {
         click(&mut goose, at);
         assert!(goose.step(16.).contains(&Effect::Panel(None)));
         assert!(goose.panel().is_none());
+    }
+
+    #[test]
+    fn the_menu_has_her_toys_and_the_panel_makes_way_for_them() {
+        let mut goose = goose(json!({ "helper": "booh" }));
+        let at = middle(&goose);
+        click(&mut goose, at);
+        goose.step(16.);
+        goose.input(Input::RightClick(at));
+        let effects = goose.step(16.);
+        let acts = effects.iter().find_map(|e| if let Effect::Menu { acts, .. } = e { Some(acts) } else { None }).unwrap();
+        assert!(acts.contains(&MenuAct::Laser) && !acts.contains(&MenuAct::Crumbs));
+        goose.input(Input::Menu(MenuAct::Laser));
+        assert!(goose.panel().is_none());
+        assert!(goose.play.with(|w| w.errand.is_some()));
+    }
+
+    #[test]
+    fn a_toy_does_not_cost_a_task_that_runs() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Menu(MenuAct::Ask));
+        goose.input(Input::Panel(PanelAct::Send { text: "Write a shopping list".into() }));
+        assert!(!goose.acts().contains(&MenuAct::Ball));
+        goose.input(Input::Menu(MenuAct::Ball));
+        assert!(until(&mut goose, |_, effects| shown(effects).is_some_and(|view| view.confirm.is_some())));
+    }
+
+    #[test]
+    fn the_tray_opens_the_panel_and_offers_what_the_menu_does() {
+        let mut goose = goose(json!({}));
+        let acts = goose.acts();
+        assert_eq!((acts.first(), acts.last()), (Some(&MenuAct::Ask), Some(&MenuAct::Quit)));
+        assert!(acts.contains(&MenuAct::Crumbs));
+        goose.input(Input::Menu(MenuAct::Ask));
+        assert_eq!(shown(&goose.step(16.)).map(|view| view.phase), Some("ask"));
+    }
+
+    #[test]
+    fn the_tray_keeps_to_the_program_while_nobody_is_on_the_screen() {
+        let bare = [MenuAct::Sound, MenuAct::Settings, MenuAct::Quit];
+        assert_eq!(goose(json!({ "helper": null })).acts(), bare);
+        let mut goose = goose(json!({}));
+        goose.input(Input::FullScreen(true));
+        assert_eq!(goose.acts(), bare);
+    }
+
+    #[test]
+    fn in_the_quiet_corner_they_look_at_the_middle_of_the_screen() {
+        // The picture Sir Booh stands in looks the other way than hers.
+        for (helper, dir) in [("goose", -1.), ("booh", 1.)] {
+            let mut goose = goose(json!({ "helper": helper, "mode": "quiet", "pranks": { "chase": false } }));
+            let home = |goose: &Goose| goose.play.with(|w| w.g.at.distance(w.corner()) < 4. && w.g.target.is_none());
+            assert!(until(&mut goose, |goose, _| home(goose)));
+            assert_eq!(goose.play.with(|w| w.g.dir), dir, "{helper}");
+        }
+    }
+
+    #[test]
+    fn in_quiet_mode_a_question_comes_from_the_corner() {
+        for (helper, dir) in [("goose", -1.), ("booh", 1.)] {
+            let mut goose = goose(json!({ "helper": helper, "mode": "quiet" }));
+            goose.input(Input::Poke("remind".into()));
+            let asks = |goose: &Goose| goose.play.with(|w| w.answers().next().is_some() && w.g.arrived);
+            assert!(until(&mut goose, |goose, _| asks(goose)));
+            assert!(goose.play.with(|w| w.g.at.distance(w.corner())) < 4., "{helper}");
+            assert_eq!(goose.play.with(|w| w.g.dir), dir, "{helper}");
+        }
+    }
+
+    fn letter(goose: &mut Goose) {
+        let letter = Letter { text: "# Is it done?\n\nYes.".into(), reply: "https://example.com/reply/7".into() };
+        let notice = Notice { id: "7".into(), title: "An answer".into(), letter: Some(letter), ..Notice::default() };
+        let feed = |notices| Input::Feeds(vec![Feed { id: 4.into(), source: "Board".into(), notices, again: 0. }]);
+        goose.input(feed(vec![]));
+        goose.input(feed(vec![notice]));
+        goose.input(Input::Clock(Moment { unix: 1e12, minute: 720, ..Moment::default() }));
+        assert!(until(goose, |goose, _| goose.play.with(|w| w.answers().next().is_some())));
+        let open = goose.play.with(|w| w.answers().next().unwrap().center());
+        click(goose, open);
+        assert!(until(goose, |_, effects| shown(effects).is_some_and(|view| view.phase == "letter")));
+    }
+
+    fn letter_reader() -> Goose {
+        goose(json!({ "mode": "quiet", "feeds": [{ "id": 4, "client": "feed" }] }))
+    }
+
+    #[test]
+    fn a_letter_opens_in_the_panel_and_the_word_back_goes_to_its_feed() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
+        let effects = goose.step(16.);
+        let reply =
+            Effect::Reply { feed: json!({ "id": 4, "client": "feed" }), to: "https://example.com/reply/7".into(), note: "Good".into() };
+        assert!(effects.contains(&reply));
+        assert_eq!(shown(&effects).unwrap().letter.as_ref().unwrap().state, "sending");
+        goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
+        assert!(!goose.step(16.).contains(&reply));
+        goose.input(Input::Replied(true));
+        assert!(goose.panel().is_none());
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_none()));
+    }
+
+    #[test]
+    fn a_word_back_that_did_not_arrive_can_be_sent_again() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        goose.input(Input::Panel(PanelAct::Read { note: String::new() }));
+        goose.input(Input::Replied(false));
+        let effects = goose.step(16.);
+        assert_eq!(shown(&effects).unwrap().letter.as_ref().unwrap().state, "failed");
+        goose.input(Input::Panel(PanelAct::Read { note: String::new() }));
+        assert!(goose.step(16.).iter().any(|e| matches!(e, Effect::Reply { .. })));
+    }
+
+    #[test]
+    fn a_letter_that_was_only_put_away_comes_back() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        goose.input(Input::Panel(PanelAct::Close));
+        assert!(goose.panel().is_none());
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix).is_none()));
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_some()));
+    }
+
+    #[test]
+    fn a_finished_task_sounds_the_way_the_settings_say() {
+        let heard = |sound: &str| {
+            let mut goose = goose(json!({ "doneSound": sound, "night": false }));
+            goose.input(Input::Poke("done".into()));
+            let clip = |e| if let Effect::Sound(Cue::Clip { name, .. }) = e { Some(name) } else { None };
+            goose.step(16.).into_iter().find_map(clip)
+        };
+        assert_eq!((heard("wood").as_deref(), heard("none")), (Some("done-wood"), None));
     }
 
     #[test]

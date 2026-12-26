@@ -244,6 +244,16 @@
   "sound": "Oväsen",
   "soundOn": "För oväsen",
   "volume": "Volym",
+  "doneSound": "När en uppgift är klar",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Trä",
+    "drop": "Droppe",
+    "bowl": "Klangskål",
+    "chime": "Klocka",
+    "tada": "Tada",
+    "none": "Inget ljud"
+  },
   "night": "Tysta timmar",
   "nightHint": "Mellan de här tiderna hålls näbben stängd.",
   "ownHonk": "Ditt eget honk",

@@ -244,6 +244,16 @@
   "sound": "Soroll",
   "soundOn": "Fer soroll",
   "volume": "Volum",
+  "doneSound": "Quan acaba una tasca",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Fusta",
+    "drop": "Gota",
+    "bowl": "Bol tibetà",
+    "chime": "Campaneta",
+    "tada": "Tatxan",
+    "none": "Cap so"
+  },
   "night": "Hores de silenci",
   "nightHint": "En aquesta franja el bec no s’obre.",
   "ownHonk": "El teu nyac",

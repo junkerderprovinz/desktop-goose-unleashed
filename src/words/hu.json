@@ -19,6 +19,13 @@
   "newTask": "Új feladat",
   "stop": "Állj",
   "close": "Bezárás",
+  "resize": "Húzd a méret módosításához. Dupla kattintásra visszaáll.",
+  "letter": {
+    "note": "Írj vissza pár sort",
+    "read": "Elolvastam",
+    "send": "Küldés",
+    "failed": "Nem ért célba. Próbáld újra, kérlek."
+  },
   "honks": [
     "Gá!",
     "Gá!",

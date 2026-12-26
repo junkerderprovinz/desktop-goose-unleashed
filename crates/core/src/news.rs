@@ -4,11 +4,13 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde_json::Value;
 
-use crate::shell::{Effect, Feed, Notice};
+use crate::shell::{Effect, Feed, Letter, LetterView, Notice};
 use crate::world::World;
 
 const MINUTE: f64 = 60_000.;
 const REFRESH: f64 = 5. * MINUTE;
+/// No feed is read more often than this, whatever it says.
+const SOONEST: f64 = 15_000.;
 const LATER: f64 = 10. * MINUTE;
 /// After a night off she brings the latest and not everything.
 const MOST: usize = 5;
@@ -26,19 +28,34 @@ pub(crate) struct Item {
 }
 
 impl Item {
-    pub fn text(&self) -> String {
-        if self.source.is_empty() { self.notice.title.clone() } else { format!("{}: {}", self.source, self.notice.title) }
+    /// What `teller` says about it. News of their own need no name in front.
+    pub fn text(&self, teller: &str) -> String {
+        if self.source.is_empty() || self.source == teller {
+            self.notice.title.clone()
+        } else {
+            format!("{}: {}", self.source, self.notice.title)
+        }
     }
 
     pub fn link(&self) -> Option<&str> {
         self.notice.link.as_deref()
     }
+
+    pub fn letter(&self) -> Option<&Letter> {
+        self.notice.letter.as_ref()
+    }
+
+    pub fn view(&self, state: &'static str) -> LetterView {
+        let text = self.letter().map(|l| l.text.clone()).unwrap_or_default();
+        LetterView { from: self.source.clone(), title: self.notice.title.clone(), text, state }
+    }
 }
 
 #[derive(Default)]
 pub(crate) struct News {
-    read: f64,
     feeds: Vec<Value>,
+    /// When each of them is worth another look.
+    due: HashMap<String, f64>,
     waiting: Vec<Item>,
     /// The entries of each feed that need no word any more.
     known: BTreeMap<String, Vec<String>>,
@@ -52,8 +69,11 @@ impl News {
     }
 
     fn take(&mut self, feed: Feed, now: f64) {
-        let Feed { id, source, notices } = feed;
+        let Feed { id, source, notices, again } = feed;
         let id = id.to_string();
+        if again > 0. {
+            self.due.insert(id.clone(), now + (again * 1000.).clamp(SOONEST, REFRESH));
+        }
         let there = |known: &str| notices.iter().any(|n| n.id == known);
         self.waiting.retain(|w| w.feed != id || there(&w.notice.id));
         let Some(known) = self.known.get_mut(&id) else {
@@ -89,6 +109,11 @@ impl News {
     }
 }
 
+/// How a feed is told apart from the others.
+fn key(feed: &Value) -> String {
+    feed["id"].to_string()
+}
+
 impl World {
     /// The feeds came in, without those nobody could read.
     pub(crate) fn hear(&mut self, feeds: Vec<Feed>) {
@@ -109,19 +134,29 @@ impl World {
 
     pub(crate) fn read_feeds(&mut self) {
         let now = self.moment.unix;
-        let changed = self.news.feeds != self.settings.feeds;
-        if !changed && now - self.news.read < REFRESH {
-            return;
-        }
-        self.news.read = now;
-        if changed {
+        if self.news.feeds != self.settings.feeds {
+            self.news.due.clear();
             self.news.feeds.clone_from(&self.settings.feeds);
-            let ids: Vec<_> = self.settings.feeds.iter().map(|f| f["id"].to_string()).collect();
+            let ids: Vec<_> = self.settings.feeds.iter().map(key).collect();
             self.news.known.retain(|id, _| ids.contains(id));
             self.news.waiting.retain(|w| ids.contains(&w.feed));
         }
-        if !self.settings.feeds.is_empty() {
-            self.effects.push(Effect::Feeds);
+        let due = &mut self.news.due;
+        let is_due = |feed: &&Value| due.get(&key(feed)).is_none_or(|at| *at <= now);
+        let feeds: Vec<_> = self.settings.feeds.iter().filter(is_due).cloned().collect();
+        if feeds.is_empty() {
+            return;
+        }
+        due.extend(feeds.iter().map(|feed| (key(feed), now + REFRESH)));
+        self.effects.push(Effect::Feeds(feeds));
+    }
+
+    /// Sends the word back that goes with a letter.
+    pub(crate) fn write_back(&mut self, item: &Item, note: String) {
+        let feed = self.settings.feeds.iter().find(|feed| key(feed) == item.feed);
+        if let (Some(feed), Some(letter)) = (feed, item.letter()) {
+            let (feed, to) = (feed.clone(), letter.reply.clone());
+            self.effects.push(Effect::Reply { feed, to, note });
         }
     }
 }
@@ -131,8 +166,16 @@ mod tests {
     use super::*;
 
     fn feed(ids: &[&str]) -> Feed {
-        let notice = |id: &&str| Notice { id: id.to_string(), title: format!("about {id}"), link: None };
-        Feed { id: 1.into(), source: "Pond".into(), notices: ids.iter().map(notice).collect() }
+        let notice = |id: &&str| Notice { id: id.to_string(), title: format!("about {id}"), ..Notice::default() };
+        Feed { id: 1.into(), source: "Pond".into(), notices: ids.iter().map(notice).collect(), again: 0. }
+    }
+
+    #[test]
+    fn news_from_the_helper_come_without_a_name_in_front() {
+        let item = |source: &str| Item { feed: "1".into(), source: source.into(), notice: feed(&["corn"]).notices.remove(0), from: 0. };
+        assert_eq!(item("Pond").text("Sir Booh"), "Pond: about corn");
+        assert_eq!(item("Sir Booh").text("Sir Booh"), "about corn");
+        assert_eq!(item("").text("Sir Booh"), "about corn");
     }
 
     fn said(news: &mut News, now: f64) -> Vec<String> {
@@ -223,15 +266,5 @@ mod tests {
         let known = &news.known["1"];
         assert_eq!(known.len(), REMEMBERED);
         assert!(known.contains(&"a".to_string()));
-    }
-
-    #[test]
-    fn an_entry_says_where_it_comes_from() {
-        let mut news = News::default();
-        news.take(feed(&[]), 0.);
-        news.take(feed(&["a"]), 0.);
-        let item = news.next(0.).unwrap();
-        assert_eq!(item.text(), "Pond: about a");
-        assert_eq!(Item { source: String::new(), ..item }.text(), "about a");
     }
 }

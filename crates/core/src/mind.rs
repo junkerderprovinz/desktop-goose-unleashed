@@ -231,12 +231,15 @@ pub(crate) fn live(play: &Play) {
 
 // How long she stays, and whether something comes to her mind here.
 fn arrive(w: &mut World) -> Option<Idea> {
+    if w.quiet() && w.corner().distance(w.g.at) < 4. {
+        // From there both look at the middle of the screen. The picture Sir Booh stands in looks to the left as it is.
+        w.g.dir = if w.is_goose() { -1. } else { 1. };
+    }
     if w.open || w.errand.is_some() {
         return None;
     }
     let patience = w.patience();
     if w.quiet() {
-        w.g.dir = -1.;
         w.g.pause = w.between(20_000., 60_000.) * patience;
         return None;
     }

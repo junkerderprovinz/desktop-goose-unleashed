@@ -48,6 +48,21 @@ On somebody else's page `src/overlay.js` puts her into a frame, so a page at ano
 
 `crates/brain/src/feed.rs` reads RSS, Atom and JSON feeds every five minutes, and `crates/core/src/news.rs` remembers which entries she has told you about. What is in a feed when you add it stays unsaid. An entry that leaves the feed before she got to it does too, so a feed can also list what is waiting right now, such as failed backups. A click on Open shows the link of the entry in the browser.
 
+A feed can ask to be read more often with `Cache-Control: max-age`, down to every fifteen seconds. An Atom entry can also be a letter, which opens in her bubble and goes back once it was read:
+
+```xml
+<entry>
+  <id>urn:answers:42</id>
+  <title>Two answers</title>
+  <link rel="goose:reply" href="https://board.example.com/answers/42"/>
+  <content type="text"># Is the backup done?
+
+Yes, at four in the morning.</content>
+</entry>
+```
+
+A blank line starts a new paragraph, and a line that starts with `# ` is a heading. When the user presses Read, she posts `{"note": ""}` to the address, or whatever the user wrote into the field below. She only does so when the address has the same origin as the feed.
+
 ## On a server
 
 `npm run server` starts the agent on the server, once per task. One line puts the goose over any other page, and clicks beside her still reach that page:
@@ -97,13 +112,13 @@ The installer quits a running goose through the two windows in `crates/desktop/s
 
 Left alone, the goose pulls in notes and memes backwards from beyond the screen edge, peeks in from outside, pecks, lays eggs, leaves muddy footprints, steals the mouse pointer, shoves windows and fetches a stick. Each of these has a switch and a button to try it in the settings. She also loses feathers, naps, brings her goslings, watches her relatives fly past, walks on the ceiling, draws with a crayon, takes photos and asks questions whose No button runs away. Sir Booh shouts, spins, brings memes, peeks, turns off the lights, vanishes, writes on fogged glass, giggles behind the pointer and takes photos he never shows up on. The two visit each other. Every allowed prank comes up once before any of them repeats.
 
-A right click on the helper opens a menu to send it for a note or a meme, tidy up everything lying around and open the settings. The helper and its mode are chosen there. Quiet keeps the helper in its corner, normal lets it wander, and on steroids the goose charges at the mouse pointer with a knife in its beak. When she pushes the screen crooked on Windows, she tilts a picture of it, which stays in the program's memory and is gone once the screen is straight. Sir Booh on steroids turns off the light for a secret party with a disco ball. Turn it back on and he plays innocent, only to sneak back to the switch two or three times before he gives up.
+A right click on the helper, or on its icon beside the clock, opens a menu to send it for a note or a meme, tidy up everything lying around, take out a toy and open the settings. A left click on the icon asks for a new task, except on a Mac, where it opens the menu. The helper and its mode are chosen there. Quiet keeps the helper in its corner, normal lets it wander, and on steroids the goose charges at the mouse pointer with a knife in its beak. When she pushes the screen crooked on Windows, she tilts a picture of it, which stays in the program's memory and is gone once the screen is straight. Sir Booh on steroids turns off the light for a secret party with a disco ball. Turn it back on and he plays innocent, only to sneak back to the switch two or three times before he gives up.
 
 ## Settings
 
 The settings window lives in `settings/` and is built with Vue and the GlimStone components into `src/settings/` (`npm run settings`, which the other scripts run first). `src/store.js` keeps the values in localStorage and tells the other pages about every change. On the desktop `src/link.js` passes them on to the program, which keeps them in `settings.json`.
 
-The bubble with the text field, the right-click menu and the choice of a helper are Vue components in `ui/`. `npm run ui` builds them into `src/ui/ui.js`, which exports a mount function for each. They only draw what they are given and report every click, so `test/ui.test.mjs` tries them without a goose.
+The bubble with the text field, the right-click menu and the choice of a helper are Vue components in `ui/`. `npm run ui` builds them into `src/ui/ui.js`, which exports a mount function for each. They draw what they are given and report every click. Only the size somebody pulled the bubble to comes from the settings. That way `test/ui.test.mjs` tries them without a goose.
 
 She speaks the 42 languages of GlimStone. Each one is a file in `src/words` for what she says and one in `settings/words` for the settings. A new one also goes into `SPOKEN` in `src/store.js` and into `crates/desktop/src/words.rs`, and `npm test` names every text it still lacks. The version on the info page comes from `package.json`.
 
@@ -113,7 +128,7 @@ The logos in `settings/marks.json` come from [LobeHub Icons](https://github.com/
 
 ## Sounds
 
-The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/speaker.js` and `crates/desktop/src/sound/noise.rs`, and `snore` and `slide` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
+The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/speaker.js` and `crates/desktop/src/sound/noise.rs`, and `snore`, `slide` and `done-chime` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
 
 | File | Sound |
 | --- | --- |
@@ -128,7 +143,11 @@ The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/de
 | `gust`, `wind` | [250138](https://freesound.org/s/250138/) |
 | `horn` | [437687](https://freesound.org/s/437687/) |
 | `ask` | [401542](https://freesound.org/s/401542/) |
-| `done` | [397355](https://freesound.org/s/397355/) |
+| `done-kalimba` | [625192](https://freesound.org/s/625192/) |
+| `done-wood` | [692828](https://freesound.org/s/692828/) |
+| `done-drop` | [792927](https://freesound.org/s/792927/) |
+| `done-bowl` | [841989](https://freesound.org/s/841989/) |
+| `done-tada` | [397355](https://freesound.org/s/397355/) |
 | `scrape` | [467472](https://freesound.org/s/467472/) |
 | `crayon` | [377124](https://freesound.org/s/377124/) |
 | `knock`, `tap` | [630495](https://freesound.org/s/630495/) |

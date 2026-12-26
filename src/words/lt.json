@@ -19,6 +19,13 @@
   "newTask": "Nauja užduotis",
   "stop": "Stabdyti",
   "close": "Uždaryti",
+  "resize": "Tempk, kad pakeistum dydį. Dvigubas spustelėjimas jį grąžina.",
+  "letter": {
+    "note": "Parašyk atsakymą",
+    "read": "Perskaityta",
+    "send": "Siųsti",
+    "failed": "Nepavyko pristatyti. Pabandyk dar kartą."
+  },
   "honks": [
     "Ga!",
     "Ga!",

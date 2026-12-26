@@ -244,6 +244,16 @@
   "sound": "Troksnis",
   "soundOn": "Taisīt troksni",
   "volume": "Skaļums",
+  "doneSound": "Kad uzdevums ir pabeigts",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Koks",
+    "drop": "Lāse",
+    "bowl": "Dziedošā bļoda",
+    "chime": "Zvaniņš",
+    "tada": "Tadā",
+    "none": "Bez skaņas"
+  },
   "night": "Klusuma stundas",
   "nightHint": "Šajā laikā knābis paliek ciet.",
   "ownHonk": "Savs gāgiens",

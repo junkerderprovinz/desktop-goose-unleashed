@@ -100,7 +100,6 @@ html, body {
   z-index: 5;
   left: 0;
   top: 0;
-  width: min(360px, calc(100vw - 16px));
   color-scheme: light;
   color: #23211d;
   filter: drop-shadow(0 4px 8px rgba(40, 32, 20, 0.28));
@@ -121,20 +120,68 @@ html, body {
 }
 .panel button.primary { background: var(--tint); color: var(--tint-ink); }
 .panel button:hover { filter: brightness(0.94); }
+.panel button:disabled { opacity: 0.5; cursor: default; }
+.panel button:focus-visible, .panel a:focus-visible { outline: 2px solid #23211d; outline-offset: 2px; }
+.panel a { color: inherit; text-underline-offset: 2px; }
 
 .talk {
   position: relative;
   box-sizing: border-box;
-  max-height: min(540px, calc(100vh - 16px));
-  padding: 12px 18px 13px;
+  width: min(var(--wide, 360px), calc(var(--room-x, 100vw) - 16px));
+  max-height: min(720px, calc(var(--room-y, 100vh) - 16px));
+  padding: 0 18px 13px;
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c9c4b8 transparent;
 }
+.talk.letter { width: min(var(--wide, 460px), calc(var(--room-x, 100vw) - 16px)); }
 
+/* Pulled to a height of its own, which the field fills. */
+.talk.high {
+  display: flex;
+  flex-direction: column;
+  height: var(--high);
+  max-height: calc(var(--room-y, 100vh) - 16px);
+}
+.talk.high > * { flex: none; }
+.talk.high.ask form { flex: 1 0 auto; }
+.talk.high textarea { align-self: stretch; }
+.talk.high > .row.end, .talk.high .note { margin-top: auto; }
+
+.grip { position: absolute; touch-action: none; }
+.grip.x { top: 22px; bottom: 22px; right: 0; width: 8px; cursor: ew-resize; }
+.grip.y { left: 22px; right: 22px; bottom: 0; height: 8px; cursor: ns-resize; }
+.left .grip.x { left: 0; right: auto; }
+.top .grip.y { top: 0; bottom: auto; }
+
+.panel .grip.corner {
+  right: 1px;
+  bottom: 1px;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  background: none;
+  color: var(--muted);
+  cursor: nwse-resize;
+}
+.left .grip.corner { left: 1px; right: auto; scale: -1 1; cursor: nesw-resize; }
+.top .grip.corner { top: 1px; bottom: auto; scale: 1 -1; cursor: nesw-resize; }
+.left.top .grip.corner { scale: -1; cursor: nwse-resize; }
+.panel .grip.corner:is(:hover, :focus-visible) { color: #23211d; }
+.panel .grip svg { position: static; display: block; width: 100%; height: 100%; }
+.panel .grip path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+/* The way out stays in sight however long the answer is. */
 .panel header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  padding: 12px 0 8px;
+  background: linear-gradient(#fff 85%, transparent);
 }
 
 .panel .title {
@@ -255,6 +302,13 @@ html, body {
 
 .said.err { color: var(--warn); }
 
+.panel .letter .said { margin: 0 0 10px; overflow-wrap: anywhere; }
+.panel .letter h2.said { margin: 16px 0 4px; font-size: 15px; }
+.panel .letter header + h2.said { margin-top: 0; }
+.panel form.note { flex-direction: column; align-items: stretch; gap: 0; margin-top: 4px; }
+.panel .note textarea { flex: none; }
+.panel .note .err { margin: 8px 0 0; }
+
 .confirm {
   margin-top: 10px;
   padding: 10px 12px;
@@ -302,18 +356,6 @@ html, body {
 }
 
 .state.wait { color: var(--warn); }
-
-.toybar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line, rgba(0, 0, 0, 0.1));
-}
-.toybar span { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 2px; }
-.panel .toybar button { padding: 5px 11px; font-size: 13px; font-weight: 500; }
 
 /* Right-click menu */
 

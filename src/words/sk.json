@@ -19,6 +19,13 @@
   "newTask": "Nová úloha",
   "stop": "Stop",
   "close": "Zavrieť",
+  "resize": "Ťahaním zmeníš veľkosť. Dvojklik ju vráti späť.",
+  "letter": {
+    "note": "Napíš späť odkaz",
+    "read": "Prečítané",
+    "send": "Odoslať",
+    "failed": "Nedorazilo to. Skús to znova, prosím."
+  },
   "honks": [
     "Gá!",
     "Gá!",

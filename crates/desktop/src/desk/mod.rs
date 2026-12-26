@@ -14,6 +14,7 @@ pub mod package;
 pub mod pointer;
 pub mod screen;
 pub mod single;
+pub mod tray;
 pub mod update;
 #[cfg(any(target_os = "linux", test))]
 mod xsettings;

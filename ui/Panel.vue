@@ -1,11 +1,14 @@
 <script setup>
-import { computed, useTemplateRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { t } from '../src/i18n.js';
+import { settings } from '../src/store.js';
+import Grips from './Grips.vue';
 
-// view = { phase: 'lock'|'ask'|'work'|'done', name, prompt, log, confirm, result, failed, toys, examples, demo, wrongPassword }
+// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, prompt, log, confirm, result, failed, examples, demo, wrongPassword, letter }
 // log = [{ kind: 'step'|'say', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
 // confirm = { label, path, detail } or null
-const props = defineProps({ view: { type: Object, required: true }, outline: { type: String, default: '' } });
+// letter = { from, title, text, state: 'open'|'sending'|'failed' } or null
+const props = defineProps({ view: { type: Object, required: true }, outline: { type: String, default: '' }, grip: { type: Array, default: () => [1, 1] } });
 const emit = defineEmits(['act']);
 const say = (act, more) => emit('act', { act, ...more });
 
@@ -32,16 +35,37 @@ function sendOnEnter(e) {
 
 const vFocus = { mounted: (el) => el.focus() };
 
+const size = ref(settings.bubble);
+const look = computed(() => {
+  const [wide, high] = size.value;
+  return { class: { high }, style: { '--wide': wide && `${wide}px`, '--high': high && `${high}px` } };
+});
+
+// The steps are followed to the last one, but an answer is read from its first line.
 const talk = useTemplateRef('talk');
-watch([() => props.view, talk], ([, el]) => (el.scrollTop = el.scrollHeight), { flush: 'post' });
+watch([() => JSON.stringify(props.view), talk], ([, el]) => {
+  if (props.view.phase === 'letter') return;
+  el.scrollTop = el.querySelector('.result')?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
+}, { flush: 'post' });
+
+const note = ref('');
+watch(() => props.view.phase, () => (note.value = ''));
+const paragraphs = computed(() =>
+  props.view.letter.text.split(/\n\s*\n/).map((text) => {
+    const heading = text.startsWith('# ');
+    // Every second piece is an address.
+    return { heading, pieces: (heading ? text.slice(2) : text).split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)])/) };
+  }),
+);
 </script>
 
 <template>
   <svg><path :d="outline" /></svg>
-  <div ref="talk" class="talk">
+  <div ref="talk" :class="['talk', view.phase, look.class]" :style="look.style">
     <header>
       <span v-if="view.phase === 'lock'" class="title">{{ t('password') }}</span>
       <span v-else-if="view.phase === 'ask'" class="title"><small>{{ view.name }}</small>{{ t('ask') }}</span>
+      <span v-else-if="view.phase === 'letter'" class="title"><small>{{ view.letter.from }}</small>{{ view.letter.title }}</span>
       <span v-else class="title"><span :class="['state', heading.look]">{{ heading.text }}</span></span>
       <button class="x" :aria-label="t('close')" @click="say('close')">×</button>
     </header>
@@ -62,11 +86,20 @@ watch([() => props.view, talk], ([, el]) => (el.scrollTop = el.scrollHeight), { 
       <div class="chips">
         <button v-for="(example, i) in view.examples" :key="i" type="button" @click="say('example', { i })">{{ example }}</button>
       </div>
-      <div class="toybar">
-        <span>{{ t('toys') }}</span>
-        <button v-for="id in view.toys" :key="id" type="button" @click="say('toy', { id })">{{ t(`toy.${id}`) }}</button>
-      </div>
       <p v-if="view.demo" class="demo">{{ t('demo') }}</p>
+    </template>
+
+    <template v-else-if="view.phase === 'letter'">
+      <component :is="p.heading ? 'h2' : 'p'" v-for="(p, i) in paragraphs" :key="i" class="said">
+        <template v-for="(piece, n) in p.pieces" :key="n"><a v-if="n % 2" :href="piece" @click.prevent="say('link', { url: piece })">{{ piece }}</a><template v-else>{{ piece }}</template></template>
+      </component>
+      <form class="note" @submit.prevent="say('read', { note: note.trim() })">
+        <textarea v-model="note" rows="2" :aria-label="t('letter.note')" :placeholder="t('letter.note')" @keydown.enter="sendOnEnter"></textarea>
+        <p v-if="view.letter.state === 'failed'" class="said err" role="alert">{{ t('letter.failed') }}</p>
+        <div class="row end">
+          <button class="primary" type="submit" :disabled="view.letter.state === 'sending'">{{ t(note.trim() ? 'letter.send' : 'letter.read') }}</button>
+        </div>
+      </form>
     </template>
 
     <template v-else>
@@ -93,7 +126,7 @@ watch([() => props.view, talk], ([, el]) => (el.scrollTop = el.scrollHeight), { 
           <button @click="say('trust')">{{ t('allowAll') }}</button>
         </div>
       </div>
-      <p v-if="view.phase === 'done'" :class="['said', { err: view.failed }]">{{ view.result }}</p>
+      <p v-if="view.phase === 'done'" :class="['said', 'result', { err: view.failed }]">{{ view.result }}</p>
       <div v-if="view.phase === 'work'" class="row end"><button @click="say('stop')">{{ t('stop') }}</button></div>
       <div v-else class="row end">
         <button class="primary" @click="say('new')">{{ t('newTask') }}</button>
@@ -101,4 +134,5 @@ watch([() => props.view, talk], ([, el]) => (el.scrollTop = el.scrollHeight), { 
       </div>
     </template>
   </div>
+  <Grips v-model="size" :box="talk" :grip="grip" @done="say('resize', { size })" />
 </template>

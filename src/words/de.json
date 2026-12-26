@@ -19,6 +19,13 @@
   "newTask": "Neue Aufgabe",
   "stop": "Stopp",
   "close": "Schließen",
+  "resize": "Zieh, um die Größe zu ändern. Ein Doppelklick setzt sie zurück.",
+  "letter": {
+    "note": "Schreib eine Notiz zurück",
+    "read": "Gelesen",
+    "send": "Absenden",
+    "failed": "Das ist nicht angekommen. Bitte versuch es noch einmal."
+  },
   "honks": [
     "Honk!",
     "Honk!",

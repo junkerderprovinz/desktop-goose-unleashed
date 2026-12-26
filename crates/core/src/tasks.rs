@@ -3,7 +3,7 @@
 use serde_json::Value;
 
 use crate::figure::Act;
-use crate::pranks;
+use crate::news::Item;
 use crate::settings::Settings;
 use crate::shell::{Brain, Effect, Entry, PanelAct, PanelView, Question};
 use crate::stage::Id;
@@ -42,6 +42,8 @@ pub(crate) struct Tasks {
     said: Option<bool>,
     /// A password was tried before.
     tried: bool,
+    /// The letter on show, and how far the word back has come.
+    letter: Option<(Item, &'static str)>,
 }
 
 impl Tasks {
@@ -132,12 +134,18 @@ impl World {
         self.effects.push(Effect::Panel(view));
     }
 
+    /// A task is on its way, and closing the panel would end it.
+    pub(crate) fn works(&self) -> bool {
+        self.tasks.now.as_ref().is_some_and(|t| matches!(t.phase, Phase::Lock | Phase::Work))
+    }
+
     fn view(&self) -> PanelView {
         let idle = Task::default();
         let task = self.tasks.now.as_ref().unwrap_or(&idle);
         let examples = || self.words.lines("examples").into_iter().flatten().collect();
         PanelView {
             phase: match task.phase {
+                _ if self.tasks.letter.is_some() => "letter",
                 Phase::Ask => "ask",
                 Phase::Lock => "lock",
                 Phase::Work => "work",
@@ -149,10 +157,10 @@ impl World {
             confirm: task.confirm.as_ref().map(|(_, _, question)| question.clone()),
             result: task.result.clone(),
             failed: task.failed,
-            toys: self.who.map(pranks::toys_of).unwrap_or_default().to_vec(),
             examples: if task.phase == Phase::Ask { examples() } else { vec![] },
             demo: self.tasks.demo,
             wrong_password: self.tasks.tried,
+            letter: self.tasks.letter.as_ref().map(|(item, state)| item.view(state)),
         }
     }
 
@@ -184,7 +192,11 @@ impl World {
         }
         (task.phase, task.result, task.failed, task.confirm) = (Phase::Done, result, failed, None);
         self.act(if failed { Act::Idle } else { Act::Honk }, Some(700.));
-        self.sound(if failed { "fail" } else { "done" });
+        if failed {
+            self.sound("fail");
+        } else {
+            self.chime();
+        }
         self.show_panel();
     }
 
@@ -267,8 +279,32 @@ impl Play {
         });
     }
 
+    pub(crate) fn open_letter(&self, item: Item) {
+        self.with(|w| w.tasks.letter = Some((item, "open")));
+        self.open_panel();
+    }
+
+    /// The word that goes with a letter arrived, or it did not.
+    pub(crate) fn replied(&self, arrived: bool) {
+        let sent = self.with(|w| {
+            let letter = w.tasks.letter.take_if(|(_, state)| arrived && *state == "sending");
+            if let Some((_, state)) = &mut w.tasks.letter {
+                *state = "failed";
+                w.show_panel();
+            }
+            letter.is_some()
+        });
+        if sent {
+            self.close_panel();
+        }
+    }
+
     pub(crate) fn close_panel(&self) {
         self.with(|w| {
+            // One that was only put away comes back.
+            if let Some((item, _)) = w.tasks.letter.take() {
+                w.news.later(item, w.moment.unix);
+            }
             w.stop_task();
             w.tasks.now = None;
             w.open = false;
@@ -322,11 +358,6 @@ impl Play {
                 let example = self.with(|w| w.words.lines("examples").into_iter().flatten().nth(i));
                 self.send(&example.unwrap_or_default());
             }
-            PanelAct::Toy { id } => {
-                self.close_panel();
-                self.drop_everything();
-                pranks::toy(self, &id);
-            }
             PanelAct::Allow => self.with(|w| w.answer(true)),
             PanelAct::Deny => self.with(|w| w.answer(false)),
             PanelAct::Trust => self.with(|w| {
@@ -343,6 +374,15 @@ impl Play {
                 w.tasks.now = Some(Task::default());
                 w.show_panel();
             }),
+            PanelAct::Read { note } => self.with(|w| {
+                if let Some((item, state)) = w.tasks.letter.as_mut().filter(|(_, state)| *state != "sending") {
+                    *state = "sending";
+                    let item = item.clone();
+                    w.write_back(&item, note);
+                    w.show_panel();
+                }
+            }),
+            PanelAct::Link { url } => self.with(|w| w.effects.push(Effect::OpenLink(url))),
             PanelAct::Close => self.close_panel(),
         }
     }

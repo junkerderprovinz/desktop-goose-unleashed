@@ -1,7 +1,8 @@
+import { basename } from 'node:path';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
-// The page keeps one vocabulary, so the words are loaded from beside the result.
+// The page keeps one vocabulary and one set of settings, so both are loaded from beside the result.
 export default defineConfig({
   root: import.meta.dirname,
   plugins: [vue({ features: { optionsAPI: false }, template: { transformAssetUrls: false } })],
@@ -11,8 +12,8 @@ export default defineConfig({
     rollupOptions: {
       input: 'main.js',
       preserveEntrySignatures: 'strict',
-      external: (id) => id.endsWith('src/i18n.js'),
-      output: { entryFileNames: 'ui.js', paths: () => '../i18n.js' },
+      external: /src[\\/](i18n|store)\.js$/,
+      output: { entryFileNames: 'ui.js', paths: (id) => `../${basename(id)}` },
     },
   },
 });

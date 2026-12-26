@@ -244,6 +244,16 @@
   "sound": "Lärm",
   "soundOn": "Tee lärmi",
   "volume": "Helitugevus",
+  "doneSound": "Kui ülesanne on valmis",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Puit",
+    "drop": "Tilk",
+    "bowl": "Helikauss",
+    "chime": "Kelluke",
+    "tada": "Tadaa",
+    "none": "Heli puudub"
+  },
   "night": "Vaikne aeg",
   "nightHint": "Nendel kellaaegadel püsib nokk kinni.",
   "ownHonk": "Oma kaagutus",

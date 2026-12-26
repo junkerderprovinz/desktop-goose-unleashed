@@ -38,6 +38,8 @@ pub struct Pane {
     /// The page without the margin, seen from the goose, while the window is up.
     spot: Option<Rect>,
     through: bool,
+    /// A button is down in the window, which keeps every click until it is up.
+    pub held: bool,
     since: Instant,
 }
 
@@ -62,7 +64,18 @@ impl Pane {
     }
 
     fn new(out: Box<dyn Write>, pid: u32) -> Self {
-        Self { out, pid, ready: false, shown: None, size: None, place: None, spot: None, through: false, since: Instant::now() }
+        Self {
+            out,
+            pid,
+            ready: false,
+            shown: None,
+            size: None,
+            place: None,
+            spot: None,
+            through: false,
+            held: false,
+            since: Instant::now(),
+        }
     }
 
     pub fn tell(&mut self, order: &Order) {
@@ -120,7 +133,7 @@ impl Pane {
     /// The margin is not to be seen, so clicks there go to whatever lies below.
     pub fn follow(&mut self, pointer: Point) {
         let Some(spot) = self.spot else { return };
-        let through = !spot.contains(pointer);
+        let through = !self.held && !spot.contains(pointer);
         if self.through != through {
             self.through = through;
             self.tell(&Order::LetThrough(through));
@@ -143,6 +156,7 @@ impl Pane {
     pub fn hide(&mut self) {
         self.since = Instant::now();
         self.shown = None;
+        self.held = false;
         self.spot = None;
         if self.place.take().is_some() {
             self.tell(&Order::Hide);
@@ -275,5 +289,11 @@ mod tests {
         assert_eq!(paper.read(), [Order::LetThrough(true)]);
         pane.follow(Point::new(150., 240.));
         assert_eq!(paper.read(), [Order::LetThrough(false)]);
+        pane.held = true;
+        pane.follow(Point::new(150., 300.));
+        assert_eq!(paper.read(), []);
+        pane.held = false;
+        pane.follow(Point::new(150., 300.));
+        assert_eq!(paper.read(), [Order::LetThrough(true)]);
     }
 }

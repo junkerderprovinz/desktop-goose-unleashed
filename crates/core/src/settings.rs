@@ -49,6 +49,8 @@ pub struct Settings {
     pub pranks: HashMap<String, bool>,
     pub sound: bool,
     pub volume: f64,
+    /// What a finished task sounds like, one of the clips `done-…` or `none`.
+    pub done_sound: String,
     pub night: bool,
     pub night_hours: [String; 2],
     pub brains: Vec<Value>,
@@ -85,6 +87,7 @@ impl Default for Settings {
             pranks: HashMap::new(),
             sound: true,
             volume: 60.,
+            done_sound: "kalimba".into(),
             night: true,
             night_hours: ["22:00".into(), "07:00".into()],
             brains: vec![serde_json::json!({ "id": 1, "client": "claude-code", "command": "claude" })],

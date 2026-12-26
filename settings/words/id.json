@@ -244,6 +244,16 @@
   "sound": "Berisik",
   "soundOn": "Bersuara",
   "volume": "Volume",
+  "doneSound": "Saat tugas selesai",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Kayu",
+    "drop": "Tetesan",
+    "bowl": "Mangkuk bernyanyi",
+    "chime": "Lonceng",
+    "tada": "Tada",
+    "none": "Tanpa suara"
+  },
   "night": "Jam tenang",
   "nightHint": "Paruh tertutup di antara jam ini.",
   "ownHonk": "Ngak buatanmu",

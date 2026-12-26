@@ -1,6 +1,6 @@
 //! What goes back and forth between the goose and the shell around her.
 
-use kurbo::{Point, Rect, Size};
+use kurbo::{Point, Rect, Size, Vec2};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
@@ -48,10 +48,16 @@ pub struct WindowInFront {
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum MenuAct {
+    /// Only from the tray, where a click on her does the same.
+    Ask,
     Meme,
     Note,
     Stick,
     Tidy,
+    Crumbs,
+    Laser,
+    Ball,
+    Cage,
     Sound,
     Settings,
     Quit,
@@ -61,15 +67,27 @@ pub enum MenuAct {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "act", rename_all = "lowercase")]
 pub enum PanelAct {
-    Send { text: String },
-    Password { text: String },
-    Example { i: usize },
-    Toy { id: String },
+    Send {
+        text: String,
+    },
+    Password {
+        text: String,
+    },
+    Example {
+        i: usize,
+    },
     Allow,
     Deny,
     Trust,
     Stop,
     New,
+    /// The letter was read, and `note` goes back to whoever wrote it.
+    Read {
+        note: String,
+    },
+    Link {
+        url: String,
+    },
     Close,
 }
 
@@ -77,7 +95,7 @@ pub enum PanelAct {
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct PanelView {
-    /// lock, ask, work or done.
+    /// lock, ask, work, done or letter.
     pub phase: &'static str,
     pub name: String,
     pub prompt: String,
@@ -85,10 +103,19 @@ pub struct PanelView {
     pub confirm: Option<Question>,
     pub result: String,
     pub failed: bool,
-    pub toys: Vec<&'static str>,
     pub examples: Vec<String>,
     pub demo: bool,
     pub wrong_password: bool,
+    pub letter: Option<LetterView>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct LetterView {
+    pub from: String,
+    pub title: String,
+    pub text: String,
+    /// open, sending or failed.
+    pub state: &'static str,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq)]
@@ -161,6 +188,8 @@ pub struct Feed {
     pub source: String,
     /// The newest first.
     pub notices: Vec<Notice>,
+    /// How many seconds the feed wants to be left alone, or 0 if it does not say.
+    pub again: f64,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
@@ -169,6 +198,17 @@ pub struct Notice {
     pub id: String,
     pub title: String,
     pub link: Option<String>,
+    pub letter: Option<Letter>,
+}
+
+/// What an entry has to say beyond its title, from somebody who waits for a word back.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Letter {
+    /// Blank lines part the paragraphs, and one that starts with `# ` is a heading.
+    pub text: String,
+    /// Where the word goes.
+    pub reply: String,
 }
 
 /// A place in the tune the band plays.
@@ -230,6 +270,8 @@ pub enum Input {
     },
     /// The answer to [`Effect::Feeds`], without the feeds that could not be read.
     Feeds(Vec<Feed>),
+    /// The answer to [`Effect::Reply`]: whether it arrived.
+    Replied(bool),
     /// How far the band has come, on every frame it plays.
     Band(Option<Beat>),
     /// The settings window wants to see something: `honk`, `remind` or `prank:` and a name.
@@ -274,8 +316,14 @@ pub enum Effect {
         from: f64,
         to: f64,
     },
-    /// Read the feeds in the settings.
-    Feeds,
+    /// Read these of the feeds in the settings.
+    Feeds(Vec<Value>),
+    /// Sends word that a letter from this feed was read.
+    Reply {
+        feed: Value,
+        to: String,
+        note: String,
+    },
     /// Opens a page in the browser.
     OpenLink(String),
     /// Keeps a note for the next start, where it comes back in [`Start::memory`].
@@ -333,6 +381,8 @@ pub enum Cue {
 pub struct Seat {
     pub at: Point,
     pub outline: String,
+    /// The corner to pull it larger by: how far that one goes for each pixel the bubble grows, and in which direction.
+    pub grip: Vec2,
 }
 
 #[cfg(test)]

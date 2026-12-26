@@ -19,6 +19,13 @@
   "newTask": "Zeregin berria",
   "stop": "Gelditu",
   "close": "Itxi",
+  "resize": "Tiratu tamaina aldatzeko. Klik bikoitzak lehengora itzultzen du.",
+  "letter": {
+    "note": "Idatzi ohar bat erantzuteko",
+    "read": "Irakurrita",
+    "send": "Bidali",
+    "failed": "Ez da iritsi. Saiatu berriro, mesedez."
+  },
   "honks": [
     "Kua!",
     "Kua!",

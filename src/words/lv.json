@@ -19,6 +19,13 @@
   "newTask": "Jauns uzdevums",
   "stop": "Apturēt",
   "close": "Aizvērt",
+  "resize": "Velc, lai mainītu izmēru. Dubultklikšķis to atjauno.",
+  "letter": {
+    "note": "Uzraksti atbildes ziņu",
+    "read": "Izlasīts",
+    "send": "Sūtīt",
+    "failed": "Tas nenonāca galā. Lūdzu, mēģini vēlreiz."
+  },
   "honks": [
     "Gā!",
     "Gā!",

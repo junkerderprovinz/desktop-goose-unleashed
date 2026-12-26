@@ -19,6 +19,13 @@
   "newTask": "Tugas baru",
   "stop": "Stop",
   "close": "Tutup",
+  "resize": "Tarik untuk mengubah ukuran. Klik dua kali untuk mengembalikannya.",
+  "letter": {
+    "note": "Tulis catatan balasan",
+    "read": "Sudah dibaca",
+    "send": "Kirim",
+    "failed": "Tidak sampai. Silakan coba lagi."
+  },
   "honks": [
     "Ngak!",
     "Ngak!",

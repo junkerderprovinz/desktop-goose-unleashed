@@ -244,6 +244,16 @@
   "sound": "Meteli",
   "soundOn": "Pidä meteliä",
   "volume": "Voimakkuus",
+  "doneSound": "Kun tehtävä on valmis",
+  "doneSounds": {
+    "kalimba": "Kalimba",
+    "wood": "Puu",
+    "drop": "Pisara",
+    "bowl": "Äänimalja",
+    "chime": "Kello",
+    "tada": "Tadaa",
+    "none": "Ei ääntä"
+  },
   "night": "Hiljaiset tunnit",
   "nightHint": "Näinä aikoina nokka pysyy kiinni.",
   "ownHonk": "Oma kaakatus",

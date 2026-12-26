@@ -75,50 +75,91 @@ pub(crate) fn outline(size: Size, side: Side, tip: f64) -> BezPath {
     path
 }
 
+/// The room a speaker takes on the screen, as a bubble has to know it.
+struct Head {
+    top: f64,
+    /// Where a bubble beside it ends on the left and begins on the right.
+    left: f64,
+    right: f64,
+    mouth: f64,
+    /// Where the tail of a bubble beside it points.
+    level: f64,
+}
+
+impl Head {
+    fn of(b: &Speaker) -> Self {
+        let Size { width: bw, height: bh } = frame_of(b.who);
+        let goose = b.who == Helper::Goose;
+        let gap = TAIL + 2.;
+        // She grows from her feet, so the head and the beak move away from that point as she gets bigger.
+        // Sir Booh's picture has room above the halo, and that room grows with him.
+        let foot = art_left(b.who, b.at.x, b.dir) + bw * 0.42;
+        let lips = match (goose, b.dir > 0.) {
+            (true, true) => 100.,
+            (true, false) => 16.,
+            (false, _) => bw / 2. + b.dir * 14.,
+        };
+        let share = if b.hanging {
+            -0.7
+        } else if b.peek.is_some() {
+            0.58
+        } else {
+            0.7
+        };
+        Self {
+            top: b.at.y + bh - (bh - 4.) * b.size + if goose { 0. } else { 44. * (b.size - 1.) } - gap,
+            left: foot - bw * 0.42 * b.size - gap,
+            right: foot + bw * 0.58 * b.size + gap,
+            mouth: foot + (b.at.x + lips - foot) * b.size,
+            level: b.at.y + bh - bh * share * b.size,
+        }
+    }
+}
+
 /// Puts a bubble above the head, or beside it where there is no room, with the tail at the mouth.
 pub(crate) fn seat(screen: Size, b: &Speaker, bubble: Size) -> Place {
-    let (Size { width: bw, height: bh }, Size { width: w, height: h }) = (frame_of(b.who), bubble);
-    let goose = b.who == Helper::Goose;
-    let gap = TAIL + 2.;
-    // She grows from her feet, so the head and the beak move away from that point as she gets bigger.
-    // Sir Booh's picture has room above the halo, and that room grows with him.
-    let foot = art_left(b.who, b.at.x, b.dir) + bw * 0.42;
-    let top = b.at.y + bh - (bh - 4.) * b.size + if goose { 0. } else { 44. * (b.size - 1.) };
-    let lips = match (goose, b.dir > 0.) {
-        (true, true) => 100.,
-        (true, false) => 16.,
-        (false, _) => bw / 2. + b.dir * 14.,
-    };
-    let mouth = foot + (b.at.x + lips - foot) * b.size;
-    let (left, right) = (foot - bw * 0.42 * b.size - gap, foot + bw * 0.58 * b.size + gap);
+    let (Size { width: w, height: h }, head) = (bubble, Head::of(b));
     let fits = |side: &Side| match side {
-        Side::Left => right + w <= screen.width - 8.,
-        Side::Right => left - w >= 8.,
-        _ => top - gap - h >= 8. && !b.hanging,
+        Side::Left => head.right + w <= screen.width - 8.,
+        Side::Right => head.left - w >= 8.,
+        _ => head.top - h >= 8. && !b.hanging,
     };
     let (front, back) = if b.dir > 0. { (Side::Left, Side::Right) } else { (Side::Right, Side::Left) };
     let sides: &[Side] = if b.peek == Some(Peek::Side) { &[front] } else { &[Side::Bottom, front, back] };
     let side = sides.iter().copied().find(fits).unwrap_or(Side::Bottom);
+    beside(screen, b, bubble, side)
+}
+
+fn beside(screen: Size, b: &Speaker, bubble: Size, side: Side) -> Place {
+    let (Size { width: w, height: h }, head) = (bubble, Head::of(b));
     if side == Side::Bottom {
-        let x = (mouth - if b.dir > 0. { 44. } else { w - 44. }).clamp(8., (screen.width - w - 8.).max(8.));
-        return Place { at: Point::new(x, (top - gap - h).max(8.)), side, tip: mouth - x };
+        let x = (head.mouth - if b.dir > 0. { 44. } else { w - 44. }).clamp(8., (screen.width - w - 8.).max(8.));
+        return Place { at: Point::new(x, (head.top - h).max(8.)), side, tip: head.mouth - x };
     }
-    let share = if b.hanging {
-        -0.7
-    } else if b.peek.is_some() {
-        0.58
-    } else {
-        0.7
-    };
-    let level = b.at.y + bh - bh * share * b.size;
-    let y = (level - h * 0.35).clamp(8., (screen.height - h - 8.).max(8.));
-    Place { at: Point::new(if side == Side::Left { right } else { left - w }, y), side, tip: level - y }
+    let y = (head.level - h * 0.35).clamp(8., (screen.height - h - 8.).max(8.));
+    Place { at: Point::new(if side == Side::Left { head.right } else { head.left - w }, y), side, tip: head.level - y }
+}
+
+/// The corner that moves most when the bubble grows, as how far it goes for each pixel and in which direction.
+pub(crate) fn grip(screen: Size, b: &Speaker, bubble: Size) -> Vec2 {
+    const MORE: f64 = 16.;
+    let now = seat(screen, b, bubble);
+    let back = now.at - beside(screen, b, bubble + Size::new(MORE, MORE), now.side).at;
+    let way = |back: f64| if back > MORE / 2. { -back / MORE } else { 1. - back / MORE };
+    Vec2::new(way(back.x), way(back.y))
 }
 
 impl Place {
     pub fn outline(&self, size: Size) -> BezPath {
         outline(size, self.side, self.tip)
     }
+}
+
+/// How long the lines of a text may get on a screen of that width. The more of it there is, the wider its bubble.
+fn lines_of(room: f64, height: impl Fn(f64) -> f64) -> f64 {
+    let widths = [WIDEST, 400., 520., 640., 760.];
+    let width = widths.into_iter().find(|width| height(*width) <= width * 0.6).unwrap_or(760.);
+    width.min(room - 60.)
 }
 
 /// Something said out loud.
@@ -133,7 +174,8 @@ pub(crate) struct Bubble {
 
 impl Bubble {
     pub fn new(w: &World, text: String, answers: &[String]) -> Self {
-        let text = w.set(text, LOUD, WIDEST, Align::Middle, true);
+        let width = lines_of(w.size.width, |width| w.set(text.clone(), LOUD, width, Align::Middle, true).size.height);
+        let text = w.set(text, LOUD, width, Align::Middle, true);
         let labels: Vec<Block> = answers.iter().map(|a| w.block(a.as_str(), LABEL, WIDEST, Align::Middle)).collect();
         let row = labels.iter().map(|l| l.size.width + 36.).sum::<f64>() - 8.;
         let inside = text.size.width.max(row);
@@ -241,5 +283,32 @@ mod tests {
         let place = seat(SCREEN, &her(850., 20., 1.), size);
         assert_eq!(place.side, Side::Right);
         assert!(place.at.x + size.width < 850.);
+    }
+
+    #[test]
+    fn a_long_text_gets_a_wider_bubble() {
+        // Letters 9 wide on lines of 22.
+        let height = |letters: f64| move |width: f64| (letters * 9. / width).ceil() * 22.;
+        assert_eq!([20., 200.].map(|letters| lines_of(1920., height(letters))), [280., 280.]);
+        for letters in [600., 1200., 2000.] {
+            let width = lines_of(1920., height(letters));
+            assert!(width <= 760. && height(letters)(width) < width * 0.75, "{letters}: {width}");
+        }
+        assert_eq!(lines_of(360., height(2000.)), 300.);
+    }
+
+    #[test]
+    fn a_bubble_is_pulled_larger_at_the_corner_that_gives_way() {
+        let size = Size::new(200., 60.);
+        let pull = |x, y, dir| {
+            let grip = grip(SCREEN, &her(x, y, dir), size);
+            ((grip.x * 100.).round(), (grip.y * 100.).round())
+        };
+        assert_eq!(pull(400., 400., 1.), (100., -100.));
+        assert_eq!(pull(400., 400., -1.), (-100., -100.));
+        // Against the edge of the screen it can only grow back into it.
+        assert_eq!(pull(880., 400., 1.), (-100., -100.));
+        // Beside her it grows both ways, further down than up.
+        assert_eq!(pull(400., 20., 1.), (100., 65.));
     }
 }

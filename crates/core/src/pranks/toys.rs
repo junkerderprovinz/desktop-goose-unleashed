@@ -543,7 +543,7 @@ mod tests {
 
     use super::*;
     use crate::goose::tests::{Paper, click, goose, middle, until};
-    use crate::shell::{Cursor, Effect, Input, Look, MenuAct, PanelAct};
+    use crate::shell::{Cursor, Effect, Input, Look, MenuAct};
     use crate::{Goose, Helper, pranks};
 
     // Nothing else comes to her mind in between.
@@ -559,11 +559,9 @@ mod tests {
         goose
     }
 
-    fn given(helper: &str, toy: &str) -> Goose {
+    fn given(helper: &str, toy: MenuAct) -> Goose {
         let mut goose = alone(helper);
-        let at = middle(&goose);
-        click(&mut goose, at);
-        goose.input(Input::Panel(PanelAct::Toy { id: toy.into() }));
+        goose.input(Input::Menu(toy));
         goose
     }
 
@@ -772,7 +770,7 @@ mod tests {
 
     #[test]
     fn she_eats_every_crumb_and_is_content_for_a_while() {
-        let mut goose = given("goose", "crumbs");
+        let mut goose = given("goose", MenuAct::Crumbs);
         assert_eq!(count(&goose, Kind::Prop), 7);
         let heard = finish(&mut goose);
         assert_eq!(heard.iter().filter(|name| *name == "peck").count(), 7);
@@ -782,7 +780,7 @@ mod tests {
 
     #[test]
     fn no_crumbs_are_left_when_something_interrupts_her() {
-        let mut goose = given("goose", "crumbs");
+        let mut goose = given("goose", MenuAct::Crumbs);
         assert!(until(&mut goose, |goose, _| count(goose, Kind::Prop) == 5));
         interrupt(&mut goose);
         assert_eq!(count(&goose, Kind::Prop), 0);
@@ -791,7 +789,7 @@ mod tests {
     #[test]
     fn she_snaps_at_the_laser_wherever_it_goes() {
         for (helper, caught) in [("goose", Act::Snap), ("booh", Act::Giggle)] {
-            let mut goose = given(helper, "laser");
+            let mut goose = given(helper, MenuAct::Laser);
             for dot in [Point::new(700., 700.), Point::new(1500., 300.)] {
                 goose.input(Input::Pointer(dot, Look::Arrow));
                 let near = |goose: &Goose| goose.play.with(|w| w.beak().distance(dot) < 60.);
@@ -805,7 +803,7 @@ mod tests {
 
     #[test]
     fn the_laser_goes_out_when_something_interrupts_her() {
-        let mut goose = given("goose", "laser");
+        let mut goose = given("goose", MenuAct::Laser);
         pass(&mut goose, 1000.);
         interrupt(&mut goose);
         assert_eq!(count(&goose, Kind::Prop), 0);
@@ -815,7 +813,7 @@ mod tests {
     #[test]
     fn a_click_on_the_bars_lets_her_out() {
         for helper in ["goose", "booh"] {
-            let mut goose = given(helper, "cage");
+            let mut goose = given(helper, MenuAct::Cage);
             pass(&mut goose, 1000.);
             assert_eq!(count(&goose, Kind::Prop), 2);
             let at = middle(&goose);
@@ -832,7 +830,7 @@ mod tests {
 
     #[test]
     fn the_cage_opens_by_itself_after_a_minute() {
-        let mut goose = given("goose", "cage");
+        let mut goose = given("goose", MenuAct::Cage);
         let locked = goose.play.now();
         finish(&mut goose);
         assert!((60_000. ..71_000.).contains(&(goose.play.now() - locked)));
@@ -840,7 +838,7 @@ mod tests {
 
     #[test]
     fn the_cage_is_gone_when_something_interrupts_her() {
-        let mut goose = given("goose", "cage");
+        let mut goose = given("goose", MenuAct::Cage);
         pass(&mut goose, 1000.);
         interrupt(&mut goose);
         assert_eq!(count(&goose, Kind::Prop), 0);

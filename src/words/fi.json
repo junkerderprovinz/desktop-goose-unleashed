@@ -19,6 +19,13 @@
   "newTask": "Uusi tehtävä",
   "stop": "Seis",
   "close": "Sulje",
+  "resize": "Muuta kokoa vetämällä. Kaksoisnapsautus palauttaa sen.",
+  "letter": {
+    "note": "Kirjoita viesti takaisin",
+    "read": "Luettu",
+    "send": "Lähetä",
+    "failed": "Se ei mennyt perille. Yritä uudelleen."
+  },
   "honks": [
     "Kaak!",
     "Kaak!",

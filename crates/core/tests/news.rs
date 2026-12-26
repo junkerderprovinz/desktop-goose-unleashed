@@ -32,15 +32,16 @@ fn goose() -> Goose {
     })
 }
 
-fn feed(link: Option<&str>, ids: &[&str]) -> Input {
-    let notice = |id: &&str| Notice { id: id.to_string(), title: "BombVault waits for you".into(), link: link.map(Into::into) };
-    Input::Feeds(vec![Feed { id: 4.into(), source: "Sir Booh".into(), notices: ids.iter().map(notice).collect() }])
+fn feed(link: Option<&str>, ids: &[&str], again: f64) -> Input {
+    let notice =
+        |id: &&str| Notice { id: id.to_string(), title: "BombVault waits for you".into(), link: link.map(Into::into), ..Notice::default() };
+    Input::Feeds(vec![Feed { id: 4.into(), source: "Sir Booh".into(), notices: ids.iter().map(notice).collect(), again }])
 }
 
 /// Everything she does after a click on one of the two buttons, counted from the left.
 fn click(goose: &mut Goose, link: Option<&str>, button: usize) -> Vec<Effect> {
-    goose.input(feed(link, &[]));
-    goose.input(feed(link, &["a"]));
+    goose.input(feed(link, &[], 0.));
+    goose.input(feed(link, &["a"], 0.));
     goose.input(Input::Clock(at(20.)));
     goose.step(16.);
     // The buttons of the bubble come first.
@@ -50,10 +51,25 @@ fn click(goose: &mut Goose, link: Option<&str>, button: usize) -> Vec<Effect> {
     (0..10).flat_map(|_| goose.step(16.)).collect()
 }
 
+/// How many feeds she wants to see again.
+fn reads(goose: &mut Goose) -> usize {
+    goose.step(16.).iter().map(|e| if let Effect::Feeds(feeds) = e { feeds.len() } else { 0 }).sum()
+}
+
+#[test]
+fn a_feed_in_a_hurry_is_read_sooner_but_not_all_the_time() {
+    let mut goose = goose();
+    assert_eq!(reads(&mut goose), 1);
+    goose.input(feed(None, &[], 1.));
+    goose.input(Input::Clock(at(14.)));
+    assert_eq!(reads(&mut goose), 0);
+    goose.input(Input::Clock(at(16.)));
+    assert_eq!(reads(&mut goose), 1);
+}
+
 #[test]
 fn she_reads_the_feeds_at_the_start_and_every_five_minutes() {
     let mut goose = goose();
-    let reads = |goose: &mut Goose| goose.step(16.).into_iter().filter(|e| *e == Effect::Feeds).count();
     assert_eq!(reads(&mut goose), 1);
     goose.input(Input::Clock(at(200.)));
     assert_eq!(reads(&mut goose), 0);

@@ -32,9 +32,15 @@ impl Words {
         Self { language, texts }
     }
 
+    /// The text with this name, which goes `outer/inner` for one in a group.
     pub fn text(&self, name: &str) -> String {
         let texts: Value = serde_json::from_str(self.texts).expect("every language is an object");
-        texts[name].as_str().unwrap_or_default().into()
+        texts.pointer(&format!("/{name}")).and_then(Value::as_str).unwrap_or_default().into()
+    }
+
+    #[cfg(test)]
+    pub fn all() -> impl Iterator<Item = Self> {
+        LANGUAGES.iter().map(|(language, texts)| Self { language, texts })
     }
 }
 
@@ -46,8 +52,8 @@ mod tests {
 
     #[test]
     fn every_language_has_a_title_for_the_settings() {
-        for (language, texts) in LANGUAGES {
-            assert!(!Words { language, texts }.text("settings").is_empty(), "{language}");
+        for words in Words::all() {
+            assert!(!words.text("settings").is_empty(), "{}", words.language);
         }
     }
 
