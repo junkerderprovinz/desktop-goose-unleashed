@@ -117,7 +117,7 @@ fn client(builder: reqwest::ClientBuilder) -> Client {
     // Whoever sends a key along decides about every redirect.
     builder
         .redirect(redirect::Policy::none())
-        .user_agent("desktop-goose-unleashed")
+        .user_agent(concat!("desktop-goose-unleashed/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(20))
         .read_timeout(Duration::from_secs(300))
         .build()

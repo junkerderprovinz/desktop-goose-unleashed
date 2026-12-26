@@ -276,6 +276,15 @@ Yes &amp; no.</content><link rel="goose:reply" href="BASE/reply/a"/></entry>
     }
 
     #[tokio::test]
+    async fn a_feed_learns_which_version_reads_it() {
+        let agent = async |headers: HeaderMap| ATOM.replace("Bread", headers["user-agent"].to_str().unwrap());
+        let base = serve(Router::new().route("/feed", get(agent))).await;
+        let host = Host::server(Keys::with([("feed", &format!("{base}/feed"))]));
+        let news = news(&[serde_json::from_value(json!({ "id": "feed" })).unwrap()], &host).await;
+        assert_eq!(news.feeds[0].notices[1].title, concat!("desktop-goose-unleashed/", env!("CARGO_PKG_VERSION")));
+    }
+
+    #[tokio::test]
     async fn the_word_back_arrives_or_it_is_a_trouble() {
         let (host, feed, base) = board().await;
         let answer = async |path: &str, note| reply(&feed, path, note, &host).await.is_ok();

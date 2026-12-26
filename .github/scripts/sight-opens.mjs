@@ -26,7 +26,7 @@ const listens = () =>
     socket.on('error', () => done(false)).on('connect', () => socket.end());
   });
 
-const late = setTimeout(() => {
+setTimeout(() => {
   console.error('no answer after two minutes');
   process.exit(1);
 }, 120_000);
@@ -45,4 +45,5 @@ for (let i = 0; !(await listens()); i++) {
   await wait(1000);
 }
 console.log('KnightSight is open');
-clearTimeout(late);
+// The sandbox of a Flatpak holds on to the pipes for as long as KnightSight runs.
+process.exit();
