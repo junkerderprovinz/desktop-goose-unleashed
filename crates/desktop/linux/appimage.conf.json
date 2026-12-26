@@ -3,7 +3,8 @@
     "linux": {
       "appimage": {
         "files": {
-          "/usr/lib/libxkbcommon-x11.so.0": "../../target/linux/libxkbcommon-x11.so.0"
+          "/usr/lib/libxkbcommon-x11.so.0": "../../target/linux/libxkbcommon-x11.so.0",
+          "/usr/share/desktop-goose-unleashed/knightsight": "../../target/knightsight/knightsight"
         }
       }
     }
