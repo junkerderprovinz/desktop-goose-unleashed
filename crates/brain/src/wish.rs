@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::{Brain, Calendar, Host, Id, Problem, Tool, agenda, greet, keep, knock, models, search};
+use crate::{Brain, Calendar, Feed, Host, Id, Problem, Tool, agenda, greet, keep, knock, models, news, search};
 
 #[derive(Deserialize)]
 #[serde(tag = "wish", rename_all = "lowercase")]
@@ -23,6 +23,9 @@ enum Wish {
         calendars: Vec<Calendar>,
         from: i64,
         to: i64,
+    },
+    News {
+        feeds: Vec<Feed>,
     },
     Search {
         query: String,
@@ -49,6 +52,7 @@ async fn answer(wish: Value, host: &Host) -> Result<Value, Problem> {
         Wish::Knock { tool, folder } => json!(knock(&tool, &folder, host).await?),
         Wish::Models { brain } => json!(models(&brain, host).await?),
         Wish::Agenda { calendars, from, to } => json!(agenda(&calendars, from, to, host).await),
+        Wish::News { feeds } => json!(news(&feeds, host).await),
         Wish::Search { query } => json!(search(&query, host).await?),
         Wish::Keep { id, value } => json!(keep(&id, &value.unwrap_or_default(), host).await?),
     })

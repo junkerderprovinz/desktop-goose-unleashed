@@ -77,6 +77,14 @@ pub struct Calendar {
     pub user: String,
 }
 
+/// A feed to follow. Its address can carry a token, so it lies with the keys.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Feed {
+    pub id: Id,
+    pub name: String,
+}
+
 /// When the user is asked before an action.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "lowercase")]

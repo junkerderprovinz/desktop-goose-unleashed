@@ -264,6 +264,26 @@
   "someoneHome": "Van otthon valaki.",
   "toolsFound": "Ennyi szerszámot hoz: {n}.",
   "eventsFound": "Időpontok a következő hét napban: {n}",
+  "feeds": "Újdonságok",
+  "noFeeds": "Nincs hírfolyam, nincs pletyka",
+  "feedWindow": {
+    "title": "Mit kövessen?",
+    "hint": "Ötpercenként ránéz, és csak az újat mondja el.",
+    "groups": {
+      "address": "Címmel"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "A kiadások oldalának címével, a végén .atom."
+      ],
+      "feed": [
+        "RSS",
+        "Egy RSS-, Atom- vagy JSON-hírfolyam címével."
+      ]
+    }
+  },
+  "entriesFound": "Bejegyzések a hírfolyamban: {n}",
   "locked": "Kattints a segítődre, és előbb mondd meg neki a jelszót.",
   "window": {
     "search": "Keresés",
@@ -513,6 +533,7 @@
   "copy": "Másolás",
   "copied": "Kimásolva",
   "icalHint": "Olvassa a naptáraidat.",
+  "feedHint": "Olvassa a hírfolyamaidat.",
   "cannotSelf": {
     "packed": "Ez a példány csomagként érkezett, ezért az új verziók is csomagként jönnek.",
     "server": "Egy konténer nem tudja lecserélni magát, az új verziók a következő image-dzsel jönnek."

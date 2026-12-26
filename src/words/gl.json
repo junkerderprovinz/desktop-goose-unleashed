@@ -574,6 +574,8 @@
   "molted": "Hai unha versión nova de min. Un reinicio e instálome.",
   "restart": "Reiniciar",
   "later": "Máis tarde",
+  "open": "Abrir",
+  "gotIt": "Entendido",
   "nag": "Eu non esquezo.",
   "quit": "Saír",
   "skipped": "omitido",
@@ -593,6 +595,7 @@
     "badKey": "A {name} non lle gusta esa chave.",
     "badLogin": "{name} non acepta ese inicio de sesión.",
     "noCalendar": "Nese enderezo non hai ningún calendario.",
+    "noFeed": "Nese enderezo non hai ningunha canle.",
     "toolGone": "{name}, da caixa de ferramentas, non contesta.",
     "tooLong": "Xa levo cincuenta voltas con isto. Proba cunha tarefa máis pequena.",
     "noServer": "O meu servidor non contesta."

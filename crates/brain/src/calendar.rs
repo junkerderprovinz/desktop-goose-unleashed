@@ -17,7 +17,7 @@ use crate::ics::{Appointment, appointments};
 use crate::problem::Problem;
 use crate::settings::{Calendar, Id};
 
-const REDIRECTS: usize = 5;
+pub(crate) const REDIRECTS: usize = 5;
 
 fn server(client: &str) -> Option<&'static str> {
     Some(match client {
@@ -116,7 +116,7 @@ fn has(xml: &str, name: &str) -> bool {
     element.is_match(xml)
 }
 
-fn plain(xml: &str) -> String {
+pub(crate) fn plain(xml: &str) -> String {
     static ESCAPED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?is)<!\[CDATA\[(.*?)\]\]>|&#x([\da-f]+);|&#(\d+);|&(\w+);").unwrap());
     let character = |code: &str, base| {
         let code = u32::from_str_radix(code, base).ok();
@@ -268,7 +268,7 @@ pub struct Agenda {
 
 #[derive(Debug, Serialize)]
 pub struct Trouble {
-    /// The calendar it is about.
+    /// The connection it is about.
     pub id: Id,
     #[serde(flatten)]
     pub problem: Problem,

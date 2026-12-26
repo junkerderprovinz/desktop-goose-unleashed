@@ -573,6 +573,8 @@
   "molted": "Có bản ta mới hơn. Khởi động lại một cái là ta dọn vào.",
   "restart": "Khởi động lại",
   "later": "Để sau",
+  "open": "Mở",
+  "gotIt": "Đã rõ",
   "nag": "Ta không quên đâu.",
   "quit": "Thoát",
   "skipped": "bỏ qua",
@@ -592,6 +594,7 @@
     "badKey": "{name} không ưa cái khóa đó.",
     "badLogin": "{name} không nhận đăng nhập đó.",
     "noCalendar": "Địa chỉ đó không có lịch.",
+    "noFeed": "Địa chỉ đó không có nguồn tin.",
     "toolGone": "{name} trong hộp đồ nghề không trả lời.",
     "tooLong": "Ta làm năm mươi vòng rồi. Giao việc nhỏ hơn đi.",
     "noServer": "Máy chủ của ta không trả lời."

@@ -8,6 +8,7 @@ use crate::canvas::{Canvas, Group, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::{self, Habits};
 use crate::mind::{self, Program, held};
+use crate::news::News;
 use crate::pranks;
 use crate::reminders::{self, Watch};
 use crate::settings::{Helper, Settings};
@@ -84,12 +85,14 @@ impl Goose {
             screenshot: None,
             tasks: Tasks::new(demo),
             watch: Watch::new(moment.unix, pointer, &memory),
+            news: News::new(&memory),
             habits: Habits::new(at, pointer, &memory),
             effects: vec![],
         });
         play.with(|w| {
             w.volume();
             w.read_calendars();
+            w.read_feeds();
         });
         Self { play, panel: None }
     }
@@ -107,6 +110,7 @@ impl Goose {
                     w.settings = *settings;
                     w.volume();
                     w.read_calendars();
+                    w.read_feeds();
                     was
                 });
                 mind::follow(play, was);
@@ -155,6 +159,7 @@ impl Goose {
                 w.pile.clear();
             }),
             Input::Agenda { events, complete } => play.with(|w| w.agenda(events, complete)),
+            Input::Feeds(feeds) => play.with(|w| w.hear(feeds)),
             Input::Band(beat) => play.with(|w| w.band = beat),
             Input::Poke(what) => poke(play, &what),
             Input::Molted => reminders::molt(play),

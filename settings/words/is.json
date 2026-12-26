@@ -264,6 +264,26 @@
   "someoneHome": "Það er einhver heima.",
   "toolsFound": "Verkfæri sem fylgja: {n}",
   "eventsFound": "Fundir næstu sjö daga: {n}",
+  "feeds": "Fréttir",
+  "noFeeds": "Ekkert streymi, ekkert slúður",
+  "feedWindow": {
+    "title": "Hverju á hún að fylgjast með?",
+    "hint": "Hún kíkir á fimm mínútna fresti og segir bara frá því sem er nýtt.",
+    "groups": {
+      "address": "Með vistfangi"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Með vistfangi útgáfusíðunnar og .atom í lokin."
+      ],
+      "feed": [
+        "RSS",
+        "Með vistfangi RSS-, Atom- eða JSON-streymis."
+      ]
+    }
+  },
+  "entriesFound": "Færslur í streyminu: {n}",
   "locked": "Smelltu á aðstoðarmanninn og segðu lykilorðið fyrst.",
   "window": {
     "search": "Leita",
@@ -513,6 +533,7 @@
   "copy": "Afrita",
   "copied": "Afritað",
   "icalHint": "Les dagatölin þín.",
+  "feedHint": "Les streymin þín.",
   "cannotSelf": {
     "packed": "Þetta eintak kom sem pakki, svo nýjar útgáfur koma líka sem pakki.",
     "server": "Gámur getur ekki skipt sjálfum sér út, nýjar útgáfur koma með næstu mynd."

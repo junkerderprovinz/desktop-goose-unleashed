@@ -573,6 +573,8 @@
   "molted": "Hay una versión más nueva de mí. Un reinicio y me mudo.",
   "restart": "Reiniciar",
   "later": "Luego",
+  "open": "Abrir",
+  "gotIt": "Entendido",
   "nag": "No se me olvida.",
   "quit": "Salir",
   "skipped": "omitido",
@@ -592,6 +594,7 @@
     "badKey": "A {name} no le gusta esa clave.",
     "badLogin": "{name} no acepta ese inicio de sesión.",
     "noCalendar": "En esa dirección no hay calendario.",
+    "noFeed": "En esa dirección no hay ningún canal.",
     "toolGone": "{name}, de la caja de herramientas, no contesta.",
     "tooLong": "Llevo cincuenta vueltas con esto. Prueba con una tarea más pequeña.",
     "noServer": "Mi servidor no contesta."

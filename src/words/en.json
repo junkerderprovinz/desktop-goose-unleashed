@@ -573,6 +573,8 @@
   "molted": "There is a newer me. One restart and I have moved in.",
   "restart": "Restart",
   "later": "Later",
+  "open": "Open",
+  "gotIt": "Got it",
   "nag": "I do not forget.",
   "quit": "Quit",
   "skipped": "skipped",
@@ -592,6 +594,7 @@
     "badKey": "{name} does not like that key.",
     "badLogin": "{name} does not accept that login.",
     "noCalendar": "There is no calendar at that address.",
+    "noFeed": "There is no feed at that address.",
     "toolGone": "{name} from the toolbox does not answer.",
     "tooLong": "I have been at this for fifty rounds. Try a smaller task.",
     "noServer": "My server does not answer."

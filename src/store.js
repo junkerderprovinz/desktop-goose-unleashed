@@ -30,6 +30,7 @@ const defaults = {
   folder: 'goose-work',
   tools: [],
   calendars: [],
+  feeds: [],
   lead: 10,
   stubborn: true,
   digest: false,

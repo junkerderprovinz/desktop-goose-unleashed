@@ -10,6 +10,7 @@ mod catalog;
 mod chat;
 mod claude;
 mod errand;
+mod feed;
 mod host;
 mod ics;
 mod job;
@@ -30,12 +31,13 @@ mod tests;
 pub use calendar::{Agenda, Trouble, agenda};
 pub use chat::models;
 pub use errand::{greet, knock, work};
+pub use feed::{News, Notice, Source, news};
 pub use host::{Host, Secrets};
 pub use ics::Appointment;
 pub use job::{Action, Event, Job, Outcome};
 pub use problem::Problem;
 pub use registry::{Found, Needed, Way, search};
-pub use settings::{Ask, Brain, Calendar, Id, Leash, Task, Tool};
+pub use settings::{Ask, Brain, Calendar, Feed, Id, Leash, Task, Tool};
 pub use wish::grant;
 
 /// Keeps the key of a connection, or forgets it when the value is empty.

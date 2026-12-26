@@ -264,6 +264,26 @@
   "someoneHome": "Hi ha algú a casa.",
   "toolsFound": "Porta {n} eines.",
   "eventsFound": "Cites els pròxims set dies: {n}",
+  "feeds": "Novetats",
+  "noFeeds": "Sense canal no hi ha xafarderies",
+  "feedWindow": {
+    "title": "Què ha de seguir?",
+    "hint": "Mira cada cinc minuts i només t’explica el que és nou.",
+    "groups": {
+      "address": "Amb adreça"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Amb l’adreça de la pàgina de versions i .atom al final."
+      ],
+      "feed": [
+        "RSS",
+        "Amb l’adreça d’un canal RSS, Atom o JSON."
+      ]
+    }
+  },
+  "entriesFound": "Entrades al canal: {n}",
   "locked": "Clica l’ajudant i digues-li primer la contrasenya.",
   "window": {
     "search": "Cerca",
@@ -513,6 +533,7 @@
   "copy": "Copia",
   "copied": "Copiat",
   "icalHint": "Llegeix els teus calendaris.",
+  "feedHint": "Llegeix els teus canals.",
   "cannotSelf": {
     "packed": "Aquesta còpia va arribar en un paquet, així que les versions noves també.",
     "server": "Un contenidor no es pot substituir sol, les versions noves arriben amb la imatge següent."

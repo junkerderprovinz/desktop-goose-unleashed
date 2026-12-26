@@ -14,6 +14,8 @@ pub fn deed(effect: Effect) -> Option<Value> {
         Effect::MoveWindow { x, .. } => json!(["moveWindow", x]),
         Effect::Haunt => json!(["haunt"]),
         Effect::Agenda { from, to } => json!(["agenda", from, to]),
+        Effect::Feeds => json!(["feeds"]),
+        Effect::OpenLink(url) => json!(["openLink", url]),
         Effect::Keep { key, value } => json!(["keep", key, value]),
         Effect::Password(text) => json!(["password", text]),
         Effect::Task(prompt) => json!(["task", prompt]),

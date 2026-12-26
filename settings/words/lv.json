@@ -264,6 +264,26 @@
   "someoneHome": "Kāds ir mājās.",
   "toolsFound": "Nāk ar instrumentiem: {n}.",
   "eventsFound": "Tikšanās nākamajās septiņās dienās: {n}",
+  "feeds": "Jaunumi",
+  "noFeeds": "Nav plūsmas, nav tenku",
+  "feedWindow": {
+    "title": "Kam viņai sekot?",
+    "hint": "Viņa ieskatās ik pēc piecām minūtēm un pastāsta tikai jauno.",
+    "groups": {
+      "address": "Ar adresi"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Ar laidienu lapas adresi un .atom beigās."
+      ],
+      "feed": [
+        "RSS",
+        "Ar RSS, Atom vai JSON plūsmas adresi."
+      ]
+    }
+  },
+  "entriesFound": "Ieraksti plūsmā: {n}",
   "locked": "Noklikšķini uz palīga un vispirms pasaki viņam paroli.",
   "window": {
     "search": "Meklēt",
@@ -513,6 +533,7 @@
   "copy": "Kopēt",
   "copied": "Nokopēts",
   "icalHint": "Lasa tavus kalendārus.",
+  "feedHint": "Lasa tavas plūsmas.",
   "cannotSelf": {
     "packed": "Šī kopija atnāca kā pakotne, tāpēc arī jaunās versijas nāk kā pakotnes.",
     "server": "Konteiners nevar aizstāt pats sevi, jaunas versijas nāk ar nākamo attēlu."

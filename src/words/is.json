@@ -573,6 +573,8 @@
   "molted": "Það er til nýrri ég. Ein endurræsing og ég er flutt inn.",
   "restart": "Endurræsa",
   "later": "Seinna",
+  "open": "Opna",
+  "gotIt": "Skil",
   "nag": "Ég gleymi ekki.",
   "quit": "Hætta",
   "skipped": "sleppt",
@@ -592,6 +594,7 @@
     "badKey": "{name} líst ekki á þennan lykil.",
     "badLogin": "{name} samþykkir ekki þessa innskráningu.",
     "noCalendar": "Það er ekkert dagatal á þessu vistfangi.",
+    "noFeed": "Það er ekkert streymi á þessu vistfangi.",
     "toolGone": "{name} úr verkfærakistunni svarar ekki.",
     "tooLong": "Ég er búin að vera fimmtíu umferðir að þessu. Prófaðu minna verk.",
     "noServer": "Þjónninn minn svarar ekki."

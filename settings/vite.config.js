@@ -4,9 +4,11 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
 const read = (path) => readFileSync(join(import.meta.dirname, '..', path), 'utf8');
+const locked = (crate) => read('Cargo.lock').match(new RegExp(`name = "${crate}"\\s+version = "(.+)"`))[1];
 const versions = {
   __VERSION__: JSON.parse(read('package.json')).version,
-  __ICALENDAR__: read('Cargo.lock').match(/name = "icalendar"\s+version = "(.+)"/)[1],
+  __ICALENDAR__: locked('icalendar'),
+  __FEED_RS__: locked('feed-rs'),
   __INSTALLER__: read('installer/go.mod').match(/pommelporter v(\S+)/)[1],
 };
 

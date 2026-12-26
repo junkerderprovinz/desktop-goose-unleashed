@@ -264,6 +264,26 @@
   "someoneHome": "Có người ở nhà.",
   "toolsFound": "Mang theo {n} công cụ.",
   "eventsFound": "Lịch hẹn trong bảy ngày tới: {n}",
+  "feeds": "Tin mới",
+  "noFeeds": "Không nguồn tin thì không chuyện phiếm",
+  "feedWindow": {
+    "title": "Cô ấy nên theo dõi gì?",
+    "hint": "Cứ năm phút cô ấy ngó một lần và chỉ kể chuyện mới.",
+    "groups": {
+      "address": "Bằng địa chỉ"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Bằng địa chỉ trang phát hành, thêm .atom ở cuối."
+      ],
+      "feed": [
+        "RSS",
+        "Bằng địa chỉ của nguồn tin RSS, Atom hoặc JSON."
+      ]
+    }
+  },
+  "entriesFound": "Số mục trong nguồn tin: {n}",
   "locked": "Bấm vào người giúp việc và đọc mật khẩu trước đã.",
   "window": {
     "search": "Tìm",
@@ -513,6 +533,7 @@
   "copy": "Sao chép",
   "copied": "Đã chép",
   "icalHint": "Đọc lịch của bạn.",
+  "feedHint": "Đọc các nguồn tin của bạn.",
   "cannotSelf": {
     "packed": "Bản này đến theo gói cài, nên bản mới cũng đến theo gói cài.",
     "server": "Container không tự thay mình được, bản mới đến cùng image sau."

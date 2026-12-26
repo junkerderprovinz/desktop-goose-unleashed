@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use crate::figure::Act;
 use crate::mind::held;
+use crate::news::Item;
 use crate::script::next_frame;
 use crate::settings::{Settings, minutes_of};
 use crate::shell::{Effect, Event, Moment};
@@ -29,6 +30,7 @@ enum Due {
     Home,
     Breaks,
     Water,
+    News(Item),
 }
 
 #[derive(Default)]
@@ -112,6 +114,7 @@ impl World {
 pub(crate) fn look(play: &Play) {
     let due = play.with(|w| {
         w.read_calendars();
+        w.read_feeds();
         let now = w.moment.unix;
         let watch = &mut w.watch;
         if w.pointer != watch.pointer {
@@ -128,7 +131,11 @@ pub(crate) fn look(play: &Play) {
         if w.who.is_none() || w.open || w.aside || w.drag.is_some() || taken {
             return None;
         }
-        let (key, due) = w.watch.due(&w.moment, &w.settings)?;
+        let Some((key, due)) = w.watch.due(&w.moment, &w.settings) else {
+            let item = w.news.next(now)?;
+            w.remember_news();
+            return Some(Due::News(item));
+        };
         w.watch.told.insert(key, now);
         w.watch.told.retain(|_, at| now - *at < 2. * DAY);
         let value = serde_json::to_string(&w.watch.told).unwrap();
@@ -144,6 +151,7 @@ pub(crate) fn look(play: &Play) {
         }
         Some(Due::Breaks) => play.say("breakLines", 5000.),
         Some(Due::Water) => play.say("waterLines", 5000.),
+        Some(Due::News(item)) => bring_news(play, item),
         None => {}
     }
 }
@@ -242,6 +250,19 @@ fn bring_plan(play: &Play) {
         w.today().map(line).collect::<Vec<_>>()
     });
     scraps::fetch(play, true, move |w| scraps::plan(w, lines));
+}
+
+fn bring_news(play: &Play, item: Item) {
+    let link = item.link().map(String::from);
+    let first = if link.is_some() { "open" } else { "gotIt" };
+    let answers = play.with(|w| [(w.text(first), String::new()), (w.text("later"), String::new())]);
+    insist(play, item.text(), answers, |play, picked| {
+        play.with(|w| match link {
+            _ if picked == 1 => w.news.later(item, w.moment.unix),
+            Some(link) => w.effects.push(Effect::OpenLink(link)),
+            None => {}
+        });
+    });
 }
 
 /// A new version lies in place and only waits for a restart.

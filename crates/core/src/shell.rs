@@ -152,6 +152,25 @@ pub struct Event {
     pub all_day: bool,
 }
 
+/// A feed she follows, as `news` returns it.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Feed {
+    /// The connection it belongs to in the settings.
+    pub id: Value,
+    pub source: String,
+    /// The newest first.
+    pub notices: Vec<Notice>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Notice {
+    pub id: String,
+    pub title: String,
+    pub link: Option<String>,
+}
+
 /// A place in the tune the band plays.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Beat {
@@ -209,6 +228,8 @@ pub enum Input {
         events: Vec<Event>,
         complete: bool,
     },
+    /// The answer to [`Effect::Feeds`], without the feeds that could not be read.
+    Feeds(Vec<Feed>),
     /// How far the band has come, on every frame it plays.
     Band(Option<Beat>),
     /// The settings window wants to see something: `honk`, `remind` or `prank:` and a name.
@@ -253,6 +274,10 @@ pub enum Effect {
         from: f64,
         to: f64,
     },
+    /// Read the feeds in the settings.
+    Feeds,
+    /// Opens a page in the browser.
+    OpenLink(String),
     /// Keeps a note for the next start, where it comes back in [`Start::memory`].
     Keep {
         key: &'static str,

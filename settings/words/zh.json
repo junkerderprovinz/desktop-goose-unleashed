@@ -264,6 +264,26 @@
   "someoneHome": "有人在家。",
   "toolsFound": "带来了{n}件工具。",
   "eventsFound": "未来七天的日程：{n}",
+  "feeds": "新消息",
+  "noFeeds": "没有订阅源，就没有八卦",
+  "feedWindow": {
+    "title": "要她关注什么？",
+    "hint": "她每五分钟看一次，只告诉你新内容。",
+    "groups": {
+      "address": "用地址"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "用发布页面的地址，末尾加上.atom。"
+      ],
+      "feed": [
+        "RSS",
+        "用RSS、Atom或JSON订阅源的地址。"
+      ]
+    }
+  },
+  "entriesFound": "订阅源中的条目：{n}",
   "locked": "先点你的帮手，把密码告诉它。",
   "window": {
     "search": "搜索",
@@ -513,6 +533,7 @@
   "copy": "复制",
   "copied": "已复制",
   "icalHint": "读取你的日历。",
+  "feedHint": "读取你的订阅源。",
   "cannotSelf": {
     "packed": "这份是打包安装的，新版本也得通过安装包来。",
     "server": "容器没法自己换自己，新版本随下一个镜像到。"

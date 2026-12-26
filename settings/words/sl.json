@@ -264,6 +264,26 @@
   "someoneHome": "Nekdo je doma.",
   "toolsFound": "Število prinesenih orodij: {n}",
   "eventsFound": "Termini v naslednjih sedmih dneh: {n}",
+  "feeds": "Novice",
+  "noFeeds": "Ni vira, ni čenč",
+  "feedWindow": {
+    "title": "Čemu naj sledi?",
+    "hint": "Pogleda vsakih pet minut in pove samo, kaj je novega.",
+    "groups": {
+      "address": "Z naslovom"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Z naslovom strani z izdajami in .atom na koncu."
+      ],
+      "feed": [
+        "RSS",
+        "Z naslovom vira RSS, Atom ali JSON."
+      ]
+    }
+  },
+  "entriesFound": "Vnosi v viru: {n}",
   "locked": "Najprej klikni pomočnika in mu povej geslo.",
   "window": {
     "search": "Išči",
@@ -513,6 +533,7 @@
   "copy": "Kopiraj",
   "copied": "Kopirano",
   "icalHint": "Bere tvoje koledarje.",
+  "feedHint": "Bere tvoje vire.",
   "cannotSelf": {
     "packed": "Ta kopija je prišla kot paket, zato tudi nove različice pridejo kot paket.",
     "server": "Vsebnik se ne more zamenjati sam, nove različice dobi z naslednjo sliko."

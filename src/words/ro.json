@@ -573,6 +573,8 @@
   "molted": "Există o versiune mai nouă a mea. O repornire și m-am mutat.",
   "restart": "Repornește",
   "later": "Mai târziu",
+  "open": "Deschide",
+  "gotIt": "Am înțeles",
   "nag": "Eu nu uit.",
   "quit": "Ieșire",
   "skipped": "sărit",
@@ -592,6 +594,7 @@
     "badKey": "Lui {name} nu-i place cheia asta.",
     "badLogin": "{name} nu acceptă autentificarea asta.",
     "noCalendar": "La adresa asta nu e niciun calendar.",
+    "noFeed": "La adresa asta nu e niciun flux.",
     "toolGone": "{name} din trusa de unelte nu răspunde.",
     "tooLong": "Sunt la a cincizecea tură. Încearcă o sarcină mai mică.",
     "noServer": "Serverul meu nu răspunde."

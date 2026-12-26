@@ -264,6 +264,26 @@
   "someoneHome": "Joku on kotona.",
   "toolsFound": "Tuo mukanaan {n} työkalua.",
   "eventsFound": "Menoja seuraavan viikon aikana: {n}",
+  "feeds": "Uutiset",
+  "noFeeds": "Ei syötettä, ei juoruja",
+  "feedWindow": {
+    "title": "Mitä hänen pitäisi seurata?",
+    "hint": "Hän katsoo viiden minuutin välein ja kertoo vain uudet asiat.",
+    "groups": {
+      "address": "Osoitteella"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Julkaisusivun osoitteella, jonka lopussa on .atom."
+      ],
+      "feed": [
+        "RSS",
+        "RSS-, Atom- tai JSON-syötteen osoitteella."
+      ]
+    }
+  },
+  "entriesFound": "Merkintöjä syötteessä: {n}",
   "locked": "Klikkaa apulaistasi ja kerro sille ensin salasana.",
   "window": {
     "search": "Hae",
@@ -513,6 +533,7 @@
   "copy": "Kopioi",
   "copied": "Kopioitu",
   "icalHint": "Lukee kalentereitasi.",
+  "feedHint": "Lukee syötteitäsi.",
   "cannotSelf": {
     "packed": "Tämä kopio tuli pakettina, joten uudet versiotkin tulevat pakettina.",
     "server": "Kontti ei voi korvata itseään, uudet versiot tulevat seuraavan levykuvan mukana."

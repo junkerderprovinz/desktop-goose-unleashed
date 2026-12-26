@@ -264,6 +264,26 @@
   "someoneHome": "Ktoś jest w domu.",
   "toolsFound": "Liczba przyniesionych narzędzi: {n}",
   "eventsFound": "Terminy w najbliższych siedmiu dniach: {n}",
+  "feeds": "Nowości",
+  "noFeeds": "Nie ma kanału, nie ma plotek",
+  "feedWindow": {
+    "title": "Co ma śledzić?",
+    "hint": "Zagląda co pięć minut i mówi tylko o tym, co nowe.",
+    "groups": {
+      "address": "Z adresem"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Z adresem strony wydań i .atom na końcu."
+      ],
+      "feed": [
+        "RSS",
+        "Z adresem kanału RSS, Atom albo JSON."
+      ]
+    }
+  },
+  "entriesFound": "Wpisy w kanale: {n}",
   "locked": "Najpierw kliknij pomocnika i podaj mu hasło.",
   "window": {
     "search": "Szukaj",
@@ -513,6 +533,7 @@
   "copy": "Kopiuj",
   "copied": "Skopiowane",
   "icalHint": "Czyta twoje kalendarze.",
+  "feedHint": "Czyta twoje kanały.",
   "cannotSelf": {
     "packed": "Ta kopia przyszła jako paczka, więc nowe wersje też przychodzą paczką.",
     "server": "Kontener sam się nie podmieni, nowe wersje przychodzą z kolejnym obrazem."

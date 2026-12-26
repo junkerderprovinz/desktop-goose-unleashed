@@ -574,6 +574,8 @@
   "molted": "Van belőlem újabb. Egy újraindítás, és beköltöztem.",
   "restart": "Újraindítás",
   "later": "Később",
+  "open": "Megnyitás",
+  "gotIt": "Rendben",
   "nag": "Én nem felejtek.",
   "quit": "Kilépés",
   "skipped": "kihagyva",
@@ -593,6 +595,7 @@
     "badKey": "{name} nem szereti ezt a kulcsot.",
     "badLogin": "{name} nem fogadja el ezt a bejelentkezést.",
     "noCalendar": "Ezen a címen nincs naptár.",
+    "noFeed": "Ezen a címen nincs hírfolyam.",
     "toolGone": "{name} nem felel a szerszámosládából.",
     "tooLong": "Ötven köre küzdök ezzel. Próbálj kisebb feladatot.",
     "noServer": "Nem felel a szerverem."

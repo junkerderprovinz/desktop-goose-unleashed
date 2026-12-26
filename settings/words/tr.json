@@ -264,6 +264,26 @@
   "someoneHome": "Evde birileri var.",
   "toolsFound": "Yanında {n} alet getiriyor.",
   "eventsFound": "Önümüzdeki yedi gündeki randevular: {n}",
+  "feeds": "Haberler",
+  "noFeeds": "Akış yoksa dedikodu da yok",
+  "feedWindow": {
+    "title": "Neyi takip etsin?",
+    "hint": "Beş dakikada bir bakar ve sadece yeni olanı söyler.",
+    "groups": {
+      "address": "Adresle"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Sürümler sayfasının adresi ve sonunda .atom ile."
+      ],
+      "feed": [
+        "RSS",
+        "Bir RSS, Atom ya da JSON akışının adresiyle."
+      ]
+    }
+  },
+  "entriesFound": "Akıştaki kayıtlar: {n}",
   "locked": "Önce yardımcına tıkla ve parolayı söyle.",
   "window": {
     "search": "Ara",
@@ -513,6 +533,7 @@
   "copy": "Kopyala",
   "copied": "Kopyalandı",
   "icalHint": "Takvimlerini okur.",
+  "feedHint": "Akışlarını okur.",
   "cannotSelf": {
     "packed": "Bu kopya paket olarak geldi, yeni sürümler de paket olarak gelir.",
     "server": "Konteyner kendini değiştiremez, yeni sürümler bir sonraki imajla gelir."

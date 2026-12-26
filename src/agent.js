@@ -17,6 +17,7 @@ export const agent = {
   greet: (brain) => ask({ wish: 'greet', brain, folder: settings.folder }),
   knock: (tool) => ask({ wish: 'knock', tool, folder: settings.folder }),
   agenda: (calendars, from, to) => ask({ wish: 'agenda', calendars, from, to }),
+  news: (feeds) => ask({ wish: 'news', feeds }),
   models: (brain) => ask({ wish: 'models', brain }),
   search: (query) => ask({ wish: 'search', query }),
   keep: (id, value) => ask({ wish: 'keep', id, value }),

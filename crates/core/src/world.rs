@@ -12,6 +12,7 @@ use crate::canvas::{Align, Block, Font, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::Habits;
 use crate::mind::{Errand, Program};
+use crate::news::News;
 use crate::pranks::scraps::Card;
 use crate::pranks::wild::Sway;
 use crate::reminders::Watch;
@@ -84,6 +85,7 @@ pub(crate) struct World {
     pub screenshot: Option<bool>,
     pub tasks: Tasks,
     pub watch: Watch,
+    pub news: News,
     pub habits: Habits,
     pub effects: Vec<Effect>,
 }

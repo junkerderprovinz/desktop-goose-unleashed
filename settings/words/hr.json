@@ -264,6 +264,26 @@
   "someoneHome": "Netko je doma.",
   "toolsFound": "Broj donesenih alata: {n}",
   "eventsFound": "Termini u sljedećih sedam dana: {n}",
+  "feeds": "Novosti",
+  "noFeeds": "Nema feeda, nema tračeva",
+  "feedWindow": {
+    "title": "Što da prati?",
+    "hint": "Pogleda svakih pet minuta i javi samo ono što je novo.",
+    "groups": {
+      "address": "S adresom"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "S adresom stranice s izdanjima i .atom na kraju."
+      ],
+      "feed": [
+        "RSS",
+        "S adresom RSS, Atom ili JSON feeda."
+      ]
+    }
+  },
+  "entriesFound": "Unosi u feedu: {n}",
   "locked": "Najprije klikni pomoćnika i reci mu lozinku.",
   "window": {
     "search": "Traži",
@@ -513,6 +533,7 @@
   "copy": "Kopiraj",
   "copied": "Kopirano",
   "icalHint": "Čita tvoje kalendare.",
+  "feedHint": "Čita tvoje feedove.",
   "cannotSelf": {
     "packed": "Ova kopija stigla je kao paket, pa i nove verzije stižu kao paket.",
     "server": "Kontejner se ne može sam zamijeniti, nove verzije stižu sa sljedećom slikom."

@@ -574,6 +574,8 @@
   "molted": "Minusta on uudempi versio. Yksi uudelleenkäynnistys, ja olen muuttanut sisään.",
   "restart": "Käynnistä uudelleen",
   "later": "Myöhemmin",
+  "open": "Avaa",
+  "gotIt": "Selvä",
   "nag": "Minä en unohda.",
   "quit": "Lopeta",
   "skipped": "ohitettu",
@@ -593,6 +595,7 @@
     "badKey": "{name} ei pidä tuosta avaimesta.",
     "badLogin": "{name} ei hyväksy noita tunnuksia.",
     "noCalendar": "Tuossa osoitteessa ei ole kalenteria.",
+    "noFeed": "Tuossa osoitteessa ei ole syötettä.",
     "toolGone": "Työkalupakin {name} ei vastaa.",
     "tooLong": "Olen vääntänyt tätä viisikymmentä kierrosta. Kokeile pienempää tehtävää.",
     "noServer": "Palvelimeni ei vastaa."

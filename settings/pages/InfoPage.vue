@@ -37,7 +37,10 @@ const version = computed(() => {
   };
 });
 
-const rows = [{ name: 'icalendar', version: __ICALENDAR__, repoUrl: 'https://github.com/hoodie/icalendar', kind: 'tool', hint: t().icalHint }];
+const rows = [
+  { name: 'icalendar', version: __ICALENDAR__, repoUrl: 'https://github.com/hoodie/icalendar', kind: 'tool', hint: t().icalHint },
+  { name: 'feed-rs', version: __FEED_RS__, repoUrl: 'https://github.com/feed-rs/feed-rs', kind: 'tool', hint: t().feedHint },
+];
 if (desktop && navigator.userAgent.includes('Windows')) {
   rows.push({ name: 'PommelPorter', version: INSTALLER, repoUrl: 'https://github.com/junkerderprovinz/pommelporter', kind: 'installer', hint: componentsCard.installer });
 }

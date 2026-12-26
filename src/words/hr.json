@@ -574,6 +574,8 @@
   "molted": "Postoji novija ja. Jedno ponovno pokretanje i uselila sam se.",
   "restart": "Pokreni ponovno",
   "later": "Kasnije",
+  "open": "Otvori",
+  "gotIt": "U redu",
   "nag": "Ja ne zaboravljam.",
   "quit": "Izađi",
   "skipped": "preskočeno",
@@ -593,6 +595,7 @@
     "badKey": "{name} ne voli taj ključ.",
     "badLogin": "{name} ne prihvaća tu prijavu.",
     "noCalendar": "Na toj adresi nema kalendara.",
+    "noFeed": "Na toj adresi nema feeda.",
     "toolGone": "{name} iz kutije s alatom ne javlja se.",
     "tooLong": "Ovo je već pedeseti krug. Daj mi manji zadatak.",
     "noServer": "Moj poslužitelj se ne javlja."

@@ -264,6 +264,26 @@
   "someoneHome": "Er is iemand thuis.",
   "toolsFound": "Brengt {n} gereedschappen mee.",
   "eventsFound": "Afspraken in de komende zeven dagen: {n}",
+  "feeds": "Nieuws",
+  "noFeeds": "Geen feed, geen roddels",
+  "feedWindow": {
+    "title": "Wat moet ze volgen?",
+    "hint": "Ze kijkt elke vijf minuten en vertelt alleen wat nieuw is.",
+    "groups": {
+      "address": "Met adres"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Met het adres van de releasepagina en .atom aan het eind."
+      ],
+      "feed": [
+        "RSS",
+        "Met het adres van een RSS-, Atom- of JSON-feed."
+      ]
+    }
+  },
+  "entriesFound": "Berichten in de feed: {n}",
   "locked": "Klik eerst op je helper en zeg het wachtwoord.",
   "window": {
     "search": "Zoeken",
@@ -513,6 +533,7 @@
   "copy": "Kopiëren",
   "copied": "Gekopieerd",
   "icalHint": "Leest je agenda’s.",
+  "feedHint": "Leest je feeds.",
   "cannotSelf": {
     "packed": "Deze kopie kwam als pakket, dus nieuwe versies komen ook als pakket.",
     "server": "Een container kan zichzelf niet vervangen, nieuwe versies komen met de volgende image."

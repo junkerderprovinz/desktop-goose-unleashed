@@ -264,6 +264,26 @@
   "someoneHome": "Hay alguien en casa.",
   "toolsFound": "Herramientas que trae: {n}",
   "eventsFound": "Citas en los próximos siete días: {n}",
+  "feeds": "Novedades",
+  "noFeeds": "Sin canal no hay cotilleos",
+  "feedWindow": {
+    "title": "¿Qué debe seguir?",
+    "hint": "Mira cada cinco minutos y solo te cuenta lo nuevo.",
+    "groups": {
+      "address": "Con dirección"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Con la dirección de la página de versiones y .atom al final."
+      ],
+      "feed": [
+        "RSS",
+        "Con la dirección de un canal RSS, Atom o JSON."
+      ]
+    }
+  },
+  "entriesFound": "Entradas en el canal: {n}",
   "locked": "Haz clic en tu ayudante y dile primero la contraseña.",
   "window": {
     "search": "Buscar",
@@ -513,6 +533,7 @@
   "copy": "Copiar",
   "copied": "Copiado",
   "icalHint": "Lee tus calendarios.",
+  "feedHint": "Lee tus canales.",
   "cannotSelf": {
     "packed": "Esta copia llegó como paquete, así que las nuevas versiones también.",
     "server": "Un contenedor no puede reemplazarse solo, las nuevas versiones llegan con la siguiente imagen."

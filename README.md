@@ -163,6 +163,7 @@ Every prank has its own switch and a button to try it.
 - **Bring your own brain.** Claude Code, Codex, Gemini, Copilot, OpenClaw and others in your terminal, a cloud model with your key, or a local one through Ollama or LM Studio. Connect several and switch.
 - **A toolbox.** Give her your email, a browser or GitHub, or let her look at a window through [KnightSight](https://github.com/junkerderprovinz/knightsight). For anything else, search the MCP directory from her settings or add your own MCP server.
 - **Appointments.** She reads your calendar and shouts before a meeting. Ignore her and she comes back every five minutes. She'll nag you about water and breaks too, if you let her.
+- **News.** Give her a feed, such as the releases of a project you follow, and she walks up when there is something new. One click opens the page.
 - **42 languages.** She honks in all of them, and the jokes came along.
 - **On your server too.** One line of HTML puts her on top of your dashboard, behind a password.
 

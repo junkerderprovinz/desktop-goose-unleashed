@@ -574,6 +574,8 @@
   "molted": "Minust on uuem versioon. Üks taaskäivitus ja olen sisse kolinud.",
   "restart": "Taaskäivita",
   "later": "Hiljem",
+  "open": "Ava",
+  "gotIt": "Selge",
   "nag": "Mina ei unusta.",
   "quit": "Välju",
   "skipped": "vahele jäetud",
@@ -593,6 +595,7 @@
     "badKey": "{name} ei salli seda võtit.",
     "badLogin": "{name} ei võta neid sisselogimisandmeid vastu.",
     "noCalendar": "Sellel aadressil pole kalendrit.",
+    "noFeed": "Sellel aadressil pole voogu.",
     "toolGone": "Tööriistakasti {name} ei vasta.",
     "tooLong": "Olen sellega viiskümmend ringi rabelenud. Proovi väiksemat ülesannet.",
     "noServer": "Mu server ei vasta."

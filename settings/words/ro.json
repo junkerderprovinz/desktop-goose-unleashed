@@ -264,6 +264,26 @@
   "someoneHome": "E cineva acasă.",
   "toolsFound": "Unelte aduse: {n}",
   "eventsFound": "Programări în următoarele șapte zile: {n}",
+  "feeds": "Noutăți",
+  "noFeeds": "Fără flux, fără bârfe",
+  "feedWindow": {
+    "title": "Ce să urmărească?",
+    "hint": "Se uită la fiecare cinci minute și îți spune doar ce e nou.",
+    "groups": {
+      "address": "Cu adresă"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Cu adresa paginii de versiuni și .atom la sfârșit."
+      ],
+      "feed": [
+        "RSS",
+        "Cu adresa unui flux RSS, Atom sau JSON."
+      ]
+    }
+  },
+  "entriesFound": "Intrări în flux: {n}",
   "locked": "Dă click pe ajutorul tău și spune-i întâi parola.",
   "window": {
     "search": "Caută",
@@ -513,6 +533,7 @@
   "copy": "Copiază",
   "copied": "Copiat",
   "icalHint": "Îți citește calendarele.",
+  "feedHint": "Îți citește fluxurile.",
   "cannotSelf": {
     "packed": "Copia asta a venit ca pachet, deci și versiunile noi vin la fel.",
     "server": "Un container nu se poate înlocui singur, versiunile noi vin cu imaginea următoare."

@@ -573,6 +573,8 @@
   "molted": "C’è una versione più nuova di me. Un riavvio e mi trasferisco.",
   "restart": "Riavvia",
   "later": "Dopo",
+  "open": "Apri",
+  "gotIt": "Capito",
   "nag": "Io non dimentico.",
   "quit": "Esci",
   "skipped": "saltato",
@@ -592,6 +594,7 @@
     "badKey": "A {name} quella chiave non piace.",
     "badLogin": "{name} non accetta quell’accesso.",
     "noCalendar": "A quell’indirizzo non c’è nessun calendario.",
+    "noFeed": "A quell’indirizzo non c’è nessun feed.",
     "toolGone": "{name} dalla cassetta degli attrezzi non risponde.",
     "tooLong": "Ci lavoro da cinquanta giri. Prova con un compito più piccolo.",
     "noServer": "Il mio server non risponde."

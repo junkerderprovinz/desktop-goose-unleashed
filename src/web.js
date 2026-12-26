@@ -12,7 +12,7 @@ const demo = !('agent' in document.body.dataset);
 const page = document.documentElement;
 const reach = document.getElementById('reach');
 const desktop = document.getElementById('backdrop');
-const memory = ['goose-told', 'goose-steps'];
+const memory = ['goose-told', 'goose-steps', 'goose-news'];
 const errands = ['meme', 'note', 'stick', 'tidy'];
 // Memes are shown 420 pixels wide, which this covers on the sharpest screens.
 const MEME = 1260;
@@ -108,6 +108,12 @@ const deeds = {
     const read = () => (demo ? null : wish({ wish: 'agenda', calendars: settings.calendars, from, to }));
     agendaRead = agendaRead.then(read).catch(() => null).then((got) => goose.agenda(JSON.stringify(got?.events ?? []), got?.troubles.length === 0));
   },
+  feeds() {
+    if (demo) return;
+    const found = wish({ wish: 'news', feeds: settings.feeds });
+    found.then((got) => goose.feeds(JSON.stringify(got.feeds))).catch(() => {});
+  },
+  openLink: (url) => open(url, '_blank', 'noopener'),
   keep: (key, value) => localStorage.setItem(key, value),
   password: (text) => sessionStorage.setItem('goose-password', text),
   task(prompt) {

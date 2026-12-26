@@ -573,6 +573,8 @@
   "molted": "Er is een nieuwere ik. Even herstarten en ik ben verhuisd.",
   "restart": "Herstarten",
   "later": "Later",
+  "open": "Openen",
+  "gotIt": "Duidelijk",
   "nag": "Ik vergeet niets.",
   "quit": "Afsluiten",
   "skipped": "overgeslagen",
@@ -592,6 +594,7 @@
     "badKey": "{name} lust die sleutel niet.",
     "badLogin": "{name} accepteert die aanmelding niet.",
     "noCalendar": "Op dat adres staat geen agenda.",
+    "noFeed": "Op dat adres staat geen feed.",
     "toolGone": "{name} uit de gereedschapskist geeft geen antwoord.",
     "tooLong": "Ik ben al vijftig rondes bezig. Probeer een kleinere taak.",
     "noServer": "Mijn server geeft geen antwoord."

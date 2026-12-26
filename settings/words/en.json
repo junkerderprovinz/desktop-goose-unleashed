@@ -264,6 +264,26 @@
   "someoneHome": "Somebody is home.",
   "toolsFound": "Brings {n} tools.",
   "eventsFound": "Appointments in the next seven days: {n}",
+  "feeds": "News",
+  "noFeeds": "No feed, no gossip",
+  "feedWindow": {
+    "title": "What should she follow?",
+    "hint": "She looks every five minutes and only tells you what is new.",
+    "groups": {
+      "address": "With an address"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "With the address of the releases page and .atom at the end."
+      ],
+      "feed": [
+        "RSS",
+        "With the address of an RSS, Atom or JSON feed."
+      ]
+    }
+  },
+  "entriesFound": "Entries in the feed: {n}",
   "locked": "Click your helper and tell it the password first.",
   "window": {
     "search": "Search",
@@ -513,6 +533,7 @@
   "copy": "Copy",
   "copied": "Copied",
   "icalHint": "Reads your calendars.",
+  "feedHint": "Reads your feeds.",
   "cannotSelf": {
     "packed": "This copy came as a package, so new versions come as a package too.",
     "server": "A container cannot replace itself, it gets new versions with the next image."

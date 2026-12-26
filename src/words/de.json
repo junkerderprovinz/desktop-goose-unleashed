@@ -574,6 +574,8 @@
   "molted": "Es gibt mich in neu. Einmal neu starten, dann bin ich eingezogen.",
   "restart": "Neu starten",
   "later": "Später",
+  "open": "Öffnen",
+  "gotIt": "Alles klar",
   "nag": "Ich vergesse nichts.",
   "quit": "Beenden",
   "skipped": "ausgelassen",
@@ -593,6 +595,7 @@
     "badKey": "{name} mag diesen Schlüssel nicht.",
     "badLogin": "{name} nimmt diese Anmeldung nicht an.",
     "noCalendar": "Unter dieser Adresse liegt kein Kalender.",
+    "noFeed": "Unter dieser Adresse liegt kein Feed.",
     "toolGone": "{name} aus der Werkzeugkiste meldet sich nicht.",
     "tooLong": "Ich bin schon fünfzig Runden dran. Gib mir eine kleinere Aufgabe.",
     "noServer": "Mein Server meldet sich nicht."

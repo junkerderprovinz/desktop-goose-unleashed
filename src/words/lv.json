@@ -574,6 +574,8 @@
   "molted": "Ir jaunāka mana versija. Viena restartēšana, un esmu klāt.",
   "restart": "Restartēt",
   "later": "Vēlāk",
+  "open": "Atvērt",
+  "gotIt": "Skaidrs",
   "nag": "Es neaizmirstu.",
   "quit": "Iziet",
   "skipped": "izlaists",
@@ -593,6 +595,7 @@
     "badKey": "{name} šo atslēgu necieš.",
     "badLogin": "{name} šos pieslēgšanās datus nepieņem.",
     "noCalendar": "Šajā adresē nav kalendāra.",
+    "noFeed": "Šajā adresē nav plūsmas.",
     "toolGone": "{name} no instrumentu kastes neatbild.",
     "tooLong": "Mokos ar šo jau piecdesmit apļus. Pamēģini mazāku uzdevumu.",
     "noServer": "Mans serveris neatbild."

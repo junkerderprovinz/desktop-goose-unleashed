@@ -264,6 +264,26 @@
   "someoneHome": "Hai alguén na casa.",
   "toolsFound": "Trae {n} ferramentas.",
   "eventsFound": "Citas nos vindeiros sete días: {n}",
+  "feeds": "Novidades",
+  "noFeeds": "Sen canle non hai rexoubas",
+  "feedWindow": {
+    "title": "Que debe seguir?",
+    "hint": "Mira cada cinco minutos e só che conta o novo.",
+    "groups": {
+      "address": "Con enderezo"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Co enderezo da páxina de versións e .atom ao final."
+      ],
+      "feed": [
+        "RSS",
+        "Co enderezo dunha canle RSS, Atom ou JSON."
+      ]
+    }
+  },
+  "entriesFound": "Entradas na canle: {n}",
   "locked": "Preme no teu axudante e dille antes o contrasinal.",
   "window": {
     "search": "Buscar",
@@ -513,6 +533,7 @@
   "copy": "Copiar",
   "copied": "Copiado",
   "icalHint": "Le os teus calendarios.",
+  "feedHint": "Le as túas canles.",
   "cannotSelf": {
     "packed": "Esta copia chegou como paquete, así que as versións novas tamén.",
     "server": "Un contedor non se pode substituír a si mesmo, as versións novas chegan coa seguinte imaxe."

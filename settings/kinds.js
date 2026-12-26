@@ -87,6 +87,11 @@ export const CALENDARS = {
   ],
 };
 
+export const FEEDS = {
+  groups: ['address'],
+  items: [link('github', 'GitHub', GLYPHS.GitHub), { ...link('feed', 'RSS', GLYPHS.Link), last: true }],
+};
+
 const onServer = 'agent' in document.body.dataset;
 
 // A server has no screen to look at.

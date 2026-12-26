@@ -264,6 +264,26 @@
   "someoneHome": "Kažkas yra namie.",
   "toolsFound": "Atsineša įrankių: {n}.",
   "eventsFound": "Susitikimų per artimiausias septynias dienas: {n}",
+  "feeds": "Naujienos",
+  "noFeeds": "Nėra srauto, nėra paskalų",
+  "feedWindow": {
+    "title": "Ką jai sekti?",
+    "hint": "Ji žvilgteli kas penkias minutes ir pasako tik tai, kas nauja.",
+    "groups": {
+      "address": "Su adresu"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Su leidimų puslapio adresu ir .atom gale."
+      ],
+      "feed": [
+        "RSS",
+        "Su RSS, Atom arba JSON srauto adresu."
+      ]
+    }
+  },
+  "entriesFound": "Įrašų sraute: {n}",
   "locked": "Spustelėk pagalbininką ir pirma pasakyk jam slaptažodį.",
   "window": {
     "search": "Ieškoti",
@@ -513,6 +533,7 @@
   "copy": "Kopijuoti",
   "copied": "Nukopijuota",
   "icalHint": "Skaito tavo kalendorius.",
+  "feedHint": "Skaito tavo srautus.",
   "cannotSelf": {
     "packed": "Ši kopija atkeliavo kaip paketas, todėl ir naujos versijos ateina paketais.",
     "server": "Konteineris negali pats savęs pakeisti, naujos versijos ateina su kitu atvaizdu."

@@ -574,6 +574,8 @@
   "molted": "Existuje nová verze mě. Jeden restart a jsem nastěhovaná.",
   "restart": "Restartovat",
   "later": "Později",
+  "open": "Otevřít",
+  "gotIt": "Jasně",
   "nag": "Já nezapomínám.",
   "quit": "Ukončit",
   "skipped": "vynecháno",
@@ -593,6 +595,7 @@
     "badKey": "{name} tenhle klíč nemá rád.",
     "badLogin": "{name} tohle přihlášení nebere.",
     "noCalendar": "Na té adrese žádný kalendář není.",
+    "noFeed": "Na té adrese žádný kanál není.",
     "toolGone": "{name} z brašny s nářadím neodpovídá.",
     "tooLong": "Tohle už je padesáté kolo. Zkus menší úkol.",
     "noServer": "Můj server neodpovídá."

@@ -11,6 +11,7 @@ serde_json = { workspace = true, features = ["preserve_order"] }
 base64 = "0.23"
 chrono = "0.4"
 chrono-tz = "0.10"
+feed-rs = "3.1"
 fs4 = "1"
 futures-util = "0.3"
 icalendar = "0.17"

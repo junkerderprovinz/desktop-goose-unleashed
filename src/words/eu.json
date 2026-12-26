@@ -574,6 +574,8 @@
   "molted": "Nire bertsio berri bat dago. Berrabiarazi eta sartuko naiz.",
   "restart": "Berrabiarazi",
   "later": "Geroago",
+  "open": "Ireki",
+  "gotIt": "Ulertuta",
   "nag": "Ez dut ahazten.",
   "quit": "Irten",
   "skipped": "saltatuta",
@@ -593,6 +595,7 @@
     "badKey": "{name} zerbitzuak ez du gako hori gogoko.",
     "badLogin": "{name} zerbitzuak ez du saio hori onartzen.",
     "noCalendar": "Helbide horretan ez dago egutegirik.",
+    "noFeed": "Helbide horretan ez dago jariorik.",
     "toolGone": "Tresna kutxako {name} ez da erantzuten ari.",
     "tooLong": "Berrogeita hamar itzuli daramatzat honekin. Saiatu zeregin txikiago batekin.",
     "noServer": "Nire zerbitzariak ez du erantzuten."

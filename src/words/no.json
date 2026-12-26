@@ -573,6 +573,8 @@
   "molted": "Det finnes en nyere meg. En omstart, så har jeg flyttet inn.",
   "restart": "Start på nytt",
   "later": "Senere",
+  "open": "Åpne",
+  "gotIt": "Skjønner",
   "nag": "Jeg glemmer ikke.",
   "quit": "Avslutt",
   "skipped": "hoppet over",
@@ -592,6 +594,7 @@
     "badKey": "{name} liker ikke den nøkkelen.",
     "badLogin": "{name} godtar ikke den innloggingen.",
     "noCalendar": "Det er ingen kalender på den adressen.",
+    "noFeed": "Det er ingen feed på den adressen.",
     "toolGone": "{name} fra verktøykassa svarer ikke.",
     "tooLong": "Jeg har holdt på i femti runder. Prøv en mindre oppgave.",
     "noServer": "Serveren min svarer ikke."

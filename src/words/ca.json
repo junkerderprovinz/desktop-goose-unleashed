@@ -574,6 +574,8 @@
   "molted": "Hi ha una versió nova de mi. Un reinici i m’hi instal·lo.",
   "restart": "Reinicia",
   "later": "Més tard",
+  "open": "Obre",
+  "gotIt": "Entesos",
   "nag": "Jo no oblido.",
   "quit": "Surt",
   "skipped": "omès",
@@ -593,6 +595,7 @@
     "badKey": "A {name} no li agrada aquesta clau.",
     "badLogin": "{name} no accepta aquest inici de sessió.",
     "noCalendar": "En aquesta adreça no hi ha cap calendari.",
+    "noFeed": "En aquesta adreça no hi ha cap canal.",
     "toolGone": "{name}, de la caixa d’eines, no contesta.",
     "tooLong": "Ja porto cinquanta voltes. Prova amb una tasca més petita.",
     "noServer": "El meu servidor no contesta."

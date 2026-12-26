@@ -574,6 +574,8 @@
   "molted": "Ada aku versi baru. Sekali mulai ulang, aku pindah masuk.",
   "restart": "Mulai ulang",
   "later": "Nanti",
+  "open": "Buka",
+  "gotIt": "Mengerti",
   "nag": "Aku tidak lupa.",
   "quit": "Keluar",
   "skipped": "dilewati",
@@ -593,6 +595,7 @@
     "badKey": "{name} tidak suka kunci itu.",
     "badLogin": "{name} menolak login itu.",
     "noCalendar": "Tidak ada kalender di alamat itu.",
+    "noFeed": "Tidak ada feed di alamat itu.",
     "toolGone": "{name} dari kotak alat tidak menjawab.",
     "tooLong": "Aku sudah lima puluh putaran. Coba tugas yang lebih kecil.",
     "noServer": "Serverku tidak menjawab."

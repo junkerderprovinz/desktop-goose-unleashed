@@ -264,6 +264,26 @@
   "someoneHome": "中に誰かいます。",
   "toolsFound": "道具を{n}個持参。",
   "eventsFound": "今後7日間の予定：{n}件",
+  "feeds": "お知らせ",
+  "noFeeds": "フィードなし、うわさ話なし",
+  "feedWindow": {
+    "title": "何を見張ってもらう？",
+    "hint": "5分ごとに確認して、新しいことだけ伝えます。",
+    "groups": {
+      "address": "アドレスで"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "リリースページのアドレスの最後に.atomを付けたもの。"
+      ],
+      "feed": [
+        "RSS",
+        "RSS、Atom、JSONフィードのアドレス。"
+      ]
+    }
+  },
+  "entriesFound": "フィードの記事：{n}件",
   "locked": "先に相棒をクリックしてパスワードを伝えてください。",
   "window": {
     "search": "検索",
@@ -513,6 +533,7 @@
   "copy": "コピー",
   "copied": "コピー完了",
   "icalHint": "カレンダーを読みます。",
+  "feedHint": "フィードを読みます。",
   "cannotSelf": {
     "packed": "このコピーはパッケージで届いたので、新版もパッケージで届きます。",
     "server": "コンテナは自分を入れ替えられません。新版は次のイメージで届きます。"

@@ -574,6 +574,8 @@
   "molted": "Yra naujesnė mano versija. Vienas paleidimas iš naujo, ir aš įsikraustau.",
   "restart": "Paleisti iš naujo",
   "later": "Vėliau",
+  "open": "Atverti",
+  "gotIt": "Aišku",
   "nag": "Aš nepamirštu.",
   "quit": "Išeiti",
   "skipped": "praleista",
@@ -593,6 +595,7 @@
     "badKey": "{name} nemėgsta šito rakto.",
     "badLogin": "{name} nepriima šių prisijungimo duomenų.",
     "noCalendar": "Tuo adresu jokio kalendoriaus nėra.",
+    "noFeed": "Tuo adresu jokio srauto nėra.",
     "toolGone": "{name} iš įrankių dėžės neatsiliepia.",
     "tooLong": "Vargstu jau penkiasdešimt ratų. Pabandyk mažesnę užduotį.",
     "noServer": "Mano serveris neatsiliepia."

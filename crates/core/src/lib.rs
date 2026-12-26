@@ -15,6 +15,7 @@ mod goose;
 mod habits;
 mod mind;
 mod motion;
+mod news;
 mod pranks;
 mod reminders;
 mod script;

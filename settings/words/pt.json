@@ -264,6 +264,26 @@
   "someoneHome": "Há alguém em casa.",
   "toolsFound": "Ferramentas que traz: {n}",
   "eventsFound": "Compromissos nos próximos sete dias: {n}",
+  "feeds": "Novidades",
+  "noFeeds": "Sem feed não há mexericos",
+  "feedWindow": {
+    "title": "O que deve ela seguir?",
+    "hint": "Ela espreita de cinco em cinco minutos e só conta o que é novo.",
+    "groups": {
+      "address": "Com endereço"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Com o endereço da página de versões e .atom no fim."
+      ],
+      "feed": [
+        "RSS",
+        "Com o endereço de um feed RSS, Atom ou JSON."
+      ]
+    }
+  },
+  "entriesFound": "Entradas no feed: {n}",
   "locked": "Clica no teu ajudante e diz-lhe primeiro a palavra-passe.",
   "window": {
     "search": "Procurar",
@@ -513,6 +533,7 @@
   "copy": "Copiar",
   "copied": "Copiado",
   "icalHint": "Lê os teus calendários.",
+  "feedHint": "Lê os teus feeds.",
   "cannotSelf": {
     "packed": "Esta cópia veio em pacote, por isso as novas versões também.",
     "server": "Um contentor não se substitui sozinho, as novas versões vêm com a próxima imagem."

@@ -574,6 +574,8 @@
   "molted": "Jest nowsza wersja mnie. Jeden restart i się wprowadzam.",
   "restart": "Restart",
   "later": "Później",
+  "open": "Otwórz",
+  "gotIt": "Jasne",
   "nag": "Ja nie zapominam.",
   "quit": "Zakończ",
   "skipped": "pominięte",
@@ -593,6 +595,7 @@
     "badKey": "{name} nie lubi tego klucza.",
     "badLogin": "{name} nie przyjmuje tego logowania.",
     "noCalendar": "Pod tym adresem nie ma kalendarza.",
+    "noFeed": "Pod tym adresem nie ma kanału.",
     "toolGone": "{name} z przybornika nie odpowiada.",
     "tooLong": "To już pięćdziesiąta runda. Daj mi mniejsze zadanie.",
     "noServer": "Mój serwer nie odpowiada."

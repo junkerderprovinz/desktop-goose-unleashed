@@ -3,7 +3,7 @@ import { Button, Card, FieldRow, FieldRowGroup, Selector, TimePicker } from '@gl
 import { agent } from '../../src/agent.js';
 import { Problem } from '../../src/socket.js';
 import { change, poke } from '../../src/store.js';
-import { CALENDARS } from '../kinds.js';
+import { CALENDARS, FEEDS } from '../kinds.js';
 import ConnectionsCard from '../parts/ConnectionsCard.vue';
 import Switch from '../parts/Switch.vue';
 import { state } from '../state.js';
@@ -18,6 +18,12 @@ async function countEvents(calendar) {
   if (troubles.length) throw new Problem(troubles[0].problem, troubles[0].params);
   return t().eventsFound.replace('{n}', events.length);
 }
+
+async function countEntries(feed) {
+  const { feeds, troubles } = await agent.news([feed]);
+  if (troubles.length) throw new Problem(troubles[0].problem, troubles[0].params);
+  return t().entriesFound.replace('{n}', feeds[0].notices.length);
+}
 </script>
 
 <template>
@@ -30,6 +36,16 @@ async function countEvents(calendar) {
     :list="state.calendars"
     :test="countEvents"
     @change="change({ calendars: $event })"
+  />
+  <ConnectionsCard
+    :title="t().feeds"
+    :kinds="FEEDS"
+    :wording="t().feedWindow"
+    :empty="t().noFeeds"
+    art="brain"
+    :list="state.feeds"
+    :test="countEntries"
+    @change="change({ feeds: $event })"
   />
   <Card :title="t().remind">
     <FieldRowGroup>

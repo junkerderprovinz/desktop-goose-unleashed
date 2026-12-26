@@ -573,6 +573,8 @@
   "molted": "有个更新的我。重启一次我就搬进去。",
   "restart": "重启",
   "later": "以后再说",
+  "open": "打开",
+  "gotIt": "知道了",
   "nag": "我可记着呢。",
   "quit": "退出",
   "skipped": "已跳过",
@@ -592,6 +594,7 @@
     "badKey": "{name}不喜欢这个密钥。",
     "badLogin": "{name}不认这个登录。",
     "noCalendar": "这个地址上没有日历。",
+    "noFeed": "这个地址上没有订阅源。",
     "toolGone": "工具箱里的{name}没反应。",
     "tooLong": "我已经折腾五十轮了。换个小点的任务。",
     "noServer": "我的服务器没反应。"

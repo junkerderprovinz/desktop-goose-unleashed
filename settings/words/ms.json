@@ -264,6 +264,26 @@
   "someoneHome": "Ada orang di rumah.",
   "toolsFound": "Bawa {n} alat.",
   "eventsFound": "Temu janji dalam tujuh hari akan datang: {n}",
+  "feeds": "Berita baharu",
+  "noFeeds": "Tak ada suapan, tak ada gosip",
+  "feedWindow": {
+    "title": "Apa yang patut dia ikuti?",
+    "hint": "Dia menjenguk setiap lima minit dan beritahu yang baharu sahaja.",
+    "groups": {
+      "address": "Dengan alamat"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Dengan alamat halaman keluaran dan .atom di hujungnya."
+      ],
+      "feed": [
+        "RSS",
+        "Dengan alamat suapan RSS, Atom atau JSON."
+      ]
+    }
+  },
+  "entriesFound": "Entri dalam suapan: {n}",
   "locked": "Klik pembantu awak dan beritahu kata laluan dulu.",
   "window": {
     "search": "Cari",
@@ -513,6 +533,7 @@
   "copy": "Salin",
   "copied": "Disalin",
   "icalHint": "Membaca kalendar awak.",
+  "feedHint": "Membaca suapan awak.",
   "cannotSelf": {
     "packed": "Salinan ini datang sebagai pakej, jadi versi baru pun datang sebagai pakej.",
     "server": "Kontena tak boleh ganti dirinya, versi baru datang bersama imej seterusnya."

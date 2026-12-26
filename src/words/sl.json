@@ -574,6 +574,8 @@
   "molted": "Obstaja novejša jaz. En ponovni zagon in sem vseljena.",
   "restart": "Zaženi znova",
   "later": "Pozneje",
+  "open": "Odpri",
+  "gotIt": "Razumem",
   "nag": "Jaz ne pozabim.",
   "quit": "Končaj",
   "skipped": "preskočeno",
@@ -593,6 +595,7 @@
     "badKey": "{name} tega ključa ne mara.",
     "badLogin": "{name} te prijave ne sprejme.",
     "noCalendar": "Na tem naslovu ni koledarja.",
+    "noFeed": "Na tem naslovu ni vira.",
     "toolGone": "{name} iz zaboja z orodjem se ne oglasi.",
     "tooLong": "To je že petdeseti krog. Daj mi manjšo nalogo.",
     "noServer": "Moj strežnik se ne oglasi."

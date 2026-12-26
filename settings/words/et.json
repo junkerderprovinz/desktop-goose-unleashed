@@ -264,6 +264,26 @@
   "someoneHome": "Keegi on kodus.",
   "toolsFound": "Toob kaasa tööriistu: {n}.",
   "eventsFound": "Kohtumisi järgmise seitsme päeva jooksul: {n}",
+  "feeds": "Uudised",
+  "noFeeds": "Pole voogu, pole kuulujutte",
+  "feedWindow": {
+    "title": "Mida ta peaks jälgima?",
+    "hint": "Ta vaatab iga viie minuti tagant ja räägib ainult uuest.",
+    "groups": {
+      "address": "Aadressiga"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Väljalasete lehe aadressiga, mille lõpus on .atom."
+      ],
+      "feed": [
+        "RSS",
+        "RSS-, Atom- või JSON-voo aadressiga."
+      ]
+    }
+  },
+  "entriesFound": "Kirjeid voos: {n}",
   "locked": "Klõpsa abilisel ja ütle talle enne parool.",
   "window": {
     "search": "Otsi",
@@ -513,6 +533,7 @@
   "copy": "Kopeeri",
   "copied": "Kopeeritud",
   "icalHint": "Loeb su kalendreid.",
+  "feedHint": "Loeb su vooge.",
   "cannotSelf": {
     "packed": "See koopia tuli paketina, seega tulevad ka uued versioonid paketina.",
     "server": "Konteiner ei saa end ise asendada, uued versioonid tulevad järgmise tõmmisega."

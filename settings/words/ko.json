@@ -264,6 +264,26 @@
   "someoneHome": "안에 누가 있네요.",
   "toolsFound": "도구 {n}개를 가져왔어요.",
   "eventsFound": "앞으로 7일간 일정: {n}",
+  "feeds": "새 소식",
+  "noFeeds": "피드 없음, 소문 없음",
+  "feedWindow": {
+    "title": "무엇을 지켜볼까요?",
+    "hint": "5분마다 살펴보고 새로운 것만 알려 줘요.",
+    "groups": {
+      "address": "주소로"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "릴리스 페이지 주소 끝에 .atom을 붙이면 돼요."
+      ],
+      "feed": [
+        "RSS",
+        "RSS, Atom, JSON 피드의 주소를 넣으면 돼요."
+      ]
+    }
+  },
+  "entriesFound": "피드의 글: {n}",
   "locked": "먼저 도우미를 클릭해서 비밀번호를 알려 주세요.",
   "window": {
     "search": "검색",
@@ -513,6 +533,7 @@
   "copy": "복사",
   "copied": "복사됨",
   "icalHint": "달력을 읽어요.",
+  "feedHint": "피드를 읽어요.",
   "cannotSelf": {
     "packed": "이 사본은 패키지로 왔으니 새 버전도 패키지로 와요.",
     "server": "컨테이너는 스스로를 못 바꿔요. 새 버전은 다음 이미지로 와요."

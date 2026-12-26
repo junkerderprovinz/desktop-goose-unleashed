@@ -573,6 +573,8 @@
   "molted": "Il existe une version toute neuve de moi. Un redémarrage et je m’installe.",
   "restart": "Redémarrer",
   "later": "Plus tard",
+  "open": "Ouvrir",
+  "gotIt": "Compris",
   "nag": "Je n’oublie rien.",
   "quit": "Quitter",
   "skipped": "ignoré",
@@ -592,6 +594,7 @@
     "badKey": "{name} n’aime pas cette clé.",
     "badLogin": "{name} refuse cet identifiant.",
     "noCalendar": "Pas de calendrier à cette adresse.",
+    "noFeed": "Pas de flux à cette adresse.",
     "toolGone": "{name}, dans la boîte à outils, ne répond pas.",
     "tooLong": "J’en suis à cinquante tours. Essaie une tâche plus petite.",
     "noServer": "Mon serveur ne répond pas."

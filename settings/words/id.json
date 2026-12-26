@@ -264,6 +264,26 @@
   "someoneHome": "Ada orang di rumah.",
   "toolsFound": "Membawa {n} alat.",
   "eventsFound": "Janji dalam tujuh hari ke depan: {n}",
+  "feeds": "Kabar baru",
+  "noFeeds": "Tanpa feed, tanpa gosip",
+  "feedWindow": {
+    "title": "Apa yang harus dia ikuti?",
+    "hint": "Dia menengok tiap lima menit dan cuma bilang yang baru.",
+    "groups": {
+      "address": "Pakai alamat"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Dengan alamat halaman rilis dan .atom di akhirnya."
+      ],
+      "feed": [
+        "RSS",
+        "Dengan alamat feed RSS, Atom, atau JSON."
+      ]
+    }
+  },
+  "entriesFound": "Entri di feed: {n}",
   "locked": "Klik asistenmu dan beri tahu kata sandinya dulu.",
   "window": {
     "search": "Cari",
@@ -513,6 +533,7 @@
   "copy": "Salin",
   "copied": "Tersalin",
   "icalHint": "Membaca kalendermu.",
+  "feedHint": "Membaca feedmu.",
   "cannotSelf": {
     "packed": "Salinan ini datang sebagai paket, jadi versi baru juga datang sebagai paket.",
     "server": "Kontainer tak bisa mengganti dirinya sendiri, versi baru datang bersama image berikutnya."

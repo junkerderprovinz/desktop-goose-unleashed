@@ -264,6 +264,26 @@
   "someoneHome": "Bada norbait etxean.",
   "toolsFound": "{n} tresna dakartza.",
   "eventsFound": "Hurrengo zazpi egunetako hitzorduak: {n}",
+  "feeds": "Berriak",
+  "noFeeds": "Jariorik ez, esamesarik ez",
+  "feedWindow": {
+    "title": "Zeri jarraitu behar dio?",
+    "hint": "Bost minuturo begiratzen du eta berria dena bakarrik kontatzen dizu.",
+    "groups": {
+      "address": "Helbidearekin"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Argitalpenen orriaren helbidearekin eta amaieran .atom jarrita."
+      ],
+      "feed": [
+        "RSS",
+        "RSS, Atom edo JSON jario baten helbidearekin."
+      ]
+    }
+  },
+  "entriesFound": "Jarioko sarrerak: {n}",
   "locked": "Egin klik laguntzailean eta esan pasahitza lehenik.",
   "window": {
     "search": "Bilatu",
@@ -513,6 +533,7 @@
   "copy": "Kopiatu",
   "copied": "Kopiatuta",
   "icalHint": "Zure egutegiak irakurtzen ditu.",
+  "feedHint": "Zure jarioak irakurtzen ditu.",
   "cannotSelf": {
     "packed": "Kopia hau pakete gisa iritsi zen, beraz bertsio berriak ere pakete gisa datoz.",
     "server": "Edukiontzi batek ezin du bere burua ordeztu, bertsio berriak hurrengo irudiarekin datoz."

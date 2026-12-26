@@ -14,7 +14,7 @@ mod tint;
 use std::collections::HashMap;
 
 use goose_core::kurbo::{Affine, Point, Rect, Size};
-use goose_core::{Beat, Brain, Cursor, Effect, Event, Goose, Input, Look, MenuAct, Moment, PanelAct, Settings, Start, WindowInFront};
+use goose_core::{Beat, Brain, Cursor, Effect, Event, Feed, Goose, Input, Look, MenuAct, Moment, PanelAct, Settings, Start, WindowInFront};
 use js_sys::{Array, Date};
 use serde::Deserialize;
 use serde::de::{DeserializeOwned, IntoDeserializer, value};
@@ -217,6 +217,11 @@ impl Shell {
 
     pub fn agenda(&mut self, events: &str, complete: bool) -> Result<(), JsError> {
         self.goose.input(Input::Agenda { events: read::<Vec<Event>>(events)?, complete });
+        Ok(())
+    }
+
+    pub fn feeds(&mut self, feeds: &str) -> Result<(), JsError> {
+        self.goose.input(Input::Feeds(read::<Vec<Feed>>(feeds)?));
         Ok(())
     }
 

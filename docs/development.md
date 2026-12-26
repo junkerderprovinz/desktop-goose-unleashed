@@ -44,6 +44,10 @@ On somebody else's page `src/overlay.js` puts her into a frame, so a page at ano
 
 `crates/brain/src/calendar.rs` reads calendars, by CalDAV or from a private .ics link, and `crates/core/src/reminders.rs` looks every few seconds whether something is due. Google, Outlook and Proton hand out such a link in their settings, so nobody has to register an app or sign in through the goose. She only ever reads.
 
+## How she brings you news
+
+`crates/brain/src/feed.rs` reads RSS, Atom and JSON feeds every five minutes, and `crates/core/src/news.rs` remembers which entries she has told you about. What is in a feed when you add it stays unsaid. An entry that leaves the feed before she got to it does too, so a feed can also list what is waiting right now, such as failed backups. A click on Open shows the link of the entry in the browser.
+
 ## On a server
 
 `npm run server` starts the agent on the server, once per task. One line puts the goose over any other page, and clicks beside her still reach that page:

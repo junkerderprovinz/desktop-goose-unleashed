@@ -264,6 +264,26 @@
   "someoneHome": "Někdo je doma.",
   "toolsFound": "Počet přinesených nástrojů: {n}",
   "eventsFound": "Termíny v příštích sedmi dnech: {n}",
+  "feeds": "Novinky",
+  "noFeeds": "Bez kanálu nejsou drby",
+  "feedWindow": {
+    "title": "Co má sledovat?",
+    "hint": "Dívá se každých pět minut a řekne jen to, co je nové.",
+    "groups": {
+      "address": "S adresou"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "S adresou stránky vydání a .atom na konci."
+      ],
+      "feed": [
+        "RSS",
+        "S adresou kanálu RSS, Atom nebo JSON."
+      ]
+    }
+  },
+  "entriesFound": "Položky v kanálu: {n}",
   "locked": "Nejdřív klikni na pomocníka a řekni mu heslo.",
   "window": {
     "search": "Hledat",
@@ -513,6 +533,7 @@
   "copy": "Kopírovat",
   "copied": "Zkopírováno",
   "icalHint": "Čte tvoje kalendáře.",
+  "feedHint": "Čte tvoje kanály.",
   "cannotSelf": {
     "packed": "Tahle kopie přišla jako balíček, takže i nové verze chodí jako balíček.",
     "server": "Kontejner se sám nevymění, nové verze přijdou s dalším obrazem."

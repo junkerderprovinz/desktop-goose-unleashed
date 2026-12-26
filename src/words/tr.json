@@ -574,6 +574,8 @@
   "molted": "Benim yenim çıkmış. Bir yeniden başlat, taşınayım.",
   "restart": "Yeniden başlat",
   "later": "Sonra",
+  "open": "Aç",
+  "gotIt": "Anladım",
   "nag": "Ben unutmam.",
   "quit": "Çıkış",
   "skipped": "atlandı",
@@ -593,6 +595,7 @@
     "badKey": "{name} bu anahtarı sevmedi.",
     "badLogin": "{name} bu girişi kabul etmiyor.",
     "noCalendar": "O adreste takvim yok.",
+    "noFeed": "O adreste akış yok.",
     "toolGone": "Alet çantasındaki {name} cevap vermiyor.",
     "tooLong": "Elli turdur bununla uğraşıyorum. Daha küçük bir görev ver.",
     "noServer": "Sunucum cevap vermiyor."

@@ -264,6 +264,26 @@
   "someoneHome": "Noen er hjemme.",
   "toolsFound": "Har med {n} verktøy.",
   "eventsFound": "Avtaler de neste sju dagene: {n}",
+  "feeds": "Nyheter",
+  "noFeeds": "Ingen feed, ingen sladder",
+  "feedWindow": {
+    "title": "Hva skal hun følge med på?",
+    "hint": "Hun ser etter hvert femte minutt og forteller bare det som er nytt.",
+    "groups": {
+      "address": "Med adresse"
+    },
+    "kinds": {
+      "github": [
+        "GitHub",
+        "Med adressen til siden med utgivelser og .atom til slutt."
+      ],
+      "feed": [
+        "RSS",
+        "Med adressen til en RSS-, Atom- eller JSON-feed."
+      ]
+    }
+  },
+  "entriesFound": "Innlegg i feeden: {n}",
   "locked": "Klikk på hjelperen din og si passordet først.",
   "window": {
     "search": "Søk",
@@ -513,6 +533,7 @@
   "copy": "Kopier",
   "copied": "Kopiert",
   "icalHint": "Leser kalenderne dine.",
+  "feedHint": "Leser feedene dine.",
   "cannotSelf": {
     "packed": "Denne kopien kom som pakke, så nye versjoner kommer også som pakke.",
     "server": "En container kan ikke bytte ut seg selv, nye versjoner kommer med neste image."

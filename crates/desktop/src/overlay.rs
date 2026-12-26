@@ -42,6 +42,7 @@ enum News {
     Answer(Kind, u64, Result<Value, String>),
     Brain(goose_core::Brain),
     Agenda(Value),
+    Feeds(Value),
     Update(Stand),
     Screenshot(Option<Pixels>),
     Again,
@@ -180,6 +181,7 @@ impl ApplicationHandler<News> for Overlay {
             News::Answer(kind, id, answer) => self.order(kind, &Order::Reply { id, answer }),
             News::Brain(news) => self.input(Input::Brain(news)),
             News::Agenda(answer) => self.input(agenda(&answer)),
+            News::Feeds(answer) => self.input(feeds(&answer)),
             News::Update(stand) => {
                 let payload = json!(stand);
                 self.order(Kind::Settings, &Order::Event { name: "update".into(), payload });
@@ -414,6 +416,16 @@ impl Overlay {
                 let wish = json!({ "wish": "agenda", "calendars": calendars, "from": from as i64, "to": to as i64 });
                 let tell = self.tell.clone();
                 self.brain.wish(wish, move |answer| tell(News::Agenda(answer)));
+            }
+            Effect::Feeds => {
+                let wish = json!({ "wish": "news", "feeds": self.store.saved()["feeds"] });
+                let tell = self.tell.clone();
+                self.brain.wish(wish, move |answer| tell(News::Feeds(answer)));
+            }
+            Effect::OpenLink(url) => {
+                if let Err(e) = links::open(&url) {
+                    eprintln!("could not be opened: {e}");
+                }
             }
             Effect::Keep { key, value } => complain(self.store.keep(key, value)),
             // Only a server has a password, and only a web page has things lying around.
@@ -734,6 +746,11 @@ fn agenda(answer: &Value) -> Input {
     Input::Agenda { events: events.unwrap_or_default(), complete }
 }
 
+/// What is in the feeds that could be read.
+fn feeds(answer: &Value) -> Input {
+    Input::Feeds(read(answer["result"]["feeds"].clone()).unwrap_or_default())
+}
+
 /// Where a box opened at a point fits onto the screen.
 fn beside(at: Point, size: Size, room: Size) -> Point {
     let fit = |at: f64, size: f64, room: f64| at.min(room - size - 4.).max(4.);
@@ -766,5 +783,13 @@ mod tests {
         assert!(matches!(read(json!([])), Input::Agenda { events, complete: true } if events[0].title == "Dentist"));
         assert!(matches!(read(json!([{ "id": 2 }])), Input::Agenda { complete: false, .. }));
         assert!(matches!(agenda(&json!({ "problem": "noServer" })), Input::Agenda { complete: false, .. }));
+    }
+
+    #[test]
+    fn a_feed_arrives_with_its_notices() {
+        let notice = json!({ "id": "a", "title": "Bread", "link": null });
+        let answer = json!({ "result": { "feeds": [{ "id": 4, "source": "Pond", "notices": [notice] }], "troubles": [] } });
+        assert!(matches!(feeds(&answer), Input::Feeds(found) if found[0].id == 4 && found[0].notices[0].title == "Bread"));
+        assert!(matches!(feeds(&json!({ "problem": "noServer" })), Input::Feeds(found) if found.is_empty()));
     }
 }
