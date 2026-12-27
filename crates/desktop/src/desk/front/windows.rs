@@ -30,16 +30,46 @@ pub fn maximized(id: u64) -> bool {
     unsafe { IsZoomed(id as HWND) != 0 }
 }
 
-// With a taskbar that hides itself a maximized window covers the screen as well, but keeps its title bar.
 pub fn full_screen(id: u64, screen: Rect) -> bool {
     let window = id as HWND;
     let shown = unsafe { IsWindowVisible(window) != 0 && IsIconic(window) == 0 };
     let titled = unsafe { GetWindowLongPtrW(window, GWL_STYLE) } as u32 & WS_CAPTION == WS_CAPTION;
-    shown && !(titled && maximized(id)) && rect(id).is_some_and(|rect| covers(rect, screen))
+    shown && rect(id).is_some_and(|rect| fills(rect, titled, maximized(id), screen))
+}
+
+// With a taskbar that hides itself an ordinary window can cover the screen as well, but its frame lies past the edges.
+fn fills(window: Rect, titled: bool, maximized: bool, screen: Rect) -> bool {
+    if titled { window == screen && !maximized } else { covers(window, screen) }
 }
 
 pub fn shift(id: u64, x: i32) {
     let Some(rect) = rect(id) else { return };
     let flags = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
     unsafe { SetWindowPos(id as HWND, std::ptr::null_mut(), x, rect.y0 as i32, 0, 0, flags) };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SCREEN: Rect = Rect::new(0., 0., 3240., 2160.);
+
+    #[test]
+    fn a_window_without_a_title_bar_fills_the_screen() {
+        assert!(fills(SCREEN, false, false, SCREEN));
+        assert!(fills(SCREEN, false, true, SCREEN));
+        assert!(!fills(Rect::new(0., 0., 3240., 2100.), false, false, SCREEN));
+    }
+
+    #[test]
+    fn a_window_with_its_frame_past_the_edges_is_an_ordinary_one() {
+        let window = Rect::new(-12., 0., 3252., 2172.);
+        assert!(!fills(window, true, true, SCREEN));
+        assert!(!fills(window, true, false, SCREEN));
+    }
+
+    #[test]
+    fn a_store_app_keeps_its_title_bar_in_full_screen() {
+        assert!(fills(SCREEN, true, false, SCREEN));
+    }
 }
