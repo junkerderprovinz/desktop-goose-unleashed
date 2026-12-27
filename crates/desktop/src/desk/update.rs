@@ -5,7 +5,7 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use semver::Version;
 use serde::{Deserialize, Serialize};
@@ -418,29 +418,43 @@ impl Updates {
         fs::write(&self.file, serde_json::to_vec(&wanted).unwrap()).map_err(text)
     }
 
+    /// Whether a new version comes without anybody asking for it.
+    fn is_automatic(&self) -> bool {
+        target().is_some() && is_auto(&self.file)
+    }
+
     /// Looks once a day while the program runs.
     pub fn watch(self: Arc<Self>) {
-        if cfg!(debug_assertions) || target().is_none() {
+        if cfg!(debug_assertions) {
             return;
         }
         thread::spawn(move || {
             clean();
             thread::sleep(Duration::from_secs(60));
+            let mut next = Instant::now();
             loop {
-                #[cfg(windows)]
-                if installed::is_this() {
-                    if let Some(ready) = self.in_place().filter(|_| !self.is_busy()) {
-                        self.tell(ready);
-                    }
-                    thread::sleep(Duration::from_secs(600));
-                    continue;
+                if let Some(ready) = self.in_place().filter(|_| !self.is_busy()) {
+                    self.tell(ready);
                 }
-                if is_auto(&self.file) {
-                    self.install();
+                if Instant::now() >= next {
+                    next = Instant::now() + DAY;
+                    self.look();
                 }
-                thread::sleep(DAY);
+                thread::sleep(Duration::from_secs(600));
             }
         });
+    }
+
+    fn look(&self) {
+        if !self.is_automatic() {
+            return self.check();
+        }
+        // The installed copy has a task for that.
+        #[cfg(windows)]
+        if installed::is_this() {
+            return;
+        }
+        self.install();
     }
 }
 
