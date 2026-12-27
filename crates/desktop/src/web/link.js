@@ -3,4 +3,5 @@ if (!sessionStorage.getItem('goose-linked')) {
   sessionStorage.setItem('goose-linked', 'yes');
   localStorage.setItem('goose-settings', JSON.stringify(SETTINGS));
 }
-import('/link.js');
+// WebKit does not know which page a script like this one belongs to, so it needs the whole address.
+import(new URL('/link.js', location));
