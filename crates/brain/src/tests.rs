@@ -759,6 +759,9 @@ async fn knock_tells_what_a_tool_server_offers_or_that_it_is_gone() {
     let gone = tool("no-such-tool".into());
     let problem = knock(&gone, stage.dir(), &stage.host).await.unwrap_err();
     assert_eq!(json!(problem), json!({ "problem": "toolGone", "params": { "name": "no-such-tool" } }));
+    let nameless = from(json!({ "client": "server" }));
+    let problem = knock(&nameless, stage.dir(), &stage.host).await.unwrap_err();
+    assert_eq!(json!(problem), json!({ "problem": "toolGone", "params": {} }));
 }
 
 #[tokio::test]

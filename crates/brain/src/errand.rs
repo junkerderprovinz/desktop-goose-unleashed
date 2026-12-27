@@ -123,7 +123,8 @@ pub(crate) async fn greet_with(agent: Agent, brain: Brain, folder: &str, host: &
 pub async fn knock(tool: &Tool, folder: &str, host: &Host) -> Result<Vec<String>, Problem> {
     let names = [&tool.name, &tool.command, &tool.address];
     let name = names.into_iter().find(|n| !n.is_empty());
-    let gone = Problem::new("toolGone").with("name", name.cloned());
+    let gone = Problem::new("toolGone");
+    let gone = if let Some(name) = name { gone.with("name", name.as_str()) } else { gone };
     let place = host.prepare(folder).await?;
     let server = unfold(tool, host).await?;
     match timeout(PATIENCE, mcp::connect(&server, host, &place.dir)).await {
