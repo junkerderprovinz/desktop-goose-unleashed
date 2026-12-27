@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use goose_core::kurbo::{Point, Size, Vec2};
-use goose_core::{Effect, Goose, Helper, Input, Look, MenuAct, Start, WindowInFront};
+use goose_core::{Effect, Goose, Helper, Input, Look, MenuAct, PanelAct, Start, WindowInFront};
 use interprocess::local_socket::Listener;
 use semver::Version;
 use serde::Deserialize;
@@ -182,8 +182,11 @@ impl ApplicationHandler<News> for Overlay {
             News::Ask(kind, ask) => self.asked(kind, ask),
             News::Gone(kind) => {
                 self.panes.remove(&kind);
-                if kind == Kind::Handover {
-                    self.begin();
+                match kind {
+                    Kind::Handover => self.begin(),
+                    // The system closed it, so the page never said so.
+                    Kind::Panel if self.view.is_some() => self.input(Input::Panel(PanelAct::Close)),
+                    _ => {}
                 }
             }
             News::Answer(kind, id, answer) => self.order(kind, &Order::Reply { id, answer }),
@@ -536,6 +539,10 @@ impl Overlay {
         // Before that the pages would find nothing in place of what version 1.0 left.
         if self.goose.is_none() {
             return;
+        }
+        // Whoever closed the question for a helper gets it once more.
+        if self.store.is_new() && !self.panes.contains_key(&Kind::Picker) {
+            return self.pick();
         }
         let is_open = self.panes.contains_key(&Kind::Settings);
         if let Some(pane) = self.pane(Kind::Settings).filter(|_| is_open) {
