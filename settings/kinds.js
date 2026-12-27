@@ -13,7 +13,7 @@ const client = (id) => MCP_PROVIDERS.entries.find((e) => e.id === id);
 // What each kind of connection asks for.
 const program = (id, label = client(id).name, mark = client(id).mark) => ({ id, label, mark, group: 'installed', fields: { command: AGENTS[id].command } });
 const cloud = (id, label, mark, sub) => ({ id, label, mark, sub, group: 'key', fields: { key: '', model: '' } });
-const local = (id, label, mark, address) => ({ id, label, mark, group: 'local', fields: { address, model: '' } });
+const local = (id, label, mark, address) => ({ id, label, mark, group: 'local', fields: { address, key: '', model: '' } });
 
 const account = (id, label, mark) => ({ id, label, mark, group: 'account', fields: { user: '', password: '' } });
 const link = (id, label, mark) => ({ id, label, mark, group: 'address', fields: { link: '' } });
@@ -57,11 +57,11 @@ export const BRAINS = {
     local('jan', 'Jan', MCP_MARKS.jan, 'http://localhost:1337/v1'),
     local('lmstudio', 'LM Studio', MCP_MARKS.lmstudio, 'http://localhost:1234/v1'),
     local('localai', 'LocalAI', MARKS.localai, 'http://localhost:8080/v1'),
-    { ...local('miniassistant', 'Miniassistant', GLYPHS.Server, 'http://localhost:8765/v1'), fields: { address: 'http://localhost:8765/v1', key: '', model: '' } },
+    local('miniassistant', 'Miniassistant', GLYPHS.Server, 'http://localhost:8765/v1'),
     local('ollama', 'Ollama', MARKS.ollama, 'http://localhost:11434/v1'),
     local('openwebui', 'Open WebUI', MCP_MARKS.openwebui, 'http://localhost:3000/api'),
     local('vllm', 'vLLM', MARKS.vllm, 'http://localhost:8000/v1'),
-    { ...local('other', 'OpenAI API', GLYPHS.Link, 'https://'), fields: { address: 'https://', key: '', model: '' }, last: true },
+    { ...local('other', 'OpenAI API', GLYPHS.Link, 'https://'), last: true },
   ],
 };
 
