@@ -291,6 +291,10 @@ impl Overlay {
         // The system has the last word, because somebody may have thrown her out of its own list.
         if let Ok(on) = autostart::is_on() {
             self.autostart = on;
+            // The program may have moved since the entry was written.
+            if on && let Err(e) = autostart::set(true) {
+                eprintln!("the start with the computer could not be renewed: {e}");
+            }
             if on != (self.store.saved()["autostart"] == true) {
                 self.change(object(json!({ "autostart": on })), None);
             }
