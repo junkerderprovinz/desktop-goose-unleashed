@@ -33,6 +33,23 @@ fn job(args: &[&str], version: &Version) -> Option<Result<(), String>> {
     })
 }
 
+/// Runs before anything else could read the environment.
+#[cfg(target_os = "linux")]
+fn prepare_web_view() {
+    let default = |name: &str, value: &str| {
+        if std::env::var_os(name).is_none() {
+            unsafe { std::env::set_var(name, value) };
+        }
+    };
+    // On Wayland an app may neither place its windows nor ask where the pointer is.
+    default("GDK_BACKEND", "x11,*");
+    // With NVIDIA's driver WebKit often gets no buffer from the graphics card, and its windows stay empty.
+    // https://bugs.webkit.org/show_bug.cgi?id=280210
+    if std::path::Path::new("/dev/nvidiactl").exists() {
+        default("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
+}
+
 fn main() -> ExitCode {
     let context = tauri::generate_context!();
     let version = context.package_info().version.clone();
@@ -41,12 +58,8 @@ fn main() -> ExitCode {
     if let Some(done) = job(&args, &version) {
         return u8::from(done.is_err()).into();
     }
-    // On Wayland an app may neither place its windows nor ask where the pointer is.
     #[cfg(target_os = "linux")]
-    if std::env::var_os("GDK_BACKEND").is_none() {
-        // Nothing else runs yet that could read the environment.
-        unsafe { std::env::set_var("GDK_BACKEND", "x11,*") };
-    }
+    prepare_web_view();
     if let ["--window", name] = args[..] {
         if let Some(kind) = Kind::of(name) {
             web::page::run(kind, context);
