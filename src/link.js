@@ -56,9 +56,12 @@ async function png(file) {
   try {
     await picture.decode();
     const shrink = Math.min(1, WIDE / picture.naturalWidth);
-    const canvas = new OffscreenCanvas(picture.naturalWidth * shrink, picture.naturalHeight * shrink);
+    // Older WebKits have no OffscreenCanvas.
+    const canvas = document.createElement('canvas');
+    canvas.width = picture.naturalWidth * shrink;
+    canvas.height = picture.naturalHeight * shrink;
     canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
-    return await base64(await canvas.convertToBlob());
+    return canvas.toDataURL('image/png').split(',')[1];
   } finally {
     URL.revokeObjectURL(picture.src);
   }
