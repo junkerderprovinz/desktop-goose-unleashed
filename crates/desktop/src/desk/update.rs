@@ -11,7 +11,7 @@ use semver::Version;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::{Outcome, text};
+use super::{Can, Outcome, text};
 
 // The installer uses this name for the entry under Apps, the update task and the folder in ProgramData.
 #[cfg(windows)]
@@ -45,12 +45,15 @@ pub enum Stand {
     },
 }
 
+/// What the settings page asks about the program.
 #[derive(Serialize)]
 pub struct About {
     /// Whether this copy can replace itself.
     able: bool,
     auto: bool,
     stand: Stand,
+    can: Can,
+    wayland: bool,
 }
 
 struct Release {
@@ -376,7 +379,14 @@ impl Updates {
     }
 
     pub fn about(&self) -> About {
-        About { able: target().is_some(), auto: is_auto(&self.file), stand: self.stand.lock().unwrap().clone() }
+        let can = super::can();
+        About {
+            able: target().is_some(),
+            auto: is_auto(&self.file),
+            stand: self.stand.lock().unwrap().clone(),
+            wayland: !can.real_pointer,
+            can,
+        }
     }
 
     pub fn check(&self) {
@@ -541,6 +551,17 @@ mod tests {
             assert!(!fresh.exists());
         }
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_page_learns_what_the_desktop_lets_her_do() {
+        let file = folder("about").join("update.json");
+        let about = Updates::new(version("1.0.0"), file.parent().unwrap(), Box::new(|_| {})).about();
+        let about = serde_json::to_value(about).unwrap();
+        let (mac, windows) = (cfg!(target_os = "macos"), cfg!(windows));
+        assert_eq!(about["can"], serde_json::json!({ "windows": !mac, "fullScreen": !mac, "screen": windows }));
+        assert!(about["wayland"].is_boolean());
+        fs::remove_dir_all(file.parent().unwrap()).unwrap();
     }
 
     #[test]
