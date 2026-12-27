@@ -97,7 +97,7 @@ fn open(app: &App, kind: Kind, title: &str, settings: &Value) -> tauri::Result<W
         _ => {
             let window = window.visible(false).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true);
             // GTK keeps a window that cannot be resized at the size it started with.
-            window.resizable(cfg!(target_os = "linux"))
+            window.resizable(cfg!(target_os = "linux")).accept_first_mouse(true)
         }
     };
     let link = include_str!("link.js").replace("SETTINGS", &settings.to_string());
