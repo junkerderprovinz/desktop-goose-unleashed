@@ -223,7 +223,11 @@ pub use unix::*;
 
 #[cfg(unix)]
 mod unix {
+    use std::io::{BufRead, BufReader};
     use std::process::Stdio;
+    use std::sync::mpsc;
+    use std::thread;
+    use std::time::Duration;
 
     use nix::sys::signal::{Signal, killpg};
     use nix::unistd::Pid;
@@ -267,15 +271,18 @@ flatpak-spawn --host --watch-bus --env-fd=3 --directory="$PWD" sh -c "$0" 3<&0 <
         Path::new("/.flatpak-info").exists()
     }
 
+    const MARK: &str = "goose-path:";
+    /// How long the start files of the login shell may take.
+    const PATIENCE: Duration = Duration::from_secs(10);
+
     /// The PATH of the login shell. An app started from the dock or a menu gets a bare one, and
     /// agents installed with Homebrew, npm or nvm are not on that.
     pub fn login_path() -> Option<OsString> {
-        const MARK: &str = "goose-path:";
         let mut login = if sandboxed() {
             // SHELL names the one inside, so the list of users has to say which is the user's.
             let own = r#"exec "$(getent passwd "$(id -un)" | cut -d: -f7)" "$@""#;
             let mut command = Command::new("flatpak-spawn");
-            command.args(["--host", "sh", "-c", own, "sh"]);
+            command.args(["--host", "--watch-bus", "sh", "-c", own, "sh"]);
             command
         } else {
             Command::new(std::env::var_os("SHELL").unwrap_or_else(|| "/bin/sh".into()))
@@ -283,13 +290,28 @@ flatpak-spawn --host --watch-bus --env-fd=3 --directory="$PWD" sh -c "$0" 3<&0 <
         #[cfg(target_os = "linux")]
         leave_appimage(&mut login, None);
         let print = format!("printf '\n{MARK}%s\n' \"$PATH\"");
-        let login = login.as_std_mut().args(["-ilc", &print]);
-        let out = login.stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
-        let said = String::from_utf8_lossy(&out.stdout);
-        let path = said.lines().find_map(|l| l.strip_prefix(MARK))?;
+        let path = marked(login.as_std_mut().args(["-ilc", &print]), PATIENCE)?;
         // The tools of a Flatpak itself are in /usr/bin, which not every system has.
         let own = if sandboxed() { ":/usr/bin" } else { "" };
         (!path.is_empty()).then(|| format!("{path}{own}").into())
+    }
+
+    /// What a shell prints behind the mark. Its output has no end while something a start file
+    /// left running holds on to it, so nobody waits for that.
+    fn marked(shell: &mut std::process::Command, patience: Duration) -> Option<String> {
+        let mut shell = shell.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
+        let lines = BufReader::new(shell.stdout.take()?).split(b'\n');
+        let (tell, heard) = mpsc::channel();
+        thread::spawn(move || {
+            let found = lines.map_while(Result::ok).find_map(|line| Some(String::from_utf8_lossy(&line).strip_prefix(MARK)?.to_string()));
+            let _ = tell.send(found);
+        });
+        let found = heard.recv_timeout(patience);
+        if found.is_err() {
+            let _ = shell.kill();
+        }
+        thread::spawn(move || shell.wait());
+        found.ok()?
     }
 
     /// A Flatpak sees the system it runs on under /run/host.
@@ -336,6 +358,29 @@ flatpak-spawn --host --watch-bus --env-fd=3 --directory="$PWD" sh -c "$0" 3<&0 <
             if let Ok(others) = std::env::join_paths(others) {
                 command.env(name, others);
             }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use std::time::Instant;
+
+        use super::*;
+
+        fn said(line: &str, patience: u64) -> Option<String> {
+            marked(std::process::Command::new("sh").args(["-c", line]), Duration::from_secs(patience))
+        }
+
+        #[test]
+        fn the_path_does_not_wait_for_what_a_start_file_left_running() {
+            let start = Instant::now();
+            assert_eq!(said("sleep 20 & echo hello; echo goose-path:/bin", 10), Some("/bin".into()));
+            assert!(start.elapsed() < Duration::from_secs(10));
+        }
+
+        #[test]
+        fn a_shell_that_never_gets_to_the_path_is_given_up() {
+            assert_eq!(said("exec sleep 20", 1), None);
         }
     }
 }
