@@ -36,8 +36,8 @@ impl Booth {
     }
 
     /// The honks the user gave her take the place of the built-in ones.
-    pub fn honks(&mut self, files: Vec<Vec<u8>>) {
-        self.honks = files.into_iter().filter_map(Clip::read).map(Arc::new).collect();
+    pub fn honks(&mut self, honks: Vec<Arc<Clip>>) {
+        self.honks = honks;
     }
 
     pub fn play(&mut self, cue: Cue, mixer: &Mutex<Mixer>) {
@@ -119,7 +119,7 @@ mod tests {
     fn her_own_honks_replace_the_built_in_ones() {
         let files = on_disk();
         let mut booth = Booth::new(files.clone());
-        booth.honks(vec![files("sounds/duck.mp3").unwrap()]);
+        booth.honks(vec![Arc::new(Clip::read(files("sounds/duck.mp3").unwrap()).unwrap())]);
         assert_eq!(booth.honk(), booth.honks.first().cloned());
     }
 

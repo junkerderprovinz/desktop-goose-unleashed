@@ -64,8 +64,11 @@ impl World {
         if !self.settings.steps || h.steps.told || self.moment.minute < 19 * 60 || self.errand.is_some() || !self.silent() {
             return;
         }
-        self.habits.steps.told = true;
         let metres = (self.habits.steps.px / PX_PER_METRE).round();
+        if metres < 1. {
+            return;
+        }
+        self.habits.steps.told = true;
         let line = if metres >= 1000. {
             let n = format!("{:.1}", metres / 1000.).replace('.', &self.text("decimal"));
             self.words.text("stepsKm", &[("n", n.trim_end_matches('0').trim_end_matches(['.', ',', '٫']))])
@@ -80,7 +83,10 @@ impl World {
         if self.pointer != h.pointer {
             (h.pointer, h.still, h.knocked) = (self.pointer, self.now, false);
         }
-        let bored = self.settings.sleepy && !h.knocked && self.now - h.still >= SLEEPY_MS && !self.busy() && self.silent();
+        // Under Wayland the pointer seems to lie still while somebody works in another window.
+        let blind = self.can_quit && !self.real_pointer;
+        let may = self.settings.sleepy && !self.settings.is_quiet() && !blind;
+        let bored = may && !h.knocked && self.now - h.still >= SLEEPY_MS && !self.busy() && self.silent();
         self.habits.knocked |= bored;
         bored
     }
@@ -142,4 +148,41 @@ async fn stride(play: &Play, way: Facing) {
         next_frame().await;
     }
     play.with(|w| w.g.approaching = None);
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::goose::tests::goose;
+
+    #[test]
+    fn she_reports_her_steps_only_when_there_were_any() {
+        let reports = |px: f64| {
+            let goose = goose(json!({ "steps": true }));
+            goose.play.with(|w| {
+                w.moment.minute = 20 * 60;
+                w.habits.steps = Steps { day: w.moment.midnight, px, told: false };
+                w.count_steps();
+                w.bubble.is_some()
+            })
+        };
+        assert_eq!((reports(0.), reports(4. * PX_PER_METRE)), (false, true));
+    }
+
+    #[test]
+    fn she_only_knocks_where_nobody_wants_quiet_and_she_can_tell_that_nobody_is_there() {
+        let knocks = |mode: &str, real_pointer: bool, can_quit: bool| {
+            let goose = goose(json!({ "mode": mode }));
+            goose.play.with(|w| {
+                (w.now, w.real_pointer, w.can_quit) = (SLEEPY_MS, real_pointer, can_quit);
+                w.bored()
+            })
+        };
+        assert!(knocks("normal", true, true) && knocks("normal", false, false));
+        assert!(!knocks("quiet", true, true));
+        // Under Wayland the pointer seems to lie still while somebody works in another window.
+        assert!(!knocks("normal", false, true));
+    }
 }

@@ -77,6 +77,8 @@ pub struct Settings {
     pub special_days: bool,
     pub steps: bool,
     pub sleepy: bool,
+    /// Whether her brain makes up notes and memes.
+    pub ideas: bool,
 }
 
 impl Default for Settings {
@@ -115,6 +117,7 @@ impl Default for Settings {
             special_days: true,
             steps: true,
             sleepy: true,
+            ideas: false,
         }
     }
 }
@@ -122,6 +125,10 @@ impl Default for Settings {
 impl Settings {
     pub(crate) fn allows(&self, prank: &str) -> bool {
         self.pranks.get(prank).copied().unwrap_or(true)
+    }
+
+    pub(crate) fn is_quiet(&self) -> bool {
+        self.mode == Mode::Quiet
     }
 
     /// What a helper is called, by the user or by birth.

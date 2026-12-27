@@ -1,5 +1,7 @@
 //! What somebody asked of her, from the first word in the panel to the answer.
 
+use std::collections::VecDeque;
+
 use serde_json::Value;
 
 use crate::figure::Act;
@@ -23,8 +25,8 @@ struct Task {
     phase: Phase,
     prompt: String,
     log: Vec<Entry>,
-    /// The step she wants to be allowed, by its id and its place in the log.
-    confirm: Option<(String, Option<usize>, Question)>,
+    /// The steps she wants to be allowed, by their ids and their places in the log. They are asked about one by one.
+    confirm: VecDeque<(String, Option<usize>, Question)>,
     trusted: bool,
     refused: bool,
     result: String,
@@ -44,6 +46,8 @@ pub(crate) struct Tasks {
     tried: bool,
     /// The letter on show, and how far the word back has come.
     letter: Option<(Item, &'static str)>,
+    /// Somebody is writing an answer to it.
+    writes: bool,
 }
 
 impl Tasks {
@@ -177,7 +181,7 @@ impl World {
             name: self.who.map(|who| self.settings.name(who).to_owned()).unwrap_or_default(),
             prompt: task.prompt.clone(),
             log: task.log.clone(),
-            confirm: task.confirm.as_ref().map(|(_, _, question)| question.clone()),
+            confirm: task.confirm.front().map(|(_, _, question)| question.clone()),
             result: task.result.clone(),
             failed: task.failed,
             examples: if task.phase == Phase::Ask { examples() } else { vec![] },
@@ -213,7 +217,8 @@ impl World {
                 *status = if failed { "skip" } else { "ok" };
             }
         }
-        (task.phase, task.result, task.failed, task.confirm) = (Phase::Done, result, failed, None);
+        (task.phase, task.result, task.failed) = (Phase::Done, result, failed);
+        task.confirm.clear();
         self.act(if failed { Act::Idle } else { Act::Honk }, Some(700.));
         if failed {
             self.sound("fail");
@@ -229,13 +234,21 @@ impl World {
 
     fn answer(&mut self, ok: bool) {
         let Some(task) = &mut self.tasks.now else { return };
-        let Some((id, step, _)) = task.confirm.take() else { return };
+        let Some((id, step, _)) = task.confirm.pop_front() else { return };
         if let Some(Entry::Step { status, .. }) = step.and_then(|i| task.log.get_mut(i)) {
             *status = if ok { "run" } else { "skip" };
         }
         task.refused = !ok;
+        let (more, trusted) = (!task.confirm.is_empty(), task.trusted);
         self.reply(id, ok);
-        self.act(Act::Idle, None);
+        if more && trusted {
+            return self.answer(true);
+        }
+        if more {
+            self.sound("ask");
+        } else {
+            self.act(Act::Idle, None);
+        }
         self.show_panel();
     }
 
@@ -280,9 +293,11 @@ impl World {
         if let Some(Entry::Step { status, .. }) = step.map(|i| &mut task.log[i]) {
             *status = "wait";
         }
-        task.confirm = Some((id, step, question));
-        self.act(Act::Ask, None);
-        self.sound("ask");
+        task.confirm.push_back((id, step, question));
+        if task.confirm.len() == 1 {
+            self.act(Act::Ask, None);
+            self.sound("ask");
+        }
         self.show_panel();
     }
 }
@@ -303,7 +318,7 @@ impl Play {
     }
 
     pub(crate) fn open_letter(&self, item: Item) {
-        self.with(|w| w.tasks.letter = Some((item, "open")));
+        self.with(|w| (w.tasks.letter, w.tasks.writes) = (Some((item, "open")), false));
         self.open_panel();
         self.with(|w| w.act(Act::Honk, Some(2600.)));
     }
@@ -406,6 +421,7 @@ impl Play {
                     w.show_panel();
                 }
             }),
+            PanelAct::Writes { on } => self.with(|w| w.tasks.writes = on),
             PanelAct::Link { url } => self.with(|w| w.effects.push(Effect::OpenLink(url))),
             PanelAct::Close => self.close_panel(),
         }
@@ -413,6 +429,16 @@ impl Play {
 }
 
 impl World {
+    /// The panel shows a letter or the end of a task, so it can make way.
+    pub(crate) fn answered_all(&self) -> bool {
+        self.reads() || self.tasks.now.as_ref().is_some_and(|t| t.phase == Phase::Done)
+    }
+
+    /// A letter lies open, and nobody is answering it.
+    pub(crate) fn reads(&self) -> bool {
+        !self.tasks.writes && self.tasks.letter.as_ref().is_some_and(|(_, state)| *state != "sending")
+    }
+
     fn stop_task(&mut self) {
         if !self.tasks.demo && self.tasks.now.as_ref().is_some_and(|t| t.phase == Phase::Work) {
             self.effects.push(Effect::StopTask);

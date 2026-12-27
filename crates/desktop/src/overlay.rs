@@ -42,9 +42,11 @@ enum News {
     Gone(Kind),
     Answer(Kind, u64, Result<Value, String>),
     Brain(goose_core::Brain),
-    Agenda(Value),
-    Feeds(Value),
+    /// What was asked for comes along with the answer.
+    Agenda(Value, Value),
+    Feeds(Value, Value),
     Replied(Value),
+    Ideas(Value),
     Update(Stand),
     Screenshot(Option<Pixels>),
     /// Somebody picked something beside the clock.
@@ -108,6 +110,7 @@ pub fn run(store: Store, files: Files, version: Version, config: &Path, place: L
         pointer: Point::ZERO,
         pressed: false,
         playing: false,
+        unread: Unread::default(),
         last: Instant::now(),
         next: Instant::now(),
         second: Instant::now(),
@@ -151,6 +154,7 @@ struct Overlay {
     /// A button went down on her and is not up yet.
     pressed: bool,
     playing: bool,
+    unread: Unread,
     last: Instant,
     next: Instant,
     second: Instant,
@@ -158,6 +162,19 @@ struct Overlay {
     patience: Instant,
     end: Option<End>,
     failure: Option<Box<dyn std::error::Error>>,
+}
+
+/// Which calendars and feeds could not be read the last time, and why.
+#[derive(Default)]
+struct Unread(Vec<Value>);
+
+impl Unread {
+    /// Not every feed is asked each time, and the others keep what they had.
+    fn note(&mut self, asked: &Value, troubles: &Value) {
+        let was_asked = |id: &Value| asked.as_array().is_some_and(|all| all.iter().any(|one| one["id"] == *id));
+        self.0.retain(|old| !was_asked(&old["id"]));
+        self.0.extend(troubles.as_array().into_iter().flatten().cloned());
+    }
 }
 
 impl ApplicationHandler<News> for Overlay {
@@ -196,14 +213,27 @@ impl ApplicationHandler<News> for Overlay {
             }
             News::Answer(kind, id, answer) => self.order(kind, &Order::Reply { id, answer }),
             News::Brain(news) => self.input(Input::Brain(news)),
-            News::Agenda(answer) => self.input(agenda(&answer)),
-            News::Feeds(answer) => self.input(feeds(&answer)),
+            News::Agenda(asked, answer) => {
+                self.input(agenda(&answer));
+                self.note_troubles(&asked, &answer);
+            }
+            News::Feeds(asked, answer) => {
+                self.input(feeds(&answer));
+                self.note_troubles(&asked, &answer);
+            }
             News::Replied(answer) => self.input(Input::Replied(answer.get("result").is_some())),
+            News::Ideas(answer) => {
+                if let Ok(ideas) = read(answer["result"].clone()) {
+                    self.input(Input::Ideas(ideas));
+                }
+            }
             News::Update(stand) => {
                 let payload = json!(stand);
                 self.order(Kind::Settings, &Order::Event { name: "update".into(), payload });
-                if matches!(stand, Stand::Ready { .. }) {
-                    self.input(Input::Molted);
+                match stand {
+                    Stand::Ready { .. } => self.input(Input::Molted),
+                    Stand::Available { version } if !self.updates.is_automatic() => self.point_to(version),
+                    _ => {}
                 }
             }
             News::Screenshot(pixels) => {
@@ -271,6 +301,7 @@ impl ApplicationHandler<News> for Overlay {
 impl Overlay {
     fn begin(&mut self) {
         let Some(stage) = &self.stage else { return };
+        let can = crate::desk::can();
         self.words = Words::of(&self.store.saved());
         self.letters.speak(self.words.language);
         self.goose = Some(Goose::new(Start {
@@ -280,7 +311,10 @@ impl Overlay {
             moment: moment(),
             memory: self.store.memory().clone(),
             letters: Box::new(self.letters.clone()),
-            real_pointer: true,
+            real_pointer: can.real_pointer,
+            moves_windows: can.moves_windows,
+            copies_screen: can.copies_screen,
+            can_quit: true,
             demo: false,
             seed: fastrand::u64(..),
         }));
@@ -296,13 +330,30 @@ impl Overlay {
                 eprintln!("the start with the computer could not be renewed: {e}");
             }
             if on != (self.store.saved()["autostart"] == true) {
-                self.change(object(json!({ "autostart": on })), None);
+                complain(self.change(object(json!({ "autostart": on })), None));
             }
         }
         let tell = self.tell.clone();
         self.tray = Tray::open(move |act| tell(News::Menu(act))).inspect_err(|e| eprintln!("no icon beside the clock: {e}")).ok();
         self.pick();
         self.updates.clone().watch();
+    }
+
+    /// Says once that there is a version nobody but the user can install.
+    fn point_to(&mut self, version: String) {
+        const TOLD: &str = "goose-newer";
+        if self.store.memory().get(TOLD) == Some(&version) {
+            return;
+        }
+        complain(self.store.keep(TOLD, version.clone()));
+        let page = format!("https://github.com/junkerderprovinz/desktop-goose-unleashed/releases/tag/v{version}");
+        self.input(Input::Newer { version, page });
+    }
+
+    fn note_troubles(&mut self, asked: &Value, answer: &Value) {
+        self.unread.note(asked, &answer["result"]["troubles"]);
+        let payload = json!(self.unread.0);
+        self.order(Kind::Settings, &Order::Event { name: "troubles".into(), payload });
     }
 
     fn input(&mut self, input: Input) {
@@ -402,7 +453,7 @@ impl Overlay {
         let Some(stage) = &mut self.stage else { return };
         match effect {
             Effect::Sound(cue) => self.speaker.play(cue),
-            Effect::Change(patch) => self.change(object(patch), None),
+            Effect::Change(patch) => complain(self.change(object(patch), None)),
             Effect::Menu { at, name, acts } => {
                 self.menu = at;
                 let view = json!({ "name": name, "acts": acts, "sound": self.store.settings().sound });
@@ -441,20 +492,24 @@ impl Overlay {
             }
             Effect::StepAside(aside) => stage.step_aside(aside),
             Effect::Agenda { from, to } => {
-                let calendars = &self.store.saved()["calendars"];
+                let calendars = self.store.saved()["calendars"].take();
                 let wish = json!({ "wish": "agenda", "calendars": calendars, "from": from as i64, "to": to as i64 });
                 let tell = self.tell.clone();
-                self.brain.wish(wish, move |answer| tell(News::Agenda(answer)));
+                self.brain.wish(wish, move |answer| tell(News::Agenda(calendars, answer)));
             }
             Effect::Feeds(feeds) => {
                 let wish = json!({ "wish": "news", "feeds": feeds });
                 let tell = self.tell.clone();
-                self.brain.wish(wish, move |answer| tell(News::Feeds(answer)));
+                self.brain.wish(wish, move |answer| tell(News::Feeds(json!(feeds), answer)));
             }
             Effect::Reply { feed, to, note } => {
                 let wish = json!({ "wish": "reply", "feed": feed, "to": to, "note": note });
                 let tell = self.tell.clone();
                 self.brain.wish(wish, move |answer| tell(News::Replied(answer)));
+            }
+            Effect::Ideas(like) => {
+                let tell = self.tell.clone();
+                self.brain.wish(brain::ideas(&like, &self.store.settings()), move |answer| tell(News::Ideas(answer)));
             }
             Effect::OpenLink(url) => {
                 if let Err(e) = links::open(&url) {
@@ -471,12 +526,12 @@ impl Overlay {
     }
 
     /// Saves a change of the settings and lets everybody know except the window it came from.
-    fn change(&mut self, patch: Map<String, Value>, from: Option<Kind>) {
+    fn change(&mut self, patch: Map<String, Value>, from: Option<Kind>) -> std::io::Result<()> {
         let before = self.store.saved();
-        complain(self.store.change(patch));
+        let done = self.store.change(patch);
         let now = self.store.saved();
         if now == before {
-            return;
+            return done;
         }
         // On Windows the pages share their storage and have told each other, and an echo would overwrite what came since.
         if !cfg!(windows) || from.is_none() {
@@ -503,9 +558,10 @@ impl Overlay {
             self.autostart = on;
             if autostart::set(on).is_err() {
                 self.autostart = !on;
-                self.change(object(json!({ "autostart": !on })), None);
+                return self.change(object(json!({ "autostart": !on })), None);
             }
         }
+        done
     }
 
     /// Shows the pictures of the helper to the painter and tells her how large they are.
@@ -639,11 +695,9 @@ impl Overlay {
                 self.left(kind);
                 Ok(Value::Null)
             }
-            "changed" => {
-                self.change(object(args["settings"].clone()), Some(kind));
-                Ok(Value::Null)
-            }
+            "changed" => self.change(object(args["settings"].clone()), Some(kind)).map(|()| Value::Null).map_err(|e| e.to_string()),
             "poke" => {
+                self.speaker.test();
                 self.input(Input::Poke(args["what"].as_str().unwrap_or_default().into()));
                 Ok(Value::Null)
             }
@@ -651,6 +705,7 @@ impl Overlay {
             "memes" => read(args).map(|memes| self.keep_memes(&memes)),
             "handover" => read(args).map(|past| self.take_over(past)),
             "open_url" => links::open(args["url"].as_str().unwrap_or_default()).map(|()| Value::Null),
+            "troubles" => Ok(json!(self.unread.0)),
             "update_stand" => Ok(json!(self.updates.about())),
             "update_auto" => self.updates.set_auto(args["on"] == true).map(|()| Value::Null),
             "update_restart" => {
@@ -699,7 +754,7 @@ impl Overlay {
             }
             Kind::Picker => {
                 let helper: Helper = read(args["helper"].clone())?;
-                self.change(object(json!({ "helper": helper })), None);
+                complain(self.change(object(json!({ "helper": helper })), None));
                 self.input(Input::Poke("honk".into()));
             }
             Kind::Settings | Kind::Handover => {}
@@ -715,9 +770,9 @@ impl Overlay {
     }
 
     fn keep_honks(&mut self, files: &[String]) -> Value {
-        complain(self.store.set_honks(&unpack(files)));
-        self.speaker.honks(self.store.honks());
-        Value::Null
+        let files = unpack(files);
+        complain(self.store.set_honks(&files));
+        json!(self.speaker.honks(files))
     }
 
     fn keep_memes(&mut self, memes: &Memes) -> Value {
@@ -808,6 +863,17 @@ fn beside(at: Point, size: Size, room: Size) -> Point {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_trouble_stays_until_its_connection_is_read_again() {
+        let trouble = |id| json!({ "id": id, "problem": "badLogin", "params": {} });
+        let (pond, farm, post) = (json!({ "id": 1 }), json!({ "id": 2 }), json!({ "id": 3 }));
+        let mut unread = Unread::default();
+        unread.note(&json!([pond]), &json!([trouble(1)]));
+        unread.note(&json!([farm, post]), &json!([trouble(2), trouble(3)]));
+        unread.note(&json!([farm]), &json!([]));
+        assert_eq!(unread.0, [trouble(1), trouble(3)]);
+    }
 
     #[test]
     fn the_menu_stays_on_the_screen() {

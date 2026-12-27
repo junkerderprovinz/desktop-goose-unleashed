@@ -13,6 +13,7 @@ mod demo;
 mod figure;
 mod goose;
 mod habits;
+mod ideas;
 mod mind;
 mod motion;
 mod news;

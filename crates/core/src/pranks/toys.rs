@@ -53,7 +53,7 @@ impl World {
     // Moves a rolling thing for one frame and says how fast it is after that, if it is still there.
     fn roll(&mut self, id: Id, speed: Vec2) -> Option<Vec2> {
         let dt = self.dt;
-        let carried = matches!(self.drag, Some(Drag::Thing { id: dragged, .. }) if dragged == id);
+        let carried = self.holds(id);
         let (width, low) = (self.size.width, floor(self));
         let node = self.stage.get_mut(id)?;
         if carried {
@@ -82,29 +82,48 @@ fn bounce(at: Point, speed: Vec2, room: Rect) -> (Point, Vec2) {
     (Point::new(x, y), Vec2::new(right, down))
 }
 
+impl World {
+    fn holds(&self, thing: Id) -> bool {
+        matches!(self.drag, Some(Drag::Thing { id, .. }) if id == thing)
+    }
+
+    fn beside(&self, thing: Id) -> Option<Point> {
+        let place = self.stage.get(thing)?.bounds();
+        let x = if place.x0 > self.g.at.x { place.x0 - self.width() + 20. } else { place.x1 - 20. };
+        Some(Point::new(x, held(place.y1 - self.height() + 6., 20., floor(self) - self.height())))
+    }
+
+    /// Where she stands to kick a thing towards the middle of the screen, and which way it goes from there.
+    fn behind(&self, thing: Id) -> Option<(Point, f64)> {
+        let place = self.stage.get(thing)?.bounds();
+        let dir = if place.center().x < self.size.width / 2. { 1. } else { -1. };
+        // Her front foot reaches about 100 pixels into the frame, so she stops just short of the ball.
+        let x = if dir > 0. { place.x0 - 96. } else { place.x1 - 20. };
+        Some((Point::new(x, held(place.y1 - self.height() + 10., 20., floor(self) - self.height())), dir))
+    }
+}
+
 /// She kicks a rolling thing a few times, always towards the middle of the screen. Says whether it is still there.
 async fn kick_about(play: &Play, toy: &Roller, kicks: u32) -> bool {
     for _ in 0..kicks {
         while toy.speed.get().hypot() >= 25. {
             play.wait(150.).await;
         }
-        let Some((spot, dir)) = play.with(|w| {
-            let place = w.stage.get(toy.id)?.bounds();
-            let dir = if place.center().x < w.size.width / 2. { 1. } else { -1. };
-            // Her front foot reaches about 100 pixels into the frame, so she stops just short of the ball.
-            let x = if dir > 0. { place.x0 - 96. } else { place.x1 - 20. };
-            Some((Point::new(x, held(place.y1 - w.height() + 10., 20., floor(w) - w.height())), dir))
-        }) else {
-            return false;
-        };
-        play.walk_to(spot).await;
-        play.with(|w| {
-            w.g.dir = dir;
-            if w.stage.get(toy.id).is_some() {
-                w.act(Act::Honk, Some(350.));
-                toy.speed.set(Vec2::new(dir * w.between(480., 780.), w.between(-180., 180.)));
-                w.cue(Cue::Thump { level: 1. });
+        // Somebody may carry it around while she is on her way.
+        let dir = loop {
+            let Some((spot, dir)) = play.with(|w| w.behind(toy.id)) else { return false };
+            if play.with(|w| w.g.at.distance(spot) < 2. && !w.holds(toy.id)) {
+                break dir;
             }
+            play.with(|w| w.g.target = Some(spot));
+            next_frame().await;
+        };
+        play.with(|w| {
+            w.g.target = None;
+            w.g.dir = dir;
+            w.act(Act::Honk, Some(350.));
+            toy.speed.set(Vec2::new(dir * w.between(480., 780.), w.between(-180., 180.)));
+            w.cue(Cue::Thump { level: 1. });
         });
         play.wait(450.).await;
     }
@@ -157,22 +176,28 @@ async fn lay(play: &Play) -> Id {
 }
 
 pub(crate) fn duck(play: &Play) {
-    scraps::fetch(play, false, |_| picture(Kind::Duck, Size::new(60., 60.), "props/duck").litter());
+    if let Some(duck) = play.with(|w| w.stage.find(Kind::Duck)) {
+        return play.perform(move |play| async move {
+            if let Some(spot) = play.with(|w| w.beside(duck)) {
+                play.walk_to(spot).await;
+                scraps::let_go(&play, duck);
+            }
+        });
+    }
+    scraps::fetch(play, true, |_| picture(Kind::Duck, Size::new(60., 60.), "props/duck").litter());
 }
 
 /// Squeezing her duck is asking for trouble.
 pub(crate) fn jealous(play: &Play, duck: Id) {
     play.sound("duck");
-    let Some(place) = play.with(|w| w.stage.get(duck).filter(|_| w.is_goose()).map(Node::bounds)) else { return };
+    let Some(spot) = play.with(|w| w.beside(duck).filter(|_| w.is_goose())) else { return };
     play.perform(move |play| async move {
-        let spot = play.with(|w| {
-            w.errand.as_mut().unwrap().pace = Some(260.);
-            let x = if place.x0 > w.g.at.x { place.x0 - w.width() + 20. } else { place.x1 - 20. };
-            Point::new(x, held(place.y1 - w.height() + 6., 20., floor(w) - w.height()))
-        });
+        play.errand(|e| e.pace = Some(260.));
         play.walk_to(spot).await;
         play.with(|w| {
-            w.g.dir = if place.x0 > w.g.at.x { 1. } else { -1. };
+            if let Some(place) = w.stage.get(duck).map(Node::bounds) {
+                w.g.dir = if place.x0 > w.g.at.x { 1. } else { -1. };
+            }
             w.sound("hiss");
             w.act(Act::Honk, Some(900.));
             let line = w.deal_text("jealous");
@@ -512,8 +537,10 @@ pub(crate) fn cage(play: &Play) {
         play.say("cages", 2600.);
         let until = play.now() + CAGE_MS;
         while !free.get() && play.now() < until {
-            let sulk = play.with(|w| w.between(5000., 8000.));
-            play.wait(sulk).await;
+            let sulk = play.with(|w| w.now + w.between(5000., 8000.));
+            while !free.get() && play.now() < sulk {
+                next_frame().await;
+            }
             if free.get() {
                 break;
             }
@@ -647,6 +674,29 @@ mod tests {
         assert_eq!(count(&goose, Kind::Ball), 0);
         finish(&mut goose);
         assert!(goose.play.with(|w| w.bubble.is_none()));
+    }
+
+    #[test]
+    fn she_follows_a_ball_that_is_carried_away_and_kicks_it_where_it_is_dropped() {
+        let mut goose = alone("goose");
+        // Far enough from the edge that the ball does not come to rest behind her.
+        goose.play.with(|w| w.g.at = Point::new(700., 500.));
+        goose.input(Input::Poke("prank:ball".into()));
+        pass(&mut goose, 1000.);
+        let ball = find(&goose, Kind::Ball);
+        let place = |goose: &Goose| goose.play.with(|w| w.stage.get(ball).unwrap().bounds());
+        let kicked = |effects: &[Effect]| effects.iter().any(|effect| matches!(effect, Effect::Sound(Cue::Thump { level: 1. })));
+        goose.input(Input::Press(place(&goose).center()));
+        assert!(goose.play.with(|w| w.holds(ball)));
+        for to in [Point::new(300., 300.), Point::new(1500., 900.)] {
+            goose.input(Input::Pointer(to, Look::Arrow));
+            (0..600).for_each(|_| assert!(!kicked(&goose.step(16.))));
+        }
+        goose.input(Input::Release(Point::new(1500., 900.)));
+        assert!(until(&mut goose, |_, effects| kicked(effects)));
+        let (feet, ball) = (goose.play.with(|w| w.g.at.y + w.height()), place(&goose));
+        assert!((feet - ball.y1).abs() < 30., "{feet} {ball}");
+        assert!(goose.play.with(|w| (w.middle() - ball.center().x).abs()) < 130.);
     }
 
     #[test]
@@ -821,10 +871,9 @@ mod tests {
             assert_eq!(goose.cursor(), Cursor::Hand);
             click(&mut goose, at);
             assert!(goose.panel().is_none());
-            let locked = goose.play.now();
-            finish(&mut goose);
-            assert!(goose.play.now() - locked < 10_000.);
+            pass(&mut goose, 50.);
             assert_eq!(count(&goose, Kind::Prop), 0);
+            finish(&mut goose);
         }
     }
 

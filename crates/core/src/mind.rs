@@ -80,7 +80,7 @@ impl World {
 
     pub(crate) fn random_spot(&mut self) -> Point {
         // On St Martin's Day a goose has every reason to keep out of sight.
-        if self.settings.special_days && (self.moment.month, self.moment.day) == (11, 11) {
+        if self.is_goose() && self.settings.special_days && (self.moment.month, self.moment.day) == (11, 11) {
             let x = if self.near_side() < 0. { -self.width() * 0.55 } else { self.size.width - self.width() * 0.45 };
             return Point::new(x, self.g.at.y);
         }
@@ -96,11 +96,21 @@ impl World {
         Point::new(self.size.width - self.width() - 24., self.size.height - self.height() - 56.)
     }
 
-    fn patience(&self) -> f64 {
+    /// How much longer or shorter than usual she rests.
+    pub(crate) fn patience(&self) -> f64 {
         match self.settings.rate {
             Rate::Rare => 2.5,
             Rate::Normal => 1.,
             Rate::Often => 0.4,
+        }
+    }
+
+    /// How likely an idea comes to her wherever she stops.
+    fn mischief(&self) -> f64 {
+        match self.settings.rate {
+            Rate::Rare => 0.2,
+            Rate::Normal => 0.65,
+            Rate::Often => 1.,
         }
     }
 
@@ -173,7 +183,13 @@ impl World {
     fn next_prank(&mut self) -> Option<&'static str> {
         let who = self.who?;
         let wild = if self.wild() { pranks::wild_of(who) } else { &[] };
-        let allowed: Vec<_> = pranks::of(who).iter().chain(wild).copied().filter(|id| self.settings.allows(id)).collect();
+        let works = |id: &&str| match *id {
+            "windows" => self.moves_windows,
+            "tilt" => self.copies_screen,
+            _ => true,
+        };
+        let all = pranks::of(who).iter().chain(wild).copied();
+        let allowed: Vec<_> = all.filter(works).filter(|id| self.settings.allows(id)).collect();
         let program = &mut self.program;
         program.left.retain(|id| allowed.contains(id));
         if program.left.is_empty() {
@@ -213,7 +229,7 @@ pub(crate) fn live(play: &Play) {
         if home.distance(w.g.at) > 4. {
             w.g.target = Some(home);
         } else if w.g.pause <= 0. {
-            w.g.pause = 20_000.;
+            w.g.pause = w.between(20_000., 60_000.) * w.patience();
             return Some(Idea::Prank);
         }
         None
@@ -248,7 +264,7 @@ fn arrive(w: &mut World) -> Option<Idea> {
     }
     let rush = if w.wild() { 4. } else { 1. };
     w.g.pause = w.between(1500., 5500.) / rush * patience;
-    w.chance(0.65).then_some(Idea::Prank)
+    w.chance(w.mischief()).then_some(Idea::Prank)
 }
 
 /// On steroids: back off to the far corner, then charge at the pointer.
@@ -349,5 +365,97 @@ pub(crate) fn follow(play: &Play, was: (Option<Helper>, crate::settings::Mode)) 
     });
     if chase {
         rampage(play);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use serde_json::json;
+
+    use super::*;
+    use crate::Goose;
+    use crate::goose::tests::{goose, settings};
+    use crate::shell::Input;
+
+    fn minutes(goose: &mut Goose, minutes: usize, mut each: impl FnMut(&Goose)) {
+        for _ in 0..minutes * 3750 {
+            goose.step(16.);
+            each(goose);
+        }
+    }
+
+    /// How often she pecks within an hour, with nothing else on her mind.
+    fn pecks(mode: &str, rate: &str) -> usize {
+        let all = pranks::of(Helper::Goose).iter().chain(pranks::wild_of(Helper::Goose)).chain(&["chase"]);
+        let pranks: HashMap<_, _> = all.map(|id| (*id, *id == "peck")).collect();
+        let mut goose = goose(json!({ "mode": mode, "rate": rate, "pranks": pranks, "sleepy": false }));
+        let (mut count, mut was) = (0, false);
+        minutes(&mut goose, 60, |goose| {
+            let pecks = goose.play.with(|w| w.g.act == Act::Peck);
+            count += usize::from(pecks && !was);
+            was = pecks;
+        });
+        count
+    }
+
+    #[test]
+    fn how_often_she_has_an_idea_follows_the_setting() {
+        for mode in ["normal", "quiet"] {
+            let [rare, normal, often] = ["rare", "normal", "often"].map(|rate| pecks(mode, rate) as f64);
+            assert!(rare > 0. && normal > 1.5 * rare && often > 1.5 * normal, "{mode}: {rare} {normal} {often}");
+        }
+    }
+
+    #[test]
+    fn how_long_she_rests_after_a_prank_follows_the_setting() {
+        let rest = |rate: &str| {
+            let goose = goose(json!({ "rate": rate, "pranks": { "chase": false } }));
+            goose.play.with(|w| w.g.pause = 0.);
+            goose.play.perform(|_| async {});
+            goose.play.go_on();
+            goose.play.with(|w| w.g.pause)
+        };
+        assert!(rest("rare") > 2. * rest("normal") && rest("normal") > 2. * rest("often"));
+    }
+
+    #[test]
+    fn only_a_goose_hides_on_st_martins_day() {
+        let hides = |helper: &str| {
+            let goose = goose(json!({ "helper": helper }));
+            goose.play.with(|w| {
+                (w.moment.month, w.moment.day) = (11, 11);
+                let edge = |w: &mut World| w.random_spot().x < 0. || w.random_spot().x > w.size.width - w.width();
+                (0..20).all(|_| edge(w))
+            })
+        };
+        assert_eq!((hides("goose"), hides("booh")), (true, false));
+    }
+
+    #[test]
+    fn she_has_no_ideas_the_system_does_not_allow() {
+        let ideas = |windows, screen| {
+            let goose = goose(json!({ "mode": "steroids" }));
+            goose.play.with(|w| {
+                (w.moves_windows, w.copies_screen) = (windows, screen);
+                let ideas: Vec<_> = (0..200).filter_map(|_| w.next_prank()).collect();
+                (ideas.contains(&"windows"), ideas.contains(&"tilt"))
+            })
+        };
+        assert_eq!((ideas(true, true), ideas(false, true), ideas(true, false)), ((true, true), (false, true), (true, false)));
+    }
+
+    #[test]
+    fn a_change_of_her_mischief_starts_a_new_round() {
+        for change in [json!({ "mode": "steroids" }), json!({ "helper": "booh" }), json!({ "pranks": { "egg": false } })] {
+            let mut goose = goose(json!({}));
+            let left = |goose: &Goose| goose.play.with(|w| w.program.left.len());
+            goose.play.with(World::next_prank);
+            goose.input(Input::Settings(Box::new(settings(json!({ "volume": 20 })))));
+            assert!(left(&goose) > 0);
+            goose.input(Input::Settings(Box::new(settings(change))));
+            assert_eq!(left(&goose), 0);
+        }
     }
 }

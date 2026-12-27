@@ -27,6 +27,9 @@ fn goose() -> Goose {
         memory: HashMap::new(),
         letters: Box::new(Ruler),
         real_pointer: false,
+        moves_windows: true,
+        copies_screen: true,
+        can_quit: false,
         demo: false,
         seed: 7,
     })

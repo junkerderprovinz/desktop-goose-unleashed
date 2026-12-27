@@ -8,7 +8,7 @@ use kurbo::{Affine, BezPath, Cap, Circle, Ellipse, Join, Point, Rect, RoundedRec
 use peniko::{Color, Gradient};
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::hats;
+use super::{hats, nonsense};
 use crate::art::{Bit, Drawing, WHITE, rgb, round};
 use crate::canvas::{Align, Block, Canvas, Face, Font, Group, Ink, Picture, Tint};
 use crate::figure::{Act, STRIDE, WHOLE, draw_sprite};
@@ -874,6 +874,18 @@ async fn drift_back(play: Play, mut flights: Vec<Flight>) {
     });
 }
 
+impl World {
+    /// Puts a few things down around him.
+    fn litter(&mut self) {
+        for _ in 0..3 {
+            let photo = nonsense::snapshot(self);
+            let to = self.random_spot();
+            let y = to.y.min(self.size.height - photo.size.height - 60.);
+            self.stage.put(photo.placed(to.x, y), Depth::Behind, self.now);
+        }
+    }
+}
+
 /// Things float up, circle once and come down somewhere else.
 pub(crate) fn poltergeist(play: &Play) {
     play.perform(|play| async move {
@@ -881,16 +893,15 @@ pub(crate) fn poltergeist(play: &Play) {
             w.act(Act::Giggle, Some(1600.));
             w.sound_at("moan", 0.6);
             w.effects.push(Effect::Haunt);
+            if w.around().is_empty() {
+                w.litter();
+            }
             w.around().into_iter().take(8).map(|id| Flight::new(w, id)).collect()
         });
         let claim = |w: &mut World| {
             let line = w.deal_text("poltergeists");
             w.whisper(line, 2400.);
         };
-        if flights.is_empty() {
-            play.with(claim);
-            return play.wait(2400.).await;
-        }
         // What is in the air comes down, even if he is called away.
         play.aside(take_off(play.clone(), flights.clone()));
         play.wait(3400. + flights.len() as f64 * NEXT_MS).await;
@@ -1073,7 +1084,7 @@ pub(crate) fn castle(play: &Play) {
         let (keep, dir, gate, y) = play.with(|w| {
             // Without a window to take he settles for the taskbar.
             let taskbar = || Rect::from_origin_size((w.size.width / 2. - 120., w.size.height - 48.), (240., 48.));
-            let keep = found.filter(|r| r.width() > 160. && r.y0 > 60.).unwrap_or_else(taskbar);
+            let keep = found.filter(|r| r.width() > 160. && r.y0 > 60. && w.size.to_rect().contains(r.center())).unwrap_or_else(taskbar);
             let dir = if keep.center().x > w.middle() { 1. } else { -1. };
             let gate = if dir > 0. { keep.x0 - w.width() + 12. } else { keep.x1 - 12. };
             (keep, dir, gate, (keep.y0 + 8.).min(w.floor() - w.height()))
@@ -1423,10 +1434,14 @@ mod tests {
     }
 
     #[test]
-    fn a_poltergeist_without_anything_to_throw_only_talks() {
+    fn a_poltergeist_brings_something_to_throw_if_nothing_lies_around() {
         let mut goose = begin("booh", "poltergeist");
-        wait(&mut goose, 2500.);
-        assert!(!busy(&goose));
+        let things = |goose: &Goose| goose.play.with(|w| w.around().iter().map(|id| w.stage.get(*id).unwrap().at).collect::<Vec<_>>());
+        wait(&mut goose, 20.);
+        let before = things(&goose);
+        assert!((2..=3).contains(&before.len()));
+        to_the_end(&mut goose);
+        assert!(std::iter::zip(before, things(&goose)).all(|(old, new)| old.distance(new) > 1.));
     }
 
     #[test]
@@ -1472,6 +1487,15 @@ mod tests {
         assert_as_usual(&goose);
         wait(&mut goose, 15_100.);
         assert_eq!(count(&goose, Kind::Prop), 0);
+    }
+
+    #[test]
+    fn a_window_on_another_screen_is_not_worth_a_siege() {
+        let mut goose = begin("booh", "castle");
+        while !goose.step(16.).contains(&Effect::AskFront) {}
+        goose.input(Input::Front(Some(WindowInFront { id: 1, place: Rect::new(2100., 400., 2900., 800.) })));
+        assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.shaken.is_some())));
+        assert!(goose.play.with(|w| (w.g.at.x - 960.).abs() < 220.));
     }
 
     #[test]

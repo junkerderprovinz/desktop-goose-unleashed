@@ -14,7 +14,9 @@ mod tint;
 use std::collections::HashMap;
 
 use goose_core::kurbo::{Affine, Point, Rect, Size};
-use goose_core::{Beat, Brain, Cursor, Effect, Event, Feed, Goose, Input, Look, MenuAct, Moment, PanelAct, Settings, Start, WindowInFront};
+use goose_core::{
+    Beat, Brain, Cursor, Effect, Event, Feed, Goose, Ideas, Input, Look, MenuAct, Moment, PanelAct, Settings, Start, WindowInFront,
+};
 use js_sys::{Array, Date};
 use serde::Deserialize;
 use serde::de::{DeserializeOwned, IntoDeserializer, value};
@@ -62,6 +64,9 @@ impl Shell {
             memory: opening.memory,
             letters: Box::new(paper.letters.clone()),
             real_pointer: false,
+            moves_windows: true,
+            copies_screen: true,
+            can_quit: false,
             demo: opening.demo,
             seed: (opening.seed * u64::MAX as f64) as u64,
         });
@@ -224,6 +229,12 @@ impl Shell {
 
     pub fn feeds(&mut self, feeds: &str) -> Result<(), JsError> {
         self.goose.input(Input::Feeds(read::<Vec<Feed>>(feeds)?));
+        Ok(())
+    }
+
+    /// Notes and memes the brain made up.
+    pub fn ideas(&mut self, ideas: &str) -> Result<(), JsError> {
+        self.goose.input(Input::Ideas(read::<Ideas>(ideas)?));
         Ok(())
     }
 

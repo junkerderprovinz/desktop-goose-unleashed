@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use goose_core::kurbo::Size;
-use goose_core::{Brain, Effect, Font, Goose, Input, Moment, PanelAct, Question, Start, Typesetter};
+use goose_core::{Brain, Effect, Font, Goose, Input, MenuAct, Moment, PanelAct, PanelView, Question, Start, Typesetter};
 use serde_json::{Value, json};
 
 struct Ruler;
@@ -14,7 +14,8 @@ impl Typesetter for Ruler {
     }
 }
 
-fn question(action: Value) -> Question {
+/// A goose with a task on its way.
+fn at_work() -> Goose {
     let mut goose = Goose::new(Start {
         size: Size::new(1920., 1080.),
         settings: serde_json::from_value(json!({ "helper": "goose" })).unwrap(),
@@ -23,6 +24,9 @@ fn question(action: Value) -> Question {
         memory: HashMap::new(),
         letters: Box::new(Ruler),
         real_pointer: false,
+        moves_windows: true,
+        copies_screen: true,
+        can_quit: false,
         demo: false,
         seed: 7,
     });
@@ -30,12 +34,60 @@ fn question(action: Value) -> Question {
     goose.input(Input::Press(her));
     goose.input(Input::Release(her));
     goose.input(Input::Panel(PanelAct::Send { text: "Tidy up".into() }));
+    goose.step(16.);
+    goose
+}
+
+fn shown(effects: Vec<Effect>) -> PanelView {
+    let views = effects.into_iter().rev().find_map(|effect| if let Effect::Panel(view) = effect { view } else { None });
+    views.expect("a panel")
+}
+
+fn question(action: Value) -> Question {
+    let mut goose = at_work();
     goose.input(Input::Brain(Brain::Confirm("7".into(), action)));
-    let shown = goose.step(16.).into_iter().rev().find_map(|effect| match effect {
-        Effect::Panel(view) => view,
-        _ => None,
-    });
-    shown.and_then(|view| view.confirm).expect("a question in the panel")
+    shown(goose.step(16.)).confirm.expect("a question in the panel")
+}
+
+fn answers(effects: &[Effect]) -> Vec<(&str, bool)> {
+    effects.iter().filter_map(|e| if let Effect::Answer { id, ok } = e { Some((id.as_str(), *ok)) } else { None }).collect()
+}
+
+#[test]
+fn two_questions_at_once_are_asked_one_after_the_other() {
+    let ask = |goose: &mut Goose| {
+        for (id, title) in [("7", "Edit"), ("8", "Delete")] {
+            goose.input(Input::Brain(Brain::Step(id.into(), json!({ "title": title }))));
+            goose.input(Input::Brain(Brain::Confirm(id.into(), json!({ "title": title }))));
+        }
+        assert_eq!(shown(goose.step(16.)).confirm.unwrap().label, "Edit");
+    };
+    let mut goose = at_work();
+    ask(&mut goose);
+    goose.input(Input::Panel(PanelAct::Allow));
+    let effects = goose.step(16.);
+    assert_eq!(answers(&effects), [("7", true)]);
+    assert_eq!(shown(effects).confirm.unwrap().label, "Delete");
+    goose.input(Input::Panel(PanelAct::Deny));
+    let effects = goose.step(16.);
+    assert_eq!(answers(&effects), [("8", false)]);
+    assert_eq!(shown(effects).confirm, None);
+
+    let mut goose = at_work();
+    ask(&mut goose);
+    goose.input(Input::Panel(PanelAct::Trust));
+    assert_eq!(answers(&goose.step(16.)), [("7", true), ("8", true)]);
+}
+
+#[test]
+fn the_tray_starts_a_new_task_when_the_last_one_is_done() {
+    let mut goose = at_work();
+    goose.input(Input::Menu(MenuAct::Ask));
+    assert!(goose.panel().is_some() && !goose.step(16.).contains(&Effect::StopTask));
+    goose.input(Input::Brain(Brain::Done(json!({ "text": "Tidy." }))));
+    assert_eq!(shown(goose.step(16.)).phase, "done");
+    goose.input(Input::Menu(MenuAct::Ask));
+    assert_eq!(shown(goose.step(16.)).phase, "ask");
 }
 
 #[test]

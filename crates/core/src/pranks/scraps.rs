@@ -22,6 +22,13 @@ pub(crate) fn cluttered(w: &World) -> bool {
     w.stage.count(Kind::Scrap) + w.stage.count(Kind::Dialog) >= MOST
 }
 
+pub(crate) fn clear_one(w: &mut World) {
+    let papers = w.stage.iter().filter(|n| matches!(n.kind, Kind::Scrap | Kind::Dialog));
+    if let Some(oldest) = papers.min_by(|a, b| a.born.total_cmp(&b.born)).map(|n| n.id) {
+        w.stage.remove(oldest);
+    }
+}
+
 /// She walks off the screen and comes back with whatever `make` finds there. Paper is too big to carry,
 /// so she walks backwards and pulls it in by its edge.
 pub(crate) fn fetch(play: &Play, urgent: bool, make: impl FnOnce(&mut World) -> Node + 'static) {
@@ -135,8 +142,7 @@ pub(crate) enum Card {
 
 pub(crate) fn meme(w: &mut World) -> Node {
     if w.pile.is_empty() {
-        let key = if w.is_goose() { "memes" } else { "memesBooh" };
-        let mut pile: Vec<Card> = w.words.lines(key).into_iter().map(Card::Drawn).collect();
+        let mut pile: Vec<Card> = w.all_memes().into_iter().map(Card::Drawn).collect();
         pile.extend((0..w.memes.len()).map(Card::Own));
         w.rng.shuffle(&mut pile);
         w.pile = pile;

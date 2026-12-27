@@ -24,7 +24,7 @@ fn mouth_of(name: &str) -> Option<(Mouth, f64)> {
 
 impl World {
     pub(crate) fn audible(&self) -> bool {
-        self.settings.sound && !self.aside && !self.night()
+        self.settings.sound && !self.aside && (self.now < self.tried || !self.night())
     }
 
     fn night(&self) -> bool {

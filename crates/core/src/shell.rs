@@ -85,6 +85,10 @@ pub enum PanelAct {
     Read {
         note: String,
     },
+    /// There is something in the field for that note, or it is empty again.
+    Writes {
+        on: bool,
+    },
     Link {
         url: String,
     },
@@ -211,6 +215,15 @@ pub struct Letter {
     pub reply: String,
 }
 
+/// Notes and memes, as `ideas` returns them.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Ideas {
+    pub notes: Vec<String>,
+    /// Each the name of a picture, the line above it and the line below.
+    pub memes: Vec<Vec<String>>,
+}
+
 /// A place in the tune the band plays.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Beat {
@@ -272,12 +285,19 @@ pub enum Input {
     Feeds(Vec<Feed>),
     /// The answer to [`Effect::Reply`]: whether it arrived.
     Replied(bool),
+    /// The answer to [`Effect::Ideas`]. Without one she asks again later.
+    Ideas(Ideas),
     /// How far the band has come, on every frame it plays.
     Band(Option<Beat>),
     /// The settings window wants to see something: `honk`, `remind` or `prank:` and a name.
     Poke(String),
     /// A new version waits for a restart.
     Molted,
+    /// There is a newer version she cannot fetch herself, and the address where it can be had.
+    Newer {
+        version: String,
+        page: String,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -324,6 +344,8 @@ pub enum Effect {
         to: String,
         note: String,
     },
+    /// Have the brain make up some more like these.
+    Ideas(Ideas),
     /// Opens a page in the browser.
     OpenLink(String),
     /// Keeps a note for the next start, where it comes back in [`Start::memory`].

@@ -136,10 +136,15 @@ impl World {
         let now = self.moment.unix;
         if self.news.feeds != self.settings.feeds {
             self.news.due.clear();
-            self.news.feeds.clone_from(&self.settings.feeds);
-            let ids: Vec<_> = self.settings.feeds.iter().map(key).collect();
-            self.news.known.retain(|id, _| ids.contains(id));
-            self.news.waiting.retain(|w| ids.contains(&w.feed));
+            let before = std::mem::replace(&mut self.news.feeds, self.settings.feeds.clone());
+            let now = &self.news.feeds;
+            // Behind another address everything would be new.
+            let stays = |id: &String| {
+                let feed = now.iter().find(|feed| key(feed) == *id);
+                feed.is_some() && before.iter().find(|old| key(old) == *id).is_none_or(|old| Some(old) == feed)
+            };
+            self.news.known.retain(|id, _| stays(id));
+            self.news.waiting.retain(|w| stays(&w.feed));
         }
         let due = &mut self.news.due;
         let is_due = |feed: &&Value| due.get(&key(feed)).is_none_or(|at| *at <= now);
@@ -163,7 +168,11 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
+    use crate::goose::tests::{goose, settings};
+    use crate::shell::Input;
 
     fn feed(ids: &[&str]) -> Feed {
         let notice = |id: &&str| Notice { id: id.to_string(), title: format!("about {id}"), ..Notice::default() };
@@ -266,5 +275,17 @@ mod tests {
         let known = &news.known["1"];
         assert_eq!(known.len(), REMEMBERED);
         assert!(known.contains(&"a".to_string()));
+    }
+
+    #[test]
+    fn a_feed_with_another_address_starts_afresh() {
+        let from = |url: &str| json!({ "mode": "quiet", "feeds": [{ "id": 1, "url": url }] });
+        let mut goose = goose(from("https://example.com/a"));
+        goose.input(Input::Feeds(vec![feed(&["a"])]));
+        goose.input(Input::Settings(Box::new(settings(from("https://example.com/b")))));
+        goose.input(Input::Feeds(vec![feed(&["x", "y"])]));
+        assert_eq!(goose.play.with(|w| w.news.next(w.moment.unix)), None);
+        goose.input(Input::Feeds(vec![feed(&["z", "x", "y"])]));
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix)).is_some());
     }
 }

@@ -429,7 +429,7 @@ impl Updates {
     }
 
     /// Whether a new version comes without anybody asking for it.
-    fn is_automatic(&self) -> bool {
+    pub fn is_automatic(&self) -> bool {
         target().is_some() && is_auto(&self.file)
     }
 

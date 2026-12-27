@@ -158,9 +158,10 @@ fn stick(_: &mut World) -> Node {
 }
 
 pub(crate) fn fetch_stick(play: &Play) {
-    if play.with(|w| w.stage.find(Kind::Stick).is_none()) {
-        scraps::fetch(play, false, stick);
+    if play.with(|w| w.stage.find(Kind::Stick).is_some()) {
+        return throw_stick(play);
     }
+    scraps::fetch(play, true, stick);
 }
 
 /// The stick flies, she runs after it and brings it back to the pointer.
@@ -235,7 +236,9 @@ async fn grab(play: &Play, act: Act, id: Id) -> impl Drop + use<> {
     down
 }
 
+/// How long she runs after the pointer on a screen of the usual size.
 const HUNT_MS: f64 = 6000.;
+const USUAL: Size = Size::new(1920., 1080.);
 /// How long she keeps the pointer before she gives up on the ransom.
 const RANSOM_MS: f64 = 9000.;
 
@@ -252,21 +255,16 @@ pub(crate) fn steal_pointer(play: &Play, hostage: bool) {
         play.wait(SNAP_MS).await;
         let prey = play.with(|w| {
             w.sound("snap");
-            let prey = (!w.real_pointer).then(|| {
-                let node = drawn_pointer(w.look);
-                w.stage.put(node, Depth::Before, w.now)
-            });
-            if let Some(id) = prey {
-                w.take(id);
-            }
+            // The real one is hidden as long as she has it.
+            let node = drawn_pointer(w.look);
+            let prey = w.stage.put(node, Depth::Before, w.now);
+            w.take(prey);
             w.errand.as_mut().unwrap().pointer = true;
             prey
         });
         let back = play.at_the_end(move |play| {
             play.with(|w| {
-                if let Some(id) = prey {
-                    w.stage.remove(id);
-                }
+                w.stage.remove(prey);
                 if let Some(errand) = &mut w.errand {
                     (errand.pointer, errand.held) = (false, None);
                 }
@@ -307,7 +305,8 @@ async fn ransom(play: &Play) {
 
 // Says whether she caught it.
 async fn hunt(play: &Play) -> bool {
-    let until = play.now() + HUNT_MS;
+    let far = |size: Size| size.to_vec2().hypot();
+    let until = play.with(|w| w.now + HUNT_MS * (far(w.size) / far(USUAL)).max(1.));
     let mut detour = Some(play.with(detour));
     play.with(|w| w.g.arrived = false);
     loop {
@@ -397,5 +396,107 @@ impl World {
         let held = self.errand.as_ref().and_then(|e| e.held);
         let lies = |n: &&Node| (n.cross.is_some() || matches!(n.kind, Kind::Can | Kind::Drawing | Kind::Print)) && held != Some(n.id);
         self.stage.iter().filter(lies).map(|n| n.id).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::Goose;
+    use crate::goose::tests::{goose, until};
+    use crate::shell::{Input, MenuAct};
+
+    fn held(goose: &Goose) -> Option<Kind> {
+        goose.play.with(|w| w.stage.get(w.errand.as_ref()?.held?).map(|n| n.kind))
+    }
+
+    fn count(goose: &Goose, kind: Kind) -> usize {
+        goose.play.with(|w| w.stage.count(kind))
+    }
+
+    /// Five papers lie around, the most she brings on her own. Returns the oldest.
+    fn littered() -> (Goose, Id) {
+        let goose = goose(json!({}));
+        let ids = [0; 5].map(|_| {
+            goose.play.with(|w| {
+                let note = scraps::note(w);
+                w.stage.put(note, Depth::Behind, w.now)
+            })
+        });
+        (goose, ids[0])
+    }
+
+    #[test]
+    fn the_oldest_paper_makes_room_for_one_somebody_asked_for() {
+        for ask in [Input::Poke("prank:note".into()), Input::Poke("prank:photo".into()), Input::Menu(MenuAct::Meme)] {
+            let (mut goose, oldest) = littered();
+            goose.input(ask);
+            assert!(until(&mut goose, |goose, _| count(goose, Kind::Scrap) == 5));
+            assert!(goose.play.with(|w| w.stage.get(oldest).is_none()));
+        }
+    }
+
+    #[test]
+    fn of_her_own_accord_she_brings_no_sixth_paper_but_her_toys() {
+        for (id, kind) in [("note", None), ("duck", Some(Kind::Duck)), ("fetch", Some(Kind::Stick))] {
+            let (mut goose, _) = littered();
+            crate::pranks::start(&goose.play, id);
+            let mut brought = None;
+            until(&mut goose, |goose, _| {
+                brought = held(goose);
+                brought.is_some() || goose.play.with(|w| w.errand.is_none())
+            });
+            assert_eq!(brought, kind, "{id}");
+        }
+    }
+
+    #[test]
+    fn she_fetches_the_stick_that_lies_there() {
+        let mut goose = goose(json!({}));
+        goose.play.with(|w| {
+            let stick = stick(w).placed(1200., 600.);
+            w.stage.put(stick, Depth::Behind, w.now)
+        });
+        goose.input(Input::Poke("prank:fetch".into()));
+        assert!(until(&mut goose, |goose, _| held(goose) == Some(Kind::Stick)));
+        assert_eq!(count(&goose, Kind::Stick), 1);
+    }
+
+    #[test]
+    fn she_has_only_one_duck() {
+        let mut goose = goose(json!({}));
+        for _ in 0..2 {
+            goose.input(Input::Poke("prank:duck".into()));
+            goose.step(16.);
+            assert!(goose.play.with(|w| w.errand.is_some()));
+            assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.errand.is_none())));
+            assert_eq!(count(&goose, Kind::Duck), 1);
+            assert!(goose.play.with(|w| w.bubble.is_some()));
+        }
+    }
+
+    #[test]
+    fn the_pointer_she_took_is_in_her_beak() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Poke("prank:mouse".into()));
+        assert!(until(&mut goose, |goose, _| goose.robbed()));
+        assert_eq!(held(&goose), Some(Kind::Pointer));
+        assert!(until(&mut goose, |goose, _| !goose.robbed()));
+        assert_eq!(count(&goose, Kind::Pointer), 0);
+    }
+
+    #[test]
+    fn she_gets_a_pointer_at_the_far_end_of_a_large_screen() {
+        for seed in 0..10 {
+            let mut goose = goose(json!({}));
+            goose.input(Input::Resize(Size::new(3840., 2160.)));
+            goose.input(Input::Pointer(Point::new(3700., 300.), Look::Arrow));
+            goose.play.with(|w| w.rng.seed(seed));
+            goose.input(Input::Poke("prank:mouse".into()));
+            until(&mut goose, |goose, _| goose.robbed() || goose.play.with(|w| w.errand.is_none()));
+            assert!(goose.robbed(), "{seed}");
+        }
     }
 }

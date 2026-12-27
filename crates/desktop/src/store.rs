@@ -62,7 +62,10 @@ impl Store {
 
     /// The settings as she reads them.
     pub fn settings(&self) -> Settings {
-        serde_json::from_value(self.saved()).unwrap_or_default()
+        // One field without a value would throw out all the others.
+        let is_whole = |value: &Value| !value.is_null() && !value.as_array().is_some_and(|parts| parts.contains(&Value::Null));
+        let whole = self.settings.iter().filter(|(_, value)| is_whole(value)).map(|(key, value)| (key.clone(), value.clone()));
+        serde_json::from_value(Value::Object(whole.collect())).unwrap_or_default()
     }
 
     /// The settings as the windows wrote them.
@@ -136,6 +139,16 @@ mod tests {
 
     fn object(value: Value) -> Map<String, Value> {
         value.as_object().unwrap().clone()
+    }
+
+    #[test]
+    fn half_a_time_leaves_the_other_settings_alone() {
+        let mut store = Store::open(folder("half"));
+        let halves = json!({ "helper": "booh", "volume": 30, "digestAt": null, "nightHours": [null, "07:00"] });
+        store.change(object(halves)).unwrap();
+        let settings = store.settings();
+        assert_eq!((settings.helper, settings.volume), (Some(goose_core::Helper::Booh), 30.));
+        fs::remove_dir_all(store.folder).unwrap();
     }
 
     #[test]

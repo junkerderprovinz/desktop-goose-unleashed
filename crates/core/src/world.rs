@@ -11,6 +11,7 @@ use crate::bubble::Bubble;
 use crate::canvas::{Align, Block, Font, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::Habits;
+use crate::ideas::Muse;
 use crate::mind::{Errand, Program};
 use crate::news::News;
 use crate::pranks::scraps::Card;
@@ -72,7 +73,12 @@ pub(crate) struct World {
     pub look: Look,
     /// In the browser she can only draw a pointer, on the desktop she has the real one.
     pub real_pointer: bool,
+    pub moves_windows: bool,
+    pub copies_screen: bool,
+    pub can_quit: bool,
     pub voice: Option<(Mouth, f64)>,
+    /// Until then somebody wants to hear what he tries out in the settings, whatever the time.
+    pub tried: f64,
     pub loops: HashMap<&'static str, f64>,
     pub band: Option<Beat>,
     pub hands: HashMap<String, Vec<Vec<String>>>,
@@ -86,6 +92,7 @@ pub(crate) struct World {
     pub tasks: Tasks,
     pub watch: Watch,
     pub news: News,
+    pub ideas: Muse,
     pub habits: Habits,
     pub effects: Vec<Effect>,
 }
@@ -96,7 +103,7 @@ impl World {
     }
 
     pub fn quiet(&self) -> bool {
-        self.settings.mode == Mode::Quiet
+        self.settings.is_quiet()
     }
 
     pub fn busy(&self) -> bool {
@@ -146,12 +153,12 @@ impl World {
 
     /// Deals one of the texts under a key, and repeats none before all of them were used.
     pub fn deal(&mut self, key: &str) -> Vec<String> {
-        let hand = self.hands.entry(key.into()).or_default();
-        if hand.is_empty() {
-            *hand = self.words.lines(key);
-            self.rng.shuffle(hand);
+        if self.hands.get(key).is_none_or(Vec::is_empty) {
+            let mut hand = if key == "notes" { self.all_notes() } else { self.words.lines(key) };
+            self.rng.shuffle(&mut hand);
+            self.hands.insert(key.into(), hand);
         }
-        hand.pop().unwrap_or_default()
+        self.hands.get_mut(key).and_then(Vec::pop).unwrap_or_default()
     }
 
     pub fn deal_text(&mut self, key: &str) -> String {
@@ -207,7 +214,7 @@ impl Play {
             play.with(|w| {
                 w.errand = None;
                 w.g.target = None;
-                w.g.pause = w.g.pause.max(2500.);
+                w.g.pause = w.g.pause.max(2500. * w.patience());
             });
         }));
     }

@@ -4,7 +4,7 @@ use std::io::{self, ErrorKind};
 use std::sync::Arc;
 
 use goose_brain::{Event, Host, Job, KeyFile, Problem, Secrets, grant, work};
-use goose_core::{Brain as News, Helper, Settings};
+use goose_core::{Brain as News, Helper, Ideas, Settings};
 use serde_json::{Value, json};
 use tokio::runtime::Runtime;
 use tokio::sync::OnceCell;
@@ -136,12 +136,21 @@ pub fn task(prompt: &str, settings: &Settings) -> Value {
         "prompt": prompt,
         "helper": helper,
         "name": settings.name(helper),
-        "brain": settings.brains.iter().find(|brain| brain["id"] == settings.brain).unwrap_or(&json!({})),
+        "brain": thinker(settings),
         "ask": settings.ask,
         "folder": settings.folder,
         "tools": settings.tools,
         "sight": settings.sight,
     })
+}
+
+/// The wish for more notes and memes like these.
+pub fn ideas(like: &Ideas, settings: &Settings) -> Value {
+    json!({ "wish": "ideas", "brain": thinker(settings), "folder": settings.folder, "like": like })
+}
+
+fn thinker(settings: &Settings) -> Value {
+    settings.brains.iter().find(|brain| brain["id"] == settings.brain).cloned().unwrap_or_else(|| json!({}))
 }
 
 #[cfg(test)]

@@ -164,12 +164,14 @@ fn lines_of(room: f64, height: impl Fn(f64) -> f64) -> f64 {
 
 /// Something said out loud.
 pub(crate) struct Bubble {
-    text: Block,
+    pub text: Block,
     /// Ways to answer, each with its button.
     answers: Vec<(Block, Rect)>,
     pub size: Size,
     pub born: f64,
     pub until: Option<f64>,
+    /// Nothing else may take its place before somebody answers.
+    pub urgent: bool,
 }
 
 impl Bubble {
@@ -188,7 +190,11 @@ impl Bubble {
         };
         let answers: Vec<_> = labels.into_iter().map(button).collect();
         let bottom = answers.first().map_or(12. + text.size.height, |(_, rect)| rect.y1);
-        Self { text, answers, size: Size::new(inside + 36., bottom + 13.), born: w.now, until: None }
+        Self { text, answers, size: Size::new(inside + 36., bottom + 13.), born: w.now, until: None, urgent: false }
+    }
+
+    pub fn asks(&self) -> bool {
+        !self.answers.is_empty()
     }
 
     pub fn buttons(&self, at: Point) -> impl Iterator<Item = Rect> {

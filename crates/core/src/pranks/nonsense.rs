@@ -539,7 +539,7 @@ pub(crate) fn photo(play: &Play) {
     });
 }
 
-fn snapshot(w: &mut World) -> Node {
+pub(super) fn snapshot(w: &mut World) -> Node {
     const SHOT: Rect = Rect::new(12., 12., 202., 192.);
     // Ghosts do not show up in photographs.
     let sitter = w.is_goose().then(|| [(pose::HONK, 2), (pose::BLINK, 2), (pose::HISS, 2), (3, 4)][w.rng.usize(..4)]);

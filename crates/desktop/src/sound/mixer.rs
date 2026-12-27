@@ -7,6 +7,7 @@ use super::squash::Squash;
 /// An mp3 starts and ends with a little padding, which would click on every turn of a loop.
 const PADDING: f64 = 0.03;
 const BAND: f64 = 0.8;
+const HUSH: f64 = 0.05;
 
 /// A level on its way to another one, faster at first and slower towards the end.
 struct Level {
@@ -64,6 +65,11 @@ impl Voice {
         sound.map(|x| x * level)
     }
 
+    fn fade(&mut self, ease: f64, rate: f64) {
+        self.level.head(0., ease, rate);
+        self.left = Some((ease * 5. * rate) as u64);
+    }
+
     fn is_over(&self) -> bool {
         self.left == Some(0) || self.at >= self.clip.frames.len() as f64 || (self.turns && self.level.to == 0. && self.level.now < 0.0001)
     }
@@ -90,6 +96,16 @@ impl Mixer {
 
     pub fn volume(&mut self, volume: f64) {
         self.volume = volume;
+        if volume == 0. {
+            self.voices.clear();
+        }
+    }
+
+    /// Fades out every single sound, but neither the loops nor the band.
+    pub fn hush(&mut self) {
+        for voice in &mut self.voices {
+            voice.fade(HUSH, self.rate);
+        }
     }
 
     pub fn play(&mut self, clip: Arc<Clip>, level: f64, pitch: f64) {
@@ -109,8 +125,7 @@ impl Mixer {
 
     pub fn silence(&mut self, ease: f64) {
         if let Some(mut band) = self.band.take() {
-            band.level.head(0., ease, self.rate);
-            band.left = Some((ease * 5. * self.rate) as u64);
+            band.fade(ease, self.rate);
             self.voices.push(band);
         }
     }
@@ -181,6 +196,25 @@ mod tests {
         assert!(!mixer.is_idle());
         run(&mut mixer, 0.6);
         assert!(mixer.is_idle());
+    }
+
+    #[test]
+    fn a_long_sound_does_not_come_back_after_the_volume_was_down() {
+        let mut mixer = Mixer::new(RATE, 0.5);
+        mixer.play(hum(5.), 1., 1.);
+        mixer.volume(0.);
+        mixer.volume(0.5);
+        assert!(mixer.is_idle());
+    }
+
+    #[test]
+    fn a_hush_ends_the_single_sounds_and_leaves_the_band_playing() {
+        let mut mixer = Mixer::new(RATE, 0.5);
+        mixer.strike_up(hum(5.), 0.);
+        mixer.play(hum(5.), 1., 1.);
+        mixer.hush();
+        run(&mut mixer, 0.5);
+        assert!(mixer.voices.is_empty() && mixer.band().is_some());
     }
 
     #[test]

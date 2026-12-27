@@ -18,6 +18,7 @@ use goose_core::{Beat, Cue};
 
 use crate::files::Files;
 use booth::{Booth, Tune};
+use clip::Clip;
 use mixer::Mixer;
 
 /// With nothing to play for this long the sound device gets its rest.
@@ -27,7 +28,9 @@ const PATIENCE: Duration = Duration::from_secs(30);
 
 enum Order {
     Cue(Cue),
-    Honks(Vec<Vec<u8>>),
+    Honks(Vec<Arc<Clip>>),
+    /// Somebody wants to hear something at once, so a device that failed gets another try.
+    Test,
 }
 
 pub struct Speaker {
@@ -53,9 +56,16 @@ impl Speaker {
         let _ = self.orders.send(Order::Cue(cue));
     }
 
-    /// Sound files with honks of the user's own.
-    pub fn honks(&self, files: Vec<Vec<u8>>) {
-        let _ = self.orders.send(Order::Honks(files));
+    /// Takes sound files with honks of the user's own and returns which of them nobody can play.
+    pub fn honks(&self, files: Vec<Vec<u8>>) -> Vec<usize> {
+        let clips: Vec<_> = files.into_iter().map(|file| Clip::read(file).map(Arc::new)).collect();
+        let unheard = clips.iter().enumerate().filter(|(_, clip)| clip.is_none()).map(|(i, _)| i).collect();
+        let _ = self.orders.send(Order::Honks(clips.into_iter().flatten().collect()));
+        unheard
+    }
+
+    pub fn test(&self) {
+        let _ = self.orders.send(Order::Test);
     }
 
     /// How far the band has come, or nothing while none is heard.
@@ -88,11 +98,19 @@ fn work(orders: &Receiver<Order>, mut booth: Booth, clock: &Clock) {
     let mut device: Option<Device> = None;
     let mut volume = 0.;
     let mut next = Instant::now();
+    let mut complained = false;
     loop {
         let cue = match orders.recv_timeout(REST) {
             Ok(Order::Cue(cue)) => cue,
-            Ok(Order::Honks(files)) => {
-                booth.honks(files);
+            Ok(Order::Honks(honks)) => {
+                booth.honks(honks);
+                if let Some(device) = &device {
+                    device.mixer.lock().unwrap().hush();
+                }
+                continue;
+            }
+            Ok(Order::Test) => {
+                next = Instant::now();
                 continue;
             }
             Err(RecvTimeoutError::Timeout) => {
@@ -112,9 +130,15 @@ fn work(orders: &Receiver<Order>, mut booth: Booth, clock: &Clock) {
             continue;
         }
         if !ends && device.is_none() && Instant::now() >= next {
-            device = Device::open(volume, clock.clone());
-            if device.is_none() {
-                next = Instant::now() + PATIENCE;
+            match Device::open(volume, clock.clone()) {
+                Ok(open) => (device, complained) = (Some(open), false),
+                Err(e) => {
+                    next = Instant::now() + PATIENCE;
+                    if !complained {
+                        eprintln!("no sound: {e}");
+                    }
+                    complained = true;
+                }
             }
         }
         if let Some(device) = &device {
@@ -130,9 +154,9 @@ struct Device {
 }
 
 impl Device {
-    fn open(volume: f64, clock: Clock) -> Option<Self> {
-        let device = cpal::default_host().default_output_device()?;
-        let format = device.default_output_config().ok()?;
+    fn open(volume: f64, clock: Clock) -> Result<Self, Box<dyn std::error::Error>> {
+        let device = cpal::default_host().default_output_device().ok_or("there is no output device")?;
+        let format = device.default_output_config()?;
         let mixer = Arc::new(Mutex::new(Mixer::new(format.sample_rate().into(), volume)));
         let broken = Arc::new(AtomicBool::new(false));
         let link = Link { config: format.config(), mixer: mixer.clone(), broken: broken.clone(), clock };
@@ -140,11 +164,10 @@ impl Device {
             SampleFormat::F32 => link.stream::<f32>(&device),
             SampleFormat::I16 => link.stream::<i16>(&device),
             SampleFormat::I32 => link.stream::<i32>(&device),
-            _ => return None,
-        };
-        let stream = stream.ok()?;
-        stream.play().ok()?;
-        Some(Self { mixer, broken, _stream: stream })
+            other => return Err(format!("the device wants {other}").into()),
+        }?;
+        stream.play()?;
+        Ok(Self { mixer, broken, _stream: stream })
     }
 
     fn is_idle(&self) -> bool {
@@ -183,5 +206,19 @@ impl Link {
             }
         };
         device.build_output_stream(self.config, fill, broke, None)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::files::on_disk;
+
+    #[test]
+    fn files_without_a_sound_in_them_are_named() {
+        let files = on_disk();
+        let duck = files("sounds/duck.mp3").unwrap();
+        let speaker = Speaker::new(files);
+        assert_eq!(speaker.honks(vec![b"not a sound".to_vec(), duck, vec![]]), [0, 2]);
     }
 }

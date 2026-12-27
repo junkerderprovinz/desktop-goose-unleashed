@@ -16,6 +16,7 @@ pub fn deed(effect: Effect) -> Option<Value> {
         Effect::Agenda { from, to } => json!(["agenda", from, to]),
         Effect::Feeds(feeds) => json!(["feeds", feeds]),
         Effect::Reply { feed, to, note } => json!(["reply", feed, to, note]),
+        Effect::Ideas(like) => json!(["ideas", like]),
         Effect::OpenLink(url) => json!(["openLink", url]),
         Effect::Keep { key, value } => json!(["keep", key, value]),
         Effect::Password(text) => json!(["password", text]),

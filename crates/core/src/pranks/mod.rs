@@ -112,6 +112,16 @@ pub(crate) fn start(play: &Play, id: &str) {
     }
 }
 
+/// Starts one somebody asked for. The oldest paper goes if there is no room for more.
+pub(crate) fn show(play: &Play, id: &str) {
+    play.with(|w| {
+        if scraps::cluttered(w) {
+            scraps::clear_one(w);
+        }
+    });
+    start(play, id);
+}
+
 /// Gives her a toy in place of whatever she is up to.
 pub(crate) fn play_with(play: &Play, toy: fn(&Play)) {
     if play.with(|w| w.works()) {

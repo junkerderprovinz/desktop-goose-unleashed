@@ -7,6 +7,7 @@ use crate::bubble::{Side, grip, seat};
 use crate::canvas::{Canvas, Group, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::{self, Habits};
+use crate::ideas::Muse;
 use crate::mind::{self, Program, held};
 use crate::news::News;
 use crate::pranks;
@@ -30,6 +31,12 @@ pub struct Start {
     pub letters: Box<dyn Typesetter>,
     /// She can move the pointer of the system. Without that she carries off a drawing of it.
     pub real_pointer: bool,
+    /// She can shove the windows of other programs.
+    pub moves_windows: bool,
+    /// There is a picture of the screen, or a page, that she can tilt.
+    pub copies_screen: bool,
+    /// She is a program of her own and not part of a page.
+    pub can_quit: bool,
     /// No brain is connected, so the tasks are only played.
     pub demo: bool,
     pub seed: u64,
@@ -43,7 +50,8 @@ pub struct Goose {
 
 impl Goose {
     pub fn new(start: Start) -> Self {
-        let Start { size, settings, words, moment, memory, letters, real_pointer, demo, seed } = start;
+        let Start { size, settings, words, moment, memory, letters, demo, seed, .. } = start;
+        let Start { real_pointer, moves_windows, copies_screen, can_quit, .. } = start;
         let pointer = (size.to_vec2() / 2.).to_point();
         let at = Point::new(140., size.height - 220.);
         let play = Play::new(World {
@@ -75,7 +83,11 @@ impl Goose {
             pointer,
             look: Look::default(),
             real_pointer,
+            moves_windows,
+            copies_screen,
+            can_quit,
             voice: None,
+            tried: f64::MIN,
             loops: HashMap::new(),
             band: None,
             hands: HashMap::new(),
@@ -86,6 +98,7 @@ impl Goose {
             tasks: Tasks::new(demo),
             watch: Watch::new(moment.unix, pointer, &memory),
             news: News::new(&memory),
+            ideas: Muse::new(&memory),
             habits: Habits::new(at, pointer, &memory),
             effects: vec![],
         });
@@ -106,6 +119,13 @@ impl Goose {
                     let was = (w.who, w.settings.mode);
                     if settings.helper != w.who {
                         w.pile.clear();
+                    }
+                    let mischief = |s: &Settings| (s.helper, s.mode, s.pranks.clone());
+                    if mischief(&settings) != mischief(&w.settings) {
+                        w.program = Program::default();
+                    }
+                    if settings.ideas != w.settings.ideas {
+                        w.shuffle_papers();
                     }
                     w.settings = *settings;
                     w.volume();
@@ -160,10 +180,12 @@ impl Goose {
             }),
             Input::Agenda { events, complete } => play.with(|w| w.agenda(events, complete)),
             Input::Feeds(feeds) => play.with(|w| w.hear(feeds)),
+            Input::Ideas(ideas) => play.with(|w| w.take_ideas(ideas)),
             Input::Replied(arrived) => play.replied(arrived),
             Input::Band(beat) => play.with(|w| w.band = beat),
             Input::Poke(what) => poke(play, &what),
             Input::Molted => reminders::molt(play),
+            Input::Newer { version, page } => reminders::point_to(play, version, page),
         }
         if self.play.with(|w| !w.open) {
             self.panel = None;
@@ -398,7 +420,7 @@ impl World {
         Rect::from_origin_size((self.art_left() + 12., top), (self.width() - 24., self.height() - 6.))
     }
 
-    fn answers(&self) -> impl Iterator<Item = Rect> {
+    pub(crate) fn answers(&self) -> impl Iterator<Item = Rect> {
         self.bubble.iter().flat_map(|bubble| bubble.buttons(seat(self.size, &self.speaker(), bubble.size).at))
     }
 
@@ -458,7 +480,7 @@ impl World {
     fn acts(&self) -> Vec<MenuAct> {
         let mut acts = vec![];
         if let Some(who) = self.who.filter(|_| !self.aside) {
-            if !self.quiet() {
+            if !self.quiet() && !self.works() {
                 acts.push(MenuAct::Meme);
                 if who == Helper::Goose {
                     acts.extend([MenuAct::Note, MenuAct::Stick]);
@@ -472,8 +494,7 @@ impl World {
             }
         }
         acts.extend([MenuAct::Sound, MenuAct::Settings]);
-        // A page in the browser cannot be quit.
-        if self.real_pointer {
+        if self.can_quit {
             acts.push(MenuAct::Quit);
         }
         acts
@@ -499,14 +520,17 @@ impl World {
 fn pick(play: &Play, act: MenuAct) {
     match act {
         MenuAct::Ask => {
+            if play.with(|w| w.open && w.answered_all()) {
+                play.close_panel();
+            }
             if play.with(|w| w.who.is_some() && !w.aside && !w.open) {
                 play.open_panel();
                 play.with(World::startle);
             }
         }
-        MenuAct::Meme => pranks::start(play, "meme"),
-        MenuAct::Note => pranks::start(play, "note"),
-        MenuAct::Stick => pranks::throw_stick(play),
+        MenuAct::Meme => pranks::play_with(play, |play| pranks::show(play, "meme")),
+        MenuAct::Note => pranks::play_with(play, |play| pranks::show(play, "note")),
+        MenuAct::Stick => pranks::play_with(play, pranks::throw_stick),
         MenuAct::Tidy => pranks::tidy_up(play),
         MenuAct::Crumbs => pranks::play_with(play, pranks::crumbs),
         MenuAct::Laser => pranks::play_with(play, pranks::laser),
@@ -522,11 +546,16 @@ fn pick(play: &Play, act: MenuAct) {
 }
 
 fn poke(play: &Play, what: &str) {
+    const TRY_MS: f64 = 20_000.;
+    play.with(|w| w.tried = w.now + TRY_MS);
     if what == "done" {
         return play.with(World::chime);
     }
-    if play.with(|w| w.who.is_none() || w.open) {
+    if play.with(|w| w.who.is_none() || w.works()) {
         return;
+    }
+    if play.with(|w| w.open) {
+        play.close_panel();
     }
     match what {
         "honk" => play.with(World::honk),
@@ -537,7 +566,7 @@ fn poke(play: &Play, what: &str) {
         _ => {
             if let Some(id) = what.strip_prefix("prank:") {
                 play.drop_everything();
-                pranks::start(play, id);
+                pranks::show(play, id);
             }
         }
     }
@@ -601,7 +630,7 @@ pub(crate) mod tests {
         }
     }
 
-    fn settings(change: Value) -> Settings {
+    pub(crate) fn settings(change: Value) -> Settings {
         let mut all = json!({ "helper": "goose", "night": false, "steps": false });
         all.as_object_mut().unwrap().extend(change.as_object().unwrap().clone());
         serde_json::from_value(all).unwrap()
@@ -616,6 +645,9 @@ pub(crate) mod tests {
             memory: HashMap::new(),
             letters: Box::new(Ruler),
             real_pointer: true,
+            moves_windows: true,
+            copies_screen: true,
+            can_quit: true,
             demo: true,
             seed: 7,
         })
@@ -645,7 +677,7 @@ pub(crate) mod tests {
         goose.play.with(|w| w.her_box().center())
     }
 
-    fn shown(effects: &[Effect]) -> Option<&PanelView> {
+    pub(crate) fn shown(effects: &[Effect]) -> Option<&PanelView> {
         effects.iter().rev().find_map(|e| if let Effect::Panel(view) = e { view.as_ref() } else { None })
     }
 
@@ -749,7 +781,7 @@ pub(crate) mod tests {
         }
     }
 
-    fn clips(effects: &[Effect]) -> Vec<&str> {
+    pub(crate) fn clips(effects: &[Effect]) -> Vec<&str> {
         effects.iter().filter_map(|e| if let Effect::Sound(Cue::Clip { name, .. }) = e { Some(name.as_str()) } else { None }).collect()
     }
 
@@ -956,5 +988,69 @@ pub(crate) mod tests {
                 false
             });
         }
+    }
+
+    #[test]
+    fn a_page_cannot_be_quit() {
+        let goose = goose(json!({}));
+        goose.play.with(|w| w.can_quit = false);
+        assert!(!goose.acts().contains(&MenuAct::Quit));
+        goose.play.with(|w| (w.can_quit, w.real_pointer) = (true, false));
+        assert!(goose.acts().contains(&MenuAct::Quit));
+    }
+
+    #[test]
+    fn what_is_picked_from_the_menu_takes_the_place_of_what_she_is_up_to() {
+        for act in [MenuAct::Meme, MenuAct::Note, MenuAct::Stick] {
+            let mut goose = goose(json!({}));
+            goose.input(Input::Poke("prank:mud".into()));
+            goose.step(16.);
+            goose.input(Input::Menu(act));
+            let held = |goose: &Goose| goose.play.with(|w| w.errand.as_ref().is_some_and(|e| e.held.is_some()));
+            assert!(until(&mut goose, |goose, _| held(goose)), "{act:?}");
+        }
+    }
+
+    #[test]
+    fn a_task_that_runs_leaves_no_time_for_paper() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Menu(MenuAct::Ask));
+        goose.input(Input::Panel(PanelAct::Send { text: "Write a shopping list".into() }));
+        for act in [MenuAct::Meme, MenuAct::Note, MenuAct::Stick] {
+            assert!(!goose.acts().contains(&act), "{act:?}");
+        }
+    }
+
+    #[test]
+    fn the_settings_can_try_something_while_her_panel_is_open() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Menu(MenuAct::Ask));
+        goose.step(16.);
+        goose.input(Input::Poke("honk".into()));
+        assert!(goose.panel().is_none());
+        assert!(goose.step(16.).iter().any(|e| matches!(e, Effect::Sound(Cue::Honk { .. }))));
+        goose.input(Input::Menu(MenuAct::Ask));
+        goose.input(Input::Panel(PanelAct::Send { text: "Write a shopping list".into() }));
+        goose.input(Input::Poke("honk".into()));
+        assert!(goose.panel().is_some());
+    }
+
+    #[test]
+    fn a_sound_somebody_asks_for_is_heard_at_night_as_well() {
+        let mut goose = goose(json!({ "night": true, "nightHours": ["11:00", "13:00"], "doneSound": "wood" }));
+        goose.play.with(World::chime);
+        assert!(clips(&goose.step(16.)).is_empty());
+        goose.input(Input::Poke("done".into()));
+        assert_eq!(clips(&goose.step(16.)), ["done-wood"]);
+        goose.input(Input::Poke("prank:egg".into()));
+        let mut heard = false;
+        until(&mut goose, |goose, effects| {
+            heard |= clips(effects).contains(&"egg");
+            goose.play.now() > 5000.
+        });
+        assert!(heard);
+        until(&mut goose, |_, _| false);
+        goose.play.with(World::chime);
+        assert!(clips(&goose.step(16.)).is_empty());
     }
 }
