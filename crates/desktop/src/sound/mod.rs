@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample};
@@ -22,6 +22,8 @@ use mixer::Mixer;
 
 /// With nothing to play for this long the sound device gets its rest.
 const REST: Duration = Duration::from_secs(5);
+/// After a device that could not be opened she stays silent for this long before she tries again.
+const PATIENCE: Duration = Duration::from_secs(30);
 
 enum Order {
     Cue(Cue),
@@ -85,6 +87,7 @@ impl Clock {
 fn work(orders: &Receiver<Order>, mut booth: Booth, clock: &Clock) {
     let mut device: Option<Device> = None;
     let mut volume = 0.;
+    let mut next = Instant::now();
     loop {
         let cue = match orders.recv_timeout(REST) {
             Ok(Order::Cue(cue)) => cue,
@@ -108,8 +111,11 @@ fn work(orders: &Receiver<Order>, mut booth: Booth, clock: &Clock) {
         if !ends && volume == 0. {
             continue;
         }
-        if !ends && device.is_none() {
+        if !ends && device.is_none() && Instant::now() >= next {
             device = Device::open(volume, clock.clone());
+            if device.is_none() {
+                next = Instant::now() + PATIENCE;
+            }
         }
         if let Some(device) = &device {
             booth.play(cue, &device.mixer);
