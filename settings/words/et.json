@@ -244,7 +244,7 @@
   "sound": "Lärm",
   "soundOn": "Tee lärmi",
   "volume": "Helitugevus",
-  "doneSound": "Kui ülesanne on valmis",
+  "doneSound": "Kui ülesanne on valmis või on uudiseid",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Puit",

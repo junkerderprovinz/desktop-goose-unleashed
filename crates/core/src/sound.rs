@@ -53,7 +53,7 @@ impl World {
         self.cue(Cue::Clip { name: name.into(), level });
     }
 
-    /// A task is done.
+    /// A task is done, or there is news.
     pub(crate) fn chime(&mut self) {
         if self.settings.done_sound != "none" {
             self.sound(&format!("done-{}", self.settings.done_sound));

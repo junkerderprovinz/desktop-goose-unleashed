@@ -244,7 +244,7 @@
   "sound": "噪音",
   "soundOn": "出声",
   "volume": "音量",
-  "doneSound": "任务完成时",
+  "doneSound": "任务完成或有新消息时",
   "doneSounds": {
     "kalimba": "拇指琴",
     "wood": "木头",

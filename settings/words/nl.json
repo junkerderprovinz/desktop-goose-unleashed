@@ -244,7 +244,7 @@
   "sound": "Herrie",
   "soundOn": "Herrie maken",
   "volume": "Volume",
-  "doneSound": "Als een taak klaar is",
+  "doneSound": "Als een taak klaar is of er nieuws is",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Hout",

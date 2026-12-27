@@ -244,7 +244,7 @@
   "sound": "Zaj",
   "soundOn": "Zajongás",
   "volume": "Hangerő",
-  "doneSound": "Ha kész egy feladat",
+  "doneSound": "Ha kész egy feladat, vagy van valami hír",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Fa",

@@ -244,7 +244,7 @@
   "sound": "Krach",
   "soundOn": "Krach machen",
   "volume": "Lautstärke",
-  "doneSound": "Wenn eine Aufgabe fertig ist",
+  "doneSound": "Wenn eine Aufgabe fertig ist oder es Neues gibt",
   "doneSounds": {
     "kalimba": "Daumenklavier",
     "wood": "Holz",

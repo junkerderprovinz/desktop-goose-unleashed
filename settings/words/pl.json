@@ -244,7 +244,7 @@
   "sound": "Hałas",
   "soundOn": "Hałasuj",
   "volume": "Głośność",
-  "doneSound": "Gdy zadanie jest gotowe",
+  "doneSound": "Gdy zadanie jest gotowe lub są nowości",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Drewno",

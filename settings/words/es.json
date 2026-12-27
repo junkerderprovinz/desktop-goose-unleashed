@@ -244,7 +244,7 @@
   "sound": "Ruido",
   "soundOn": "Hacer ruido",
   "volume": "Volumen",
-  "doneSound": "Cuando termina una tarea",
+  "doneSound": "Cuando termina una tarea o hay novedades",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Madera",

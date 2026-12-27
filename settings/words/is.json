@@ -244,7 +244,7 @@
   "sound": "Læti",
   "soundOn": "Vera með læti",
   "volume": "Hljóðstyrkur",
-  "doneSound": "Þegar verkefni er lokið",
+  "doneSound": "Þegar verkefni er lokið eða fréttir berast",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Viður",

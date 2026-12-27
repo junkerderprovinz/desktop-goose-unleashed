@@ -244,7 +244,7 @@
   "sound": "騒音",
   "soundOn": "音を出す",
   "volume": "音量",
-  "doneSound": "用事が終わったとき",
+  "doneSound": "用事が終わったときやお知らせがあるとき",
   "doneSounds": {
     "kalimba": "カリンバ",
     "wood": "木",

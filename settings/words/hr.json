@@ -244,7 +244,7 @@
   "sound": "Buka",
   "soundOn": "Stvaraj buku",
   "volume": "Glasnoća",
-  "doneSound": "Kad je zadatak gotov",
+  "doneSound": "Kad je zadatak gotov ili ima novosti",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Drvo",

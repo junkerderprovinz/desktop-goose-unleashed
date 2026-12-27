@@ -147,6 +147,7 @@ pub(crate) fn look(play: &Play) {
         Some(Due::Digest) => bring_plan(play),
         Some(Due::Home) => {
             let (line, going, later, nag) = play.with(|w| (w.deal_text("homeLines"), w.text("going"), w.text("later"), w.text("nag")));
+            play.sound("horn");
             insist(play, line, [(going, String::new()), (later, nag)], |_, _| {});
         }
         Some(Due::Breaks) => play.say("breakLines", 5000.),
@@ -161,7 +162,6 @@ pub(crate) fn look(play: &Play) {
 pub(crate) fn insist(play: &Play, text: String, answers: [(String, String); 2], then: impl FnOnce(&Play, usize) + 'static) {
     play.drop_everything();
     let born = play.with(|w| {
-        w.sound("horn");
         let labels = answers.each_ref().map(|(label, _)| label.clone());
         w.bubble = Some(Bubble::new(w, text, &labels));
         w.answered = None;
@@ -225,6 +225,7 @@ pub(crate) fn remind(play: &Play, title: String, start: f64) {
         let nag = if stubborn { w.text("nag") } else { String::new() };
         (text, [(w.text("coming"), String::new()), (w.text("later"), nag)], stubborn)
     });
+    play.sound("horn");
     insist(play, text, answers, move |play, picked| {
         if picked == 1 && stubborn {
             again(play, 5. * MINUTE, title, start);
@@ -256,6 +257,7 @@ fn bring_plan(play: &Play) {
 }
 
 fn bring_news(play: &Play, item: Item) {
+    play.with(World::chime);
     if item.letter().is_some() {
         return play.open_letter(item);
     }
@@ -284,6 +286,7 @@ pub(crate) fn molt(play: &Play) {
         });
     }
     let (text, restart, later) = play.with(|w| (w.text("molted"), w.text("restart"), w.text("later")));
+    play.sound("horn");
     insist(play, text, [(restart, String::new()), (later, String::new())], |play, picked| {
         if picked == 0 {
             play.with(|w| w.effects.push(Effect::Restart));

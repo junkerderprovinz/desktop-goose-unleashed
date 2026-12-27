@@ -244,7 +244,7 @@
   "sound": "Oväsen",
   "soundOn": "För oväsen",
   "volume": "Volym",
-  "doneSound": "När en uppgift är klar",
+  "doneSound": "När en uppgift är klar eller det finns nyheter",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Trä",

@@ -244,7 +244,7 @@
   "sound": "Chiasso",
   "soundOn": "Fai rumore",
   "volume": "Volume",
-  "doneSound": "Quando un compito è finito",
+  "doneSound": "Quando un compito è finito o ci sono novità",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Legno",

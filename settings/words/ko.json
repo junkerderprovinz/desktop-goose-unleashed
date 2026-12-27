@@ -244,7 +244,7 @@
   "sound": "소음",
   "soundOn": "소리 내기",
   "volume": "음량",
-  "doneSound": "일이 끝났을 때",
+  "doneSound": "일이 끝났거나 새 소식이 있을 때",
   "doneSounds": {
     "kalimba": "칼림바",
     "wood": "나무",

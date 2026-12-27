@@ -244,7 +244,7 @@
   "sound": "Meteli",
   "soundOn": "Pidä meteliä",
   "volume": "Voimakkuus",
-  "doneSound": "Kun tehtävä on valmis",
+  "doneSound": "Kun tehtävä on valmis tai on uutisia",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Puu",

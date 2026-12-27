@@ -749,6 +749,10 @@ pub(crate) mod tests {
         }
     }
 
+    fn clips(effects: &[Effect]) -> Vec<&str> {
+        effects.iter().filter_map(|e| if let Effect::Sound(Cue::Clip { name, .. }) = e { Some(name.as_str()) } else { None }).collect()
+    }
+
     fn letter(goose: &mut Goose) {
         let letter = Letter { text: "# Is it done?\n\nYes.".into(), reply: "https://example.com/reply/7".into() };
         let notice = Notice { id: "7".into(), title: "An answer".into(), letter: Some(letter), ..Notice::default() };
@@ -758,11 +762,11 @@ pub(crate) mod tests {
         goose.input(Input::Clock(Moment { unix: 1e12, minute: 720, ..Moment::default() }));
         let effects = goose.step(16.);
         assert_eq!(shown(&effects).expect("a panel without a click").phase, "letter");
-        assert!(effects.iter().any(|e| matches!(e, Effect::Sound(Cue::Clip { name, .. }) if name == "horn")));
+        assert_eq!(clips(&effects), ["done-drop"]);
     }
 
     fn letter_reader() -> Goose {
-        goose(json!({ "mode": "quiet", "feeds": [{ "id": 4, "client": "feed" }] }))
+        goose(json!({ "mode": "quiet", "doneSound": "drop", "feeds": [{ "id": 4, "client": "feed" }] }))
     }
 
     #[test]
@@ -802,6 +806,20 @@ pub(crate) mod tests {
         assert!(goose.panel().is_none());
         assert!(goose.play.with(|w| w.news.next(w.moment.unix).is_none()));
         assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_some()));
+    }
+
+    #[test]
+    fn news_sound_the_way_the_settings_say() {
+        let heard = |sound: &str| {
+            let mut goose = goose(json!({ "mode": "quiet", "doneSound": sound, "feeds": [{ "id": 4, "client": "feed" }] }));
+            let feed = |notices| Input::Feeds(vec![Feed { id: 4.into(), source: "Pond".into(), notices, again: 0. }]);
+            goose.input(feed(vec![]));
+            goose.input(feed(vec![Notice { id: "7".into(), title: "Bread".into(), ..Notice::default() }]));
+            goose.input(Input::Clock(Moment { unix: 1e12, minute: 720, ..Moment::default() }));
+            clips(&goose.step(16.)).into_iter().map(String::from).collect::<Vec<_>>()
+        };
+        assert_eq!(heard("wood"), ["done-wood"]);
+        assert!(heard("none").is_empty());
     }
 
     #[test]

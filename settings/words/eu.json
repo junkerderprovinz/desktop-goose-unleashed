@@ -244,7 +244,7 @@
   "sound": "Zarata",
   "soundOn": "Zarata atera",
   "volume": "Bolumena",
-  "doneSound": "Zeregin bat amaitzean",
+  "doneSound": "Zeregin bat amaitzean edo berriak daudenean",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Zura",

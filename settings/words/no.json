@@ -244,7 +244,7 @@
   "sound": "Bråk",
   "soundOn": "Lag bråk",
   "volume": "Volum",
-  "doneSound": "Når en oppgave er ferdig",
+  "doneSound": "Når en oppgave er ferdig eller det er nytt",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Tre",

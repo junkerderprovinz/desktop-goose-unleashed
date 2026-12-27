@@ -305,10 +305,7 @@ impl Play {
     pub(crate) fn open_letter(&self, item: Item) {
         self.with(|w| w.tasks.letter = Some((item, "open")));
         self.open_panel();
-        self.with(|w| {
-            w.sound("horn");
-            w.act(Act::Honk, Some(2600.));
-        });
+        self.with(|w| w.act(Act::Honk, Some(2600.)));
     }
 
     /// The word that goes with a letter arrived, or it did not.

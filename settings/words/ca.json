@@ -244,7 +244,7 @@
   "sound": "Soroll",
   "soundOn": "Fer soroll",
   "volume": "Volum",
-  "doneSound": "Quan acaba una tasca",
+  "doneSound": "Quan acaba una tasca o hi ha notícies",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Fusta",

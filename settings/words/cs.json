@@ -244,7 +244,7 @@
   "sound": "Rámus",
   "soundOn": "Dělat rámus",
   "volume": "Hlasitost",
-  "doneSound": "Když je úkol hotový",
+  "doneSound": "Když je úkol hotový nebo jsou novinky",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Dřevo",

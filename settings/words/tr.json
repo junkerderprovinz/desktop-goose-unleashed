@@ -244,7 +244,7 @@
   "sound": "Gürültü",
   "soundOn": "Ses çıkar",
   "volume": "Ses düzeyi",
-  "doneSound": "Bir görev bitince",
+  "doneSound": "Bir görev bitince ya da haber gelince",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Ahşap",

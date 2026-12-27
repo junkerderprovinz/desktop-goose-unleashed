@@ -244,7 +244,7 @@
   "sound": "Hrup",
   "soundOn": "Delaj hrup",
   "volume": "Glasnost",
-  "doneSound": "Ko je naloga končana",
+  "doneSound": "Ko je naloga končana ali so novice",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Les",

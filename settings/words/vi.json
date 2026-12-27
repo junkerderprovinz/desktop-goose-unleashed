@@ -244,7 +244,7 @@
   "sound": "Ồn ào",
   "soundOn": "Cho kêu",
   "volume": "Âm lượng",
-  "doneSound": "Khi xong một việc",
+  "doneSound": "Khi xong một việc hoặc có tin mới",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Gỗ",

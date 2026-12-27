@@ -244,7 +244,7 @@
   "sound": "Troksnis",
   "soundOn": "Taisīt troksni",
   "volume": "Skaļums",
-  "doneSound": "Kad uzdevums ir pabeigts",
+  "doneSound": "Kad uzdevums ir pabeigts vai ir jaunumi",
   "doneSounds": {
     "kalimba": "Kalimba",
     "wood": "Koks",
