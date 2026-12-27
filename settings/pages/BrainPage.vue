@@ -10,8 +10,10 @@ import { state } from '../state.js';
 import { t } from '../text.js';
 
 function keepBrains(brains) {
-  const { brain } = state.value;
-  change({ brains, brain: brains.some((b) => b.id === brain) ? brain : brains[0]?.id });
+  const { brains: before, brain } = state.value;
+  const added = brains.find((b) => !before.some((old) => old.id === b.id));
+  const thinking = added ?? brains.find((b) => b.id === brain) ?? brains[0];
+  change({ brains, brain: thinking?.id });
 }
 const greet = async (brain) => (await agent.greet(brain)) || t().someoneHome;
 const knock = async (tool) => t().toolsFound.replace('{n}', (await agent.knock(tool)).length);
