@@ -1,5 +1,6 @@
 {
   "title": "Axustes",
+  "unsaved": "Os teus cambios non se están a gardar: {reason}",
   "groups": {
     "basics": "O básico",
     "pest": "A praga",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Traer a familia",
-      "Tres ansariños en fila, ningún educado."
+      "Catro ansariños corren arredor dela, ningún educado."
     ],
     "flock": [
       "Parentes voando",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Conquistar un castelo",
-      "Pon a armadura, asalta a xanela de diante e planta nela o seu estandarte."
+      "Pon a armadura, asalta a xanela de diante e planta nela o seu estandarte. Non hai xanela? Non pasa nada, queda coa barra de tarefas."
     ],
     "party": [
       "Festa secreta",
@@ -238,6 +239,9 @@
     "booh": "Só os trae el. Quedan neste computador."
   },
   "addMemes": "Engadir imaxes",
+  "badMeme": "Esa imaxe non abre",
+  "ideas": "Ideas frescas",
+  "ideasHint": "O cerebro conectado inventa notas e memes novos unha vez ao día. Os de serie seguen na mestura.",
   "clearMemes": "Botar fóra {count}",
   "quietNotice": "O modo tranquilo apagou todas as trasnadas. O que volvas acender segue permitido. O enfado vai de balde.",
   "quietAction": "Volver ao normal",
@@ -375,6 +379,7 @@
   "tools": "Ferramentas",
   "toolsHint": "O que pode usar ademais do peteiro. Fala MCP.",
   "sightHint": "Ve as xanelas da túa pantalla e pode premer e escribir nelas.",
+  "sightShared": "Ve a xanela que compartes en KnightSight e pode premer e escribir nela.",
   "noTools": "Caixa baleira",
   "toolWindow": {
     "title": "Que pode usar?",
@@ -533,6 +538,7 @@
   "autostartHint": "Así está aí antes ca ti.",
   "fullscreen": "Agochar a pantalla completa",
   "fullscreenHint": "Nin oca na película nin na presentación.",
+  "fullscreenWayland": "En Wayland só se decata das aplicacións que funcionan a través de XWayland.",
   "desktopApp": "No teu computador",
   "serverApp": "No teu servidor",
   "soon": "Aínda no ovo",

@@ -1,5 +1,6 @@
 {
   "title": "Pengaturan",
+  "unsaved": "Perubahanmu tidak tersimpan: {reason}",
   "groups": {
     "basics": "Dasar",
     "pest": "Pengganggu",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Bawa keluarga",
-      "Tiga anak angsa berbaris, tak satu pun tahu sopan santun."
+      "Empat anak angsa berlarian mengitarinya, tak satu pun tahu sopan santun."
     ],
     "flock": [
       "Kerabat lewat",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Menaklukkan kastel",
-      "Dia pakai zirah, menyerbu jendela terdepan, lalu menancapkan panji di atasnya."
+      "Dia pakai zirah, menyerbu jendela terdepan, lalu menancapkan panji di atasnya. Tak ada jendela? Tak masalah, dia rebut bilah tugas."
     ],
     "party": [
       "Pesta rahasia",
@@ -238,6 +239,9 @@
     "booh": "Cuma dia yang membawanya. Tetap di komputer ini."
   },
   "addMemes": "Tambah gambar",
+  "badMeme": "Gambar itu tidak bisa dibuka",
+  "ideas": "Ide segar",
+  "ideasHint": "Otak yang tersambung mengarang catatan dan meme baru sekali sehari. Yang bawaan tetap ikut.",
   "clearMemes": "Buang {count}",
   "quietNotice": "Mode kalem mematikan semua keisengan. Yang kamu nyalakan lagi tetap boleh. Cemberutnya gratis.",
   "quietAction": "Balik normal",
@@ -375,6 +379,7 @@
   "tools": "Kotak alat",
   "toolsHint": "Yang boleh dia pakai selain paruhnya. Bisa MCP.",
   "sightHint": "Dia melihat jendela di layarmu dan bisa mengeklik serta mengetik di dalamnya.",
+  "sightShared": "Dia melihat jendela yang kamu bagikan di KnightSight dan bisa mengeklik serta mengetik di dalamnya.",
   "noTools": "Kotak alat kosong",
   "toolWindow": {
     "title": "Dia boleh pakai apa?",
@@ -533,6 +538,7 @@
   "autostartHint": "Biar dia sudah ada sebelum kamu.",
   "fullscreen": "Sembunyi saat layar penuh",
   "fullscreenHint": "Tak ada angsa di film atau presentasimu.",
+  "fullscreenWayland": "Di Wayland dia cuma mengenali aplikasi yang jalan lewat XWayland.",
   "desktopApp": "Di komputermu",
   "serverApp": "Di servermu",
   "soon": "Masih di telur",

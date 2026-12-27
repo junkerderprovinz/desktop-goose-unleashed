@@ -1,5 +1,6 @@
 {
   "title": "Indstillinger",
+  "unsaved": "Dine ændringer bliver ikke gemt: {reason}",
   "groups": {
     "basics": "Det basale",
     "pest": "Plageånd",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Tage ungerne med",
-      "Tre gæslinger i gåsegang, ingen af dem renlige."
+      "Fire gæslinger ræser rundt om hende, ingen af dem renlige."
     ],
     "flock": [
       "Familien flyver forbi",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Erobre en borg",
-      "Han tager rustningen på, stormer det forreste vindue og planter sit banner på toppen."
+      "Han tager rustningen på, stormer det forreste vindue og planter sit banner på toppen. Intet vindue? Pyt, så tager han proceslinjen."
     ],
     "party": [
       "Hemmelig fest",
@@ -238,6 +239,9 @@
     "booh": "Kun han kommer med dem. De bliver på denne computer."
   },
   "addMemes": "Tilføj billeder",
+  "badMeme": "Det billede vil ikke åbne",
+  "ideas": "Friske ideer",
+  "ideasHint": "Den forbundne hjerne finder på nye sedler og memes en gang om dagen. De indbyggede er stadig med.",
   "clearMemes": "Smid {count} ud",
   "quietNotice": "Rolig tilstand har slået alt pjat fra. Det, du slår til igen, er stadig tilladt. Surmuleriet er gratis.",
   "quietAction": "Tilbage til normal",
@@ -375,6 +379,7 @@
   "tools": "Værktøjskasse",
   "toolsHint": "Hvad hun må bruge ud over næbbet. Taler MCP.",
   "sightHint": "Hun ser vinduerne på din skærm og kan klikke og skrive i dem.",
+  "sightShared": "Hun ser det vindue, du deler i KnightSight, og kan klikke og skrive i det.",
   "noTools": "Værktøjskassen er tom",
   "toolWindow": {
     "title": "Hvad må hun bruge?",
@@ -533,6 +538,7 @@
   "autostartHint": "Så er der nogen, før du selv er der.",
   "fullscreen": "Skjul i fuld skærm",
   "fullscreenHint": "Ingen gås i din film eller din præsentation.",
+  "fullscreenWayland": "På Wayland opdager hun kun programmer, der kører gennem XWayland.",
   "desktopApp": "På din computer",
   "serverApp": "På din server",
   "soon": "Stadig i ægget",

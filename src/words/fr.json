@@ -578,6 +578,7 @@
   "demoEvent": "dentiste",
   "coming": "J’arrive",
   "molted": "Il existe une version toute neuve de moi. Un redémarrage et je m’installe.",
+  "newer": "La version {version} est sortie. Tu veux la voir ?",
   "restart": "Redémarrer",
   "later": "Plus tard",
   "open": "Ouvrir",

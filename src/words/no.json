@@ -578,6 +578,7 @@
   "demoEvent": "tannlege",
   "coming": "På vei",
   "molted": "Det finnes en nyere meg. En omstart, så har jeg flyttet inn.",
+  "newer": "Versjon {version} er ute. Vil du se den?",
   "restart": "Start på nytt",
   "later": "Senere",
   "open": "Åpne",

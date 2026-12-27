@@ -1,5 +1,6 @@
 {
   "title": "Stillingar",
+  "unsaved": "Breytingarnar þínar vistast ekki: {reason}",
   "groups": {
     "basics": "Grunnurinn",
     "pest": "Plága",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Taka fjölskylduna með",
-      "Þrír ungar í halarófu, enginn húsvaninn."
+      "Fjórir ungar þjóta í kringum hana, enginn húsvaninn."
     ],
     "flock": [
       "Ættingjar fljúga hjá",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Vinna kastala",
-      "Hann fer í herklæðin, ræðst á fremsta gluggann og reisir gunnfánann efst."
+      "Hann fer í herklæðin, ræðst á fremsta gluggann og reisir gunnfánann efst. Enginn gluggi? Ekkert mál, hann tekur verkstikuna."
     ],
     "party": [
       "Leynipartí",
@@ -238,6 +239,9 @@
     "booh": "Bara hann kemur með þau. Þau verða eftir í þessari tölvu."
   },
   "addMemes": "Bæta við myndum",
+  "badMeme": "Þessi mynd opnast ekki",
+  "ideas": "Ferskar hugmyndir",
+  "ideasHint": "Tengdi heilinn finnur upp á nýjum miðum og meme einu sinni á dag. Það sem fylgdi með er áfram í blöndunni.",
   "clearMemes": "Henda út {count}",
   "quietNotice": "Rólegi hamurinn slökkti á allri vitleysunni. Það sem þú kveikir aftur á má áfram. Fýlan er ókeypis.",
   "quietAction": "Aftur í venjulegt",
@@ -375,6 +379,7 @@
   "tools": "Verkfærakista",
   "toolsHint": "Það sem hún má nota auk goggsins. Talar MCP.",
   "sightHint": "Hún sér gluggana á skjánum þínum og getur smellt og skrifað í þá.",
+  "sightShared": "Hún sér gluggann sem þú deilir í KnightSight og getur smellt og skrifað í hann.",
   "noTools": "Verkfærakistan er tóm",
   "toolWindow": {
     "title": "Hvað má hún nota?",
@@ -533,6 +538,7 @@
   "autostartHint": "Svo það sé einhver mættur á undan þér.",
   "fullscreen": "Fela á öllum skjánum",
   "fullscreenHint": "Engin gæs í bíómyndinni eða kynningunni þinni.",
+  "fullscreenWayland": "Í Wayland tekur hún bara eftir forritum sem keyra í gegnum XWayland.",
   "desktopApp": "Í tölvunni þinni",
   "serverApp": "Á netþjóninum þínum",
   "soon": "Enn í egginu",

@@ -579,6 +579,7 @@
   "demoEvent": "fogorvos",
   "coming": "Úton vagyok",
   "molted": "Van belőlem újabb. Egy újraindítás, és beköltöztem.",
+  "newer": "Kijött egy új verzió: {version}. Megnézed?",
   "restart": "Újraindítás",
   "later": "Később",
   "open": "Megnyitás",

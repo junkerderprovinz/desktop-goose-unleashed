@@ -1,5 +1,6 @@
 {
   "title": "Seaded",
+  "unsaved": "Su muudatusi ei salvestata: {reason}",
   "groups": {
     "basics": "Põhiasjad",
     "pest": "Nuhtlus",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Too pere kaasa",
-      "Kolm hanepoega reas, ükski pole toapuhas."
+      "Neli hanepoega tuiskab tema ümber ringi, ükski pole toapuhas."
     ],
     "flock": [
       "Sugulased lendavad mööda",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Valluta linnus",
-      "Ta paneb turvise selga, tormab eesmisele aknale ja torkab lipu otsa."
+      "Ta paneb turvise selga, tormab eesmisele aknale ja torkab lipu otsa. Akent pole? Pole hullu, ta võtab tegumiriba."
     ],
     "party": [
       "Salapidu",
@@ -238,6 +239,9 @@
     "booh": "Neid toob ainult tema. Need jäävad siia arvutisse."
   },
   "addMemes": "Lisa pilte",
+  "badMeme": "See pilt ei avane",
+  "ideas": "Värsked ideed",
+  "ideasHint": "Ühendatud aju mõtleb kord päevas välja uusi sedeleid ja meeme. Sisseehitatud jäävad ka mängu.",
   "clearMemes": "Viska välja {count}",
   "quietNotice": "Vaikne režiim lülitas kõik lollused välja. Mis sa tagasi lülitad, on ikka lubatud. Mossitamine on tasuta.",
   "quietAction": "Tagasi tavaliseks",
@@ -375,6 +379,7 @@
   "tools": "Tööriistakast",
   "toolsHint": "Mida ta tohib peale noka veel kasutada. Räägib MCP-d.",
   "sightHint": "Ta näeb su ekraanil olevaid aknaid ning saab neis klõpsata ja kirjutada.",
+  "sightShared": "Ta näeb akent, mida sa KnightSightis jagad, ning saab selles klõpsata ja kirjutada.",
   "noTools": "Tööriistakast tühi",
   "toolWindow": {
     "title": "Mida ta tohib kasutada?",
@@ -533,6 +538,7 @@
   "autostartHint": "Et ta oleks kohal enne sind.",
   "fullscreen": "Peida täisekraanil",
   "fullscreenHint": "Ei mingit hane su filmis ega esitluses.",
+  "fullscreenWayland": "Waylandis märkab ta ainult rakendusi, mis töötavad XWaylandi kaudu.",
   "desktopApp": "Sinu arvutisse",
   "serverApp": "Sinu serverisse",
   "soon": "Veel munas",

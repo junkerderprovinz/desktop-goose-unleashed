@@ -1,5 +1,6 @@
 {
   "title": "Ajustes",
+  "unsaved": "Tus cambios no se están guardando: {reason}",
   "groups": {
     "basics": "Lo básico",
     "pest": "Pesadez",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Traer a la familia",
-      "Tres gansitos en fila india, ninguno sabe usar el baño."
+      "Cuatro gansitos corretean a su alrededor, ninguno sabe usar el baño."
     ],
     "flock": [
       "Parientes de paso",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Conquistar un castillo",
-      "Se pone la armadura, asalta la ventana de delante y planta su estandarte."
+      "Se pone la armadura, asalta la ventana de delante y planta su estandarte. ¿No hay ventana? No pasa nada, se queda con la barra de tareas."
     ],
     "party": [
       "Fiesta secreta",
@@ -238,6 +239,9 @@
     "booh": "Solo los trae él. No salen de este equipo."
   },
   "addMemes": "Añadir imágenes",
+  "badMeme": "Esa imagen no se abre",
+  "ideas": "Ideas frescas",
+  "ideasHint": "El cerebro conectado se inventa notas y memes nuevos una vez al día. Los de serie siguen en la mezcla.",
   "clearMemes": "Tirar {count}",
   "quietNotice": "El modo tranquilo ha apagado todas las trastadas. Lo que vuelvas a encender sigue permitido. El enfurruñamiento es gratis.",
   "quietAction": "Volver a lo normal",
@@ -375,6 +379,7 @@
   "tools": "Caja de herramientas",
   "toolsHint": "Lo que puede usar además del pico. Habla MCP.",
   "sightHint": "Ve las ventanas de tu pantalla y puede hacer clic y escribir en ellas.",
+  "sightShared": "Ve la ventana que compartes en KnightSight y puede hacer clic y escribir en ella.",
   "noTools": "Caja vacía",
   "toolWindow": {
     "title": "¿Qué puede usar?",
@@ -533,6 +538,7 @@
   "autostartHint": "Para estar ahí antes que tú.",
   "fullscreen": "Esconderse a pantalla completa",
   "fullscreenHint": "Ni una oca en tu peli ni en tu presentación.",
+  "fullscreenWayland": "En Wayland solo se entera de las aplicaciones que funcionan a través de XWayland.",
   "desktopApp": "En tu equipo",
   "serverApp": "En tu servidor",
   "soon": "Aún en el huevo",

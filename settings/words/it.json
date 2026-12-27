@@ -1,5 +1,6 @@
 {
   "title": "Impostazioni",
+  "unsaved": "Le tue modifiche non vengono salvate: {reason}",
   "groups": {
     "basics": "Le basi",
     "pest": "Scocciatura",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Portare la famiglia",
-      "Tre paperi in fila indiana, nessuno sa usare il bagno."
+      "Quattro paperi le sfrecciano intorno, nessuno sa usare il bagno."
     ],
     "flock": [
       "Parenti di passaggio",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Conquistare un castello",
-      "Si mette l’armatura, assalta la finestra davanti e ci pianta il vessillo."
+      "Si mette l’armatura, assalta la finestra davanti e ci pianta il vessillo. Nessuna finestra? Nessun problema, si prende la barra delle applicazioni."
     ],
     "party": [
       "Festa segreta",
@@ -238,6 +239,9 @@
     "booh": "Li porta solo lui. Restano su questo computer."
   },
   "addMemes": "Aggiungi immagini",
+  "badMeme": "Quell’immagine non si apre",
+  "ideas": "Idee fresche",
+  "ideasHint": "Il cervello collegato inventa biglietti e meme nuovi una volta al giorno. Quelli di serie restano nel mucchio.",
   "clearMemes": "Butta via {count}",
   "quietNotice": "La modalità tranquilla ha spento tutte le scemenze. Quello che riaccendi resta permesso. Il broncio è gratis.",
   "quietAction": "Torna normale",
@@ -375,6 +379,7 @@
   "tools": "Cassetta degli attrezzi",
   "toolsHint": "Cosa può usare oltre al becco. Parla MCP.",
   "sightHint": "Vede le finestre sul tuo schermo e può cliccarci e scriverci.",
+  "sightShared": "Vede la finestra che condividi in KnightSight e può cliccarci e scriverci.",
   "noTools": "Cassetta vuota",
   "toolWindow": {
     "title": "Cosa può usare?",
@@ -533,6 +538,7 @@
   "autostartHint": "Così c’è già prima di te.",
   "fullscreen": "Nascondi a schermo intero",
   "fullscreenHint": "Nessuna oca nel tuo film né nella tua presentazione.",
+  "fullscreenWayland": "Su Wayland si accorge solo delle app che girano tramite XWayland.",
   "desktopApp": "Sul tuo computer",
   "serverApp": "Sul tuo server",
   "soon": "Ancora nell’uovo",

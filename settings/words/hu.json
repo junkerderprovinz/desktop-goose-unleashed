@@ -1,5 +1,6 @@
 {
   "title": "Beállítások",
+  "unsaved": "A módosításaid nem mentődnek: {reason}",
   "groups": {
     "basics": "Alapok",
     "pest": "Kellemetlenkedés",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Család is jön",
-      "Három kisliba libasorban, egyik sem szobatiszta."
+      "Négy kisliba rohangál körülötte, egyik sem szobatiszta."
     ],
     "flock": [
       "Elrepülő rokonok",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Várfoglalás",
-      "Páncélt ölt, megrohamozza az elülső ablakot, és kitűzi rá a zászlaját."
+      "Páncélt ölt, megrohamozza az elülső ablakot, és kitűzi rá a zászlaját. Nincs ablak? Nem gond, elfoglalja a tálcát."
     ],
     "party": [
       "Titkos buli",
@@ -238,6 +239,9 @@
     "booh": "Ezeket csak ő hozza. Ezen a gépen maradnak."
   },
   "addMemes": "Képek hozzáadása",
+  "badMeme": "Ez a kép nem nyílik meg",
+  "ideas": "Friss ötletek",
+  "ideasHint": "A csatlakoztatott agy naponta egyszer új cetliket és mémeket talál ki. A beépítettek is játékban maradnak.",
   "clearMemes": "Kidobás: {count}",
   "quietNotice": "A csendes mód minden butaságot kikapcsolt. Amit visszakapcsolsz, az továbbra is szabad. A duzzogás ingyen van.",
   "quietAction": "Vissza a normálhoz",
@@ -375,6 +379,7 @@
   "tools": "Szerszámosláda",
   "toolsHint": "Amit a csőrén kívül használhat. MCP-t beszél.",
   "sightHint": "Látja az ablakokat a képernyődön, és tud bennük kattintani és gépelni.",
+  "sightShared": "Látja az ablakot, amit a KnightSightban megosztasz, és tud benne kattintani és gépelni.",
   "noTools": "Üres a láda",
   "toolWindow": {
     "title": "Mit használhat?",
@@ -533,6 +538,7 @@
   "autostartHint": "Hogy már ott legyen, mielőtt te odaérsz.",
   "fullscreen": "Elbújás teljes képernyőnél",
   "fullscreenHint": "Se a filmedben, se az előadásodban nem lesz liba.",
+  "fullscreenWayland": "Wayland alatt csak azokat az alkalmazásokat veszi észre, amelyek XWaylanden keresztül futnak.",
   "desktopApp": "A gépeden",
   "serverApp": "A szervereden",
   "soon": "Még a tojásban",

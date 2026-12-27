@@ -578,6 +578,7 @@
   "demoEvent": "dentist",
   "coming": "On my way",
   "molted": "There is a newer me. One restart and I have moved in.",
+  "newer": "Version {version} is out. Want to see it?",
   "restart": "Restart",
   "later": "Later",
   "open": "Open",

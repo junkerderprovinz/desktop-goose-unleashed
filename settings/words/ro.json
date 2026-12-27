@@ -1,5 +1,6 @@
 {
   "title": "Setări",
+  "unsaved": "Modificările tale nu se salvează: {reason}",
   "groups": {
     "basics": "De bază",
     "pest": "Pacoste",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Adus familia",
-      "Trei boboci în șir indian, niciunul educat la toaletă."
+      "Patru boboci aleargă în jurul ei, niciunul educat la toaletă."
     ],
     "flock": [
       "Rude în zbor",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Cucerit un castel",
-      "Își pune armura, ia cu asalt fereastra din față și își înfige stindardul."
+      "Își pune armura, ia cu asalt fereastra din față și își înfige stindardul. Nu e nicio fereastră? Nu-i bai, ia bara de activități."
     ],
     "party": [
       "Petrecere secretă",
@@ -238,6 +239,9 @@
     "booh": "Doar el le aduce. Rămân pe calculatorul ăsta."
   },
   "addMemes": "Adaugă poze",
+  "badMeme": "Poza asta nu se deschide",
+  "ideas": "Idei proaspete",
+  "ideasHint": "Creierul conectat născocește o dată pe zi bilete și meme noi. Cele din dotare rămân și ele în joc.",
   "clearMemes": "Aruncă {count}",
   "quietNotice": "Modul liniștit a oprit toate prostioarele. Ce pornești la loc rămâne permis. Bosumflarea e gratis.",
   "quietAction": "Înapoi la normal",
@@ -375,6 +379,7 @@
   "tools": "Trusa de unelte",
   "toolsHint": "Ce are voie să folosească în afară de cioc. Vorbește MCP.",
   "sightHint": "Vede ferestrele de pe ecranul tău și poate da clic și scrie în ele.",
+  "sightShared": "Vede fereastra pe care o partajezi în KnightSight și poate da clic și scrie în ea.",
   "noTools": "Trusă goală",
   "toolWindow": {
     "title": "Ce are voie să folosească?",
@@ -533,6 +538,7 @@
   "autostartHint": "Ca să fie acolo înaintea ta.",
   "fullscreen": "Ascunde pe ecran complet",
   "fullscreenHint": "Nicio gâscă în filmul sau în prezentarea ta.",
+  "fullscreenWayland": "Pe Wayland observă doar aplicațiile care rulează prin XWayland.",
   "desktopApp": "Pe calculatorul tău",
   "serverApp": "Pe serverul tău",
   "soon": "Încă în ou",

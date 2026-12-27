@@ -1,5 +1,6 @@
 {
   "title": "Postavke",
+  "unsaved": "Tvoje se promjene ne spremaju: {reason}",
   "groups": {
     "basics": "Osnove",
     "pest": "Napast",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Obitelj u posjetu",
-      "Tri guščića u koloni, nijedan odgojen."
+      "Četiri guščića jure oko nje, nijedan odgojen."
     ],
     "flock": [
       "Prelet rodbine",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Osvajanje dvorca",
-      "Navuče oklop, jurne na prednji prozor i zabije zastavu na vrh."
+      "Navuče oklop, jurne na prednji prozor i zabije zastavu na vrh. Nema prozora? Nema problema, uzme programsku traku."
     ],
     "party": [
       "Tajni tulum",
@@ -238,6 +239,9 @@
     "booh": "Donosi ih samo on. Ostaju na ovom računalu."
   },
   "addMemes": "Dodaj slike",
+  "badMeme": "Ta se slika ne da otvoriti",
+  "ideas": "Svježe ideje",
+  "ideasHint": "Povezani mozak jednom dnevno smisli nove ceduljice i memeove. Ugrađeni i dalje ostaju u igri.",
   "clearMemes": "Izbaci: {count}",
   "quietNotice": "Tihi način ugasio je sve gluposti. Što opet uključiš, i dalje je dopušteno. Durenje je besplatno.",
   "quietAction": "Natrag na normalno",
@@ -375,6 +379,7 @@
   "tools": "Kutija s alatom",
   "toolsHint": "Što smije koristiti osim kljuna. Govori MCP.",
   "sightHint": "Vidi prozore na tvom zaslonu i može u njima klikati i pisati.",
+  "sightShared": "Vidi prozor koji dijeliš u KnightSightu i može u njemu klikati i pisati.",
   "noTools": "Kutija je prazna",
   "toolWindow": {
     "title": "Što smije koristiti?",
@@ -533,6 +538,7 @@
   "autostartHint": "Da netko bude tu prije tebe.",
   "fullscreen": "Sakrij na cijelom zaslonu",
   "fullscreenHint": "Nema guske u tvom filmu ni prezentaciji.",
+  "fullscreenWayland": "Na Waylandu primjećuje samo aplikacije koje rade preko XWaylanda.",
   "desktopApp": "Na tvom računalu",
   "serverApp": "Na tvom poslužitelju",
   "soon": "Još u jajetu",

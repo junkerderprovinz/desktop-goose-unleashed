@@ -1,5 +1,6 @@
 {
   "title": "Ayarlar",
+  "unsaved": "Değişikliklerin kaydedilmiyor: {reason}",
   "groups": {
     "basics": "Temeller",
     "pest": "Baş belası",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Aileyi getirme",
-      "Tek sıra üç yavru, hiçbiri tuvalet eğitimli değil."
+      "Dört yavru etrafında koşturur, hiçbiri tuvalet eğitimli değil."
     ],
     "flock": [
       "Akraba geçişi",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Kale fethetme",
-      "Zırhını giyer, öndeki pencereye saldırır ve tepesine sancağını diker."
+      "Zırhını giyer, öndeki pencereye saldırır ve tepesine sancağını diker. Pencere yok mu? Dert değil, görev çubuğunu alır."
     ],
     "party": [
       "Gizli parti",
@@ -238,6 +239,9 @@
     "booh": "Bunları yalnız o getirir. Bu bilgisayarda kalır."
   },
   "addMemes": "Resim ekle",
+  "badMeme": "Bu resim açılmıyor",
+  "ideas": "Taze fikirler",
+  "ideasHint": "Bağlı beyin günde bir kez yeni notlar ve capsler uydurur. Hazır gelenler de oyunda kalır.",
   "clearMemes": "{count} tanesini at",
   "quietNotice": "Sakin mod bütün yaramazlıkları kapattı. Geri açtıkların serbest kalır. Surat asma bedava.",
   "quietAction": "Normale dön",
@@ -375,6 +379,7 @@
   "tools": "Alet çantası",
   "toolsHint": "Gagasından başka neyi kullanabilir. MCP konuşur.",
   "sightHint": "Ekranındaki pencereleri görür, içlerinde tıklayıp yazabilir.",
+  "sightShared": "KnightSight’ta paylaştığın pencereyi görür, içinde tıklayıp yazabilir.",
   "noTools": "Çanta boş",
   "toolWindow": {
     "title": "Neyi kullanabilsin?",
@@ -533,6 +538,7 @@
   "autostartHint": "Senden önce orada olsun diye.",
   "fullscreen": "Tam ekranda gizlen",
   "fullscreenHint": "Ne filminde kaz ne sunumunda.",
+  "fullscreenWayland": "Wayland’de yalnızca XWayland üzerinden çalışan uygulamaları fark eder.",
   "desktopApp": "Bilgisayarında",
   "serverApp": "Sunucunda",
   "soon": "Daha yumurtada",

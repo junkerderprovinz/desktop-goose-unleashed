@@ -1,5 +1,6 @@
 {
   "title": "设置",
+  "unsaved": "你的更改没有保存：{reason}",
   "groups": {
     "basics": "基础",
     "pest": "捣蛋",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "拖家带口",
-      "三只小鹅排成一队，全都随地大小便。"
+      "四只小鹅围着她乱跑，全都随地大小便。"
     ],
     "flock": [
       "亲戚飞过",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "攻占城堡",
-      "他披上盔甲，强攻最前面的窗口，在顶上插旗。"
+      "他披上盔甲，强攻最前面的窗口，在顶上插旗。没有窗口？没关系，他就占领任务栏。"
     ],
     "party": [
       "秘密派对",
@@ -238,6 +239,9 @@
     "booh": "只有他会带出来。图片只留在这台电脑上。"
   },
   "addMemes": "添加图片",
+  "badMeme": "这张图片打不开",
+  "ideas": "新鲜点子",
+  "ideasHint": "连接的大脑每天会想出一批新纸条和新梗图。自带的也会继续登场。",
   "clearMemes": "扔掉{count}张",
   "quietNotice": "安静模式把胡闹全关了。你重新打开的仍然算数。生闷气免费赠送。",
   "quietAction": "恢复正常",
@@ -375,6 +379,7 @@
   "tools": "工具箱",
   "toolsHint": "除了嘴之外她还能用什么。走MCP协议。",
   "sightHint": "她能看到你屏幕上的窗口，并在里面点击和打字。",
+  "sightShared": "她能看到你在KnightSight里共享的窗口，并在里面点击和打字。",
   "noTools": "工具箱空空",
   "toolWindow": {
     "title": "让她用什么？",
@@ -533,6 +538,7 @@
   "autostartHint": "让它比你先到岗。",
   "fullscreen": "全屏时隐藏",
   "fullscreenHint": "你的电影和演示里都不会有鹅。",
+  "fullscreenWayland": "在Wayland下，她只能察觉通过XWayland运行的应用。",
   "desktopApp": "装在你的电脑上",
   "serverApp": "装在你的服务器上",
   "soon": "还在蛋里",

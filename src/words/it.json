@@ -578,6 +578,7 @@
   "demoEvent": "dentista",
   "coming": "Arrivo",
   "molted": "C’è una versione più nuova di me. Un riavvio e mi trasferisco.",
+  "newer": "È uscita la versione {version}. Vuoi vederla?",
   "restart": "Riavvia",
   "later": "Dopo",
   "open": "Apri",

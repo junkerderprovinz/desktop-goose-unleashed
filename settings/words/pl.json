@@ -1,5 +1,6 @@
 {
   "title": "Ustawienia",
+  "unsaved": "Twoje zmiany się nie zapisują: {reason}",
   "groups": {
     "basics": "Podstawy",
     "pest": "Utrapienie",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Rodzina w gości",
-      "Trzy gąsięta gęsiego, żadne nie umie się zachować."
+      "Cztery gąsięta ganiają wokół niej, żadne nie umie się zachować."
     ],
     "flock": [
       "Przelot krewnych",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Zdobywanie zamku",
-      "Zakłada zbroję, szturmuje okno z przodu i wbija na nim sztandar."
+      "Zakłada zbroję, szturmuje okno z przodu i wbija na nim sztandar. Nie ma okna? Nie szkodzi, bierze pasek zadań."
     ],
     "party": [
       "Tajna impreza",
@@ -238,6 +239,9 @@
     "booh": "Przynosi je tylko on. Zostają na tym komputerze."
   },
   "addMemes": "Dodaj obrazki",
+  "badMeme": "Ten obrazek się nie otwiera",
+  "ideas": "Świeże pomysły",
+  "ideasHint": "Podłączony mózg raz dziennie wymyśla nowe karteczki i memy. Te wbudowane dalej są w grze.",
   "clearMemes": "Wyrzuć: {count}",
   "quietNotice": "Tryb cichy wyłączył wszystkie wygłupy. To, co włączysz z powrotem, nadal wolno. Fochy w gratisie.",
   "quietAction": "Wróć do normy",
@@ -375,6 +379,7 @@
   "tools": "Przybornik",
   "toolsHint": "Czego może używać oprócz dzioba. Mówi w MCP.",
   "sightHint": "Widzi okna na twoim ekranie i może w nich klikać i pisać.",
+  "sightShared": "Widzi okno, które udostępniasz w KnightSight, i może w nim klikać i pisać.",
   "noTools": "Przybornik pusty",
   "toolWindow": {
     "title": "Czego może używać?",
@@ -533,6 +538,7 @@
   "autostartHint": "Żeby ktoś tu był przed tobą.",
   "fullscreen": "Chowaj na pełnym ekranie",
   "fullscreenHint": "Zero gęsi w twoim filmie i w prezentacji.",
+  "fullscreenWayland": "Na Waylandzie zauważa tylko aplikacje działające przez XWayland.",
   "desktopApp": "Na twoim komputerze",
   "serverApp": "Na twoim serwerze",
   "soon": "Jeszcze w jajku",

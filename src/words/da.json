@@ -578,6 +578,7 @@
   "demoEvent": "tandlæge",
   "coming": "På vej",
   "molted": "Der er en nyere udgave af mig. En genstart, så er jeg flyttet ind.",
+  "newer": "Version {version} er ude. Vil du se den?",
   "restart": "Genstart",
   "later": "Senere",
   "open": "Åbn",

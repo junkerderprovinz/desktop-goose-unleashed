@@ -1,5 +1,6 @@
 {
   "title": "Réglages",
+  "unsaved": "Tes changements ne sont pas enregistrés : {reason}",
   "groups": {
     "basics": "Les bases",
     "pest": "Casse-pieds",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Amener la famille",
-      "Trois oisons à la queue leu leu, aucun n’est propre."
+      "Quatre oisons galopent autour d’elle, aucun n’est propre."
     ],
     "flock": [
       "La famille qui passe",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Conquérir un château",
-      "Il enfile son armure, prend d’assaut la fenêtre de devant et y plante sa bannière."
+      "Il enfile son armure, prend d’assaut la fenêtre de devant et y plante sa bannière. Pas de fenêtre ? Pas grave, il prend la barre des tâches."
     ],
     "party": [
       "Fête secrète",
@@ -238,6 +239,9 @@
     "booh": "Lui seul les apporte. Ils restent sur cet ordinateur."
   },
   "addMemes": "Ajouter des images",
+  "badMeme": "Cette image ne s’ouvre pas",
+  "ideas": "Idées fraîches",
+  "ideasHint": "Le cerveau branché invente de nouveaux mots et de nouveaux mèmes une fois par jour. Ceux d’origine restent dans le lot.",
   "clearMemes": "Jeter les {count}",
   "quietNotice": "Le mode calme a coupé toutes les bêtises. Ce que tu réactives reste permis. La bouderie est offerte.",
   "quietAction": "Revenir à la normale",
@@ -375,6 +379,7 @@
   "tools": "Boîte à outils",
   "toolsHint": "Ce qu’elle peut utiliser en plus de son bec. Parle MCP.",
   "sightHint": "Elle voit les fenêtres sur ton écran et peut y cliquer et y écrire.",
+  "sightShared": "Elle voit la fenêtre que tu partages dans KnightSight et peut y cliquer et y écrire.",
   "noTools": "Boîte à outils vide",
   "toolWindow": {
     "title": "Elle peut utiliser quoi ?",
@@ -533,6 +538,7 @@
   "autostartHint": "Pour être là avant toi.",
   "fullscreen": "Se cacher en plein écran",
   "fullscreenHint": "Pas d’oie dans ton film ni dans ta présentation.",
+  "fullscreenWayland": "Sous Wayland, elle ne remarque que les applis qui passent par XWayland.",
   "desktopApp": "Sur ton ordinateur",
   "serverApp": "Sur ton serveur",
   "soon": "Encore dans l’œuf",

@@ -1,5 +1,6 @@
 {
   "title": "Nastavení",
+  "unsaved": "Tvoje změny se neukládají: {reason}",
   "groups": {
     "basics": "Základy",
     "pest": "Otrava",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Přivést rodinu",
-      "Tři housata husím pochodem, žádné vychované."
+      "Honí se kolem ní čtyři housata, žádné vychované."
     ],
     "flock": [
       "Přelet příbuzných",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Dobýt hrad",
-      "Navlékne brnění, zaútočí na okno vpředu a vztyčí na něm prapor."
+      "Navlékne brnění, zaútočí na okno vpředu a vztyčí na něm prapor. Žádné okno? Nevadí, vezme si hlavní panel."
     ],
     "party": [
       "Tajný mejdan",
@@ -238,6 +239,9 @@
     "booh": "Nosí je jen on. Zůstávají v tomhle počítači."
   },
   "addMemes": "Přidat obrázky",
+  "badMeme": "Tenhle obrázek nejde otevřít",
+  "ideas": "Čerstvé nápady",
+  "ideasHint": "Připojený mozek jednou denně vymyslí nové lístečky a memes. Ty vestavěné zůstávají ve hře.",
   "clearMemes": "Vyhodit: {count}",
   "quietNotice": "Klidný režim vypnul všechny blbosti. Co zase zapneš, to je povolené. Trucování je zdarma.",
   "quietAction": "Zpět do normálu",
@@ -375,6 +379,7 @@
   "tools": "Brašna s nářadím",
   "toolsHint": "Co smí používat kromě zobáku. Mluví MCP.",
   "sightHint": "Vidí okna na tvé obrazovce a může v nich klikat a psát.",
+  "sightShared": "Vidí okno, které sdílíš v KnightSight, a může v něm klikat a psát.",
   "noTools": "Brašna je prázdná",
   "toolWindow": {
     "title": "Co smí používat?",
@@ -533,6 +538,7 @@
   "autostartHint": "Aby tu někdo byl dřív než ty.",
   "fullscreen": "Schovat při celé obrazovce",
   "fullscreenHint": "Žádná husa ve filmu ani v prezentaci.",
+  "fullscreenWayland": "Na Waylandu si všimne jen aplikací, které běží přes XWayland.",
   "desktopApp": "V tvém počítači",
   "serverApp": "Na tvém serveru",
   "soon": "Ještě ve vejci",

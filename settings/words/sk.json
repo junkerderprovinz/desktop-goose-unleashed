@@ -1,5 +1,6 @@
 {
   "title": "Nastavenia",
+  "unsaved": "Tvoje zmeny sa neukladajú: {reason}",
   "groups": {
     "basics": "Základy",
     "pest": "Otrava",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Priviesť rodinu",
-      "Tri húsatá husím pochodom, ani jedno vychované."
+      "Naháňajú sa okolo nej štyri húsatá, ani jedno vychované."
     ],
     "flock": [
       "Prelet príbuzných",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Dobyť hrad",
-      "Navlečie si brnenie, zaútočí na okno vpredu a vztýči na ňom zástavu."
+      "Navlečie si brnenie, zaútočí na okno vpredu a vztýči na ňom zástavu. Žiadne okno? Nevadí, vezme si panel úloh."
     ],
     "party": [
       "Tajná žúrka",
@@ -238,6 +239,9 @@
     "booh": "Nosí ich len on. Ostávajú v tomto počítači."
   },
   "addMemes": "Pridať obrázky",
+  "badMeme": "Tento obrázok sa nedá otvoriť",
+  "ideas": "Čerstvé nápady",
+  "ideasHint": "Pripojený mozog raz denne vymyslí nové lístočky a memes. Tie vstavané zostávajú v hre.",
   "clearMemes": "Vyhodiť: {count}",
   "quietNotice": "Pokojný režim vypol všetky somariny. Čo znova zapneš, to je povolené. Trucovanie je zadarmo.",
   "quietAction": "Späť do normálu",
@@ -375,6 +379,7 @@
   "tools": "Debnička s náradím",
   "toolsHint": "Čo smie používať okrem zobáka. Hovorí MCP.",
   "sightHint": "Vidí okná na tvojej obrazovke a môže v nich klikať a písať.",
+  "sightShared": "Vidí okno, ktoré zdieľaš v KnightSight, a môže v ňom klikať a písať.",
   "noTools": "Debnička je prázdna",
   "toolWindow": {
     "title": "Čo smie používať?",
@@ -533,6 +538,7 @@
   "autostartHint": "Aby tu niekto bol skôr než ty.",
   "fullscreen": "Skryť na celej obrazovke",
   "fullscreenHint": "Žiadna hus vo filme ani v prezentácii.",
+  "fullscreenWayland": "Na Waylande si všimne len aplikácie, ktoré bežia cez XWayland.",
   "desktopApp": "V tvojom počítači",
   "serverApp": "Na tvojom serveri",
   "soon": "Ešte vo vajci",

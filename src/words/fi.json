@@ -579,6 +579,7 @@
   "demoEvent": "hammaslääkäri",
   "coming": "Olen tulossa",
   "molted": "Minusta on uudempi versio. Yksi uudelleenkäynnistys, ja olen muuttanut sisään.",
+  "newer": "Versio {version} on julkaistu. Haluatko nähdä sen?",
   "restart": "Käynnistä uudelleen",
   "later": "Myöhemmin",
   "open": "Avaa",

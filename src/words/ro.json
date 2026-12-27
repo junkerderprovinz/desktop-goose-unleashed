@@ -578,6 +578,7 @@
   "demoEvent": "dentist",
   "coming": "Vin acum",
   "molted": "Există o versiune mai nouă a mea. O repornire și m-am mutat.",
+  "newer": "A apărut versiunea {version}. Vrei s-o vezi?",
   "restart": "Repornește",
   "later": "Mai târziu",
   "open": "Deschide",

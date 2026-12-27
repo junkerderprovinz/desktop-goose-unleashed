@@ -578,6 +578,7 @@
   "demoEvent": "tandläkaren",
   "coming": "På väg",
   "molted": "Det finns en nyare jag. En omstart så har jag flyttat in.",
+  "newer": "Version {version} är ute. Vill du se den?",
   "restart": "Starta om",
   "later": "Senare",
   "open": "Öppna",

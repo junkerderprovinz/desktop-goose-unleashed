@@ -1,5 +1,6 @@
 {
   "title": "Cài đặt",
+  "unsaved": "Thay đổi của bạn chưa được lưu: {reason}",
   "groups": {
     "basics": "Cơ bản",
     "pest": "Phá phách",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Dắt cả nhà tới",
-      "Ba ngỗng con xếp hàng, chưa con nào biết đi vệ sinh đúng chỗ."
+      "Bốn ngỗng con chạy vòng quanh cô ấy, chưa con nào biết đi vệ sinh đúng chỗ."
     ],
     "flock": [
       "Họ hàng bay ngang",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Chiếm lâu đài",
-      "Ông ấy mặc giáp, công phá cửa sổ trên cùng và cắm cờ lên đỉnh."
+      "Ông ấy mặc giáp, công phá cửa sổ trên cùng và cắm cờ lên đỉnh. Không có cửa sổ? Không sao, ông ấy chiếm thanh tác vụ."
     ],
     "party": [
       "Tiệc bí mật",
@@ -238,6 +239,9 @@
     "booh": "Chỉ ông ấy đem ra. Ảnh nằm yên trên máy này."
   },
   "addMemes": "Thêm ảnh",
+  "badMeme": "Ảnh này không mở được",
+  "ideas": "Ý tưởng mới toanh",
+  "ideasHint": "Bộ não đã kết nối mỗi ngày một lần nghĩ ra giấy nhắn và meme mới. Đồ có sẵn vẫn góp mặt.",
   "clearMemes": "Vứt {count} ảnh",
   "quietNotice": "Chế độ ngoan đã tắt hết trò. Cái nào bạn bật lại thì vẫn được phép. Dỗi là miễn phí.",
   "quietAction": "Về bình thường",
@@ -375,6 +379,7 @@
   "tools": "Hộp đồ nghề",
   "toolsHint": "Những thứ cô ấy được dùng ngoài cái mỏ. Nói chuyện qua MCP.",
   "sightHint": "Cô ấy thấy các cửa sổ trên màn hình của bạn và có thể bấm và gõ trong đó.",
+  "sightShared": "Cô ấy thấy cửa sổ bạn chia sẻ trong KnightSight và có thể bấm và gõ trong đó.",
   "noTools": "Hộp trống",
   "toolWindow": {
     "title": "Cho cô ấy dùng gì?",
@@ -533,6 +538,7 @@
   "autostartHint": "Để nó có mặt trước cả bạn.",
   "fullscreen": "Trốn khi toàn màn hình",
   "fullscreenHint": "Phim và bài thuyết trình của bạn sẽ không có ngỗng.",
+  "fullscreenWayland": "Trên Wayland, cô ấy chỉ nhận ra các ứng dụng chạy qua XWayland.",
   "desktopApp": "Trên máy tính",
   "serverApp": "Trên máy chủ",
   "soon": "Còn trong trứng",

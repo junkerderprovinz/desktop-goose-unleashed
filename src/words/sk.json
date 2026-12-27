@@ -579,6 +579,7 @@
   "demoEvent": "zubár",
   "coming": "Už letím",
   "molted": "Je tu novšia verzia mňa. Jeden reštart a som nasťahovaná.",
+  "newer": "Vyšla verzia {version}. Chceš ju vidieť?",
   "restart": "Reštartovať",
   "later": "Neskôr",
   "open": "Otvoriť",

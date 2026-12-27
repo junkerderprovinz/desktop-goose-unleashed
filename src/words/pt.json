@@ -578,6 +578,7 @@
   "demoEvent": "dentista",
   "coming": "Vou a caminho",
   "molted": "Há uma versão mais nova de mim. Um reinício e mudo-me.",
+  "newer": "Saiu a versão {version}. Queres ver?",
   "restart": "Reiniciar",
   "later": "Depois",
   "open": "Abrir",

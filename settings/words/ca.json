@@ -1,5 +1,6 @@
 {
   "title": "Configuració",
+  "unsaved": "Els teus canvis no es desen: {reason}",
   "groups": {
     "basics": "Bàsics",
     "pest": "La molèstia",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Portar la família",
-      "Tres ocons en fila índia, cap d’ells ensenyat."
+      "Quatre ocons corren al seu voltant, cap d’ells ensenyat."
     ],
     "flock": [
       "Parents volant",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Conquerir un castell",
-      "Es posa l’armadura, assalta la finestra del davant i hi planta l’estendard."
+      "Es posa l’armadura, assalta la finestra del davant i hi planta l’estendard. No hi ha cap finestra? Cap problema, es queda la barra de tasques."
     ],
     "party": [
       "Festa secreta",
@@ -238,6 +239,9 @@
     "booh": "Només els porta ell. Es queden en aquest ordinador."
   },
   "addMemes": "Afegeix imatges",
+  "badMeme": "Aquesta imatge no s’obre",
+  "ideas": "Idees fresques",
+  "ideasHint": "El cervell connectat s’inventa notes i mems nous un cop al dia. Els de sèrie continuen a la barreja.",
   "clearMemes": "Llença’n {count}",
   "quietNotice": "El mode tranquil ha apagat totes les bestieses. El que tornis a encendre continua permès. Els morros són de franc.",
   "quietAction": "Torna al normal",
@@ -375,6 +379,7 @@
   "tools": "Caixa d’eines",
   "toolsHint": "El que pot fer servir a més del bec. Parla MCP.",
   "sightHint": "Veu les finestres de la teva pantalla i hi pot fer clic i escriure.",
+  "sightShared": "Veu la finestra que comparteixes a KnightSight i hi pot fer clic i escriure.",
   "noTools": "Caixa buida",
   "toolWindow": {
     "title": "Què pot fer servir?",
@@ -533,6 +538,7 @@
   "autostartHint": "Així hi és abans que tu.",
   "fullscreen": "Amaga a pantalla completa",
   "fullscreenHint": "Cap oca a la pel·lícula ni a la presentació.",
+  "fullscreenWayland": "A Wayland només s’adona de les aplicacions que funcionen amb XWayland.",
   "desktopApp": "Al teu ordinador",
   "serverApp": "Al teu servidor",
   "soon": "Encara dins l’ou",

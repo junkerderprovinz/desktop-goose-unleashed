@@ -1,5 +1,6 @@
 {
   "title": "Nustatymai",
+  "unsaved": "Tavo pakeitimai neįrašomi: {reason}",
   "groups": {
     "basics": "Pagrindai",
     "pest": "Įkyruolis",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Atsivesti šeimą",
-      "Trys žąsiukai vorele, nė vienas nepripratintas prie tvarkos."
+      "Keturi žąsiukai laksto aplink ją, nė vienas nepripratintas prie tvarkos."
     ],
     "flock": [
       "Praskrenda giminės",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Užkariauti pilį",
-      "Jis apsivelka šarvus, šturmuoja priekinį langą ir viršuje įsmeigia vėliavą."
+      "Jis apsivelka šarvus, šturmuoja priekinį langą ir viršuje įsmeigia vėliavą. Nėra lango? Ne bėda, jis užima užduočių juostą."
     ],
     "party": [
       "Slaptas vakarėlis",
@@ -238,6 +239,9 @@
     "booh": "Juos neša tik jis. Jie lieka šiame kompiuteryje."
   },
   "addMemes": "Pridėti paveikslų",
+  "badMeme": "Šis paveikslas neatsidaro",
+  "ideas": "Šviežios idėjos",
+  "ideasHint": "Prijungtos smegenys kartą per dieną sugalvoja naujų raštelių ir memų. Įtaisytieji irgi lieka žaidime.",
   "clearMemes": "Išmesti {count}",
   "quietNotice": "Ramus režimas išjungė visas nesąmones. Ką vėl įjungsi, tas bus leidžiama. Pasipūtimas nemokamas.",
   "quietAction": "Grįžti į įprastą",
@@ -375,6 +379,7 @@
   "tools": "Įrankių dėžė",
   "toolsHint": "Ką ji gali naudoti be snapo. Kalba MCP.",
   "sightHint": "Ji mato langus tavo ekrane ir gali juose spustelėti bei rašyti.",
+  "sightShared": "Ji mato langą, kuriuo daliniesi per KnightSight, ir gali jame spustelėti bei rašyti.",
   "noTools": "Įrankių dėžė tuščia",
   "toolWindow": {
     "title": "Ką ji gali naudoti?",
@@ -533,6 +538,7 @@
   "autostartHint": "Kad kažkas lauktų dar prieš tau ateinant.",
   "fullscreen": "Slėptis per visą ekraną",
   "fullscreenHint": "Jokios žąsies tavo filme ar pristatyme.",
+  "fullscreenWayland": "Naudojant Wayland, ji pastebi tik programas, kurios veikia per XWayland.",
   "desktopApp": "Tavo kompiuteryje",
   "serverApp": "Tavo serveryje",
   "soon": "Dar kiaušinyje",

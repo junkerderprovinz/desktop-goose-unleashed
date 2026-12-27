@@ -1,5 +1,6 @@
 {
   "title": "Instellingen",
+  "unsaved": "Je wijzigingen worden niet opgeslagen: {reason}",
   "groups": {
     "basics": "Basis",
     "pest": "Plaaggeest",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Kroost meebrengen",
-      "Drie kuikens in ganzenpas, geen een zindelijk."
+      "Vier kuikens racen om haar heen, geen een zindelijk."
     ],
     "flock": [
       "Familie vliegt voorbij",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Een kasteel veroveren",
-      "Hij trekt zijn harnas aan, bestormt het voorste venster en plant er zijn banier op."
+      "Hij trekt zijn harnas aan, bestormt het voorste venster en plant er zijn banier op. Geen venster? Geen probleem, dan pakt hij de taakbalk."
     ],
     "party": [
       "Stiekem feestje",
@@ -238,6 +239,9 @@
     "booh": "Alleen hij komt ermee. Ze blijven op deze computer."
   },
   "addMemes": "Plaatjes toevoegen",
+  "badMeme": "Dat plaatje gaat niet open",
+  "ideas": "Verse ideeën",
+  "ideasHint": "Het gekoppelde brein verzint één keer per dag nieuwe briefjes en memes. De ingebouwde blijven gewoon meedoen.",
   "clearMemes": "{count} weggooien",
   "quietNotice": "De rustige stand heeft alle onzin uitgezet. Wat je weer aanzet, mag. Het mokken is gratis.",
   "quietAction": "Terug naar normaal",
@@ -375,6 +379,7 @@
   "tools": "Gereedschapskist",
   "toolsHint": "Wat ze naast haar snavel mag gebruiken. Spreekt MCP.",
   "sightHint": "Ze ziet de vensters op je scherm en kan erin klikken en typen.",
+  "sightShared": "Ze ziet het venster dat je in KnightSight deelt en kan erin klikken en typen.",
   "noTools": "Gereedschapskist leeg",
   "toolWindow": {
     "title": "Wat mag ze gebruiken?",
@@ -533,6 +538,7 @@
   "autostartHint": "Dan is er al iemand voordat jij er bent.",
   "fullscreen": "Weg bij volledig scherm",
   "fullscreenHint": "Geen gans in je film of je presentatie.",
+  "fullscreenWayland": "Op Wayland merkt ze alleen apps op die via XWayland draaien.",
   "desktopApp": "Op je computer",
   "serverApp": "Op je server",
   "soon": "Nog in het ei",

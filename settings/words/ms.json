@@ -1,5 +1,6 @@
 {
   "title": "Tetapan",
+  "unsaved": "Perubahan kamu tak disimpan: {reason}",
   "groups": {
     "basics": "Asas",
     "pest": "Gangguan",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Bawa keluarga",
-      "Tiga anak angsa berbaris, tak seekor pun terlatih."
+      "Empat anak angsa berlari mengelilinginya, tak seekor pun terlatih."
     ],
     "flock": [
       "Saudara terbang lalu",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Tawan istana",
-      "Dia pakai baju besi, serbu tetingkap depan dan pacak panji di atasnya."
+      "Dia pakai baju besi, serbu tetingkap depan dan pacak panji di atasnya. Tak ada tetingkap? Tak apa, dia ambil bar tugas."
     ],
     "party": [
       "Parti rahsia",
@@ -238,6 +239,9 @@
     "booh": "Dia saja yang bawa. Semua kekal dalam komputer ini."
   },
   "addMemes": "Tambah gambar",
+  "badMeme": "Gambar itu tak boleh dibuka",
+  "ideas": "Idea segar",
+  "ideasHint": "Otak yang disambung mereka nota dan meme baru sekali sehari. Yang sedia ada tetap ikut serta.",
   "clearMemes": "Buang {count}",
   "quietNotice": "Mod senyap dah matikan semua nakal. Apa yang awak hidupkan semula tetap dibenarkan. Merajuk tu percuma.",
   "quietAction": "Balik ke biasa",
@@ -375,6 +379,7 @@
   "tools": "Kotak alat",
   "toolsHint": "Apa dia boleh guna selain paruh. Bercakap MCP.",
   "sightHint": "Dia nampak tetingkap pada skrin kamu dan boleh mengklik serta menaip di dalamnya.",
+  "sightShared": "Dia nampak tetingkap yang kamu kongsi dalam KnightSight dan boleh mengklik serta menaip di dalamnya.",
   "noTools": "Kotak alat kosong",
   "toolWindow": {
     "title": "Dia boleh guna apa?",
@@ -533,6 +538,7 @@
   "autostartHint": "Supaya ia sampai sebelum awak.",
   "fullscreen": "Menyorok dalam skrin penuh",
   "fullscreenHint": "Tak ada angsa dalam filem atau pembentangan awak.",
+  "fullscreenWayland": "Dalam Wayland, dia hanya perasan aplikasi yang berjalan melalui XWayland.",
   "desktopApp": "Pada komputer awak",
   "serverApp": "Pada pelayan awak",
   "soon": "Masih dalam telur",

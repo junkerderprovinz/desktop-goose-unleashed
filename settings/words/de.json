@@ -1,5 +1,6 @@
 {
   "title": "Einstellungen",
+  "unsaved": "Deine Änderungen werden nicht gespeichert: {reason}",
   "groups": {
     "basics": "Grundlagen",
     "pest": "Plagegeist",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Familie mitbringen",
-      "Drei Küken im Gänsemarsch, keins davon stubenrein."
+      "Vier Küken flitzen um sie herum, keins davon stubenrein."
     ],
     "flock": [
       "Verwandte fliegen vorbei",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Burg erobern",
-      "Er wirft sich in Rüstung, stürmt das vorderste Fenster und hisst oben sein Banner."
+      "Er wirft sich in Rüstung, stürmt das vorderste Fenster und hisst oben sein Banner. Kein Fenster da? Macht nichts, dann nimmt er die Taskleiste."
     ],
     "party": [
       "Heimliche Party",
@@ -238,6 +239,9 @@
     "booh": "Die bringt nur er. Sie bleiben auf diesem Rechner."
   },
   "addMemes": "Bilder dazulegen",
+  "badMeme": "Das Bild geht nicht auf",
+  "ideas": "Frische Ideen",
+  "ideasHint": "Das verbundene Gehirn denkt sich einmal am Tag neue Zettel und Memes aus. Die eingebauten mischen weiter mit.",
   "clearMemes": "{count} rauswerfen",
   "quietNotice": "Der ruhige Modus hat allen Unfug ausgeschaltet. Was du wieder anschaltest, bleibt erlaubt. Das Schmollen gibt es gratis dazu.",
   "quietAction": "Zurück zu normal",
@@ -375,6 +379,7 @@
   "tools": "Werkzeugkiste",
   "toolsHint": "Was sie außer ihrem Schnabel benutzen darf. Spricht MCP.",
   "sightHint": "Sie sieht die Fenster auf deinem Bildschirm und kann darin klicken und tippen.",
+  "sightShared": "Sie sieht das Fenster, das du in KnightSight freigibst, und kann darin klicken und tippen.",
   "noTools": "Werkzeugkiste leer",
   "toolWindow": {
     "title": "Was darf sie benutzen?",
@@ -533,6 +538,7 @@
   "autostartHint": "Damit schon jemand da ist, bevor du da bist.",
   "fullscreen": "Im Vollbild verstecken",
   "fullscreenHint": "Keine Gans in deinem Film und keine in deiner Präsentation.",
+  "fullscreenWayland": "Unter Wayland bemerkt sie nur Programme, die über XWayland laufen.",
   "desktopApp": "Auf deinem Rechner",
   "serverApp": "Auf deinem Server",
   "soon": "Noch im Ei",

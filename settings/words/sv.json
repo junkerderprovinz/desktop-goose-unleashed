@@ -1,5 +1,6 @@
 {
   "title": "Inställningar",
+  "unsaved": "Dina ändringar sparas inte: {reason}",
   "groups": {
     "basics": "Grunderna",
     "pest": "Plågoande",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Ta med familjen",
-      "Tre gässlingar på rad, ingen rumsren."
+      "Fyra gässlingar rusar runt henne, ingen rumsren."
     ],
     "flock": [
       "Släkten flyger förbi",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Erövra ett slott",
-      "Han tar på sig rustningen, stormar det främsta fönstret och planterar sitt baner överst."
+      "Han tar på sig rustningen, stormar det främsta fönstret och planterar sitt baner överst. Inget fönster? Inga problem, då tar han aktivitetsfältet."
     ],
     "party": [
       "Hemlig fest",
@@ -238,6 +239,9 @@
     "booh": "Bara han kommer med dem. De stannar på den här datorn."
   },
   "addMemes": "Lägg till bilder",
+  "badMeme": "Den bilden går inte att öppna",
+  "ideas": "Färska idéer",
+  "ideasHint": "Den anslutna hjärnan hittar på nya lappar och memes en gång om dagen. De inbyggda är fortfarande med.",
   "clearMemes": "Kasta ut {count}",
   "quietNotice": "Lugnt läge stängde av allt bus. Det du slår på igen är fortfarande tillåtet. Surandet bjuder vi på.",
   "quietAction": "Tillbaka till normalt",
@@ -375,6 +379,7 @@
   "tools": "Verktygslåda",
   "toolsHint": "Vad hon får använda förutom näbben. Talar MCP.",
   "sightHint": "Hon ser fönstren på din skärm och kan klicka och skriva i dem.",
+  "sightShared": "Hon ser fönstret som du delar i KnightSight och kan klicka och skriva i det.",
   "noTools": "Verktygslådan är tom",
   "toolWindow": {
     "title": "Vad får hon använda?",
@@ -533,6 +538,7 @@
   "autostartHint": "Så att någon redan är där före dig.",
   "fullscreen": "Göm vid helskärm",
   "fullscreenHint": "Ingen gås i din film eller din presentation.",
+  "fullscreenWayland": "På Wayland märker hon bara appar som körs via XWayland.",
   "desktopApp": "På din dator",
   "serverApp": "På din server",
   "soon": "Ligger kvar i ägget",

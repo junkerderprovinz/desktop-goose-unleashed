@@ -1,5 +1,6 @@
 {
   "title": "Ezarpenak",
+  "unsaved": "Zure aldaketak ez dira gordetzen ari: {reason}",
   "groups": {
     "basics": "Oinarriak",
     "pest": "Izurritea",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Familia ekarri",
-      "Hiru antzarakume ilaran, bat ere ez hezia."
+      "Lau antzarakume haren inguruan lasterka, bat ere ez hezia."
     ],
     "flock": [
       "Senideak hegan",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Gaztelua konkistatu",
-      "Armadura jantzi, aurreko leihoa erasotu eta bandera jartzen du gainean."
+      "Armadura jantzi, aurreko leihoa erasotu eta bandera jartzen du gainean. Leihorik ez? Lasai, ataza-barra hartzen du."
     ],
     "party": [
       "Festa sekretua",
@@ -238,6 +239,9 @@
     "booh": "Berak bakarrik ekartzen ditu. Ordenagailu honetan geratzen dira."
   },
   "addMemes": "Gehitu irudiak",
+  "badMeme": "Irudi hori ez da irekitzen",
+  "ideas": "Ideia freskoak",
+  "ideasHint": "Konektatutako garunak ohar eta meme berriak asmatzen ditu egunean behin. Lehendik daudenak ere jokoan geratzen dira.",
   "clearMemes": "Bota {count}",
   "quietNotice": "Modu lasaiak txorakeria guztiak itzali ditu. Berriz pizten duzuna onartuta dago. Muturtzea doan da.",
   "quietAction": "Itzuli normalera",
@@ -375,6 +379,7 @@
   "tools": "Tresna kutxa",
   "toolsHint": "Mokoaz gain erabil dezakeena. MCP hitz egiten du.",
   "sightHint": "Zure pantailako leihoak ikusten ditu, eta haietan klik egin eta idatzi dezake.",
+  "sightShared": "KnightSighten partekatzen duzun leihoa ikusten du, eta hartan klik egin eta idatzi dezake.",
   "noTools": "Kutxa hutsik",
   "toolWindow": {
     "title": "Zer erabil dezake?",
@@ -533,6 +538,7 @@
   "autostartHint": "Zu baino lehen hor egon dadin.",
   "fullscreen": "Ezkutatu pantaila osoan",
   "fullscreenHint": "Antzararik ez filmean, ezta aurkezpenean ere.",
+  "fullscreenWayland": "Waylanden, XWayland bidez dabiltzan aplikazioez bakarrik ohartzen da.",
   "desktopApp": "Zure ordenagailuan",
   "serverApp": "Zure zerbitzarian",
   "soon": "Oraindik arrautzan",

@@ -1,5 +1,6 @@
 {
   "title": "Settings",
+  "unsaved": "Your changes aren't being saved: {reason}",
   "groups": {
     "basics": "Basics",
     "pest": "Nuisance",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Bring the family",
-      "Three goslings in single file, none of them house-trained."
+      "Four goslings race around her, none of them house-trained."
     ],
     "flock": [
       "Relatives flying past",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Conquer a castle",
-      "He puts on his armour, storms the window in front and plants his banner on top."
+      "He puts on his armour, storms the window in front and plants his banner on top. No window, no problem: he takes the taskbar."
     ],
     "party": [
       "Secret party",
@@ -238,6 +239,9 @@
     "booh": "Only he brings them. They stay on this computer."
   },
   "addMemes": "Add pictures",
+  "badMeme": "That picture won't open",
+  "ideas": "Fresh ideas",
+  "ideasHint": "The connected brain makes up new notes and memes once a day. The built-in ones stay in the mix.",
   "clearMemes": "Throw out {count}",
   "quietNotice": "Quiet mode switched all the nonsense off. Whatever you switch back on is still allowed. The sulking is free.",
   "quietAction": "Back to normal",
@@ -375,6 +379,7 @@
   "tools": "Toolbox",
   "toolsHint": "What she may use besides her beak. Speaks MCP.",
   "sightHint": "She sees the windows on your screen and can click and type in them.",
+  "sightShared": "She sees the window you share in KnightSight and can click and type in it.",
   "noTools": "Toolbox empty",
   "toolWindow": {
     "title": "What may she use?",
@@ -533,6 +538,7 @@
   "autostartHint": "So it is there before you are.",
   "fullscreen": "Hide in full screen",
   "fullscreenHint": "No goose in your film or your presentation.",
+  "fullscreenWayland": "On Wayland she only notices apps that run through XWayland.",
   "desktopApp": "On your computer",
   "serverApp": "On your server",
   "soon": "Still in the egg",

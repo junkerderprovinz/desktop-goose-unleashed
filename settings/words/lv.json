@@ -1,5 +1,6 @@
 {
   "title": "Iestatījumi",
+  "unsaved": "Tavas izmaiņas netiek saglabātas: {reason}",
   "groups": {
     "basics": "Pamati",
     "pest": "Traucēklis",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Atvest ģimeni",
-      "Trīs zoslēni rindiņā, neviens nav mājās audzināts."
+      "Četri zoslēni skraida ap viņu, neviens nav mājās audzināts."
     ],
     "flock": [
       "Garām lido radi",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Iekarot pili",
-      "Viņš uzvelk bruņas, ieņem priekšējo logu un augšā iesprauž karogu."
+      "Viņš uzvelk bruņas, ieņem priekšējo logu un augšā iesprauž karogu. Nav loga? Nekas, viņš paņem uzdevumjoslu."
     ],
     "party": [
       "Slepena ballīte",
@@ -238,6 +239,9 @@
     "booh": "Tos nes tikai viņš. Tie paliek šajā datorā."
   },
   "addMemes": "Pievienot attēlus",
+  "badMeme": "Šo attēlu nevar atvērt",
+  "ideas": "Svaigas idejas",
+  "ideasHint": "Pieslēgtās smadzenes reizi dienā izdomā jaunas zīmītes un mēmus. Iebūvētie arī paliek spēlē.",
   "clearMemes": "Izmest {count}",
   "quietNotice": "Klusais režīms izslēdza visas blēņas. Ko ieslēgsi atpakaļ, tas būs atļauts. Īgņošanās ir par velti.",
   "quietAction": "Atpakaļ uz parasto",
@@ -375,6 +379,7 @@
   "tools": "Instrumentu kaste",
   "toolsHint": "Ko viņa drīkst lietot bez knābja. Runā MCP.",
   "sightHint": "Viņa redz logus tavā ekrānā un var tajos klikšķināt un rakstīt.",
+  "sightShared": "Viņa redz logu, ko tu kopīgo ar KnightSight, un var tajā klikšķināt un rakstīt.",
   "noTools": "Instrumentu kaste tukša",
   "toolWindow": {
     "title": "Ko viņa drīkst lietot?",
@@ -533,6 +538,7 @@
   "autostartHint": "Lai kāds būtu klāt jau pirms tevis.",
   "fullscreen": "Slēpties pilnekrānā",
   "fullscreenHint": "Nekādu zosu tavā filmā vai prezentācijā.",
+  "fullscreenWayland": "Wayland vidē viņa pamana tikai lietotnes, kas darbojas caur XWayland.",
   "desktopApp": "Tavā datorā",
   "serverApp": "Tavā serverī",
   "soon": "Vēl olā",

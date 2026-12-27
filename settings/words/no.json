@@ -1,5 +1,6 @@
 {
   "title": "Innstillinger",
+  "unsaved": "Endringene dine blir ikke lagret: {reason}",
   "groups": {
     "basics": "Det grunnleggende",
     "pest": "Plageånd",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Ta med familien",
-      "Tre gåsunger på rekke, ingen av dem stuerene."
+      "Fire gåsunger raser rundt henne, ingen av dem stuerene."
     ],
     "flock": [
       "Slekta flyr forbi",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Erobre en borg",
-      "Han tar på seg rustningen, stormer det fremste vinduet og planter banneret sitt på toppen."
+      "Han tar på seg rustningen, stormer det fremste vinduet og planter banneret sitt på toppen. Ikke noe vindu? Null problem, da tar han oppgavelinjen."
     ],
     "party": [
       "Hemmelig fest",
@@ -238,6 +239,9 @@
     "booh": "Bare han kommer med dem. De blir på denne maskinen."
   },
   "addMemes": "Legg til bilder",
+  "badMeme": "Det bildet vil ikke åpne seg",
+  "ideas": "Ferske ideer",
+  "ideasHint": "Den tilkoblede hjernen finner på nye lapper og memer én gang om dagen. De innebygde er fortsatt med.",
   "clearMemes": "Kast ut {count}",
   "quietNotice": "Rolig modus slo av alt tullet. Det du slår på igjen, er fortsatt lov. Furtingen er gratis.",
   "quietAction": "Tilbake til normalt",
@@ -375,6 +379,7 @@
   "tools": "Verktøykasse",
   "toolsHint": "Det hun får bruke i tillegg til nebbet. Snakker MCP.",
   "sightHint": "Hun ser vinduene på skjermen din og kan klikke og skrive i dem.",
+  "sightShared": "Hun ser vinduet du deler i KnightSight og kan klikke og skrive i det.",
   "noTools": "Verktøykassa er tom",
   "toolWindow": {
     "title": "Hva får hun bruke?",
@@ -533,6 +538,7 @@
   "autostartHint": "Så noen er der før deg.",
   "fullscreen": "Gjem i fullskjerm",
   "fullscreenHint": "Ingen gås i filmen eller presentasjonen din.",
+  "fullscreenWayland": "På Wayland legger hun bare merke til apper som kjører gjennom XWayland.",
   "desktopApp": "På maskinen din",
   "serverApp": "På serveren din",
   "soon": "Fortsatt i egget",

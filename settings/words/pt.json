@@ -1,5 +1,6 @@
 {
   "title": "Definições",
+  "unsaved": "As tuas alterações não estão a ser guardadas: {reason}",
   "groups": {
     "basics": "O básico",
     "pest": "Chatice",
@@ -117,7 +118,7 @@
     ],
     "goslings": [
       "Trazer a família",
-      "Três gansinhos em fila, nenhum sabe usar a casa de banho."
+      "Quatro gansinhos correm à volta dela, nenhum sabe usar a casa de banho."
     ],
     "flock": [
       "Família a passar",
@@ -221,7 +222,7 @@
     ],
     "castle": [
       "Conquistar um castelo",
-      "Veste a armadura, toma a janela da frente e espeta o estandarte."
+      "Veste a armadura, toma a janela da frente e espeta o estandarte. Não há janela? Não faz mal, fica com a barra de tarefas."
     ],
     "party": [
       "Festa secreta",
@@ -238,6 +239,9 @@
     "booh": "Só ele os traz. Ficam neste computador."
   },
   "addMemes": "Adicionar imagens",
+  "badMeme": "Essa imagem não abre",
+  "ideas": "Ideias frescas",
+  "ideasHint": "O cérebro ligado inventa bilhetes e memes novos uma vez por dia. Os de origem continuam na mistura.",
   "clearMemes": "Deitar fora {count}",
   "quietNotice": "O modo calmo desligou todos os disparates. O que voltares a ligar continua permitido. O amuo é grátis.",
   "quietAction": "Voltar ao normal",
@@ -375,6 +379,7 @@
   "tools": "Caixa de ferramentas",
   "toolsHint": "O que pode usar além do bico. Fala MCP.",
   "sightHint": "Ela vê as janelas no teu ecrã e pode clicar e escrever nelas.",
+  "sightShared": "Ela vê a janela que partilhas no KnightSight e pode clicar e escrever nela.",
   "noTools": "Caixa vazia",
   "toolWindow": {
     "title": "O que pode usar?",
@@ -533,6 +538,7 @@
   "autostartHint": "Para já lá estar antes de ti.",
   "fullscreen": "Esconder em ecrã inteiro",
   "fullscreenHint": "Nem um ganso no teu filme nem na tua apresentação.",
+  "fullscreenWayland": "No Wayland ela só dá pelas aplicações que correm através do XWayland.",
   "desktopApp": "No teu computador",
   "serverApp": "No teu servidor",
   "soon": "Ainda no ovo",
