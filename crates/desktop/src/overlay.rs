@@ -472,6 +472,10 @@ impl Overlay {
             self.words = words;
             self.letters.speak(words.language);
             self.input(Input::Words(words.texts.into()));
+            self.order(Kind::Settings, &Order::Title(words.text("settings")));
+        }
+        if now["theme"] != before["theme"] {
+            self.order(Kind::Settings, &Order::Theme(now["theme"].clone()));
         }
         self.input(Input::Settings(Box::new(self.store.settings())));
         if now["helper"] != before["helper"] {

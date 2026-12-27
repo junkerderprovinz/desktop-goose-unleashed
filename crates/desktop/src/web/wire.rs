@@ -59,6 +59,9 @@ pub enum Order {
     LetThrough(bool),
     Hide,
     Front,
+    Title(String),
+    /// The `theme` of the settings, for the title bar.
+    Theme(Value),
     /// Something happened that the page listens for.
     Event {
         name: String,
@@ -93,6 +96,8 @@ mod tests {
             Order::LetThrough(true),
             Order::Hide,
             Order::Front,
+            Order::Title("Einstellungen".into()),
+            Order::Theme("dark".into()),
             Order::Event { name: "update".into(), payload: json!({ "kind": "checking" }) },
             Order::Reply { id: 3, answer: Err("no".into()) },
         ];

@@ -8,7 +8,8 @@ use std::thread;
 use serde_json::Value;
 use tauri::ipc::{InvokeBody, InvokeResolver};
 use tauri::{
-    App, AppHandle, Context, Emitter, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
+    App, AppHandle, Context, Emitter, PhysicalPosition, PhysicalSize, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    Wry,
 };
 
 #[cfg(target_os = "linux")]
@@ -92,7 +93,7 @@ fn open(app: &App, kind: Kind, title: &str, settings: &Value) -> tauri::Result<W
     };
     let window = match kind {
         Kind::Handover => return window.visible(false).build(),
-        Kind::Settings => window.inner_size(960., 760.).min_inner_size(420., 480.).center(),
+        Kind::Settings => window.inner_size(960., 760.).min_inner_size(420., 480.).center().theme(theme(&settings["theme"])),
         _ => {
             let window = window.visible(false).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true);
             // GTK keeps a window that cannot be resized at the size it started with.
@@ -176,6 +177,15 @@ fn come_up(window: &WebviewWindow, focus: bool) -> tauri::Result<()> {
     if focus { window.set_focus() } else { Ok(()) }
 }
 
+/// Nothing for `system`, which the window follows by itself.
+fn theme(wanted: &Value) -> Option<Theme> {
+    match wanted.as_str() {
+        Some("dark") => Some(Theme::Dark),
+        Some("light") => Some(Theme::Light),
+        _ => None,
+    }
+}
+
 fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Order) {
     let done = match order {
         Order::Open { .. } => Ok(()),
@@ -189,6 +199,8 @@ fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Orde
         Order::LetThrough(on) => window.set_ignore_cursor_events(on),
         Order::Hide => window.hide(),
         Order::Front => window.unminimize().and_then(|()| focus(window)),
+        Order::Title(title) => window.set_title(&title),
+        Order::Theme(wanted) => window.set_theme(theme(&wanted)),
         Order::Event { name, payload } => app.emit(&name, payload),
         Order::Reply { id, answer } => {
             let resolver = desk.lock().unwrap().open.remove(&id);
@@ -202,5 +214,17 @@ fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Orde
     };
     if let Err(e) = done {
         eprintln!("{e}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_title_bar_follows_the_design_and_otherwise_the_system() {
+        let picked = ["dark", "light", "system"].map(|name| theme(&name.into()));
+        assert_eq!(picked, [Some(Theme::Dark), Some(Theme::Light), None]);
+        assert_eq!(theme(&Value::Null), None);
     }
 }
