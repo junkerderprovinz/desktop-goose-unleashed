@@ -16,6 +16,8 @@ use super::{Outcome, text};
 // The installer uses this name for the entry under Apps, the update task and the folder in ProgramData.
 #[cfg(windows)]
 const PRODUCT: &str = "Desktop Goose Unleashed";
+#[cfg(windows)]
+const REFUSED: &str = "Windows did not get permission to update";
 const RELEASES: &str = "https://api.github.com/repos/junkerderprovinz/desktop-goose-unleashed/releases/latest";
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 
@@ -282,17 +284,40 @@ pub mod installed {
         done.map(drop)
     }
 
+    fn written(log: &Path) -> Option<SystemTime> {
+        fs::metadata(log).and_then(|about| about.modified()).ok()
+    }
+
+    /// Why nothing was updated. A log as old as `before` tells of another run.
+    fn reason(log: &Path, before: Option<SystemTime>) -> String {
+        let said = fs::read_to_string(log).ok().filter(|_| written(log) != before);
+        said.map_or(REFUSED.into(), |said| said.trim().into())
+    }
+
     /// Windows asks for an administrator, and this waits until the update is through.
     pub fn update_as_admin() -> Outcome<()> {
         use std::os::windows::process::CommandExt;
+        let log = data().join("update.log");
+        let before = written(&log);
         let exe = std::env::current_exe().map_err(text)?.display().to_string().replace('\'', "''");
         let line = format!("exit (Start-Process '{exe}' -ArgumentList '--update','now' -Verb RunAs -Wait -PassThru).ExitCode");
         let mut shell = std::process::Command::new("powershell");
         shell.args(["-NoProfile", "-NonInteractive", "-Command", &line]).creation_flags(0x0800_0000);
-        if shell.status().map_err(text)?.success() {
-            Ok(())
-        } else {
-            Err(fs::read_to_string(data().join("update.log")).unwrap_or_default().trim().into())
+        if shell.status().map_err(text)?.success() { Ok(()) } else { Err(reason(&log, before)) }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn the_log_of_another_run_is_no_reason() {
+            let log = std::env::temp_dir().join(format!("goose-update-{}.log", std::process::id()));
+            assert_eq!(reason(&log, None), REFUSED);
+            fs::write(&log, "1.0.5 is in place\r\n").unwrap();
+            assert_eq!(reason(&log, written(&log)), REFUSED);
+            assert_eq!(reason(&log, None), "1.0.5 is in place");
+            fs::remove_file(log).unwrap();
         }
     }
 }
