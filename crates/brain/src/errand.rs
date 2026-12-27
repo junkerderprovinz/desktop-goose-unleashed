@@ -4,7 +4,7 @@ use tokio::time::timeout;
 
 use crate::catalog::{self, Agent, Protocol};
 use crate::host::{Host, Place};
-use crate::job::{Job, Ui};
+use crate::job::{Event, Job, Ui};
 use crate::mcp::{self, Server};
 use crate::problem::Problem;
 use crate::settings::{Brain, Leash, Task, Tool};
@@ -40,6 +40,8 @@ pub struct Errand {
     pub agent: Agent,
     pub ask: Leash,
     pub tools: Vec<Server>,
+    /// Whether it is told about the computer and may use it.
+    pub hands: bool,
     pub prompt: String,
     pub place: Place,
     pub host: Host,
@@ -77,7 +79,7 @@ impl Errand {
         if matches!(agent.protocol, Protocol::Chat) {
             brain.key = host.key(&brain.id, &brain.key).await?;
         }
-        Ok(Errand { brain, agent, ask: task.ask, tools, prompt: task.prompt, place, host })
+        Ok(Errand { brain, agent, ask: task.ask, tools, hands: true, prompt: task.prompt, place, host })
     }
 
     async fn run(&self, ui: &Ui) -> Result<String, Problem> {
@@ -106,6 +108,22 @@ pub fn work(task: Task, host: &Host) -> Job {
 pub(crate) fn work_with(agent: Agent, task: Task, host: &Host) -> Job {
     let host = host.clone();
     Job::start(task.ask == Leash::Never, |ui| async move { Errand::prepare(task, agent, host).await?.run(&ui).await })
+}
+
+/// Has a brain answer out of its head. It hears nothing about the computer, and whatever it wants to do is refused.
+pub(crate) async fn ponder(brain: Brain, folder: &str, prompt: String, host: &Host) -> Result<String, Problem> {
+    let agent = catalog::agent(&brain.client);
+    let task = Task { brain, folder: folder.into(), prompt, ..Task::default() };
+    let errand = Errand { hands: false, ..Errand::prepare(task, agent, host.clone()).await? };
+    let mut job = Job::start(false, |ui| async move { errand.run(&ui).await });
+    loop {
+        match job.next().await {
+            Some(Event::Confirm(id, _)) => job.answer(&id, false),
+            Some(Event::Done(how)) => return how,
+            Some(_) => {}
+            None => return Err(Problem::new("ended")),
+        }
+    }
 }
 
 /// Finds out whether a brain is there, without giving it anything to do, and returns its name.

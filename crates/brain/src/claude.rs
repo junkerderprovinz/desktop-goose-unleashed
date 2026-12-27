@@ -94,8 +94,11 @@ fn action(name: &Value, input: &Value) -> Action {
 pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     let dir = &errand.place.dir;
     let command = &errand.brain.command;
-    host::write(&format!("{dir}/.goose-system.md"), &errand.place.about).await?;
-    let mut line = format!("{command} {ARGS} --append-system-prompt-file .goose-system.md");
+    let mut line = format!("{command} {ARGS}");
+    if errand.hands {
+        host::write(&format!("{dir}/.goose-system.md"), &errand.place.about).await?;
+        line += " --append-system-prompt-file .goose-system.md";
+    }
     let (env, file) = toolbox(&errand.tools);
     if !errand.tools.is_empty() {
         host::write(&format!("{dir}/.goose-mcp.json"), &file.to_string()).await?;

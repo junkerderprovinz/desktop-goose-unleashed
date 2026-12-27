@@ -10,10 +10,10 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 
 use crate::catalog::{Agent, agent};
-use crate::errand::{greet_with, work_with};
+use crate::errand::{greet_with, ponder, work_with};
 use crate::host::{Host, Secrets};
 use crate::settings::{Brain, Id, Leash, Task, Tool};
-use crate::{Event, Problem, greet, knock, models};
+use crate::{Event, Problem, grant, greet, knock, models};
 
 /// Keys that live as long as the test.
 #[derive(Default)]
@@ -590,6 +590,37 @@ async fn only_miniassistant_is_asked_to_remember_the_task() {
     chat.brain["client"] = "miniassistant".into();
     chat.play(json!({}), true).await;
     assert_eq!(chat.model.asked()["persist_memory"], true);
+}
+
+#[tokio::test]
+async fn new_ideas_need_nothing_but_the_question() {
+    let chat = Chat::new().await;
+    let mut brain = chat.brain.clone();
+    brain["client"] = "miniassistant".into();
+    let like = json!({ "notes": ["Two geese walk into a bar. Honk."], "memes": [["chart", "Bread shares", "Up 400 crumbs"]] });
+    let wish = json!({ "wish": "ideas", "brain": brain, "folder": chat.stage.dir(), "like": like });
+    let more = json!({ "notes": ["I sorted your crumbs."], "memes": [["chart", "Naps", "Up."]] });
+    chat.model.says([say(&more.to_string()), call("write_file", json!({ "path": "joke.txt", "content": "honk" })), say("No.")]);
+
+    assert_eq!(grant(wish.clone(), &chat.stage.host).await, json!({ "result": more }));
+    let asked = chat.model.asked();
+    let messages = asked["messages"].as_array().unwrap();
+    assert_eq!((messages.len(), &messages[0]["role"]), (1, &json!("user")));
+    assert!(messages[0]["content"].as_str().unwrap().contains("Two geese walk into a bar"));
+    assert!(!messages[0]["content"].as_str().unwrap().contains(chat.stage.dir()));
+    assert!(asked.get("tools").is_none() && asked.get("persist_memory").is_none());
+
+    assert_eq!(grant(wish, &chat.stage.host).await["problem"], "said");
+    assert!(!chat.stage.path("joke.txt").exists(), "nobody was there to say yes");
+}
+
+#[tokio::test]
+async fn claude_makes_up_ideas_without_a_word_about_the_computer() {
+    let stage = Stage::new();
+    let brain = Brain { client: "claude-code".into(), command: script("fake-claude.mjs"), ..Brain::default() };
+    let told: Value = ponder(brain, stage.dir(), "Make up a joke".into(), &stage.host).await.unwrap().parse().unwrap();
+    assert_eq!((&told["prompt"], &told["about"]), (&json!("Make up a joke"), &json!("")));
+    assert_eq!(told["behavior"], "deny");
 }
 
 #[tokio::test]

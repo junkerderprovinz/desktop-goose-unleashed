@@ -15,7 +15,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (type === 'user') {
     if (process.argv.includes('--quits')) return process.stdin.destroy();
     told.prompt = message.content;
-    told.about = readFileSync(flag('--append-system-prompt-file'), 'utf8');
+    if (process.argv.includes('--append-system-prompt-file')) told.about = readFileSync(flag('--append-system-prompt-file'), 'utf8');
     if (process.argv.includes('--mcp-config')) told.tools = JSON.parse(readFileSync(flag('--mcp-config'), 'utf8')).mcpServers;
     told.secrets = Object.entries(process.env).filter(([name]) => name.startsWith('GOOSE_TOOL_'));
     const input = { file_path: 'list.txt', content: 'milk' };

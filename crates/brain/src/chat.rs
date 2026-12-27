@@ -159,7 +159,8 @@ struct Hands<'a> {
 
 impl<'a> Hands<'a> {
     async fn open(errand: &'a Errand) -> Result<Self, Problem> {
-        let mut own = Hands { errand, boxes: Vec::new(), foreign: HashMap::new(), offered: hands() };
+        let offered = if errand.hands { hands() } else { Vec::new() };
+        let mut own = Hands { errand, boxes: Vec::new(), foreign: HashMap::new(), offered };
         for server in &errand.tools {
             let open = match mcp::connect(server, &errand.host, &errand.place.dir).await {
                 Ok(open) => open,
@@ -275,15 +276,12 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     let Errand { brain, host, .. } = errand;
     let model = model(brain, host).await?;
     let mut hands = Hands::open(errand).await?;
-    let mut talk = json!({
-        "model": model,
-        "messages": [
-            { "role": "system", "content": errand.place.about },
-            { "role": "user", "content": errand.prompt },
-        ],
-        "tools": hands.offered,
-    });
-    if brain.client == "miniassistant" {
+    let mut talk = json!({ "model": model, "messages": [{ "role": "user", "content": errand.prompt }] });
+    if errand.hands {
+        talk["messages"].as_array_mut().unwrap().insert(0, json!({ "role": "system", "content": errand.place.about }));
+        talk["tools"] = json!(hands.offered);
+    }
+    if errand.hands && brain.client == "miniassistant" {
         // Without a word it forgets what it is told over this API.
         talk["persist_memory"] = true.into();
     }

@@ -325,10 +325,9 @@ impl<'a> Talk<'a> {
             self.enter(mode).await?;
         }
         let words = |text: &str| json!({ "type": "text", "text": text });
-        let params = json!({
-            "sessionId": self.session["sessionId"],
-            "prompt": [words(&place.about), words(prompt)],
-        });
+        let about = self.errand.hands.then(|| words(&place.about));
+        let said: Vec<Value> = about.into_iter().chain([words(prompt)]).collect();
+        let params = json!({ "sessionId": self.session["sessionId"], "prompt": said });
         let end = self.call("session/prompt", params).await?;
         let said = self.said.trim();
         if end["stopReason"] != "end_turn" && !self.refused && said.is_empty() {
