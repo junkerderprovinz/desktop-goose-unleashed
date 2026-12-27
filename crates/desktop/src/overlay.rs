@@ -541,7 +541,9 @@ impl Overlay {
     fn show_panel(&mut self) {
         let Some(view) = &self.view else { return };
         let props = json!({ "view": view, "outline": self.outline, "grip": [self.grip.x, self.grip.y] });
+        let unasked = view["phase"] == "letter";
         if let Some(pane) = self.pane(Kind::Panel) {
+            pane.unasked = unasked;
             pane.show(props);
         }
     }

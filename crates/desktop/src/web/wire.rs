@@ -50,8 +50,11 @@ pub enum Order {
         title: String,
         settings: Value,
     },
-    /// Moves the window there and shows it, if it was not to be seen.
-    Place(Place),
+    /// Moves the window there. One that was not to be seen comes up, with or without the focus.
+    Place {
+        at: Place,
+        focus: bool,
+    },
     /// Clicks on the window go to whatever lies below, or stay there.
     LetThrough(bool),
     Hide,
@@ -86,7 +89,7 @@ mod tests {
     fn every_order_fits_on_a_line() {
         let orders = [
             Order::Open { title: "Settings".into(), settings: json!({ "note": "two\nlines" }) },
-            Order::Place(Place { x: -5, y: 7, width: 440, height: 300 }),
+            Order::Place { at: Place { x: -5, y: 7, width: 440, height: 300 }, focus: true },
             Order::LetThrough(true),
             Order::Hide,
             Order::Front,

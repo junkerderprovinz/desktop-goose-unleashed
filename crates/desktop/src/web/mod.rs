@@ -40,6 +40,8 @@ pub struct Pane {
     through: bool,
     /// A button is down in the window, which keeps every click until it is up.
     pub held: bool,
+    /// Nobody called for the window, so whoever is typing elsewhere keeps the focus.
+    pub unasked: bool,
     since: Instant,
 }
 
@@ -74,6 +76,7 @@ impl Pane {
             spot: None,
             through: false,
             held: false,
+            unasked: false,
             since: Instant::now(),
         }
     }
@@ -124,10 +127,11 @@ impl Pane {
         if self.place == Some(place) {
             return;
         }
-        if self.place.replace(place).is_none() {
+        let focus = !self.unasked;
+        if self.place.replace(place).is_none() && focus {
             self.let_forward();
         }
-        self.tell(&Order::Place(place));
+        self.tell(&Order::Place { at: place, focus });
     }
 
     /// The margin is not to be seen, so clicks there go to whatever lies below.
@@ -271,10 +275,20 @@ mod tests {
         pane.size = Some(Size::new(360., 200.));
         put(&mut pane);
         put(&mut pane);
-        assert_eq!(paper.read(), [Order::Place(Place { x: 2010, y: 15, width: 660, height: 420 })]);
+        assert_eq!(paper.read(), [Order::Place { at: Place { x: 2010, y: 15, width: 660, height: 420 }, focus: true }]);
         pane.hide();
         put(&mut pane);
         assert_eq!(paper.read(), [Order::Hide]);
+    }
+
+    #[test]
+    fn a_window_that_comes_by_itself_leaves_the_focus_where_it_is() {
+        let (mut pane, paper) = pane();
+        pane.unasked = true;
+        pane.show(json!(1));
+        pane.size = Some(Size::new(360., 200.));
+        pane.put(Point::new(100., 50.), Point::ZERO, 1.);
+        assert!(matches!(paper.read()[..], [Order::Place { focus: false, .. }]));
     }
 
     #[test]

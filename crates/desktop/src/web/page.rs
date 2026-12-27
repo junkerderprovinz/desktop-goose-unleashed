@@ -124,15 +124,31 @@ fn cut_margin(window: &WebviewWindow, place: Place) {
 #[cfg(not(target_os = "linux"))]
 fn cut_margin(_: &WebviewWindow, _: Place) {}
 
+fn come_up(window: &WebviewWindow, focus: bool) -> tauri::Result<()> {
+    #[cfg(target_os = "linux")]
+    {
+        use gtk::prelude::GtkWindowExt;
+
+        let own = window.clone();
+        window.run_on_main_thread(move || {
+            if let Ok(window) = own.gtk_window() {
+                window.set_focus_on_map(focus);
+            }
+        })?;
+    }
+    window.show()?;
+    if focus { window.set_focus() } else { Ok(()) }
+}
+
 fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Order) {
     let done = match order {
         Order::Open { .. } => Ok(()),
-        Order::Place(place) => {
+        Order::Place { at: place, focus } => {
             let moved = window
                 .set_size(PhysicalSize::new(place.width, place.height))
                 .and_then(|()| window.set_position(PhysicalPosition::new(place.x, place.y)));
             cut_margin(window, place);
-            if window.is_visible().unwrap_or(false) { moved } else { moved.and_then(|()| window.show()).and_then(|()| window.set_focus()) }
+            if window.is_visible().unwrap_or(false) { moved } else { moved.and_then(|()| come_up(window, focus)) }
         }
         Order::LetThrough(on) => window.set_ignore_cursor_events(on),
         Order::Hide => window.hide(),

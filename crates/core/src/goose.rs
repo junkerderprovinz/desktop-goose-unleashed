@@ -756,10 +756,9 @@ pub(crate) mod tests {
         goose.input(feed(vec![]));
         goose.input(feed(vec![notice]));
         goose.input(Input::Clock(Moment { unix: 1e12, minute: 720, ..Moment::default() }));
-        assert!(until(goose, |goose, _| goose.play.with(|w| w.answers().next().is_some())));
-        let open = goose.play.with(|w| w.answers().next().unwrap().center());
-        click(goose, open);
-        assert!(until(goose, |_, effects| shown(effects).is_some_and(|view| view.phase == "letter")));
+        let effects = goose.step(16.);
+        assert_eq!(shown(&effects).expect("a panel without a click").phase, "letter");
+        assert!(effects.iter().any(|e| matches!(e, Effect::Sound(Cue::Clip { name, .. }) if name == "horn")));
     }
 
     fn letter_reader() -> Goose {
@@ -767,7 +766,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_letter_opens_in_the_panel_and_the_word_back_goes_to_its_feed() {
+    fn a_letter_opens_by_itself_and_the_word_back_goes_to_its_feed() {
         let mut goose = letter_reader();
         letter(&mut goose);
         goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));

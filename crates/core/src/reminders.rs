@@ -256,16 +256,16 @@ fn bring_plan(play: &Play) {
 }
 
 fn bring_news(play: &Play, item: Item) {
+    if item.letter().is_some() {
+        return play.open_letter(item);
+    }
     let link = item.link().map(String::from);
-    let first = if link.is_some() || item.letter().is_some() { "open" } else { "gotIt" };
+    let first = if link.is_some() { "open" } else { "gotIt" };
     let (text, answers) = play.with(|w| {
         let teller = w.who.map(|who| w.settings.name(who)).unwrap_or_default();
         (item.text(teller), [(w.text(first), String::new()), (w.text("later"), String::new())])
     });
     insist(play, text, answers, |play, picked| {
-        if picked == 0 && item.letter().is_some() {
-            return play.open_letter(item);
-        }
         play.with(|w| match link {
             _ if picked == 1 => w.news.later(item, w.moment.unix),
             Some(link) => w.effects.push(Effect::OpenLink(link)),
