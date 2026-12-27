@@ -50,13 +50,16 @@ impl Errand {
         let mut place = host.prepare(&task.folder).await?;
         let leash = if task.ask == Leash::Never { FREE } else { APPROVED };
         place.about += &format!("\n{leash}\n\n{BUBBLE} {FIRST}\n");
-        match task.helper.as_deref() {
-            Some("goose") => place.about += &format!("\n{GOOSE}\n"),
-            Some("booh") => place.about += &format!("\n{BOOH}\n"),
-            _ => {}
-        }
-        if !task.name.is_empty() {
-            place.about += &format!("\nThe user calls you {}.\n", task.name);
+        // Miniassistant has a character and a name of its own.
+        if task.brain.client != "miniassistant" {
+            match task.helper.as_deref() {
+                Some("goose") => place.about += &format!("\n{GOOSE}\n"),
+                Some("booh") => place.about += &format!("\n{BOOH}\n"),
+                _ => {}
+            }
+            if !task.name.is_empty() {
+                place.about += &format!("\nThe user calls you {}.\n", task.name);
+            }
         }
         let sight = host.sight.clone().filter(|_| task.sight && agent.tools);
         if sight.is_some() {

@@ -663,6 +663,19 @@ async fn the_goose_is_told_to_talk_back_and_the_ghost_to_be_polite() {
 }
 
 #[tokio::test]
+async fn miniassistant_keeps_its_own_character() {
+    let mut chat = Chat::new().await;
+    chat.brain["client"] = "miniassistant".into();
+    for helper in ["goose", "booh"] {
+        chat.model.says([say("")]);
+        chat.play(json!({ "helper": helper, "name": "Lady Honk" }), true).await;
+        let about = chat.model.instructions();
+        assert!(!about.contains("You are a cheeky goose") && !about.contains("polite") && !about.contains("Lady Honk"), "{about}");
+        assert!(about.contains("approves") && about.contains("speech bubble") && about.contains("Before you use the first tool"));
+    }
+}
+
+#[tokio::test]
 async fn a_command_runs_in_the_work_folder_and_tells_how_it_ended() {
     let chat = Chat::new().await;
     std::fs::write(chat.stage.path("milk.txt"), "").unwrap();
@@ -814,6 +827,12 @@ async fn a_wrong_key_and_an_empty_address_say_so() {
 }
 
 #[tokio::test]
+async fn a_connection_that_was_never_saved_does_not_look_for_its_key() {
+    let brain = Brain { id: Id::default(), ..from(Model::default().start().await) };
+    assert_eq!(models(&brain, &Host::server(Locked)).await.map(|found| found.len()), Ok(2));
+}
+
+#[tokio::test]
 async fn greet_asks_the_service_even_when_the_model_is_known() {
     let stage = Stage::new();
     let greet = async |brain: &Brain| greet(brain.clone(), stage.dir(), &stage.host).await.map_err(|p| p.id);
@@ -832,12 +851,6 @@ async fn a_service_without_a_list_of_models_needs_the_name_of_one() {
     assert_eq!(models(&named, &stage.host).await, Ok(vec![]));
     let nameless = Brain { model: String::new(), ..named };
     assert_eq!(greet(nameless, stage.dir(), &stage.host).await.unwrap_err().id, "said");
-}
-
-#[tokio::test]
-async fn a_connection_that_was_never_saved_does_not_look_for_its_key() {
-    let brain = Brain { id: Id::default(), ..from(Model::default().start().await) };
-    assert_eq!(models(&brain, &Host::server(Locked)).await.map(|found| found.len()), Ok(2));
 }
 
 #[test]
