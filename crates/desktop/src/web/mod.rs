@@ -107,8 +107,8 @@ impl Pane {
     }
 
     fn say(&mut self) {
-        if let (true, Some(props)) = (self.ready, &self.shown) {
-            let payload = props.clone();
+        if self.ready {
+            let payload = self.shown.clone().unwrap_or_default();
             self.tell(&Order::Event { name: "show".into(), payload });
         }
     }
@@ -159,13 +159,17 @@ impl Pane {
     }
 
     pub fn hide(&mut self) {
+        if self.shown.take().is_none() {
+            return;
+        }
         self.since = Instant::now();
-        self.shown = None;
         self.held = false;
         self.spot = None;
         if self.place.take().is_some() {
             self.tell(&Order::Hide);
         }
+        // What the page builds anew the next time takes the focus by itself.
+        self.say();
     }
 
     pub fn is_shown(&self) -> bool {
@@ -295,7 +299,9 @@ mod tests {
         assert_eq!(paper.read(), [Order::Place { at: Place { x: 2010, y: 15, width: 660, height: 420 }, focus: true }]);
         pane.hide();
         put(&mut pane);
-        assert_eq!(paper.read(), [Order::Hide]);
+        assert_eq!(paper.read(), [Order::Hide, show(Value::Null)]);
+        pane.hide();
+        assert_eq!(paper.read(), []);
     }
 
     #[test]
