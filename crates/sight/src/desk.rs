@@ -4,8 +4,8 @@ use std::cell::RefCell;
 use std::io;
 use std::path::Path;
 
-use knightsight_desk::win32::{Overlay, WindowsDesk, become_dpi_aware, open_windows};
-use knightsight_desk::{Share, answer};
+use knightsight_desk::win32::{WindowsDesk, become_dpi_aware, open_windows};
+use knightsight_desk::{Overlay, Share, answer};
 use knightsight_protocol::{Notes, Reply};
 use serde_json::{Map, Value};
 use windows_sys::Win32::Foundation::{CloseHandle, HWND, LPARAM};

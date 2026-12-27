@@ -82,9 +82,9 @@ mod tests {
 
     #[test]
     fn a_program_that_does_not_start_says_why() {
-        let start = || Err(io::Error::other("python3 is missing"));
+        let start = || Err(io::Error::other("WebKitGTK is missing"));
         let reply = Relay { address: nobody(), start }.ask(&json!({ "cmd": "look" }));
-        assert!(reply.error.unwrap().contains("python3 is missing"));
+        assert!(reply.error.unwrap().contains("WebKitGTK is missing"));
     }
 
     #[test]

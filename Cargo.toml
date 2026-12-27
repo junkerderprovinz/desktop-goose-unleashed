@@ -9,8 +9,8 @@ license = "AGPL-3.0-only"
 publish = false
 
 [workspace.dependencies]
-knightsight-desk = { git = "https://github.com/junkerderprovinz/knightsight", rev = "56033f8a30308ba4c9c8175edbd88d9515ead2c7" }
-knightsight-protocol = { git = "https://github.com/junkerderprovinz/knightsight", rev = "56033f8a30308ba4c9c8175edbd88d9515ead2c7" }
+knightsight-desk = { git = "https://github.com/junkerderprovinz/knightsight", rev = "9e089a542f1a5adfca30d6bcda6d0e3e4cdebd17" }
+knightsight-protocol = { git = "https://github.com/junkerderprovinz/knightsight", rev = "9e089a542f1a5adfca30d6bcda6d0e3e4cdebd17" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # The generated JavaScript only fits a crate of the very same version.

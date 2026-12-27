@@ -7,12 +7,12 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const VERSION = '1.1.7';
+const VERSION = '1.2.0';
 const FILES = {
-  'darwin-arm64': ['macos-universal', '1d6133237f386330fb7f25b0e17cd18420415a91f2229532f95cdca367ff3835'],
-  'darwin-x64': ['macos-universal', '1d6133237f386330fb7f25b0e17cd18420415a91f2229532f95cdca367ff3835'],
-  'linux-arm64': ['linux-arm64', '0f1d983fd9760add27911351ede012c656d440c22c6e19f72f6e9559c7b0ea8d'],
-  'linux-x64': ['linux-amd64', '2324dfe64850cb9ecdacdfbf28ff9d484fb3c4d9185993f36d416c0f7d9352ab'],
+  'darwin-arm64': ['macos-universal', '458018029079aef49e9892e46330e5d12b2617c149e097eaffb32413bc4f4972'],
+  'darwin-x64': ['macos-universal', '458018029079aef49e9892e46330e5d12b2617c149e097eaffb32413bc4f4972'],
+  'linux-arm64': ['linux-arm64', 'f24cb24cbb6727f58c5cca1b99da62001ebd667f80969dcbfab860a5f67765b4'],
+  'linux-x64': ['linux-amd64', 'bac5cf8f60f9526683582c44ddac4c8b7e409a0ae56414e7c125b52632c83e6e'],
 };
 
 const [name, sum] = FILES[`${process.platform}-${process.arch}`];
@@ -29,3 +29,5 @@ mkdirSync(folder, { recursive: true });
 const file = join(folder, 'knightsight.zip');
 writeFileSync(file, zip);
 execFileSync('unzip', ['-q', file, '-d', folder], { stdio: 'inherit' });
+// The goose is the tool server herself.
+rmSync(join(folder, 'knightsight', 'knightsight-mcp'), { force: true });

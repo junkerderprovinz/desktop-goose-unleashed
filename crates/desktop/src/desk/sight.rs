@@ -95,7 +95,7 @@ mod knightsight {
     }
 
     #[cfg(target_os = "linux")]
-    const NEEDS: &str = "it needs GTK 4 and python3-gi";
+    const NEEDS: &str = "it needs WebKitGTK 4.1 and GStreamer";
 
     #[cfg(target_os = "linux")]
     fn command() -> io::Result<Command> {
@@ -108,8 +108,7 @@ mod knightsight {
             // A sandbox of its own stays open when this one ends with the task.
             let mut outside = Command::new("flatpak-spawn");
             outside.args(["--host", "flatpak", "run", "--socket=wayland", "--env=GDK_BACKEND=wayland,x11"]);
-            outside.arg("--own-name=io.github.junkerderprovinz.knightsight");
-            outside.arg(format!("--command={}", folder.join("bin/knightsight").display())).arg(ID);
+            outside.arg(format!("--command={}", folder.join("KnightSight").display())).arg(ID);
             return Ok(outside);
         }
         if env::var_os("APPDIR").is_some() {
@@ -125,7 +124,7 @@ mod knightsight {
             }
             folder = own;
         }
-        let mut program = Command::new(folder.join("bin/knightsight"));
+        let mut program = Command::new(folder.join("KnightSight"));
         package::leave_appimage(&mut program);
         // The goose asks for X11 on Wayland, and the end of a task ends the whole group of its agent.
         program.env_remove("GDK_BACKEND").process_group(0);

@@ -66,6 +66,10 @@ jobs:
 
       - run: cargo test --workspace --locked
 
+      - name: Look at real windows
+        if: runner.os == 'Windows'
+        run: cargo test -p goose-sight --locked -- --ignored --skip a_text_field --test-threads=1
+
       - name: Try her in the browsers
         if: runner.os == 'Linux'
         run: |
@@ -253,7 +257,7 @@ jobs:
           dbus-run-session -- xvfb-run -a -s '-screen 0 1280x800x24'
           python3 .github/scripts/settings-reach-the-app.py desktop-goose-unleashed
 
-      # KnightSight runs with the GTK of the system, which came along with the package.
+      # KnightSight runs with the WebKitGTK of the system, which came along with the package.
       - name: Open KnightSight
         if: ${{ !cancelled() }}
         env:
@@ -261,7 +265,7 @@ jobs:
         run: |
           for goose in desktop-goose-unleashed "./$NAME.AppImage"; do
             xvfb-run -a dbus-run-session -- node .github/scripts/sight-opens.mjs "$goose"
-            pkill -f 'python3 -m knightsight' || true
+            pkill -x KnightSight || true
             sleep 2
           done
 
