@@ -8,9 +8,8 @@
 
 .pages { display: grid; align-content: start; gap: 2rem; }
 
-.helpers, .modes { display: grid; gap: var(--space-6); }
-.helpers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--space-8); }
-.modes { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.helpers, .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-6); }
+.helpers { margin-bottom: var(--space-8); }
 
 .tile .art { display: flex; align-items: flex-end; justify-content: center; justify-self: center; height: 104px; }
 .tile[aria-checked="true"], .tile[aria-checked="true"]:is(:hover, :focus-visible) {
