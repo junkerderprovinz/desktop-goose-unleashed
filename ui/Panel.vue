@@ -1,14 +1,24 @@
 <script setup>
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { t } from '../src/i18n.js';
 import { settings } from '../src/store.js';
 import Grips from './Grips.vue';
+import History from './History.vue';
+import Letter from './Letter.vue';
+import { gather } from './gather.js';
+import Shots from './Shots.vue';
 
-// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, prompt, log, confirm, result, failed, examples, demo, wrongPassword, letter }
+// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, prompt, pictures, log, confirm, result, failed, examples, demo, wrongPassword, letter }
 // log = [{ kind: 'step'|'say', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
 // confirm = { label, path, detail } or null
 // letter = { from, title, text, state: 'open'|'sending'|'failed' } or null
-const props = defineProps({ view: { type: Object, required: true }, outline: { type: String, default: '' }, grip: { type: Array, default: () => [1, 1] } });
+// book = { read, clear } keeps the history
+const props = defineProps({
+  view: { type: Object, required: true },
+  outline: { type: String, default: '' },
+  grip: { type: Array, default: () => [1, 1] },
+  book: { type: Object, required: true },
+});
 const emit = defineEmits(['act']);
 const say = (act, more) => emit('act', { act, ...more });
 
@@ -27,9 +37,28 @@ const thinking = computed(() => {
   return phase === 'work' && !confirm && !log.some((entry) => entry.status === 'run');
 });
 
+const past = shallowRef(null);
+const clock = useTemplateRef('clock');
+const turnBack = async () => (past.value = past.value ? null : await props.book.read());
+
+async function forget() {
+  await props.book.clear();
+  past.value = [];
+  clock.value.focus();
+}
+
+const { pictures, packing, mishap, over, drop, clear } = gather(() => props.view.phase === 'ask' && !past.value);
+const field = useTemplateRef('field');
+
+function takeOut(i) {
+  drop(i);
+  field.value.focus();
+}
+
 function send(e) {
   const text = new FormData(e.target).get('q').trim();
-  if (text) say('send', { text });
+  if (packing.value || !(text || pictures.value.length)) return;
+  say('send', pictures.value.length ? { text, pictures: pictures.value } : { text });
 }
 const unlock = (e) => say('password', { text: new FormData(e.target).get('password') });
 
@@ -48,37 +77,50 @@ const look = computed(() => {
   return { class: { high }, style: { '--wide': wide && `${wide}px`, '--high': high && `${high}px` } };
 });
 
+// The history puts the field away, and what is in there has to be there again afterwards.
+const draft = ref('');
+const note = ref('');
+watch(() => props.view.phase, () => {
+  note.value = draft.value = '';
+  clear();
+});
+// Whoever looks something up still has to see the question or the answer that comes in.
+watch([() => props.view.phase, () => Boolean(props.view.confirm)], () => (past.value = null));
+watch(() => note.value !== '', (on) => props.view.phase === 'letter' && say('writes', { on }));
+
 // The steps are followed to the last one, but an answer is read from its first line.
+// Getters, because a shallow ref given as it is counts as changed with every view that is sent again.
 const talk = useTemplateRef('talk');
-watch([() => JSON.stringify(props.view), talk], ([, el]) => {
+watch([() => JSON.stringify(props.view), () => talk.value, () => past.value], ([, el, history], [, , before]) => {
+  if (history && history === before) return;
   if (props.view.phase === 'letter') return;
   el.scrollTop = el.querySelector('.result')?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
 }, { flush: 'post' });
-
-const note = ref('');
-watch(() => props.view.phase, () => (note.value = ''));
-watch(() => note.value !== '', (on) => props.view.phase === 'letter' && say('writes', { on }));
-const paragraphs = computed(() =>
-  props.view.letter.text.split(/\n\s*\n/).map((text) => {
-    const heading = text.startsWith('# ');
-    // Every second piece is an address.
-    return { heading, pieces: (heading ? text.slice(2) : text).split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)])/) };
-  }),
-);
+// Pulled small, the panel has no room for the pictures and the field at once.
+watch([() => pictures.value.length, mishap], ([many, wrong]) => {
+  if (wrong) talk.value.querySelector('.err')?.scrollIntoView({ block: 'nearest' });
+  else if (many) talk.value.scrollTop = 0;
+}, { flush: 'post' });
 </script>
 
 <template>
   <svg><path :d="outline" /></svg>
   <div ref="talk" :class="['talk', view.phase, look.class]" :style="look.style">
     <header>
-      <span v-if="view.phase === 'lock'" class="title">{{ t('password') }}</span>
+      <span v-if="past" class="title">{{ t('history.title') }}</span>
+      <span v-else-if="view.phase === 'lock'" class="title">{{ t('password') }}</span>
       <span v-else-if="view.phase === 'ask'" class="title"><small>{{ view.name }}</small>{{ t('ask') }}</span>
       <span v-else-if="view.phase === 'letter'" class="title"><small>{{ view.letter.from }}</small>{{ view.letter.title }}</span>
       <span v-else class="title"><span :class="['state', heading.look]">{{ heading.text }}</span></span>
+      <button v-if="['ask', 'work', 'done'].includes(view.phase)" ref="clock" class="clock" type="button" :aria-label="t('history.title')" :title="t('history.title')" :aria-pressed="Boolean(past)" @click="turnBack">
+        <svg viewBox="0 0 16 16"><path d="M2.5 3v3h3M2.8 6A5.6 5.6 0 1 1 2.4 8.6M8 5v3.2l2.2 1.4" /></svg>
+      </button>
       <button class="x" :aria-label="t('close')" @click="say('close')">×</button>
     </header>
 
-    <template v-if="view.phase === 'lock'">
+    <History v-if="past" :history="past" @link="say('link', { url: $event })" @forget="forget" />
+
+    <template v-else-if="view.phase === 'lock'">
       <form @submit.prevent="unlock">
         <input v-focus type="password" name="password" :aria-label="t('password')" />
         <button class="primary" type="submit">{{ t('send') }}</button>
@@ -87,20 +129,20 @@ const paragraphs = computed(() =>
     </template>
 
     <template v-else-if="view.phase === 'ask'">
-      <form @submit.prevent="send">
-        <textarea v-focus name="q" rows="2" :aria-label="t('ask')" @keydown.enter="sendOnEnter"></textarea>
-        <button class="primary" type="submit">{{ t('send') }}</button>
+      <Shots v-if="pictures.length" loose :pictures="pictures.map((picture) => picture.small)" @remove="takeOut" />
+      <form :class="{ over }" @submit.prevent="send">
+        <textarea ref="field" v-model="draft" v-focus name="q" rows="2" :aria-label="t('ask')" @keydown.enter="sendOnEnter"></textarea>
+        <button class="primary" type="submit" :disabled="packing > 0">{{ t('send') }}</button>
       </form>
-      <div class="chips">
+      <p v-if="mishap" class="said err" role="alert">{{ t(mishap) }}</p>
+      <div v-if="!pictures.length && !packing" class="chips">
         <button v-for="(example, i) in view.examples" :key="i" type="button" @click="say('example', { i })">{{ example }}</button>
       </div>
       <p v-if="view.demo" class="demo">{{ t('demo') }}</p>
     </template>
 
     <template v-else-if="view.phase === 'letter'">
-      <component :is="p.heading ? 'h2' : 'p'" v-for="(p, i) in paragraphs" :key="i" class="said">
-        <template v-for="(piece, n) in p.pieces" :key="n"><a v-if="n % 2" :href="piece" @click.prevent="say('link', { url: piece })">{{ piece }}</a><template v-else>{{ piece }}</template></template>
-      </component>
+      <Letter :text="view.letter.text" @link="say('link', { url: $event })" />
       <form class="note" @submit.prevent="say('read', { note: note.trim() })">
         <textarea v-model="note" rows="2" :aria-label="t('letter.note')" :placeholder="t('letter.note')" @keydown.enter="sendOnEnter"></textarea>
         <p v-if="view.letter.state === 'failed'" class="said err" role="alert">{{ t('letter.failed') }}</p>
@@ -111,7 +153,8 @@ const paragraphs = computed(() =>
     </template>
 
     <template v-else>
-      <h2>{{ view.prompt }}</h2>
+      <h2 v-if="view.prompt">{{ view.prompt }}</h2>
+      <Shots v-if="view.pictures?.length" :pictures="view.pictures" />
       <div class="log">
         <template v-for="(entry, i) in view.log" :key="i">
           <p v-if="entry.kind === 'say'" class="said">{{ entry.text }}</p>

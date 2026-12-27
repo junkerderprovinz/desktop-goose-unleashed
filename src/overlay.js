@@ -43,7 +43,7 @@
     point();
   }
 
-  for (const type of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'contextmenu']) addEventListener(type, pass, true);
+  for (const type of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'contextmenu', 'dragover']) addEventListener(type, pass, true);
   addEventListener('message', ({ source, data }) => {
     if (source !== frame.contentWindow) return;
     if (data.hits) hits = data.hits;

@@ -26,6 +26,18 @@
     "send": "Absenden",
     "failed": "Das ist nicht angekommen. Bitte versuch es noch einmal."
   },
+  "picture": {
+    "yours": "Dein Bild",
+    "remove": "Bild entfernen",
+    "most": "Mehr als vier Bilder kann ich nicht tragen.",
+    "broken": "Das lässt sich nicht als Bild öffnen."
+  },
+  "history": {
+    "title": "Verlauf",
+    "none": "Hier steht noch nichts. Frag mich was.",
+    "delete": "Verlauf löschen",
+    "really": "Wirklich löschen?"
+  },
   "honks": [
     "Honk!",
     "Honk!",
@@ -854,6 +866,7 @@
     "noCalendar": "Unter dieser Adresse liegt kein Kalender.",
     "noFeed": "Unter dieser Adresse liegt kein Feed.",
     "toolGone": "{name} aus der Werkzeugkiste meldet sich nicht.",
+    "noPictures": "{name} kann keine Bilder ansehen. Versuch es ohne.",
     "tooLong": "Ich bin schon fünfzig Runden dran. Gib mir eine kleinere Aufgabe.",
     "noServer": "Mein Server meldet sich nicht."
   },

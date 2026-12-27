@@ -26,6 +26,18 @@
     "send": "Siųsti",
     "failed": "Nepavyko pristatyti. Pabandyk dar kartą."
   },
+  "picture": {
+    "yours": "Tavo paveikslėlis",
+    "remove": "Pašalinti paveikslėlį",
+    "most": "Daugiau nei keturių paveikslėlių nepanešu.",
+    "broken": "To nepavyksta atverti kaip paveikslėlio."
+  },
+  "history": {
+    "title": "Istorija",
+    "none": "Čia dar nieko nėra. Paklausk manęs ko nors.",
+    "delete": "Ištrinti istoriją",
+    "really": "Tikrai ištrinti?"
+  },
   "honks": [
     "Ga!",
     "Ga!",
@@ -854,6 +866,7 @@
     "noCalendar": "Tuo adresu jokio kalendoriaus nėra.",
     "noFeed": "Tuo adresu jokio srauto nėra.",
     "toolGone": "{name} iš įrankių dėžės neatsiliepia.",
+    "noPictures": "{name} nemoka žiūrėti paveikslėlių. Pabandyk be jų.",
     "tooLong": "Vargstu jau penkiasdešimt ratų. Pabandyk mažesnę užduotį.",
     "noServer": "Mano serveris neatsiliepia."
   },

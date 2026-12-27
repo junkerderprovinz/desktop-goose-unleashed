@@ -1,6 +1,7 @@
 // The goose in a browser. She is built from crates/web, and this passes on what happens on the page and does what she asks for.
 import init, { Shell } from './wasm/goose.js';
 import { mountMenu, mountPanel, mountPicker } from './ui/ui.js';
+import { book, remember } from './book.js';
 import { t } from './i18n.js';
 import { wish, work } from './socket.js';
 import { speaker } from './speaker.js';
@@ -23,7 +24,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const shadow = document.getElementById('ui').attachShadow({ mode: 'open' });
 shadow.innerHTML = '<link rel="stylesheet" href="style.css"><div id="stage"><section class="panel" hidden></section><div class="menu" hidden></div><section class="picker" hidden></section></div>';
 const [panelEl, menuEl, pickerEl] = shadow.getElementById('stage').children;
-const panel = mountPanel(panelEl, (act) => (act.act === 'resize' ? change({ bubble: act.size }) : goose.panel(JSON.stringify(act))));
+const panel = mountPanel(panelEl, (act) => (act.act === 'resize' ? change({ bubble: act.size }) : goose.panel(JSON.stringify(act))), { book });
 const menu = mountMenu(menuEl, ({ act }) => {
   menu.show(null);
   goose.menu(act);
@@ -134,9 +135,10 @@ const deeds = {
   openLink: (url) => open(url, '_blank', 'noopener'),
   keep: (key, value) => localStorage.setItem(key, value),
   password: (text) => sessionStorage.setItem('goose-password', text),
-  task(prompt) {
+  remember,
+  task(prompt, pictures) {
     const { helper, brains, brain, ask, folder, tools } = settings;
-    const order = { prompt, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), ask, folder, tools };
+    const order = { prompt, pictures, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), ask, folder, tools };
     task = work(order, (news) => goose.brain(JSON.stringify(news)));
   },
   answer: (id, ok) => task.answer(id, ok),
@@ -308,7 +310,7 @@ function hear({ type, x, y, cursor, hers, touch }) {
 if (guest) {
   // WebKit hands a touch to the frame even while the page lets everything through it,
   // and drops the click unless the page hears of the touch.
-  for (const type of ['pointermove', 'pointerdown']) {
+  for (const type of ['pointermove', 'pointerdown', 'dragover']) {
     addEventListener(type, (e) => {
       finger = e.pointerType === 'touch';
       resting = false;

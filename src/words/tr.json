@@ -26,6 +26,18 @@
     "send": "Gönder",
     "failed": "Ulaşmadı. Lütfen tekrar dene."
   },
+  "picture": {
+    "yours": "Resmin",
+    "remove": "Resmi çıkar",
+    "most": "Dörtten fazla resim taşıyamam.",
+    "broken": "Bu, resim olarak açılmıyor."
+  },
+  "history": {
+    "title": "Geçmiş",
+    "none": "Burada henüz bir şey yok. Bana bir şey sor.",
+    "delete": "Geçmişi sil",
+    "really": "Cidden silinsin mi?"
+  },
   "honks": [
     "Gak!",
     "Gak!",
@@ -854,6 +866,7 @@
     "noCalendar": "O adreste takvim yok.",
     "noFeed": "O adreste akış yok.",
     "toolGone": "Alet çantasındaki {name} cevap vermiyor.",
+    "noPictures": "{name} resimlere bakamıyor. Resimsiz dene.",
     "tooLong": "Elli turdur bununla uğraşıyorum. Daha küçük bir görev ver.",
     "noServer": "Sunucum cevap vermiyor."
   },

@@ -113,8 +113,11 @@ impl Stage {
     }
 
     /// Runs a task to its end and answers every question alike.
-    async fn play(&self, agent: Agent, task: Value, answer: bool) -> Played {
-        let task = Task { folder: self.dir().into(), prompt: "Write a list".into(), ..from(task) };
+    async fn play(&self, agent: Agent, mut task: Value, answer: bool) -> Played {
+        if task["prompt"].is_null() {
+            task["prompt"] = "Write a list".into();
+        }
+        let task = Task { folder: self.dir().into(), ..from(task) };
         let mut job = work_with(agent, task, &self.host);
         let mut heard = Vec::new();
         while let Some(event) = job.next().await {
@@ -259,6 +262,27 @@ async fn reading_outside_of_the_work_folder_is_asked_about_and_so_is_reading_who
         let played = stage.act(fake(behaviour).ask("changes"), true).await;
         assert_eq!(played.asked(), 1, "{key}");
     }
+}
+
+const SHOTS: [&str; 2] = ["data:image/png;base64,Zmlyc3Q=", "data:image/jpeg;base64,c2Vjb25k"];
+
+#[tokio::test]
+async fn an_acp_agent_with_eyes_gets_the_pictures_in_front_of_the_words() {
+    let mut fake = fake(json!({ "sees": true }));
+    fake.task["pictures"] = json!(SHOTS);
+    let png = json!({ "type": "image", "mimeType": "image/png", "data": "Zmlyc3Q=" });
+    let jpeg = json!({ "type": "image", "mimeType": "image/jpeg", "data": "c2Vjb25k" });
+    let words = json!({ "type": "text", "text": "Write a list" });
+    assert_eq!(Stage::new().act(fake, true).await.told()["asked"], json!([png, jpeg, words]));
+}
+
+#[tokio::test]
+async fn an_acp_agent_without_eyes_gets_no_task_with_a_picture() {
+    let mut fake = fake(json!({}));
+    fake.task["pictures"] = json!(SHOTS);
+    let played = Stage::new().act(fake, true).await;
+    assert_eq!(played.problem(), "noPictures");
+    assert!(played.heard.is_empty());
 }
 
 #[tokio::test]
@@ -442,6 +466,14 @@ async fn claude_asks_before_it_writes_and_hears_the_answer() {
     assert_eq!(no.last()["args"][1]["failed"], true);
     let told = no.told();
     assert_eq!((&told["asks"], &told["behavior"]), (&json!(false), &json!("deny")));
+}
+
+#[tokio::test]
+async fn claude_sees_the_pictures_of_a_task_even_without_a_word() {
+    let task = json!({ "brain": claude(""), "prompt": "", "pictures": [SHOTS[1]] });
+    let told = Stage::new().play(agent("claude-code"), task, true).await.told();
+    let source = json!({ "type": "base64", "media_type": "image/jpeg", "data": "c2Vjb25k" });
+    assert_eq!(told["prompt"], json!([{ "type": "image", "source": source }]));
 }
 
 #[tokio::test]
@@ -766,6 +798,39 @@ async fn a_model_that_takes_no_pictures_goes_on_with_the_text() {
     assert_eq!(shown, [0, 1, 0, 0]);
     let messages = asked[3]["messages"].as_array().unwrap();
     assert!(messages.last().unwrap()["content"].as_str().unwrap().starts_with("Rain in Ulm"));
+}
+
+#[tokio::test]
+async fn a_model_keeps_the_pictures_of_the_task_beside_those_of_its_tools() {
+    let chat = Chat::new().await;
+    let sky = json!({ "client": "program", "name": "sky", "command": script("fake-mcp.mjs") });
+    chat.model.says([photo("Zmlyc3Q="), photo("dGhpcmQ="), say("Sunny.")]);
+    chat.play(json!({ "tools": [sky], "pictures": SHOTS }), true).await;
+    let asked = chat.model.asked.lock().unwrap();
+    let words = json!({ "type": "text", "text": "Write a list" });
+    assert_eq!(asked[0]["messages"][1]["content"].as_array().unwrap().last(), Some(&words));
+    assert_eq!(pictures(&asked[0]), SHOTS);
+    assert_eq!(pictures(&asked[2]), [SHOTS[0], SHOTS[1], "data:image/png;base64,dGhpcmQ="]);
+}
+
+#[tokio::test]
+async fn a_model_without_eyes_says_so_and_any_other_complaint_keeps_its_own_words() {
+    let chat = Chat::new().await;
+    for (complaint, problem) in [
+        ("image input is not supported", "noPictures"),
+        ("messages[1].content must be a string", "noPictures"),
+        ("the context is full", "said"),
+    ] {
+        chat.model.says([json!({ "error": complaint })]);
+        assert_eq!(chat.play(json!({ "pictures": SHOTS }), true).await.problem(), problem, "{complaint}");
+    }
+}
+
+#[test]
+fn a_picture_is_never_fetched_from_somewhere() {
+    let read = |url: &str| serde_json::from_value::<Task>(json!({ "pictures": [url] })).is_ok();
+    assert!(read(SHOTS[0]));
+    assert!(!read("https://example.com/a.png") && !read("data:text/html;base64,Zmlyc3Q="));
 }
 
 #[tokio::test]

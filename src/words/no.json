@@ -26,6 +26,18 @@
     "send": "Send",
     "failed": "Den kom ikke fram. Prøv igjen."
   },
+  "picture": {
+    "yours": "Bildet ditt",
+    "remove": "Fjern bildet",
+    "most": "Mer enn fire bilder klarer jeg ikke å bære.",
+    "broken": "Det lar seg ikke åpne som et bilde."
+  },
+  "history": {
+    "title": "Historikk",
+    "none": "Her er det ingenting ennå. Spør meg om noe.",
+    "delete": "Slett historikken",
+    "really": "Slette på ordentlig?"
+  },
   "honks": [
     "Gakk!",
     "Gakk!",
@@ -853,6 +865,7 @@
     "noCalendar": "Det er ingen kalender på den adressen.",
     "noFeed": "Det er ingen feed på den adressen.",
     "toolGone": "{name} fra verktøykassa svarer ikke.",
+    "noPictures": "{name} kan ikke se på bilder. Prøv igjen uten.",
     "tooLong": "Jeg har holdt på i femti runder. Prøv en mindre oppgave.",
     "noServer": "Serveren min svarer ikke."
   },

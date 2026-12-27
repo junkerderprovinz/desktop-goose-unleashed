@@ -26,6 +26,18 @@
     "send": "Send",
     "failed": "That did not go through. Please try again."
   },
+  "picture": {
+    "yours": "Your picture",
+    "remove": "Remove picture",
+    "most": "Four pictures are all I can carry.",
+    "broken": "I cannot open that as a picture."
+  },
+  "history": {
+    "title": "History",
+    "none": "Nothing here yet. Ask me something.",
+    "delete": "Delete history",
+    "really": "Really delete?"
+  },
   "honks": [
     "Honk!",
     "Honk!",
@@ -853,6 +865,7 @@
     "noCalendar": "There is no calendar at that address.",
     "noFeed": "There is no feed at that address.",
     "toolGone": "{name} from the toolbox does not answer.",
+    "noPictures": "{name} cannot look at pictures. Try again without one.",
     "tooLong": "I have been at this for fifty rounds. Try a smaller task.",
     "noServer": "My server does not answer."
   },

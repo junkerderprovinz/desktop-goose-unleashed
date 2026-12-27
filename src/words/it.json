@@ -26,6 +26,18 @@
     "send": "Invia",
     "failed": "Non è arrivato. Riprova, per favore."
   },
+  "picture": {
+    "yours": "La tua immagine",
+    "remove": "Togli l’immagine",
+    "most": "Più di quattro immagini non riesco a portarle.",
+    "broken": "Questo non si apre come immagine."
+  },
+  "history": {
+    "title": "Cronologia",
+    "none": "Qui non c’è ancora niente. Chiedimi qualcosa.",
+    "delete": "Elimina cronologia",
+    "really": "Eliminare davvero?"
+  },
   "honks": [
     "Honk!",
     "Honk!",
@@ -853,6 +865,7 @@
     "noCalendar": "A quell’indirizzo non c’è nessun calendario.",
     "noFeed": "A quell’indirizzo non c’è nessun feed.",
     "toolGone": "{name} dalla cassetta degli attrezzi non risponde.",
+    "noPictures": "{name} non può guardare le immagini. Riprova senza.",
     "tooLong": "Ci lavoro da cinquanta giri. Prova con un compito più piccolo.",
     "noServer": "Il mio server non risponde."
   },

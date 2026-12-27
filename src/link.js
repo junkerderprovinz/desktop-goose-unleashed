@@ -1,4 +1,5 @@
 // Links a window to the program behind it, which keeps the settings, the honks and the memes in files of its own.
+import { redraw } from './redraw.js';
 import { HELPERS, MEMES_DUE, ownHonks, ownMemes } from './store.js';
 
 const invoke = (...args) => window.__TAURI__.core.invoke(...args);
@@ -51,20 +52,8 @@ async function honk(url) {
 const WIDE = 1260;
 
 async function png(file) {
-  const picture = new Image();
-  picture.src = URL.createObjectURL(file);
-  try {
-    await picture.decode();
-    const shrink = Math.min(1, WIDE / picture.naturalWidth);
-    // Older WebKits have no OffscreenCanvas.
-    const canvas = document.createElement('canvas');
-    canvas.width = picture.naturalWidth * shrink;
-    canvas.height = picture.naturalHeight * shrink;
-    canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/png').split(',')[1];
-  } finally {
-    URL.revokeObjectURL(picture.src);
-  }
+  const [canvas] = await redraw(file, (width) => WIDE / width);
+  return canvas.toDataURL('image/png').split(',')[1];
 }
 
 // What cannot be read could not be heard or seen before either.

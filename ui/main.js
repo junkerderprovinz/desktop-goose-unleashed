@@ -4,10 +4,10 @@ import Panel from './Panel.vue';
 import Picker from './Picker.vue';
 
 // Draws into an element of the page. show() takes fresh props each time, or null to put it away,
-// and resolves once the element has its new size.
-const mounting = (component) => (el, onAct) => {
+// and resolves once the element has its new size. `always` are props that stay as they are.
+const mounting = (component) => (el, onAct, always) => {
   const shown = shallowRef(null);
-  const app = createApp(() => shown.value && h(component, { ...shown.value, onAct }));
+  const app = createApp(() => shown.value && h(component, { ...always, ...shown.value, onAct }));
   app.mount(el);
   return {
     show(props) {

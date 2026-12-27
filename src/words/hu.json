@@ -26,6 +26,18 @@
     "send": "Küldés",
     "failed": "Nem ért célba. Próbáld újra, kérlek."
   },
+  "picture": {
+    "yours": "A képed",
+    "remove": "Kép eltávolítása",
+    "most": "Négy képnél többet nem bírok el.",
+    "broken": "Ezt nem lehet képként megnyitni."
+  },
+  "history": {
+    "title": "Előzmények",
+    "none": "Itt még nincs semmi. Kérdezz tőlem valamit.",
+    "delete": "Előzmények törlése",
+    "really": "Tényleg törlöd?"
+  },
   "honks": [
     "Gá!",
     "Gá!",
@@ -854,6 +866,7 @@
     "noCalendar": "Ezen a címen nincs naptár.",
     "noFeed": "Ezen a címen nincs hírfolyam.",
     "toolGone": "{name} nem felel a szerszámosládából.",
+    "noPictures": "{name} nem tud képeket nézni. Próbáld kép nélkül.",
     "tooLong": "Ötven köre küzdök ezzel. Próbálj kisebb feladatot.",
     "noServer": "Nem felel a szerverem."
   },

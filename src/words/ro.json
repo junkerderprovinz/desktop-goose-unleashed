@@ -26,6 +26,18 @@
     "send": "Trimite",
     "failed": "Nu a ajuns. Încearcă din nou, te rog."
   },
+  "picture": {
+    "yours": "Imaginea ta",
+    "remove": "Scoate imaginea",
+    "most": "Mai mult de patru imagini nu pot căra.",
+    "broken": "Asta nu se deschide ca imagine."
+  },
+  "history": {
+    "title": "Istoric",
+    "none": "Încă nu e nimic aici. Întreabă-mă ceva.",
+    "delete": "Șterge istoricul",
+    "really": "Sigur ștergi?"
+  },
   "honks": [
     "Ga!",
     "Ga!",
@@ -853,6 +865,7 @@
     "noCalendar": "La adresa asta nu e niciun calendar.",
     "noFeed": "La adresa asta nu e niciun flux.",
     "toolGone": "{name} din trusa de unelte nu răspunde.",
+    "noPictures": "{name} nu poate vedea imagini. Încearcă fără.",
     "tooLong": "Sunt la a cincizecea tură. Încearcă o sarcină mai mică.",
     "noServer": "Serverul meu nu răspunde."
   },

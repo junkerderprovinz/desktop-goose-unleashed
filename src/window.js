@@ -24,7 +24,11 @@ function pass(act) {
   invoke('changed', { settings: { bubble: act.size } });
 }
 
-const { show } = { panel: mountPanel, menu: mountMenu, picker: mountPicker }[kind](el, pass);
+// The program keeps the history in a file.
+const book = { read: () => invoke('history'), clear: () => invoke('forget') };
+const panel = (el, pass) => mountPanel(el, pass, { book });
+
+const { show } = { panel, menu: mountMenu, picker: mountPicker }[kind](el, pass);
 const measure = () => el.hidden || invoke('size', { width: el.offsetWidth, height: el.offsetHeight });
 new ResizeObserver(measure).observe(el);
 

@@ -316,8 +316,11 @@ impl<'a> Talk<'a> {
     }
 
     async fn run(&mut self) -> Result<String, Fault> {
-        let Errand { agent, tools, place, prompt, .. } = self.errand;
+        let Errand { agent, tools, place, prompt, pictures, .. } = self.errand;
         let abilities = &self.hello["agentCapabilities"];
+        if !pictures.is_empty() && abilities["promptCapabilities"]["image"] != true {
+            return Err(Problem::new("noPictures").into());
+        }
         let tools = if agent.tools { servers(tools, abilities["mcpCapabilities"]["http"] == true) } else { Vec::new() };
         let params = json!({ "cwd": place.dir, "mcpServers": tools });
         self.session = self.call("session/new", params).await?;
@@ -326,7 +329,9 @@ impl<'a> Talk<'a> {
         }
         let words = |text: &str| json!({ "type": "text", "text": text });
         let about = self.errand.hands.then(|| words(&place.about));
-        let said: Vec<Value> = about.into_iter().chain([words(prompt)]).collect();
+        let shown = pictures.iter().map(|p| json!({ "type": "image", "mimeType": p.mime, "data": p.data }));
+        let asked = (!prompt.is_empty()).then(|| words(prompt));
+        let said: Vec<Value> = about.into_iter().chain(shown).chain(asked).collect();
         let params = json!({ "sessionId": self.session["sessionId"], "prompt": said });
         let end = self.call("session/prompt", params).await?;
         let said = self.said.trim();

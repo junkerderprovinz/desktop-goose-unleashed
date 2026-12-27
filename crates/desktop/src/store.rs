@@ -1,12 +1,16 @@
 use std::collections::HashMap;
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use goose_core::{Helper, Settings};
 use serde_json::{Map, Value};
 
 pub const IDENTIFIER: &str = "com.junkerderprovinz.desktopgooseunleashed";
+
+const HISTORY: &str = "history.json";
+/// The history of the panel goes back this many exchanges.
+const REMEMBERED: usize = 200;
 
 /// Where a web view keeps what its pages store. The uninstaller on Windows clears this folder when asked to.
 pub fn web_folder() -> Option<PathBuf> {
@@ -80,6 +84,23 @@ impl Store {
         self.write("memory.json", &serde_json::to_vec(&self.memory)?)
     }
 
+    /// What was said in the panel, the latest last.
+    pub fn history(&self) -> Vec<Value> {
+        let text = fs::read(self.folder.join(HISTORY)).unwrap_or_default();
+        serde_json::from_slice(&text).unwrap_or_default()
+    }
+
+    pub fn remember(&self, exchange: Value) -> io::Result<()> {
+        let mut history = self.history();
+        history.push(exchange);
+        history.drain(..history.len().saturating_sub(REMEMBERED));
+        self.write(HISTORY, &serde_json::to_vec(&history)?)
+    }
+
+    pub fn forget(&self) -> io::Result<()> {
+        self.write(HISTORY, b"[]")
+    }
+
     pub fn honks(&self) -> Vec<Vec<u8>> {
         pile(&self.folder.join("honks"))
     }
@@ -101,7 +122,11 @@ impl Store {
     fn write(&self, file: &str, text: &[u8]) -> io::Result<()> {
         fs::create_dir_all(&self.folder)?;
         let fresh = self.folder.join(format!("{file}.new"));
-        fs::write(&fresh, text)?;
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        options.open(&fresh)?.write_all(text)?;
         fs::rename(fresh, self.folder.join(file))
     }
 }
@@ -157,6 +182,33 @@ mod tests {
         assert_eq!(store.settings().volume, 40.);
         assert_eq!(store.memory()["goose-told"], "[1]");
         fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn the_history_outlives_the_program_and_lets_go_of_the_oldest() {
+        let folder = folder("history");
+        let store = Store::open(folder.clone());
+        assert!(store.history().is_empty());
+        for at in 0..=REMEMBERED {
+            store.remember(json!({ "at": at })).unwrap();
+        }
+        let history = Store::open(folder.clone()).history();
+        assert_eq!((history.len(), &history[0]["at"], &history[REMEMBERED - 1]["at"]), (REMEMBERED, &json!(1), &json!(REMEMBERED)));
+        store.forget().unwrap();
+        assert!(Store::open(folder.clone()).history().is_empty());
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn nobody_else_on_the_computer_reads_the_history() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let store = Store::open(folder("private"));
+        store.remember(json!({})).unwrap();
+        let mode = fs::metadata(store.folder.join(HISTORY)).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+        fs::remove_dir_all(store.folder).unwrap();
     }
 
     #[test]

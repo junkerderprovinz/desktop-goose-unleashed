@@ -26,6 +26,18 @@
     "send": "Odoslať",
     "failed": "Nedorazilo to. Skús to znova, prosím."
   },
+  "picture": {
+    "yours": "Tvoj obrázok",
+    "remove": "Odobrať obrázok",
+    "most": "Viac ako štyri obrázky neunesiem.",
+    "broken": "Toto sa nedá otvoriť ako obrázok."
+  },
+  "history": {
+    "title": "História",
+    "none": "Zatiaľ tu nič nie je. Niečo sa ma opýtaj.",
+    "delete": "Vymazať históriu",
+    "really": "Naozaj vymazať?"
+  },
   "honks": [
     "Gá!",
     "Gá!",
@@ -854,6 +866,7 @@
     "noCalendar": "Na tej adrese žiadny kalendár nie je.",
     "noFeed": "Na tej adrese žiadny kanál nie je.",
     "toolGone": "{name} z debničky s náradím neodpovedá.",
+    "noPictures": "{name} sa na obrázky pozerať nevie. Skús to bez nich.",
     "tooLong": "Toto je už päťdesiate kolo. Skús menšiu úlohu.",
     "noServer": "Môj server neodpovedá."
   },

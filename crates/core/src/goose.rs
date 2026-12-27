@@ -586,7 +586,7 @@ pub(crate) mod tests {
 
     use super::*;
     use crate::canvas::{Block, Font, Ink, Picture, Tint};
-    use crate::shell::{Cue, Feed, Letter, Notice, PanelAct, PanelView};
+    use crate::shell::{Brain, Cue, Exchange, Feed, Letter, Notice, PanelAct, PanelView, Shot};
 
     /// Every letter is half as wide as it is high.
     struct Ruler;
@@ -687,6 +687,14 @@ pub(crate) mod tests {
         effects.iter().rev().find_map(|e| if let Effect::Panel(view) = e { view.as_ref() } else { None })
     }
 
+    fn send(text: &str) -> PanelAct {
+        PanelAct::Send { text: text.into(), pictures: vec![] }
+    }
+
+    fn remembered(effects: &[Effect]) -> Option<&Exchange> {
+        effects.iter().find_map(|e| if let Effect::Remember(exchange) = e { Some(exchange) } else { None })
+    }
+
     #[test]
     fn the_theme_from_the_settings_beats_that_of_the_system() {
         let dark = |theme: &str, system| {
@@ -739,7 +747,7 @@ pub(crate) mod tests {
     fn a_toy_does_not_cost_a_task_that_runs() {
         let mut goose = goose(json!({}));
         goose.input(Input::Menu(MenuAct::Ask));
-        goose.input(Input::Panel(PanelAct::Send { text: "Write a shopping list".into() }));
+        goose.input(Input::Panel(send("Write a shopping list")));
         assert!(!goose.acts().contains(&MenuAct::Ball));
         goose.input(Input::Menu(MenuAct::Ball));
         assert!(until(&mut goose, |_, effects| shown(effects).is_some_and(|view| view.confirm.is_some())));
@@ -911,7 +919,7 @@ pub(crate) mod tests {
         let mut goose = goose(json!({}));
         let at = middle(&goose);
         click(&mut goose, at);
-        goose.input(Input::Panel(PanelAct::Send { text: "Write a shopping list".into() }));
+        goose.input(Input::Panel(send("Write a shopping list")));
         assert!(until(&mut goose, |_, effects| shown(effects).is_some_and(|view| view.confirm.is_some())));
         goose.input(Input::Panel(PanelAct::Allow));
         let mut result = String::new();
@@ -921,6 +929,66 @@ pub(crate) mod tests {
             done.is_some()
         }));
         assert_eq!(result, goose.play.with(|w| w.text("demoText.shoppingDone")));
+    }
+
+    #[test]
+    fn a_picture_is_a_task_without_a_word_and_the_panel_shows_it_small() {
+        let mut goose = goose(json!({}));
+        goose.play.with(|w| w.tasks.demo = false);
+        goose.input(Input::Menu(MenuAct::Ask));
+        goose.step(16.);
+        goose.input(Input::Panel(send(" ")));
+        assert_eq!(goose.step(16.).iter().filter(|e| matches!(e, Effect::Panel(_))).count(), 0);
+        let shot = Shot { url: "data:image/png;base64,bGFyZ2U=".into(), small: "data:image/jpeg;base64,c21hbGw=".into() };
+        goose.input(Input::Panel(PanelAct::Send { text: String::new(), pictures: vec![shot.clone()] }));
+        let effects = goose.step(16.);
+        assert!(effects.contains(&Effect::Task { prompt: String::new(), pictures: vec![shot.url] }));
+        assert_eq!(shown(&effects).unwrap().pictures, [shot.small]);
+    }
+
+    #[test]
+    fn a_picture_waits_for_the_password_with_its_task() {
+        let mut goose = goose(json!({}));
+        goose.play.with(|w| w.tasks.demo = false);
+        goose.input(Input::Menu(MenuAct::Ask));
+        let pictures = vec![Shot { url: "data:image/png;base64,bGFyZ2U=".into(), small: String::new() }];
+        goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures }));
+        goose.input(Input::Brain(Brain::Locked));
+        goose.step(16.);
+        goose.input(Input::Panel(PanelAct::Password { text: "sesame".into() }));
+        let again = Effect::Task { prompt: "What is this?".into(), pictures: vec!["data:image/png;base64,bGFyZ2U=".into()] };
+        assert!(goose.step(16.).contains(&again));
+    }
+
+    #[test]
+    fn a_task_is_remembered_with_its_answer_and_its_small_pictures() {
+        let mut goose = goose(json!({}));
+        goose.play.with(|w| w.tasks.demo = false);
+        goose.input(Input::Menu(MenuAct::Ask));
+        let pictures = vec![Shot { url: "large".into(), small: "small".into() }];
+        goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures }));
+        assert_eq!(remembered(&goose.step(16.)), None);
+        goose.input(Input::Brain(Brain::Done(json!({ "text": "A pond." }))));
+        let exchange = Exchange {
+            at: 1e12,
+            prompt: "What is this?".into(),
+            pictures: vec!["small".into()],
+            answer: "A pond.".into(),
+            ..Exchange::default()
+        };
+        assert_eq!(remembered(&goose.step(16.)), Some(&exchange));
+    }
+
+    #[test]
+    fn a_letter_is_remembered_with_the_note_once_that_arrived() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
+        assert_eq!(remembered(&goose.step(16.)), None);
+        goose.input(Input::Replied(true));
+        let effects = goose.step(16.);
+        let Exchange { from, prompt, answer, note, .. } = remembered(&effects).unwrap();
+        assert_eq!((from.as_deref(), &prompt[..], &answer[..], &note[..]), (Some("Board"), "An answer", "# Is it done?\n\nYes.", "Good"));
     }
 
     #[test]
@@ -1021,7 +1089,7 @@ pub(crate) mod tests {
     fn a_task_that_runs_leaves_no_time_for_paper() {
         let mut goose = goose(json!({}));
         goose.input(Input::Menu(MenuAct::Ask));
-        goose.input(Input::Panel(PanelAct::Send { text: "Write a shopping list".into() }));
+        goose.input(Input::Panel(send("Write a shopping list")));
         for act in [MenuAct::Meme, MenuAct::Note, MenuAct::Stick] {
             assert!(!goose.acts().contains(&act), "{act:?}");
         }
@@ -1036,7 +1104,7 @@ pub(crate) mod tests {
         assert!(goose.panel().is_none());
         assert!(goose.step(16.).iter().any(|e| matches!(e, Effect::Sound(Cue::Honk { .. }))));
         goose.input(Input::Menu(MenuAct::Ask));
-        goose.input(Input::Panel(PanelAct::Send { text: "Write a shopping list".into() }));
+        goose.input(Input::Panel(send("Write a shopping list")));
         goose.input(Input::Poke("honk".into()));
         assert!(goose.panel().is_some());
     }

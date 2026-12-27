@@ -69,6 +69,8 @@ pub enum MenuAct {
 pub enum PanelAct {
     Send {
         text: String,
+        #[serde(default)]
+        pictures: Vec<Shot>,
     },
     Password {
         text: String,
@@ -95,6 +97,30 @@ pub enum PanelAct {
     Close,
 }
 
+/// A picture that goes along with a task. Both sizes are data URLs.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+pub struct Shot {
+    /// For the brain.
+    pub url: String,
+    /// For the panel and its history.
+    pub small: String,
+}
+
+/// A task with its answer or a letter with the note that went back, as the history of the panel keeps it.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct Exchange {
+    /// Milliseconds since 1970.
+    pub at: f64,
+    /// Whoever wrote the letter. A task has nobody here.
+    pub from: Option<String>,
+    /// The task, or the title of the letter.
+    pub prompt: String,
+    pub pictures: Vec<String>,
+    pub answer: String,
+    pub failed: bool,
+    pub note: String,
+}
+
 /// What the panel shows, as `ui/Panel.vue` reads it.
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -103,6 +129,7 @@ pub struct PanelView {
     pub phase: &'static str,
     pub name: String,
     pub prompt: String,
+    pub pictures: Vec<String>,
     pub log: Vec<Entry>,
     pub confirm: Option<Question>,
     pub result: String,
@@ -354,7 +381,12 @@ pub enum Effect {
         value: String,
     },
     Password(String),
-    Task(String),
+    Task {
+        prompt: String,
+        pictures: Vec<String>,
+    },
+    /// Adds this to the history of the panel, which the shell keeps and the panel reads from there.
+    Remember(Exchange),
     Answer {
         id: String,
         ok: bool,

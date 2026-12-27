@@ -26,6 +26,18 @@
     "send": "Saada",
     "failed": "See ei jõudnud kohale. Palun proovi uuesti."
   },
+  "picture": {
+    "yours": "Sinu pilt",
+    "remove": "Eemalda pilt",
+    "most": "Üle nelja pildi ma kanda ei jaksa.",
+    "broken": "Seda ei saa pildina avada."
+  },
+  "history": {
+    "title": "Ajalugu",
+    "none": "Siin pole veel midagi. Küsi minult midagi.",
+    "delete": "Kustuta ajalugu",
+    "really": "Kas tõesti kustutada?"
+  },
   "honks": [
     "Gaa!",
     "Gaa!",
@@ -854,6 +866,7 @@
     "noCalendar": "Sellel aadressil pole kalendrit.",
     "noFeed": "Sellel aadressil pole voogu.",
     "toolGone": "Tööriistakasti {name} ei vasta.",
+    "noPictures": "{name} ei oska pilte vaadata. Proovi ilma.",
     "tooLong": "Olen sellega viiskümmend ringi rabelenud. Proovi väiksemat ülesannet.",
     "noServer": "Mu server ei vasta."
   },

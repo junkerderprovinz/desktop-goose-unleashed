@@ -96,6 +96,8 @@ fn open(app: &App, kind: Kind, title: &str, settings: &Value) -> tauri::Result<W
         Kind::Settings => window.inner_size(960., 760.).min_inner_size(420., 480.).center().theme(theme(&settings["theme"])),
         _ => {
             let window = window.visible(false).decorations(false).transparent(true).shadow(false).always_on_top(true).skip_taskbar(true);
+            // Otherwise the page never hears of a picture that is dropped on it.
+            let window = window.disable_drag_drop_handler();
             // GTK keeps a window that cannot be resized at the size it started with.
             window.resizable(cfg!(target_os = "linux")).accept_first_mouse(true)
         }

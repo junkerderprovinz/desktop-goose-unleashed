@@ -109,4 +109,31 @@ pub struct Task {
     /// Whether the brain may see and use the windows of the computer.
     pub sight: bool,
     pub prompt: String,
+    pub pictures: Vec<Picture>,
+}
+
+/// A picture that goes along with a task. The page packs it as `data:image/png;base64,...`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(try_from = "String")]
+pub struct Picture {
+    pub mime: String,
+    /// The file in base64.
+    pub data: String,
+}
+
+impl TryFrom<String> for Picture {
+    type Error = &'static str;
+
+    // An address would have a service on the web fetch something, so only what comes along counts.
+    fn try_from(url: String) -> Result<Self, Self::Error> {
+        let parts = url.strip_prefix("data:").and_then(|rest| rest.split_once(";base64,"));
+        let (mime, data) = parts.filter(|(mime, _)| mime.starts_with("image/")).ok_or("a picture comes as a data URL")?;
+        Ok(Picture { mime: mime.into(), data: data.into() })
+    }
+}
+
+impl Picture {
+    pub(crate) fn url(&self) -> String {
+        format!("data:{};base64,{}", self.mime, self.data)
+    }
 }

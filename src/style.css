@@ -208,6 +208,11 @@ html, body {
   color: var(--muted);
 }
 
+.panel button.clock { padding: 4px; background: none; color: var(--muted); }
+.panel button.clock[aria-pressed="true"] { background: #ece9e2; color: #23211d; }
+.panel .clock svg { position: static; display: block; width: 16px; height: 16px; }
+.panel .clock path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
 .panel form {
   display: flex;
   gap: 8px;
@@ -229,6 +234,69 @@ html, body {
 }
 
 .panel :is(textarea, input):focus { border-color: var(--tint); }
+.panel form.over textarea { border: 1px dashed currentColor; }
+
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.shots li { position: relative; }
+
+.shots img {
+  display: block;
+  box-sizing: border-box;
+  height: 64px;
+  min-width: 40px;
+  max-width: 120px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.panel .shots button {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid #fff;
+  background: #23211d;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+}
+.panel .shots button:hover { filter: none; background: #4a463e; }
+
+.history {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.history > li + li {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.history small { font-size: 12px; color: var(--muted); }
+.panel .history h2 { margin: 2px 0 4px; font-size: 15px; overflow-wrap: anywhere; }
+.history .said { margin: 0; overflow-wrap: anywhere; }
+
+.history blockquote {
+  margin: 6px 0 0;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--line);
+  white-space: pre-wrap;
+}
+
+.panel button.armed { background: var(--warn); color: #fff; }
 
 .chips {
   display: flex;

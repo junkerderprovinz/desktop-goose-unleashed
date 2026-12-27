@@ -26,6 +26,18 @@
     "send": "Hantar",
     "failed": "Tidak sampai. Sila cuba lagi."
   },
+  "picture": {
+    "yours": "Gambar awak",
+    "remove": "Buang gambar",
+    "most": "Saya larat bawa empat gambar saja.",
+    "broken": "Itu tak boleh dibuka sebagai gambar."
+  },
+  "history": {
+    "title": "Sejarah",
+    "none": "Belum ada apa-apa di sini. Tanya saya sesuatu.",
+    "delete": "Padam sejarah",
+    "really": "Betul nak padam?"
+  },
   "honks": [
     "Ngak!",
     "Ngak!",
@@ -853,6 +865,7 @@
     "noCalendar": "Tak ada kalendar di alamat itu.",
     "noFeed": "Tak ada suapan di alamat itu.",
     "toolGone": "{name} dari kotak alat tak menjawab.",
+    "noPictures": "{name} tak boleh tengok gambar. Cuba lagi tanpa gambar.",
     "tooLong": "Dah lima puluh pusingan saya buat benda ni. Cuba tugas lebih kecil.",
     "noServer": "Pelayan saya tak menjawab."
   },

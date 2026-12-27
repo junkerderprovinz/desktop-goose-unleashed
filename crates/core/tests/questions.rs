@@ -33,7 +33,7 @@ fn at_work() -> Goose {
     let her = goose.reach()[0].center();
     goose.input(Input::Press(her));
     goose.input(Input::Release(her));
-    goose.input(Input::Panel(PanelAct::Send { text: "Tidy up".into() }));
+    goose.input(Input::Panel(PanelAct::Send { text: "Tidy up".into(), pictures: vec![] }));
     goose.step(16.);
     goose
 }

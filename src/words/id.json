@@ -26,6 +26,18 @@
     "send": "Kirim",
     "failed": "Tidak sampai. Silakan coba lagi."
   },
+  "picture": {
+    "yours": "Gambarmu",
+    "remove": "Buang gambar",
+    "most": "Aku cuma kuat membawa empat gambar.",
+    "broken": "Itu tidak bisa dibuka sebagai gambar."
+  },
+  "history": {
+    "title": "Riwayat",
+    "none": "Belum ada apa-apa di sini. Tanya aku sesuatu.",
+    "delete": "Hapus riwayat",
+    "really": "Yakin hapus?"
+  },
   "honks": [
     "Ngak!",
     "Ngak!",
@@ -854,6 +866,7 @@
     "noCalendar": "Tidak ada kalender di alamat itu.",
     "noFeed": "Tidak ada feed di alamat itu.",
     "toolGone": "{name} dari kotak alat tidak menjawab.",
+    "noPictures": "{name} tidak bisa melihat gambar. Coba lagi tanpa gambar.",
     "tooLong": "Aku sudah lima puluh putaran. Coba tugas yang lebih kecil.",
     "noServer": "Serverku tidak menjawab."
   },
