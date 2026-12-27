@@ -469,8 +469,11 @@ impl Overlay {
         if now == before {
             return;
         }
-        for (_, pane) in self.panes.iter_mut().filter(|(kind, _)| Some(**kind) != from) {
-            pane.tell(&Order::Event { name: "settings".into(), payload: now.clone() });
+        // On Windows the pages share their storage and have told each other, and an echo would overwrite what came since.
+        if !cfg!(windows) || from.is_none() {
+            for (_, pane) in self.panes.iter_mut().filter(|(kind, _)| Some(**kind) != from) {
+                pane.tell(&Order::Event { name: "settings".into(), payload: now.clone() });
+            }
         }
         let words = Words::of(&now);
         if words != self.words {
