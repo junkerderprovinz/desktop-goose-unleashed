@@ -57,6 +57,7 @@ export const BRAINS = {
     local('jan', 'Jan', MCP_MARKS.jan, 'http://localhost:1337/v1'),
     local('lmstudio', 'LM Studio', MCP_MARKS.lmstudio, 'http://localhost:1234/v1'),
     local('localai', 'LocalAI', MARKS.localai, 'http://localhost:8080/v1'),
+    { ...local('miniassistant', 'Miniassistant', GLYPHS.Server, 'http://localhost:8765/v1'), fields: { address: 'http://localhost:8765/v1', key: '', model: '' } },
     local('ollama', 'Ollama', MARKS.ollama, 'http://localhost:11434/v1'),
     local('openwebui', 'Open WebUI', MCP_MARKS.openwebui, 'http://localhost:3000/api'),
     local('vllm', 'vLLM', MARKS.vllm, 'http://localhost:8000/v1'),

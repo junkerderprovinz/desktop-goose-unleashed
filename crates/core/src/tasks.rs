@@ -95,6 +95,7 @@ fn known_as(client: &str) -> Option<&'static str> {
         "jan" => "Jan",
         "lmstudio" => "LM Studio",
         "localai" => "LocalAI",
+        "miniassistant" => "Miniassistant",
         "ollama" => "Ollama",
         "openwebui" => "Open WebUI",
         "vllm" => "vLLM",

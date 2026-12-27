@@ -261,6 +261,10 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         ],
         "tools": hands.offered,
     });
+    if brain.client == "miniassistant" {
+        // Without a word it forgets what it is told over this API.
+        talk["persist_memory"] = true.into();
+    }
 
     let mut sees = true;
     for round in 0..ROUNDS {

@@ -551,6 +551,17 @@ async fn a_model_writes_a_file_after_a_yes_and_nothing_after_a_no() {
 }
 
 #[tokio::test]
+async fn only_miniassistant_is_asked_to_remember_the_task() {
+    let mut chat = Chat::new().await;
+    chat.model.says([say("Honk."), say("Honk.")]);
+    chat.play(json!({}), true).await;
+    assert!(chat.model.asked().get("persist_memory").is_none());
+    chat.brain["client"] = "miniassistant".into();
+    chat.play(json!({}), true).await;
+    assert_eq!(chat.model.asked()["persist_memory"], true);
+}
+
+#[tokio::test]
 async fn a_model_reads_in_the_work_folder_unasked_and_outside_of_it_only_after_a_yes() {
     let chat = Chat::new().await;
     std::fs::write(chat.stage.path("in.txt"), "inside").unwrap();
