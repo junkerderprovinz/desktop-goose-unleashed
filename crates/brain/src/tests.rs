@@ -331,6 +331,12 @@ async fn a_locked_key_ring_stops_only_what_needs_a_key() {
     assert_eq!(stage.play(agent("ollama"), model, true).await.problem(), "said");
 }
 
+#[tokio::test]
+async fn a_tilde_in_the_work_folder_is_the_home_of_the_user() {
+    let place = Host::desk(Keys::default()).prepare("~").await.unwrap();
+    assert_eq!(Path::new(&place.dir), std::env::home_dir().unwrap());
+}
+
 /// The computer somebody sits at, with a program that shows its windows.
 fn desk() -> Stage {
     let host = Host::desk(Keys::default()).with_sight("goose".into(), vec!["--sight".into()], vec![("DISPLAY".into(), ":0".into())]);

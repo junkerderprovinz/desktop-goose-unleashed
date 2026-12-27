@@ -102,7 +102,8 @@ impl Host {
         blocking(move || {
             let dir = match host.seat {
                 Seat::Server => std::path::absolute(folder)?,
-                Seat::Desk => std::env::home_dir().unwrap_or_default().join(folder),
+                // No shell sees this folder, so nobody else expands the tilde.
+                Seat::Desk => std::env::home_dir().unwrap_or_default().join(folder.strip_prefix("~").unwrap_or(&folder)),
             };
             std::fs::create_dir_all(&dir)?;
             Ok(Place { about: system::describe(&host, &dir), dir: dir.display().to_string() })
