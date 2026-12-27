@@ -46,8 +46,16 @@ test('the mail servers follow the address until somebody corrects them', () => {
 
 test('secrets go into the safe and never into the store', () => {
   const { item, safe } = seal(7, { client: 'found', command: 'npx x', key: 'k', secrets: { TOKEN: 't', OTHER: '' } });
-  assert.deepEqual(item, { client: 'found', command: 'npx x', sealed: ['key', 'TOKEN'], id: 7 });
+  const { keptAt, ...rest } = item;
+  assert.equal(typeof keptAt, 'number');
+  assert.deepEqual(rest, { client: 'found', command: 'npx x', sealed: ['key', 'TOKEN'], id: 7 });
   assert.deepEqual(safe, [[7, 'k'], ['7:TOKEN', 't']]);
+});
+
+test('a new key changes the connection although the key is not in it', () => {
+  const { item } = seal(7, { client: 'server', sealed: ['key'], keptAt: 1, key: 'other' });
+  assert.notEqual(item.keptAt, 1);
+  assert.equal(seal(7, { client: 'server', sealed: ['key'], keptAt: 1, key: '' }).item.keptAt, 1);
 });
 
 test('an edit without a new key remembers which ones were given', () => {

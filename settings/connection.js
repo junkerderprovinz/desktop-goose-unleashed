@@ -28,13 +28,12 @@ export function withEmail(form, email) {
 // Where a secret a tool asks for lies in the safe, as each tool can have several.
 export const secretId = (id, name) => `${id}:${name}`;
 
-// Keys and passwords go into the safe of the system and never reach the store.
+// Keys and passwords go into the safe of the system and never reach the store, where only the
+// stamp shows that there is a new one.
 export function seal(id, { key, password, link, secrets = {}, ...item }) {
   const given = Object.entries({ key, password, link }).filter(([, value]) => value);
   const asked = Object.entries(secrets).filter(([, value]) => value);
   const sealed = new Set([...(item.sealed ?? []), ...[...given, ...asked].map(([name]) => name)]);
-  return {
-    item: { ...item, ...(sealed.size && { sealed: [...sealed] }), id },
-    safe: [...given.map(([, value]) => [id, value]), ...asked.map(([name, value]) => [secretId(id, name), value])],
-  };
+  const safe = [...given.map(([, value]) => [id, value]), ...asked.map(([name, value]) => [secretId(id, name), value])];
+  return { item: { ...item, ...(sealed.size && { sealed: [...sealed] }), ...(safe.length && { keptAt: Date.now() }), id }, safe };
 }
