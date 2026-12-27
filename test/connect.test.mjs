@@ -83,3 +83,49 @@ test('an edit leaves the thinking to whoever did it before', async () => {
   assert.equal(saved().brain, 1);
   close();
 });
+
+test('a connection is added once however often the button is pressed', async () => {
+  let kept;
+  answers.keep = () => new Promise((done) => (kept = () => done({ result: null })));
+  const { press, type, field, close } = await open({ brains: [claude], brain: 1 });
+  await press('Connect');
+  await press('Open WebUI');
+  await type('Key', 'sesame');
+  await press('Connect', -1);
+  await press('Connect', -1);
+  assert.equal(wishes('keep').length, 1);
+  kept();
+  await pause();
+  assert.equal(saved().brains.length, 2);
+  assert.equal(field('Key'), null);
+  answers.keep = () => ({ result: null });
+  close();
+});
+
+test('another kind in place of an edited one needs a key of its own', async () => {
+  const { buttons, press, type, field, close } = await open({ brains: [openai], brain: 2 });
+  await press('Edit');
+  assert.equal(field('Key').placeholder, 'Already locked away');
+  await press('Back');
+  await press('Mistral');
+  await type('Model', 'large');
+  assert.equal(field('Key').placeholder, '');
+  assert.equal(buttons('Save')[0].disabled, true);
+  await type('Key', 'sesame');
+  await press('Save');
+  const [mistral, ...more] = saved().brains;
+  assert.deepEqual([mistral.client, more.length, saved().brain], ['mistral', 0, mistral.id]);
+  assert.deepEqual(wishes('keep').map(({ id, value }) => [id, value]), [[mistral.id, 'sesame'], [2, '']]);
+  close();
+});
+
+test('back and the same kind again goes on with the edit', async () => {
+  const { buttons, press, field, close } = await open({ brains: [openai], brain: 2 });
+  await press('Edit');
+  await press('Back');
+  await press('OpenAI');
+  assert.deepEqual([field('Key').placeholder, field('Model').value, buttons('Save')[0].disabled], ['Already locked away', 'gpt', false]);
+  await press('Save');
+  assert.deepEqual(saved().brains, [{ ...openai, name: '' }]);
+  close();
+});

@@ -33,17 +33,23 @@ const bare = computed(() => Boolean(props.empty) && props.list.length === 0);
 
 const open = shallowRef(null);
 
-async function save(given) {
-  const { edited } = open.value;
-  const { item, safe } = seal(edited?.id ?? Date.now(), given);
-  for (const [id, value] of safe) await agent.keep(id, value);
-  emit('change', edited ? props.list.map((x) => (x.id === item.id ? item : x)) : [...props.list, item]);
-}
-
-function remove({ id, asks = [] }) {
+function forget({ id, asks = [] }) {
   const kept = [id, ...asks.filter((a) => a.secret).map((a) => secretId(id, a.name))];
   kept.forEach((k) => agent.keep(k, '').catch(() => {}));
-  emit('change', props.list.filter((x) => x.id !== id));
+}
+
+// Another kind in place of the edited one comes without an id, so it never gets at the old key.
+async function save(given, id = Date.now()) {
+  const { edited } = open.value;
+  const { item, safe } = seal(id, given);
+  for (const [place, value] of safe) await agent.keep(place, value);
+  emit('change', edited ? props.list.map((x) => (x.id === edited.id ? item : x)) : [...props.list, item]);
+  if (edited && edited.id !== id) forget(edited);
+}
+
+function remove(item) {
+  forget(item);
+  emit('change', props.list.filter((x) => x.id !== item.id));
 }
 </script>
 

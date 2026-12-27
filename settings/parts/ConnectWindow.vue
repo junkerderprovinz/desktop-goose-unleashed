@@ -18,7 +18,10 @@ const emit = defineEmits(['close']);
 
 const kind = shallowRef(props.edited && kindOf(props.kinds, props.edited));
 const form = shallowRef({ ...kind.value?.fields, ...props.edited });
+// What is being edited, until another kind takes its place.
+const kept = shallowRef(props.edited);
 const trouble = ref('');
+const busy = ref(false);
 const { query, result: directory } = useDirectory(props.kinds.search);
 
 const label = computed(() => labelOf(kind.value, props.wording));
@@ -29,7 +32,8 @@ function pick(id) {
   const next = hit ? found(hit) : props.kinds.items.find((i) => i.id === id);
   const own = hit && { title: next.label, asks: hit.asks, env: Object.fromEntries(hit.asks.filter((a) => !a.secret).map((a) => [a.name, a.value])) };
   kind.value = next;
-  form.value = { name: '', ...next.fields, ...own };
+  kept.value = !hit && props.edited?.client === id ? props.edited : undefined;
+  form.value = { name: '', ...next.fields, ...own, ...kept.value };
 }
 
 function put(name, value) {
@@ -38,14 +42,19 @@ function put(name, value) {
 const answer = (part, name, value) => put(part, { ...form.value[part], [name]: value });
 
 // An optional key may never have been given.
-const keptNote = (name, needed) => (props.edited && (needed || props.edited.sealed?.includes(name)) ? t().keyKept : undefined);
+const keptNote = (name, needed) => (kept.value && (needed || kept.value.sealed?.includes(name)) ? t().keyKept : undefined);
 
 // The window waits for the key to be kept, so it closes only after that.
 function store() {
-  props.save({ ...form.value, client: kind.value.id }).then(
-    () => emit('close'),
-    (e) => (trouble.value = sorry(e, label.value)),
-  );
+  trouble.value = '';
+  busy.value = true;
+  props
+    .save({ ...form.value, client: kind.value.id }, kept.value?.id)
+    .then(
+      () => emit('close'),
+      (e) => (trouble.value = sorry(e, label.value)),
+    )
+    .finally(() => (busy.value = false));
   return false;
 }
 
@@ -71,7 +80,8 @@ const actions = computed(() => [
     label: props.edited ? t().save : t().add,
     labelKey: props.edited ? 'Check' : 'Add',
     primary: true,
-    disabled: Boolean(kind.value) && isMissing(kind.value, form.value, props.edited),
+    busy: busy.value,
+    disabled: busy.value || (Boolean(kind.value) && isMissing(kind.value, form.value, kept.value)),
     onClick: store,
   },
 ]);
