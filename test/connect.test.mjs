@@ -129,3 +129,18 @@ test('back and the same kind again goes on with the edit', async () => {
   assert.deepEqual(saved().brains, [{ ...openai, name: '' }]);
   close();
 });
+
+test('the field for the model tells why it has no list', async () => {
+  answers.models = ({ brain }) => (brain.key ? { problem: 'badKey', params: {} } : { problem: 'noAnswer', params: { address: 'nowhere' } });
+  const { press, type, close } = await open({ brains: [claude], brain: 1 });
+  const said = () => page.document.querySelector('[data-glim=PickerWindow]').textContent;
+  await press('Connect');
+  await press('Open WebUI');
+  await pause(600);
+  assert.doesNotMatch(said(), /Nobody answers/);
+  await type('Key', 'wrong');
+  await pause(600);
+  assert.match(said(), /Open WebUI does not like that key\./);
+  answers.models = () => ({ result: [] });
+  close();
+});

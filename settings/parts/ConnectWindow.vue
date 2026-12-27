@@ -130,6 +130,7 @@ function follow(e) {
               v-else-if="name === 'model'"
               :model-value="form.model"
               :item="{ ...form, client: kind.id }"
+              :name="label"
               :needed="!isOptional(kind, name)"
               @update:model-value="put(name, $event)"
             />
