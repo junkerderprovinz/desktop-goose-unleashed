@@ -184,7 +184,7 @@ To get rid of her, right-click and choose **Quit**. She'll take it personally.
 
 - **Windows:** the app isn't signed, so SmartScreen may step in. Choose **More info**, then **Run anyway**.
 - **macOS:** the app isn't notarized. Open it once, close the warning, then click **Open Anyway** under **System Settings > Privacy & Security**.
-- **Linux:** she needs X11, or XWayland on a Wayland desktop. Your graphics driver has to support Vulkan or OpenGL, and Mesa does both.
+- **Linux:** she needs X11, or XWayland on a Wayland desktop. Your graphics driver has to support Vulkan or OpenGL, and Mesa does both. On Wayland she only notices apps that run through XWayland. She can't push the others around, and she won't step aside when one of them fills the screen.
 
 ### On a server
 
