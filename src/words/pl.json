@@ -26,6 +26,18 @@
     "send": "Wyślij",
     "failed": "Nie dotarło. Spróbuj jeszcze raz."
   },
+  "picture": {
+    "yours": "Twój obrazek",
+    "remove": "Usuń obrazek",
+    "most": "Więcej niż czterech obrazków nie uniosę.",
+    "broken": "Tego nie da się otworzyć jako obrazka."
+  },
+  "history": {
+    "title": "Historia",
+    "none": "Na razie nic tu nie ma. Zapytaj mnie o coś.",
+    "delete": "Usuń historię",
+    "really": "Na pewno usunąć?"
+  },
   "honks": [
     "Gęg!",
     "Gęg!",
@@ -605,6 +617,7 @@
     "noCalendar": "Pod tym adresem nie ma kalendarza.",
     "noFeed": "Pod tym adresem nie ma kanału.",
     "toolGone": "{name} z przybornika nie odpowiada.",
+    "noPictures": "{name} nie umie oglądać obrazków. Spróbuj bez nich.",
     "tooLong": "To już pięćdziesiąta runda. Daj mi mniejsze zadanie.",
     "noServer": "Mój serwer nie odpowiada."
   },

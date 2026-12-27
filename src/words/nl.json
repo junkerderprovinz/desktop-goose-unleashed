@@ -26,6 +26,18 @@
     "send": "Versturen",
     "failed": "Dat is niet aangekomen. Probeer het nog eens."
   },
+  "picture": {
+    "yours": "Jouw afbeelding",
+    "remove": "Afbeelding weghalen",
+    "most": "Meer dan vier afbeeldingen kan ik niet dragen.",
+    "broken": "Dat kan ik niet als afbeelding openen."
+  },
+  "history": {
+    "title": "Geschiedenis",
+    "none": "Hier staat nog niets. Vraag me iets.",
+    "delete": "Geschiedenis wissen",
+    "really": "Echt wissen?"
+  },
   "honks": [
     "Gak!",
     "Gak!",
@@ -604,6 +616,7 @@
     "noCalendar": "Op dat adres staat geen agenda.",
     "noFeed": "Op dat adres staat geen feed.",
     "toolGone": "{name} uit de gereedschapskist geeft geen antwoord.",
+    "noPictures": "{name} kan geen afbeeldingen bekijken. Probeer het zonder.",
     "tooLong": "Ik ben al vijftig rondes bezig. Probeer een kleinere taak.",
     "noServer": "Mijn server geeft geen antwoord."
   },

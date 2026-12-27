@@ -26,6 +26,18 @@
     "send": "Envia",
     "failed": "No ha arribat. Torna-ho a provar, si us plau."
   },
+  "picture": {
+    "yours": "La teva imatge",
+    "remove": "Treu la imatge",
+    "most": "Més de quatre imatges no les puc carregar.",
+    "broken": "Això no ho puc obrir com a imatge."
+  },
+  "history": {
+    "title": "Historial",
+    "none": "Encara no hi ha res. Pregunta’m alguna cosa.",
+    "delete": "Esborra l’historial",
+    "really": "Segur que l’esborro?"
+  },
   "honks": [
     "Nyac!",
     "Nyac!",
@@ -605,6 +617,7 @@
     "noCalendar": "En aquesta adreça no hi ha cap calendari.",
     "noFeed": "En aquesta adreça no hi ha cap canal.",
     "toolGone": "{name}, de la caixa d’eines, no contesta.",
+    "noPictures": "{name} no pot mirar imatges. Prova-ho sense.",
     "tooLong": "Ja porto cinquanta voltes. Prova amb una tasca més petita.",
     "noServer": "El meu servidor no contesta."
   },

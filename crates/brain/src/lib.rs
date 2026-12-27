@@ -41,7 +41,7 @@ pub use job::{Action, Event, Job, Outcome};
 pub use keyfile::KeyFile;
 pub use problem::Problem;
 pub use registry::{Found, Needed, Way, search};
-pub use settings::{Ask, Brain, Calendar, Feed, Id, Leash, Task, Tool};
+pub use settings::{Ask, Brain, Calendar, Feed, Id, Leash, Picture, Task, Tool};
 pub use wish::grant;
 
 /// Keeps the key of a connection, or forgets it when the value is empty.

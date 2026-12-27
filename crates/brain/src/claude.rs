@@ -8,7 +8,7 @@ use crate::job::{Action, Outcome, Ui};
 use crate::mcp::{Server, Way};
 use crate::problem::Problem;
 use crate::program::{Env, Program};
-use crate::settings::Leash;
+use crate::settings::{Leash, Picture};
 
 // No settings files, because a hook from one could approve an action unseen, and one from the
 // work folder would run without a question.
@@ -91,6 +91,15 @@ fn action(name: &Value, input: &Value) -> Action {
     Action::Tool { tool: text(name).into(), input: input.clone() }
 }
 
+fn content(errand: &Errand) -> Value {
+    if errand.pictures.is_empty() {
+        return errand.prompt.as_str().into();
+    }
+    let picture = |p: &Picture| json!({ "type": "image", "source": { "type": "base64", "media_type": p.mime, "data": p.data } });
+    let words = (!errand.prompt.is_empty()).then(|| json!({ "type": "text", "text": errand.prompt }));
+    errand.pictures.iter().map(picture).chain(words).collect()
+}
+
 pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     let dir = &errand.place.dir;
     let command = &errand.brain.command;
@@ -113,7 +122,7 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         request["hooks"] = json!({ "PreToolUse": [hook] });
     }
     initialize(&agent, request);
-    let prompt = json!({ "role": "user", "content": errand.prompt });
+    let prompt = json!({ "role": "user", "content": content(errand) });
     agent.send(json!({ "type": "user", "message": prompt }).to_string());
 
     let mut heard = false;

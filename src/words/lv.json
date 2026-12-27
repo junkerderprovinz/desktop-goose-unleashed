@@ -26,6 +26,18 @@
     "send": "Sūtīt",
     "failed": "Tas nenonāca galā. Lūdzu, mēģini vēlreiz."
   },
+  "picture": {
+    "yours": "Tavs attēls",
+    "remove": "Noņemt attēlu",
+    "most": "Vairāk par četriem attēliem es nevaru panest.",
+    "broken": "To nevar atvērt kā attēlu."
+  },
+  "history": {
+    "title": "Vēsture",
+    "none": "Te vēl nekā nav. Pajautā man kaut ko.",
+    "delete": "Dzēst vēsturi",
+    "really": "Tiešām dzēst?"
+  },
   "honks": [
     "Gā!",
     "Gā!",
@@ -605,6 +617,7 @@
     "noCalendar": "Šajā adresē nav kalendāra.",
     "noFeed": "Šajā adresē nav plūsmas.",
     "toolGone": "{name} no instrumentu kastes neatbild.",
+    "noPictures": "{name} neprot skatīties attēlus. Pamēģini bez tiem.",
     "tooLong": "Mokos ar šo jau piecdesmit apļus. Pamēģini mazāku uzdevumu.",
     "noServer": "Mans serveris neatbild."
   },

@@ -26,6 +26,18 @@
     "send": "Pošlji",
     "failed": "Ni prispelo. Poskusi znova, prosim."
   },
+  "picture": {
+    "yours": "Tvoja slika",
+    "remove": "Odstrani sliko",
+    "most": "Več kot štirih slik ne morem nositi.",
+    "broken": "Tega ni mogoče odpreti kot sliko."
+  },
+  "history": {
+    "title": "Zgodovina",
+    "none": "Tu še ni ničesar. Vprašaj me kaj.",
+    "delete": "Izbriši zgodovino",
+    "really": "Res izbrišem?"
+  },
   "honks": [
     "Ga!",
     "Ga!",
@@ -605,6 +617,7 @@
     "noCalendar": "Na tem naslovu ni koledarja.",
     "noFeed": "Na tem naslovu ni vira.",
     "toolGone": "{name} iz zaboja z orodjem se ne oglasi.",
+    "noPictures": "{name} ne zna gledati slik. Poskusi brez njih.",
     "tooLong": "To je že petdeseti krog. Daj mi manjšo nalogo.",
     "noServer": "Moj strežnik se ne oglasi."
   },

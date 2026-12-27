@@ -26,6 +26,18 @@
     "send": "Send",
     "failed": "Den kom ikke frem. Prøv igen."
   },
+  "picture": {
+    "yours": "Dit billede",
+    "remove": "Fjern billedet",
+    "most": "Jeg kan ikke bære mere end fire billeder.",
+    "broken": "Det kan jeg ikke åbne som et billede."
+  },
+  "history": {
+    "title": "Historik",
+    "none": "Her er ikke noget endnu. Spørg mig om noget.",
+    "delete": "Slet historikken",
+    "really": "Slet for alvor?"
+  },
   "honks": [
     "Honk!",
     "Honk!",
@@ -604,6 +616,7 @@
     "noCalendar": "Der er ingen kalender på den adresse.",
     "noFeed": "Der er intet feed på den adresse.",
     "toolGone": "{name} fra værktøjskassen svarer ikke.",
+    "noPictures": "{name} kan ikke se på billeder. Prøv igen uden.",
     "tooLong": "Jeg har været i gang i halvtreds runder. Prøv en mindre opgave.",
     "noServer": "Min server svarer ikke."
   },

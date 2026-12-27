@@ -26,6 +26,18 @@
     "send": "Enviar",
     "failed": "Non chegou. Téntao outra vez, por favor."
   },
+  "picture": {
+    "yours": "A túa imaxe",
+    "remove": "Quitar a imaxe",
+    "most": "Máis de catro imaxes non podo cargar.",
+    "broken": "Iso non se pode abrir como imaxe."
+  },
+  "history": {
+    "title": "Historial",
+    "none": "Aquí aínda non hai nada. Pregúntame algo.",
+    "delete": "Borrar o historial",
+    "really": "Borrar de verdade?"
+  },
   "honks": [
     "Cuac!",
     "Cuac!",
@@ -605,6 +617,7 @@
     "noCalendar": "Nese enderezo non hai ningún calendario.",
     "noFeed": "Nese enderezo non hai ningunha canle.",
     "toolGone": "{name}, da caixa de ferramentas, non contesta.",
+    "noPictures": "{name} non pode ver imaxes. Proba sen elas.",
     "tooLong": "Xa levo cincuenta voltas con isto. Proba cunha tarefa máis pequena.",
     "noServer": "O meu servidor non contesta."
   },

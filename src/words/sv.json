@@ -26,6 +26,18 @@
     "send": "Skicka",
     "failed": "Det kom inte fram. Försök igen."
   },
+  "picture": {
+    "yours": "Din bild",
+    "remove": "Ta bort bilden",
+    "most": "Fler än fyra bilder orkar jag inte bära.",
+    "broken": "Det går inte att öppna som en bild."
+  },
+  "history": {
+    "title": "Historik",
+    "none": "Här finns inget än. Fråga mig något.",
+    "delete": "Radera historiken",
+    "really": "Radera på riktigt?"
+  },
   "honks": [
     "Honk!",
     "Honk!",
@@ -604,6 +616,7 @@
     "noCalendar": "Det finns ingen kalender på den adressen.",
     "noFeed": "Det finns inget flöde på den adressen.",
     "toolGone": "{name} i verktygslådan svarar inte.",
+    "noPictures": "{name} kan inte titta på bilder. Försök utan.",
     "tooLong": "Jag har hållit på i femtio varv. Prova en mindre uppgift.",
     "noServer": "Min server svarar inte."
   },

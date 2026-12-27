@@ -26,6 +26,18 @@
     "send": "Gửi",
     "failed": "Chưa gửi tới được. Hãy thử lại nhé."
   },
+  "picture": {
+    "yours": "Ảnh của bạn",
+    "remove": "Bỏ ảnh",
+    "most": "Ta chỉ mang nổi bốn tấm ảnh.",
+    "broken": "Cái đó không mở được dưới dạng ảnh."
+  },
+  "history": {
+    "title": "Lịch sử",
+    "none": "Ở đây chưa có gì. Hỏi ta gì đi.",
+    "delete": "Xóa lịch sử",
+    "really": "Xóa thật à?"
+  },
   "honks": [
     "Quạc!",
     "Quạc!",
@@ -604,6 +616,7 @@
     "noCalendar": "Địa chỉ đó không có lịch.",
     "noFeed": "Địa chỉ đó không có nguồn tin.",
     "toolGone": "{name} trong hộp đồ nghề không trả lời.",
+    "noPictures": "{name} không xem được ảnh. Thử lại mà không kèm ảnh.",
     "tooLong": "Ta làm năm mươi vòng rồi. Giao việc nhỏ hơn đi.",
     "noServer": "Máy chủ của ta không trả lời."
   },

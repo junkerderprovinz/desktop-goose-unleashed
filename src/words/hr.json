@@ -26,6 +26,18 @@
     "send": "Pošalji",
     "failed": "Nije stiglo. Pokušaj ponovno, molim te."
   },
+  "picture": {
+    "yours": "Tvoja slika",
+    "remove": "Ukloni sliku",
+    "most": "Više od četiri slike ne mogu nositi.",
+    "broken": "To se ne može otvoriti kao slika."
+  },
+  "history": {
+    "title": "Povijest",
+    "none": "Ovdje još nema ničega. Pitaj me nešto.",
+    "delete": "Izbriši povijest",
+    "really": "Stvarno izbrisati?"
+  },
   "honks": [
     "Ga!",
     "Ga!",
@@ -605,6 +617,7 @@
     "noCalendar": "Na toj adresi nema kalendara.",
     "noFeed": "Na toj adresi nema feeda.",
     "toolGone": "{name} iz kutije s alatom ne javlja se.",
+    "noPictures": "{name} ne može gledati slike. Pokušaj bez njih.",
     "tooLong": "Ovo je već pedeseti krug. Daj mi manji zadatak.",
     "noServer": "Moj poslužitelj se ne javlja."
   },

@@ -26,6 +26,18 @@
     "send": "Odeslat",
     "failed": "Nedorazilo to. Zkus to prosím znovu."
   },
+  "picture": {
+    "yours": "Tvůj obrázek",
+    "remove": "Odebrat obrázek",
+    "most": "Víc než čtyři obrázky neunesu.",
+    "broken": "Tohle se jako obrázek otevřít nedá."
+  },
+  "history": {
+    "title": "Historie",
+    "none": "Zatím tu nic není. Na něco se mě zeptej.",
+    "delete": "Smazat historii",
+    "really": "Opravdu smazat?"
+  },
   "honks": [
     "Ga!",
     "Ga!",
@@ -605,6 +617,7 @@
     "noCalendar": "Na té adrese žádný kalendář není.",
     "noFeed": "Na té adrese žádný kanál není.",
     "toolGone": "{name} z brašny s nářadím neodpovídá.",
+    "noPictures": "{name} se na obrázky dívat neumí. Zkus to bez nich.",
     "tooLong": "Tohle už je padesáté kolo. Zkus menší úkol.",
     "noServer": "Můj server neodpovídá."
   },

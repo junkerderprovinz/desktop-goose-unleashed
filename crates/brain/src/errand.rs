@@ -7,7 +7,7 @@ use crate::host::{Host, Place};
 use crate::job::{Event, Job, Ui};
 use crate::mcp::{self, Server};
 use crate::problem::Problem;
-use crate::settings::{Brain, Leash, Task, Tool};
+use crate::settings::{Brain, Leash, Picture, Task, Tool};
 use crate::toolbox::unfold;
 use crate::{acp, chat, claude};
 
@@ -43,6 +43,7 @@ pub struct Errand {
     /// Whether it is told about the computer and may use it.
     pub hands: bool,
     pub prompt: String,
+    pub pictures: Vec<Picture>,
     pub place: Place,
     pub host: Host,
 }
@@ -79,7 +80,7 @@ impl Errand {
         if matches!(agent.protocol, Protocol::Chat) {
             brain.key = host.key(&brain.id, &brain.key).await?;
         }
-        Ok(Errand { brain, agent, ask: task.ask, tools, hands: true, prompt: task.prompt, place, host })
+        Ok(Errand { brain, agent, ask: task.ask, tools, hands: true, prompt: task.prompt, pictures: task.pictures, place, host })
     }
 
     async fn run(&self, ui: &Ui) -> Result<String, Problem> {

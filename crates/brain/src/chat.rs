@@ -268,15 +268,38 @@ fn knows_no_tools(problem: &Problem) -> bool {
     status(problem).is_some_and(|s| s < 500) && TOOLS.is_match(problem.text())
 }
 
+/// Whether a server complains that its model has no eyes.
+fn sees_nothing(problem: &Problem) -> bool {
+    // Some servers only miss a string where the list with the pictures is.
+    static EYES: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new("(?i)image|picture|vision|visual|modal|content.*string|string.*content|sequence").unwrap());
+    status(problem).is_some() && EYES.is_match(problem.text())
+}
+
+fn image(url: &str) -> Value {
+    json!({ "type": "image_url", "image_url": { "url": url } })
+}
+
+fn question(errand: &Errand) -> Value {
+    if errand.pictures.is_empty() {
+        return errand.prompt.as_str().into();
+    }
+    let words = (!errand.prompt.is_empty()).then(|| json!({ "type": "text", "text": errand.prompt }));
+    errand.pictures.iter().map(|picture| image(&picture.url())).chain(words).collect()
+}
+
+const FOUND: &str = "The picture the tool returned:";
+
+/// Whether this is the message with the picture of a tool.
 fn shows_picture(message: &Value) -> bool {
-    message["role"] == "user" && message["content"].is_array()
+    message["role"] == "user" && message["content"][0]["text"] == FOUND
 }
 
 pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     let Errand { brain, host, .. } = errand;
     let model = model(brain, host).await?;
     let mut hands = Hands::open(errand).await?;
-    let mut talk = json!({ "model": model, "messages": [{ "role": "user", "content": errand.prompt }] });
+    let mut talk = json!({ "model": model, "messages": [{ "role": "user", "content": question(errand) }] });
     if errand.hands {
         talk["messages"].as_array_mut().unwrap().insert(0, json!({ "role": "system", "content": errand.place.about }));
         talk["tools"] = json!(hands.offered);
@@ -292,6 +315,9 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         if round == 0 && answer.as_ref().is_err_and(knows_no_tools) {
             talk.as_object_mut().unwrap().remove("tools");
             answer = ask(brain, host, "/chat/completions", Some(&talk)).await;
+        }
+        if round == 0 && !errand.pictures.is_empty() && answer.as_ref().is_err_and(sees_nothing) {
+            return Err(Problem::new("noPictures"));
         }
         // Servers have no common word for a model without eyes, so any complaint about a new picture counts.
         let turned_down = answer.as_ref().is_err_and(|p| p.params.contains_key("status"));
@@ -329,9 +355,8 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         messages.extend(news);
         if let Some(url) = picture.filter(|_| sees) {
             messages.retain(|m| !shows_picture(m));
-            let words = json!({ "type": "text", "text": "The picture the tool returned:" });
-            let picture = json!({ "type": "image_url", "image_url": { "url": url } });
-            messages.push(json!({ "role": "user", "content": [words, picture] }));
+            let words = json!({ "type": "text", "text": FOUND });
+            messages.push(json!({ "role": "user", "content": [words, image(&url)] }));
         }
     }
     Err(Problem::new("tooLong"))

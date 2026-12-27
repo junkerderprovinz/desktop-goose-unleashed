@@ -346,3 +346,53 @@ everywhere('a poltergeist throws the things on the desktop about', async (browse
   after.forEach((y, i) => assert.ok(Math.abs(y - before[i]) > 5, `${i}: ${before[i]} ${y}`));
   assert.deepEqual(errors, []);
 });
+
+/** Drops a picture of these sides somewhere on the page. */
+const dropPicture = (frame, width, height) =>
+  frame.evaluate(async ([width, height]) => {
+    const canvas = new OffscreenCanvas(width, height);
+    canvas.getContext('2d').fillRect(0, 0, width / 2, height);
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([await canvas.convertToBlob()], 'shot.png', { type: 'image/png' }));
+    document.body.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+  }, [width, height]);
+
+everywhere('a picture dropped beside the bubble goes along, scaled down for the brain and again for the panel', async (browser) => {
+  const { page, frame, told, ask, set, errors } = await open(browser, 'http://goose.test/');
+  await ask('panel', question);
+  await set({ seat: [300, 200, 'M0 0H360V200H0Z', 1, 1] });
+  await frame.locator('.panel textarea').waitFor();
+  await dropPicture(frame, 3000, 1500);
+  await frame.locator('.shots img').waitFor();
+  await page.keyboard.type('Honk');
+  await page.keyboard.press('Enter');
+  const [, json] = (await told()).find(([name]) => name === 'panel');
+  const [{ url, small }] = JSON.parse(json).pictures;
+  const sides = (url) => frame.evaluate(async (url) => {
+    const picture = Object.assign(new Image(), { src: url });
+    await picture.decode();
+    return [picture.naturalWidth, picture.naturalHeight];
+  }, url);
+  assert.match(url, /^data:image\/png;base64,/);
+  assert.match(small, /^data:image\/jpeg;base64,/);
+  assert.deepEqual([await sides(url), await sides(small)], [[2000, 1000], [240, 120]]);
+  assert.deepEqual(errors, []);
+});
+
+everywhere('what was said stays on the page until a second press empties the history', async (browser) => {
+  const { page, frame, ask, set } = await open(browser, 'http://goose.test/');
+  await ask('remember', { at: 1e12, from: null, prompt: 'Tidy up', pictures: [], answer: 'All tidy.', failed: false, note: '' });
+  await page.waitForTimeout(100);
+  await page.reload();
+  await frame.waitForFunction(() => document.querySelector('#reach')?.style.clipPath);
+  await ask('panel', question);
+  await set({ seat: [300, 200, 'M0 0H360V200H0Z', 1, 1] });
+  await frame.locator('.clock').click();
+  assert.match(await frame.locator('.history').textContent(), /Tidy up.*All tidy\./);
+  const eraser = frame.locator('.panel .row button');
+  await eraser.click();
+  assert.equal(await eraser.textContent(), 'Really delete?');
+  await eraser.click();
+  await frame.locator('.panel .none').waitFor();
+  assert.equal(await frame.evaluate(() => localStorage.getItem('goose-history')), null);
+});

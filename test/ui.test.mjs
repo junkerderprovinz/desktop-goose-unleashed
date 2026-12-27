@@ -6,23 +6,47 @@ import { nextTick } from 'vue';
 
 const page = new Window();
 Object.assign(globalThis, { window: page, document: page.document, localStorage: page.localStorage, FormData: page.FormData });
-for (const name of ['Element', 'HTMLElement', 'SVGElement', 'MathMLElement', 'Node', 'ShadowRoot']) globalThis[name] = page[name];
+for (const name of ['Document', 'Element', 'HTMLElement', 'SVGElement', 'MathMLElement', 'Node', 'ShadowRoot']) globalThis[name] = page[name];
 // A real one would keep the test running.
 globalThis.BroadcastChannel = class {};
-globalThis.fetch = async (url) => new Response(await readFile(url));
+const { fetch: load } = globalThis;
+globalThis.fetch = async (url) => (String(url).startsWith('blob:') ? load(url) : new Response(await readFile(url)));
 localStorage.setItem('goose-settings', JSON.stringify({ language: 'en' }));
 const { mountMenu, mountPanel, mountPicker } = await import('../src/ui/ui.js');
 
-async function open(mount, props) {
+// happy-dom paints nothing, so a file names the sides of its picture and a canvas tells what became of it.
+globalThis.Image = class {
+  async decode() {
+    const sides = await (await fetch(this.src)).text();
+    if (!/^\d+x\d+$/.test(sides)) throw new Error('no picture');
+    [this.naturalWidth, this.naturalHeight] = sides.split('x').map(Number);
+  }
+};
+const createElement = page.document.createElement.bind(page.document);
+page.document.createElement = (name, ...more) => {
+  if (name !== 'canvas') return createElement(name, ...more);
+  const canvas = { getContext: () => ({ drawImage() {}, fillRect() {} }) };
+  canvas.toDataURL = (type) => `data:${type};${Math.trunc(canvas.width)}x${Math.trunc(canvas.height)}`;
+  return canvas;
+};
+const image = (sides, type = 'image/png') => new File([sides], 'shot', { type });
+
+async function until(done) {
+  for (let i = 0; i < 100 && !done(); i++) await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.ok(done());
+}
+
+async function open(mount, props, always) {
   const el = page.document.createElement('section');
   page.document.body.append(el);
   const acts = [];
-  const view = mount(el, (act) => acts.push(act));
+  const view = mount(el, (act) => acts.push(act), always);
   await view.show(props);
   const press = (text) => [...el.querySelectorAll('button')].find((b) => b.textContent === text).click();
   return { el, acts, press, show: view.show, find: (selector) => el.querySelector(selector) };
 }
-const panel = (view) => open(mountPanel, { view });
+const shelf = (history = []) => ({ book: { read: async () => history, clear: async () => (history = []) } });
+const panel = (view, history) => open(mountPanel, { view }, shelf(history));
 
 const ask = { phase: 'ask', name: 'Lady Honk', examples: ['Tidy up', 'Write a list'], demo: false };
 const work = { phase: 'work', prompt: 'Tidy up', log: [], confirm: null };
@@ -203,7 +227,7 @@ test('a note goes along and stays in the field when it does not arrive', async (
 
 /** Pulls at a grip of a bubble of 360 by 200. */
 async function pull(grip, selector, x, y) {
-  const { acts, find } = await open(mountPanel, { view: ask, grip });
+  const { acts, find } = await open(mountPanel, { view: ask, grip }, shelf());
   const box = find('.talk');
   Object.defineProperties(box, { offsetWidth: { value: 360 }, offsetHeight: { value: 200 } });
   const el = find(selector);
@@ -230,7 +254,7 @@ test('an edge changes one side only, and the bubble stays large enough to use', 
 });
 
 test('a double click lets the bubble pick its own size again', async () => {
-  const { acts, find } = await open(mountPanel, { view: ask, grip: [1, 1] });
+  const { acts, find } = await open(mountPanel, { view: ask, grip: [1, 1] }, shelf());
   find('.corner').dispatchEvent(new page.Event('dblclick', { bubbles: true }));
   assert.deepEqual(acts, [{ act: 'resize', size: [] }]);
 });
@@ -246,4 +270,140 @@ test('she hears when somebody starts an answer to a letter and when it is wiped 
   await type('Th');
   await type('');
   assert.deepEqual(acts, [{ act: 'writes', on: true }, { act: 'writes', on: false }]);
+});
+
+/** Pastes or drops files, and says whether the panel took care of them. */
+function hand(type, files, types = ['Files']) {
+  const e = new page.Event(type, { bubbles: true, cancelable: true });
+  e[type === 'paste' ? 'clipboardData' : 'dataTransfer'] = { files, types };
+  page.document.body.dispatchEvent(e);
+  return e.defaultPrevented;
+}
+
+test('a pasted picture is shown small above the field and goes along with the task', async () => {
+  const { acts, el, find, press, show } = await panel(ask);
+  assert.equal(hand('paste', [image('4000x1000')]), true);
+  await until(() => find('.shots img'));
+  assert.equal(find('.shots img').getAttribute('src'), 'data:image/jpeg;240x60');
+  find('textarea').value = 'What is this?';
+  press('Go');
+  const picture = { url: 'data:image/png;2000x500', small: 'data:image/jpeg;240x60' };
+  assert.deepEqual(acts, [{ act: 'send', text: 'What is this?', pictures: [picture] }]);
+  await show({ view: { ...work, pictures: [picture.small] } });
+  assert.equal(el.querySelectorAll('.shots img').length, 1);
+  assert.equal(find('.shots button'), null);
+  await show(null);
+});
+
+test('a dropped picture needs no words, and a photo stays a JPEG', async () => {
+  const { acts, find, press, show } = await panel(ask);
+  assert.equal(hand('drop', [image('800x600', 'image/jpeg')]), true);
+  await until(() => find('.shots img'));
+  press('Go');
+  assert.equal(acts[0].text, '');
+  assert.equal(acts[0].pictures[0].url, 'data:image/jpeg;800x600');
+  await show(null);
+});
+
+test('a picture can be taken out again', async () => {
+  const { acts, el, find, press, show } = await panel(ask);
+  hand('paste', [image('10x10'), image('20x20')]);
+  await until(() => el.querySelectorAll('.shots li').length === 2);
+  find('.shots button').click();
+  await nextTick();
+  assert.equal(page.document.activeElement, find('textarea'));
+  press('Go');
+  assert.deepEqual(acts[0].pictures.map(({ url }) => url), ['data:image/png;20x20']);
+  await show(null);
+});
+
+test('four pictures are enough, and a file that is no picture is turned down', async () => {
+  const { el, find, show } = await panel(ask);
+  hand('drop', [image('text', 'application/pdf')]);
+  await until(() => find('.err'));
+  assert.match(find('.err').textContent, /cannot open that/);
+  hand('drop', Array.from({ length: 5 }, () => image('10x10')));
+  await until(() => el.querySelectorAll('.shots li').length === 4);
+  assert.match(find('.err').textContent, /Four pictures/);
+  await show(null);
+});
+
+test('text from an office program stays text although a picture of it comes along', async () => {
+  const { find, show } = await panel(ask);
+  assert.equal(hand('paste', [image('10x10')], ['text/plain', 'text/html', 'Files']), false);
+  assert.equal(hand('paste', [], ['text/plain']), false);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(find('.shots'), null);
+  await show(null);
+});
+
+test('a file dropped while she works does not take the place of the page', async () => {
+  const { find, show } = await panel(work);
+  assert.equal(hand('drop', [image('10x10')]), true);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(find('.shots'), null);
+  await show(null);
+});
+
+const talks = [
+  { at: 0, from: null, prompt: 'Tidy up', pictures: ['data:image/jpeg;base64,AA=='], answer: 'All tidy.', failed: false, note: '' },
+  { at: 1e12, from: 'Board', prompt: 'An answer', pictures: [], answer: '# Done?\n\nSee https://example.com/a.', failed: false, note: 'Thanks' },
+];
+
+test('the history opens and closes from the head and leaves what is in the field alone', async () => {
+  const { acts, el, find, show } = await panel(ask, talks);
+  find('textarea').value = 'Half a sen';
+  find('textarea').dispatchEvent(new page.Event('input', { bubbles: true }));
+  find('.clock').click();
+  await until(() => find('.history'));
+  assert.equal(find('.title').textContent, 'History');
+  assert.equal(find('.clock').getAttribute('aria-pressed'), 'true');
+  const [task, note] = el.querySelectorAll('.history > li');
+  assert.match(task.textContent, /Tidy up.*All tidy\./);
+  assert.ok(task.querySelector('img'));
+  assert.deepEqual([note.querySelector('blockquote').textContent, note.querySelectorAll('h2').length], ['Thanks', 2]);
+  note.querySelector('a').click();
+  assert.deepEqual(acts, [{ act: 'link', url: 'https://example.com/a' }]);
+  find('.clock').click();
+  await until(() => find('textarea'));
+  assert.equal(find('textarea').value, 'Half a sen');
+  await show(null);
+});
+
+test('a second press on the same button empties the history', async () => {
+  const { find, show } = await panel(ask, talks);
+  find('.clock').click();
+  await until(() => find('.history'));
+  const eraser = find('.row button');
+  const press = async () => (eraser.click(), await nextTick(), eraser.textContent);
+  assert.equal(await press(), 'Really delete?');
+  page.document.body.dispatchEvent(new page.Event('pointerdown', { bubbles: true }));
+  await nextTick();
+  assert.equal(eraser.textContent, 'Delete history');
+  await press();
+  await press();
+  await until(() => find('.none'));
+  assert.equal(find('.history'), null);
+  assert.equal(page.document.activeElement, find('.clock'));
+  await show(null);
+});
+
+test('an open history makes way for a question and for the answer', async () => {
+  const { find, show } = await panel(work, talks);
+  const look = async () => {
+    find('.clock').click();
+    await until(() => find('.history'));
+  };
+  await look();
+  await show({ view: { ...work, confirm: { label: 'Writing a.txt' } } });
+  await until(() => find('.confirm'));
+  await look();
+  await show({ view: { ...work, phase: 'done', result: 'All done' } });
+  await until(() => find('.result'));
+  await show(null);
+});
+
+test('nobody reads the history before the password', async () => {
+  const { find } = await panel({ phase: 'lock', wrongPassword: false }, talks);
+  assert.equal(find('.clock'), null);
 });

@@ -7,7 +7,7 @@ use serde_json::Value;
 use crate::figure::Act;
 use crate::news::Item;
 use crate::settings::Settings;
-use crate::shell::{Brain, Effect, Entry, PanelAct, PanelView, Question};
+use crate::shell::{Brain, Effect, Entry, Exchange, LetterView, PanelAct, PanelView, Question, Shot};
 use crate::stage::Id;
 use crate::world::{Play, World};
 
@@ -24,6 +24,7 @@ enum Phase {
 struct Task {
     phase: Phase,
     prompt: String,
+    pictures: Vec<Shot>,
     log: Vec<Entry>,
     /// The steps she wants to be allowed, by their ids and their places in the log. They are asked about one by one.
     confirm: VecDeque<(String, Option<usize>, Question)>,
@@ -46,6 +47,8 @@ pub(crate) struct Tasks {
     tried: bool,
     /// The letter on show, and how far the word back has come.
     letter: Option<(Item, &'static str)>,
+    /// What was written back to it.
+    note: String,
     /// Somebody is writing an answer to it.
     writes: bool,
 }
@@ -54,6 +57,10 @@ impl Tasks {
     pub fn new(demo: bool) -> Self {
         Self { demo, ..Self::default() }
     }
+}
+
+fn small(pictures: &[Shot]) -> Vec<String> {
+    pictures.iter().map(|picture| picture.small.clone()).collect()
 }
 
 fn base(path: &str) -> &str {
@@ -180,6 +187,7 @@ impl World {
             },
             name: self.who.map(|who| self.settings.name(who).to_owned()).unwrap_or_default(),
             prompt: task.prompt.clone(),
+            pictures: small(&task.pictures),
             log: task.log.clone(),
             confirm: task.confirm.front().map(|(_, _, question)| question.clone()),
             result: task.result.clone(),
@@ -219,6 +227,15 @@ impl World {
         }
         (task.phase, task.result, task.failed) = (Phase::Done, result, failed);
         task.confirm.clear();
+        let exchange = Exchange {
+            at: self.moment.unix,
+            prompt: task.prompt.clone(),
+            pictures: small(&task.pictures),
+            answer: task.result.clone(),
+            failed,
+            ..Exchange::default()
+        };
+        self.effects.push(Effect::Remember(exchange));
         self.act(if failed { Act::Idle } else { Act::Honk }, Some(700.));
         if failed {
             self.sound("fail");
@@ -331,7 +348,12 @@ impl Play {
                 *state = "failed";
                 w.show_panel();
             }
-            letter.is_some()
+            let Some((item, state)) = letter else { return false };
+            let LetterView { from, title, text, .. } = item.view(state);
+            let note = std::mem::take(&mut w.tasks.note);
+            let at = w.moment.unix;
+            w.effects.push(Effect::Remember(Exchange { at, from: Some(from), prompt: title, answer: text, note, ..Exchange::default() }));
+            true
         });
         if sent {
             self.close_panel();
@@ -355,13 +377,14 @@ impl Play {
         });
     }
 
-    fn send(&self, text: &str) {
+    fn send(&self, text: &str, pictures: Vec<Shot>) {
         let text = text.trim();
-        if text.is_empty() {
+        if text.is_empty() && pictures.is_empty() {
             return;
         }
         let demo = self.with(|w| {
-            w.tasks.now = Some(Task { phase: Phase::Work, prompt: text.into(), ..Task::default() });
+            let whole = pictures.iter().map(|picture| picture.url.clone()).collect();
+            w.tasks.now = Some(Task { phase: Phase::Work, prompt: text.into(), pictures, ..Task::default() });
             w.tasks.round += 1;
             w.show_panel();
             if w.tasks.demo {
@@ -370,7 +393,7 @@ impl Play {
             if w.settings.brains.is_empty() {
                 w.done(&serde_json::json!({ "problem": "noBrain" }));
             } else {
-                w.effects.push(Effect::Task(text.into()));
+                w.effects.push(Effect::Task { prompt: text.into(), pictures: whole });
             }
             false
         });
@@ -384,18 +407,18 @@ impl Play {
             return;
         }
         match act {
-            PanelAct::Send { text } => self.send(&text),
+            PanelAct::Send { text, pictures } => self.send(&text, pictures),
             PanelAct::Password { text } => {
-                let prompt = self.with(|w| {
+                let task = self.with(|w| {
                     w.tasks.tried = true;
                     w.effects.push(Effect::Password(text));
-                    w.tasks.now.as_ref().map(|t| t.prompt.clone())
+                    w.tasks.now.take().unwrap_or_default()
                 });
-                self.send(&prompt.unwrap_or_default());
+                self.send(&task.prompt, task.pictures);
             }
             PanelAct::Example { i } => {
                 let example = self.with(|w| w.words.lines("examples").into_iter().flatten().nth(i));
-                self.send(&example.unwrap_or_default());
+                self.send(&example.unwrap_or_default(), vec![]);
             }
             PanelAct::Allow => self.with(|w| w.answer(true)),
             PanelAct::Deny => self.with(|w| w.answer(false)),
@@ -417,6 +440,7 @@ impl Play {
                 if let Some((item, state)) = w.tasks.letter.as_mut().filter(|(_, state)| *state != "sending") {
                     *state = "sending";
                     let item = item.clone();
+                    w.tasks.note.clone_from(&note);
                     w.write_back(&item, note);
                     w.show_panel();
                 }

@@ -26,6 +26,18 @@
     "send": "Bidali",
     "failed": "Ez da iritsi. Saiatu berriro, mesedez."
   },
+  "picture": {
+    "yours": "Zure irudia",
+    "remove": "Kendu irudia",
+    "most": "Lau irudi baino gehiago ezin ditut eraman.",
+    "broken": "Hori ezin da irudi gisa ireki."
+  },
+  "history": {
+    "title": "Historia",
+    "none": "Oraindik ez dago ezer hemen. Galdetu zerbait.",
+    "delete": "Ezabatu historia",
+    "really": "Benetan ezabatu?"
+  },
   "honks": [
     "Kua!",
     "Kua!",
@@ -605,6 +617,7 @@
     "noCalendar": "Helbide horretan ez dago egutegirik.",
     "noFeed": "Helbide horretan ez dago jariorik.",
     "toolGone": "Tresna kutxako {name} ez da erantzuten ari.",
+    "noPictures": "{name} ez da gai irudiak ikusteko. Saiatu irudirik gabe.",
     "tooLong": "Berrogeita hamar itzuli daramatzat honekin. Saiatu zeregin txikiago batekin.",
     "noServer": "Nire zerbitzariak ez du erantzuten."
   },

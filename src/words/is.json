@@ -26,6 +26,18 @@
     "send": "Senda",
     "failed": "Þetta komst ekki til skila. Reyndu aftur."
   },
+  "picture": {
+    "yours": "Myndin þín",
+    "remove": "Fjarlægja mynd",
+    "most": "Ég get ekki borið fleiri en fjórar myndir.",
+    "broken": "Þetta opnast ekki sem mynd."
+  },
+  "history": {
+    "title": "Saga",
+    "none": "Hér er ekkert enn. Spurðu mig að einhverju.",
+    "delete": "Eyða sögunni",
+    "really": "Eyða í alvöru?"
+  },
   "honks": [
     "Garg!",
     "Garg!",
@@ -604,6 +616,7 @@
     "noCalendar": "Það er ekkert dagatal á þessu vistfangi.",
     "noFeed": "Það er ekkert streymi á þessu vistfangi.",
     "toolGone": "{name} úr verkfærakistunni svarar ekki.",
+    "noPictures": "{name} getur ekki skoðað myndir. Prófaðu án þeirra.",
     "tooLong": "Ég er búin að vera fimmtíu umferðir að þessu. Prófaðu minna verk.",
     "noServer": "Þjónninn minn svarar ekki."
   },

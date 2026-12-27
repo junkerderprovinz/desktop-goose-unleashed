@@ -26,6 +26,18 @@
     "send": "Lähetä",
     "failed": "Se ei mennyt perille. Yritä uudelleen."
   },
+  "picture": {
+    "yours": "Kuvasi",
+    "remove": "Poista kuva",
+    "most": "Neljää kuvaa enempää en jaksa kantaa.",
+    "broken": "Tuo ei aukea kuvana."
+  },
+  "history": {
+    "title": "Historia",
+    "none": "Täällä ei ole vielä mitään. Kysy minulta jotain.",
+    "delete": "Poista historia",
+    "really": "Poistetaanko varmasti?"
+  },
   "honks": [
     "Kaak!",
     "Kaak!",
@@ -605,6 +617,7 @@
     "noCalendar": "Tuossa osoitteessa ei ole kalenteria.",
     "noFeed": "Tuossa osoitteessa ei ole syötettä.",
     "toolGone": "Työkalupakin {name} ei vastaa.",
+    "noPictures": "{name} ei osaa katsoa kuvia. Kokeile ilman.",
     "tooLong": "Olen vääntänyt tätä viisikymmentä kierrosta. Kokeile pienempää tehtävää.",
     "noServer": "Palvelimeni ei vastaa."
   },

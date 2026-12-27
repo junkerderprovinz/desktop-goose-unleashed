@@ -26,6 +26,18 @@
     "send": "Envoyer",
     "failed": "Ce n’est pas arrivé. Réessaie, s’il te plaît."
   },
+  "picture": {
+    "yours": "Ton image",
+    "remove": "Retirer l’image",
+    "most": "Je ne peux pas porter plus de quatre images.",
+    "broken": "Ça ne s’ouvre pas comme une image."
+  },
+  "history": {
+    "title": "Historique",
+    "none": "Rien ici pour l’instant. Demande-moi quelque chose.",
+    "delete": "Effacer l’historique",
+    "really": "Vraiment effacer ?"
+  },
   "honks": [
     "Honk !",
     "Honk !",
@@ -604,6 +616,7 @@
     "noCalendar": "Pas de calendrier à cette adresse.",
     "noFeed": "Pas de flux à cette adresse.",
     "toolGone": "{name}, dans la boîte à outils, ne répond pas.",
+    "noPictures": "{name} ne sait pas regarder les images. Réessaie sans.",
     "tooLong": "J’en suis à cinquante tours. Essaie une tâche plus petite.",
     "noServer": "Mon serveur ne répond pas."
   },

@@ -519,7 +519,8 @@ impl Overlay {
             Effect::Keep { key, value } => complain(self.store.keep(key, value)),
             // Only a server has a password, and only a web page has things lying around.
             Effect::Password(_) | Effect::Haunt => {}
-            Effect::Task(prompt) => self.brain.work(brain::task(&prompt, &self.store.settings())),
+            Effect::Task { prompt, pictures } => self.brain.work(brain::task(&prompt, &pictures, &self.store.settings())),
+            Effect::Remember(exchange) => complain(self.store.remember(json!(exchange))),
             Effect::Answer { id, ok } => self.brain.answer(&id, ok),
             Effect::StopTask => self.brain.stop(),
         }
@@ -705,6 +706,8 @@ impl Overlay {
             "memes" => read(args).map(|memes| self.keep_memes(&memes)),
             "handover" => read(args).map(|past| self.take_over(past)),
             "open_url" => links::open(args["url"].as_str().unwrap_or_default()).map(|()| Value::Null),
+            "history" => Ok(json!(self.store.history())),
+            "forget" => self.store.forget().map(|()| Value::Null).map_err(|e| e.to_string()),
             "troubles" => Ok(json!(self.unread.0)),
             "update_stand" => Ok(json!(self.updates.about())),
             "update_auto" => self.updates.set_auto(args["on"] == true).map(|()| Value::Null),
