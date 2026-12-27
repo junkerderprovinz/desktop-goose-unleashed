@@ -64,7 +64,8 @@ fn request(like: &Ideas) -> String {
          pictures below, a line above it and the punch line below it, each line at most 40 characters.\n\n\
          The pictures:\n{pictures}\n\
          The examples show the language, the tone and the form. Write in their language and repeat none of them. The \
-         pet may tease, but keep it friendly and fit for children, and leave out real people, politics and religion.\n\n\
+         pet may tease, but keep it friendly and fit for children, and leave out real people, politics and religion. \
+         Nothing may pass for a real message of the computer, such as a low battery, a lost file or a virus.\n\n\
          {examples}\n\n\
          Use no tools. Answer with one JSON object in the form of the examples and nothing else."
     )
