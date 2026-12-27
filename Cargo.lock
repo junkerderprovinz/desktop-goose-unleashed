@@ -2225,6 +2225,7 @@ dependencies = [
  "cpal",
  "dirs 7.0.0",
  "fastrand",
+ "gdkx11",
  "glifo",
  "goose-brain",
  "goose-core",

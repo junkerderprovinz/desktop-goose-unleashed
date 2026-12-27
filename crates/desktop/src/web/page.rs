@@ -100,7 +100,20 @@ fn open(app: &App, kind: Kind, title: &str, settings: &Value) -> tauri::Result<W
         }
     };
     let link = include_str!("link.js").replace("SETTINGS", &settings.to_string());
-    window.initialization_script(link).build()
+    let window = window.initialization_script(link).build()?;
+    #[cfg(target_os = "linux")]
+    {
+        use gtk::prelude::{GtkWindowExt, WidgetExtManual};
+
+        // The window manager does not know the window any sooner.
+        window.gtk_window()?.connect_map_event(|window, _| {
+            if window.gets_focus_on_map() {
+                activate(window);
+            }
+            gtk::glib::Propagation::Proceed
+        });
+    }
+    Ok(window)
 }
 
 /// The margin takes no clicks. On X11 a window can say so once and for all, without a word about the pointer,
@@ -123,6 +136,29 @@ fn cut_margin(window: &WebviewWindow, place: Place) {
 
 #[cfg(not(target_os = "linux"))]
 fn cut_margin(_: &WebviewWindow, _: Place) {}
+
+/// KWin lets no program take the focus from the window somebody works in, except for a pager.
+#[cfg(target_os = "linux")]
+fn activate(window: &gtk::ApplicationWindow) {
+    use gtk::prelude::{Cast, WidgetExt};
+
+    if let Some(window) = window.window().and_then(|window| window.downcast::<gdkx11::X11Window>().ok()) {
+        crate::desk::front::activate(window.xid() as u32);
+    }
+}
+
+fn focus(window: &WebviewWindow) -> tauri::Result<()> {
+    #[cfg(target_os = "linux")]
+    {
+        let own = window.clone();
+        window.run_on_main_thread(move || {
+            if let Ok(window) = own.gtk_window() {
+                activate(&window);
+            }
+        })?;
+    }
+    window.set_focus()
+}
 
 fn come_up(window: &WebviewWindow, focus: bool) -> tauri::Result<()> {
     #[cfg(target_os = "linux")]
@@ -152,7 +188,7 @@ fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Orde
         }
         Order::LetThrough(on) => window.set_ignore_cursor_events(on),
         Order::Hide => window.hide(),
-        Order::Front => window.unminimize().and_then(|()| window.set_focus()),
+        Order::Front => window.unminimize().and_then(|()| focus(window)),
         Order::Event { name, payload } => app.emit(&name, payload),
         Order::Reply { id, answer } => {
             let resolver = desk.lock().unwrap().open.remove(&id);

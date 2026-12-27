@@ -100,10 +100,14 @@ pub fn shift(id: u64, x: i32) {
     // The upper left corner stays the anchor, only x is given, and a pager is asking.
     const FLAGS: u32 = 1 | 1 << 8 | 2 << 12;
     let Some(d) = display() else { return };
-    let event = ClientMessageEvent::new(32, id as Window, d.atoms._NET_MOVERESIZE_WINDOW, [FLAGS, x as u32, 0, 0, 0]);
-    let mask = EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY;
-    let _ = d.link.send_event(false, d.root, mask, event);
-    let _ = d.link.flush();
+    d.request(ClientMessageEvent::new(32, id as Window, d.atoms._NET_MOVERESIZE_WINDOW, [FLAGS, x as u32, 0, 0, 0]));
+}
+
+/// Brings a window of ours to the front and gives it the keyboard.
+pub fn activate(window: u32) {
+    const PAGER: u32 = 2;
+    let Some(d) = display() else { return };
+    d.request(ClientMessageEvent::new(32, window, d.atoms._NET_ACTIVE_WINDOW, [PAGER, 0, 0, 0, 0]));
 }
 
 pub fn pointer() -> Option<Point> {
