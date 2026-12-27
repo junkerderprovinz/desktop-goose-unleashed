@@ -17,12 +17,14 @@ pub fn claim(name: &str) -> Option<Listener> {
         if let Ok(listener) = ListenerOptions::new().name(place.clone()).create_sync() {
             return Some(listener);
         }
-        if ask(place).is_ok_and(|answer| answer == HERE) {
-            return None;
+        match ask(place) {
+            Ok(HERE) => return None,
+            // On a Mac the name is a file, which stays behind when its program ends.
+            Err(e) if e.kind() == io::ErrorKind::ConnectionRefused => break,
+            _ => {}
         }
         thread::sleep(Duration::from_millis(100));
     }
-    // The file of a socket stays behind when the computer goes down hard.
     ListenerOptions::new().name(place(name).ok()?).try_overwrite(true).create_sync().ok()
 }
 
@@ -37,12 +39,12 @@ fn ask(place: Name) -> io::Result<u8> {
     Ok(answer[0])
 }
 
-/// Calls whenever somebody starts another one.
-pub fn listen(listener: Listener, again: impl Fn() + Send + 'static) {
+/// Calls whenever somebody starts another one, and answers if that was heard.
+pub fn listen(listener: Listener, again: impl Fn() -> bool + Send + 'static) {
     thread::spawn(move || {
         for mut stream in listener.incoming().flatten() {
-            if stream.write_all(&[HERE]).is_ok() {
-                again();
+            if again() {
+                let _ = stream.write_all(&[HERE]);
             }
         }
     });
@@ -51,6 +53,7 @@ pub fn listen(listener: Listener, again: impl Fn() + Send + 'static) {
 #[cfg(test)]
 mod tests {
     use std::sync::mpsc::channel;
+    use std::time::Instant;
 
     use super::*;
 
@@ -59,8 +62,26 @@ mod tests {
         let name = format!("goose-test-{}", std::process::id());
         let (calls, called) = channel();
         let first = claim(&name).unwrap();
-        listen(first, move || calls.send(()).unwrap());
+        listen(first, move || calls.send(()).is_ok());
         assert!(claim(&name).is_none());
         called.recv_timeout(Duration::from_secs(5)).unwrap();
+    }
+
+    #[test]
+    fn one_on_her_way_out_does_not_answer() {
+        let name = format!("goose-test-leaving-{}", std::process::id());
+        listen(claim(&name).unwrap(), || false);
+        assert!(ask(place(&name).unwrap()).is_err());
+    }
+
+    #[test]
+    fn a_name_left_behind_is_free_at_once() {
+        let name = format!("goose-test-left-{}", std::process::id());
+        let mut gone = claim(&name).unwrap();
+        gone.do_not_reclaim_name_on_drop();
+        drop(gone);
+        let start = Instant::now();
+        assert!(claim(&name).is_some());
+        assert!(start.elapsed() < Duration::from_secs(5));
     }
 }

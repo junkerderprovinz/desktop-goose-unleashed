@@ -71,12 +71,11 @@ pub fn run(store: Store, files: Files, version: Version, config: &Path, place: L
         events.with_activation_policy(ActivationPolicy::Accessory);
     }
     let events = events.build()?;
-    let proxy = events.create_proxy();
+    let (proxy, again) = (events.create_proxy(), events.create_proxy());
     // Once the loop is over nobody is interested any more.
     let tell: Tell = Arc::new(move |news| drop(proxy.send_event(news)));
 
-    let again = tell.clone();
-    single::listen(place, move || again(News::Again));
+    single::listen(place, move || again.send_event(News::Again).is_ok());
     #[cfg(windows)]
     {
         let quit = tell.clone();
