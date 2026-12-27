@@ -12,6 +12,8 @@ pub mod links;
 #[cfg(target_os = "linux")]
 pub mod package;
 pub mod pointer;
+#[cfg(target_os = "macos")]
+pub mod reopen;
 pub mod screen;
 pub mod session;
 pub mod sight;

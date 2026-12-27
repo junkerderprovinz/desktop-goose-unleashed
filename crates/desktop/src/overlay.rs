@@ -172,6 +172,11 @@ impl ApplicationHandler<News> for Overlay {
                 return events.exit();
             }
         }
+        #[cfg(target_os = "macos")]
+        {
+            let tell = self.tell.clone();
+            crate::desk::reopen::listen(move || tell(News::Again));
+        }
         if !self.store.is_new() || !store::has_past() || self.pane(Kind::Handover).is_none() {
             self.begin();
         }
