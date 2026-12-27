@@ -2,6 +2,12 @@
 
 pub use system::{is_on, set};
 
+/// Desktops switch an entry off without taking it away.
+#[cfg(any(target_os = "linux", test))]
+fn is_live(entry: &str) -> bool {
+    !entry.lines().any(|line| matches!(line.replace(' ', "").as_str(), "Hidden=true" | "X-GNOME-Autostart-enabled=false"))
+}
+
 #[cfg(not(target_os = "linux"))]
 mod system {
     use crate::desk::{Outcome, text};
@@ -32,6 +38,7 @@ mod system {
     use std::path::PathBuf;
     use std::{env, fs, io};
 
+    use super::is_live;
     use crate::desk::{ID, Outcome, package, text};
 
     // A Flatpak sees a folder of its own as the place for settings, but the desktop reads the real one.
@@ -51,7 +58,11 @@ mod system {
     }
 
     pub fn is_on() -> Outcome<bool> {
-        Ok(file()?.exists())
+        match fs::read_to_string(file()?) {
+            Ok(entry) => Ok(is_live(&entry)),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+            Err(e) => Err(text(e)),
+        }
     }
 
     pub fn set(on: bool) -> Outcome<()> {
@@ -65,5 +76,19 @@ mod system {
             fs::remove_file(&file).or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(e) })
         };
         done.map_err(text)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_entry_the_desktop_switched_off_starts_nothing() {
+        let entry = |line: &str| format!("[Desktop Entry]\nType=Application\n{line}\nTerminal=false\n");
+        assert!(is_live(&entry("Exec=goose")));
+        assert!(is_live(&entry("Hidden=false\nX-GNOME-Autostart-enabled=true")));
+        assert!(!is_live(&entry("Hidden=true")));
+        assert!(!is_live(&entry("X-GNOME-Autostart-enabled = false")));
     }
 }
