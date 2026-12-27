@@ -779,6 +779,27 @@ async fn a_wrong_key_and_an_empty_address_say_so() {
     assert_eq!(json!(problem), json!({ "problem": "noAnswer", "params": address }));
 }
 
+#[tokio::test]
+async fn greet_asks_the_service_even_when_the_model_is_known() {
+    let stage = Stage::new();
+    let greet = async |brain: &Brain| greet(brain.clone(), stage.dir(), &stage.host).await.map_err(|p| p.id);
+    let right = Brain { model: "big".into(), ..from(Model::default().start().await) };
+    assert_eq!(greet(&right).await, Ok("big".into()));
+    assert_eq!(greet(&Brain { key: "wrong".into(), ..right.clone() }).await, Err("badKey"));
+    assert_eq!(greet(&Brain { address: "http://127.0.0.1:1".into(), ..right }).await, Err("noAnswer"));
+}
+
+#[tokio::test]
+async fn a_service_without_a_list_of_models_needs_the_name_of_one() {
+    let stage = Stage::new();
+    let address = serve(Router::new()).await;
+    let named: Brain = from(json!({ "id": 2, "client": "other", "address": address, "model": "big" }));
+    assert_eq!(greet(named.clone(), stage.dir(), &stage.host).await, Ok("big".into()));
+    assert_eq!(models(&named, &stage.host).await, Ok(vec![]));
+    let nameless = Brain { model: String::new(), ..named };
+    assert_eq!(greet(nameless, stage.dir(), &stage.host).await.unwrap_err().id, "said");
+}
+
 #[test]
 fn a_task_reads_the_settings_as_the_page_sends_them() {
     let task: Task = from(json!({

@@ -100,7 +100,10 @@ fn complaint(text: &str) -> String {
 /// The models a key can talk to.
 pub async fn models(brain: &Brain, host: &Host) -> Result<Vec<String>, Problem> {
     let brain = Brain { key: host.key(&brain.id, &brain.key).await?, ..brain.clone() };
-    talkers(&brain, host).await
+    match talkers(&brain, host).await {
+        Err(problem) if has_no_list(&problem) => Ok(Vec::new()),
+        found => found,
+    }
 }
 
 async fn talkers(brain: &Brain, host: &Host) -> Result<Vec<String>, Problem> {
@@ -119,14 +122,30 @@ async fn talkers(brain: &Brain, host: &Host) -> Result<Vec<String>, Problem> {
         .collect())
 }
 
+/// Whether a service answered but does not tell its models, which not every one does.
+fn has_no_list(problem: &Problem) -> bool {
+    matches!(status(problem), Some(404 | 405))
+}
+
 async fn model(brain: &Brain, host: &Host) -> Result<Option<String>, Problem> {
     if brain.model.is_empty() { Ok(talkers(brain, host).await?.into_iter().next()) } else { Ok(Some(brain.model.clone())) }
 }
 
 /// Returns the name of the model that would answer.
 pub async fn greet(errand: &Errand) -> Result<String, Problem> {
-    let model = model(&errand.brain, &errand.host).await?;
-    Ok(model.unwrap_or_default())
+    let Errand { brain, host, .. } = errand;
+    if brain.client == "openrouter" {
+        // It shows its models to everybody, so the list says nothing about the key.
+        ask(brain, host, "/key", None).await?;
+    }
+    let found = talkers(brain, host).await;
+    if brain.model.is_empty() {
+        return Ok(found?.into_iter().next().unwrap_or_default());
+    }
+    match found {
+        Err(problem) if !has_no_list(&problem) => Err(problem),
+        _ => Ok(brain.model.clone()),
+    }
 }
 
 /// The tools a model can use: files, commands and whatever the tool servers bring.
@@ -238,11 +257,14 @@ fn pretty(input: &Value) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+fn status(problem: &Problem) -> Option<u64> {
+    problem.params.get("status").and_then(Value::as_u64)
+}
+
 /// Whether a server turned the tools down, which a small local model may not know at all.
 fn knows_no_tools(problem: &Problem) -> bool {
     static TOOLS: LazyLock<Regex> = LazyLock::new(|| Regex::new("(?i)tool|function").unwrap());
-    let status = problem.params.get("status").and_then(Value::as_u64);
-    status.is_some_and(|s| s < 500) && TOOLS.is_match(problem.text())
+    status(problem).is_some_and(|s| s < 500) && TOOLS.is_match(problem.text())
 }
 
 fn shows_picture(message: &Value) -> bool {
