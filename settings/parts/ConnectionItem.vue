@@ -4,6 +4,7 @@ import { confirmPress, watchArmed } from '@glimstone/core';
 import { Badge, ConnectionRow } from '@glimstone/vue';
 import { labelOf, sorry } from '../kinds.js';
 import { t, theirs } from '../text.js';
+import { troubles } from '../troubles.js';
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -18,19 +19,22 @@ const emit = defineEmits(['edit', 'remove']);
 const label = computed(() => labelOf(props.kind, props.wording));
 const status = computed(() => props.item.command || props.item.address || (props.item.name ? label.value : undefined));
 
-const outcome = shallowRef({});
-const state = ref('unchecked');
+const failed = (error) => ({ tone: 'danger', title: sorry(error, props.item.name || label.value) });
+const trouble = computed(() => troubles.value.find(({ id }) => id === props.item.id));
+const tested = shallowRef(null);
+const outcome = computed(() => tested.value ?? (trouble.value ? failed({ ...trouble.value, id: trouble.value.problem }) : {}));
+const state = computed(() => ({ ok: 'ok', danger: 'fail' })[outcome.value.tone] ?? 'unchecked');
+
 async function run() {
-  outcome.value = { busy: true };
-  state.value = 'unchecked';
-  try {
-    outcome.value = { tone: 'ok', title: await props.test(props.item) };
-    state.value = 'ok';
-  } catch (e) {
-    outcome.value = { tone: 'danger', title: sorry(e, props.item.name || label.value) };
-    state.value = 'fail';
-  }
+  const running = { busy: true };
+  tested.value = running;
+  const found = await props.test(props.item).then((title) => ({ tone: 'ok', title }), failed);
+  // An edit in the meantime has made this answer worthless.
+  if (tested.value === running) tested.value = found;
 }
+// Every change of the settings makes new objects, so only what is in them counts.
+watch(() => JSON.stringify(props.item), () => (tested.value = null));
+watch(() => JSON.stringify(trouble.value), (news) => news && (tested.value = null));
 
 const row = useTemplateRef('row');
 const asked = ref(false);

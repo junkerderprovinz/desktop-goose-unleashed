@@ -144,3 +144,33 @@ test('the field for the model tells why it has no list', async () => {
   answers.models = () => ({ result: [] });
   close();
 });
+
+test('the result of a test goes away with an edit', async () => {
+  answers.greet = () => ({ problem: 'badKey', params: {} });
+  const { press, type, row, close } = await open({ brains: [openai], brain: 2 });
+  await press('Test');
+  assert.match(row('OpenAI').textContent, /Not connected/);
+  await press('Edit');
+  await type('Key', 'right');
+  await press('Save');
+  assert.match(row('OpenAI').textContent, /Not checked/);
+  answers.greet = () => ({ result: 'Somebody' });
+  close();
+});
+
+test('a row shows what the program could not read until a test says otherwise', async () => {
+  reported = [{ id: 2, problem: 'badKey', params: {} }];
+  const { press, row, close } = await open({ brains: [claude, openai], brain: 1 });
+  assert.match(row('OpenAI').textContent, /Not connected/);
+  assert.match(row('Claude Code').textContent, /Not checked/);
+  await press('Test', 1);
+  assert.match(row('OpenAI').textContent, /Connected/);
+  ears.troubles({ payload: [{ id: 2, problem: 'noAnswer', params: { address: 'nowhere' } }] });
+  await pause();
+  assert.match(row('OpenAI').textContent, /Not connected/);
+  ears.troubles({ payload: [] });
+  await pause();
+  assert.match(row('OpenAI').textContent, /Not checked/);
+  reported = [];
+  close();
+});
