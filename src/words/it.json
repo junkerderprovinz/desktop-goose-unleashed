@@ -40,6 +40,13 @@
     "Buuu!",
     "Bu, suppongo."
   ],
+  "chitters": [
+    "Crrr!",
+    "Crrr?",
+    "Cic-cic!",
+    "Trrrill!",
+    "Crrrk."
+  ],
   "pickTitle": "Chi ti deve aiutare?",
   "pickHint": "Puoi cambiare dopo nelle impostazioni, col tasto destro.",
   "demo": "Agente demo: qui non succede niente per davvero",
@@ -139,6 +146,38 @@
       "Da mezzanotte all’una."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Non sono un ladro",
+      "Sono un collezionista."
+    ],
+    [
+      "raccoonWash",
+      "Il crimine non paga",
+      "Tu le mani lavale lo stesso."
+    ],
+    [
+      "raccoonCaught",
+      "Era aperto",
+      "La finestra. E il frigo."
+    ],
+    [
+      "raccoonLoot",
+      "Chi trova, tiene",
+      "La prossima volta chiudi a chiave."
+    ],
+    [
+      "raccoonSleep",
+      "Turno di notte",
+      "Si prega di non svegliare prima del tramonto."
+    ],
+    [
+      "raccoonAngry",
+      "Chi ha chiuso il cestino?",
+      "Avevamo un patto."
+    ]
+  ],
   "peeks": [
     "Ci sei ancora?",
     "Psst. Hai del pane?",
@@ -158,6 +197,16 @@
     "È già mezzanotte?",
     "Fa freddo. Sono io.",
     "Ti vedevo solo."
+  ],
+  "peeksRaccoon": [
+    "Via libera?",
+    "Tu non mi hai visto.",
+    "Quello lo finisci?",
+    "Controllo solo le serrature.",
+    "Quale di queste icone vale di più?",
+    "Psst. È già pieno il cestino?",
+    "Bel posto. Peccato per la sicurezza.",
+    "Fai pure. Io qui non ci sono mai stato."
   ],
   "feathers": [
     "Ricrescerà.",
@@ -318,6 +367,12 @@
     "Raduno di famiglia 1702",
     "Timido, ma ci sono"
   ],
+  "photosRaccoon": [
+    "Il solito sospetto",
+    "Ricercato. Molto ricercato.",
+    "Non sono stato io.",
+    "Prima del lavaggio"
+  ],
   "dialogs": [
     [
       "L’oca vorrebbe il tuo pane. D’accordo?",
@@ -366,6 +421,27 @@
       "Vado a prendere le catene."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Posso frugare nel tuo cestino?",
+      "Fai pure",
+      "Meglio di no",
+      "Butti via le cose migliori."
+    ],
+    [
+      "È tuo questo puntatore?",
+      "Sì",
+      "No",
+      "Te lo tengo al sicuro io."
+    ],
+    [
+      "Qualcuno ha mangiato le tue briciole. Sporgere denuncia?",
+      "Lascia stare",
+      "Denuncia",
+      "Molto saggio. Burp.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bu!",
     "Sono stato qui",
@@ -400,6 +476,7 @@
     "Chi te l’ha chiesto."
   ],
   "tag": "L’OCA È STATA QUI",
+  "tagRaccoon": "QUI NON C’È STATO NESSUNO",
   "tags": [
     "Arte.",
     "Pure firmata.",
@@ -427,10 +504,16 @@
     "Non guardarmi così."
   ],
   "ransom": "1 PANE O NON RIVEDRAI MAI PIÙ IL PUNTATORE",
+  "ransomRaccoon": "1 CESTINO APERTO O NON RIVEDRAI MAI PIÙ IL PUNTATORE",
   "hostages": [
     "È un piacere fare affari.",
     "Va bene. Tienilo.",
     "Il pane era sottinteso."
+  ],
+  "hostagesRaccoon": [
+    "È un piacere fare affari.",
+    "E va bene. Tienitelo.",
+    "Il cestino era sottinteso."
   ],
   "poltergeists": [
     "Riordinato.",
@@ -505,6 +588,28 @@
       "Ora cambia."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Honk.",
+      "Ho un alibi.",
+      "Nessuno te l’ha chiesto."
+    ],
+    [
+      "Hai del pane?",
+      "Non più.",
+      "Era il mio pane!"
+    ],
+    [
+      "Perché la maschera?",
+      "Quale maschera?",
+      "Lascia perdere."
+    ],
+    [
+      "Ho perso un uovo.",
+      "E io ho già fatto colazione.",
+      "HONK!"
+    ]
+  ],
   "notes": [
     "Dice la leggenda che le oche salvarono Roma starnazzando. Prego.",
     "Le oche indiane sorvolano l’Himalaya. Io arrivo fino al cestino.",
@@ -542,12 +647,26 @@
     "Sono arrabbiato dal 1702!",
     "Il tuo puntatore è mio, mortale!"
   ],
+  "threatsRaccoon": [
+    "Questa è una rapina!",
+    "Il tuo puntatore viene con me!",
+    "Fuori le briciole e nessuno si fa male!",
+    "So dove tieni il cestino!",
+    "Mani in alto! Vanno bene anche le zampe!"
+  ],
   "punchlines": [
     "Lascia stare. Hai del pane?",
     "È un coltello da burro.",
     "Dovresti vedere l’altro cursore.",
     "Ti ho beccato. Tocca a te.",
     "Questo vale come palestra."
+  ],
+  "punchlinesRaccoon": [
+    "Era solo un’esercitazione.",
+    "Tieni pure il resto.",
+    "Dovresti vedere l’altro cursore.",
+    "Vale come attività fisica.",
+    "Non ci siamo mai visti."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Audio sì",
@@ -570,10 +689,20 @@
     "Acqua. Dentro di te, non sulla tastiera.",
     "Io oggi sono a otto. Tu?"
   ],
+  "waterLinesRaccoon": [
+    "Acqua. Io spingo, tu bevi.",
+    "Fresca di rubinetto. Ci ho lavato dentro solo una mano.",
+    "Bevi. Il caffè non vale."
+  ],
   "breakLines": [
     "Alzati. Fai due passi ancheggiando.",
     "Novanta minuti su quella sedia. Mi muovo di più perfino io.",
     "Guarda dalla finestra. Magari ci sono oche."
+  ],
+  "breakLinesRaccoon": [
+    "Alzati. I bidoni non vengono da te.",
+    "Novanta minuti su quella sedia. Potevo derubarti due volte.",
+    "Guarda fuori dalla finestra. Io lavoro lì."
   ],
   "demoEvent": "dentista",
   "coming": "Arrivo",
@@ -590,6 +719,126 @@
   "justDone": "Fatto.",
   "leftIt": "Va bene. Allora lascio stare.",
   "thatBrain": "quel cervello",
+  "tubs": [
+    "Pulito. Non chiedere cos’era prima.",
+    "Adesso sta bene con tutto.",
+    "Lavo solo quello che non è mio."
+  ],
+  "candies": [
+    "Era proprio qui.",
+    "Se l’è mangiato l’acqua.",
+    "Ce l’avevo in mano. In tutte e due."
+  ],
+  "bins": [
+    "Occupato.",
+    "Ti dispiace? Sto facendo la spesa.",
+    "Questo l’hai buttato? Questo?"
+  ],
+  "shells": [
+    "Dov’è la noce?",
+    "Scegli un bicchiere. Uno a caso.",
+    "Guarda le mie mani. Non così da vicino."
+  ],
+  "shellsWon": [
+    "E va bene. La noce è tua.",
+    "Fortuna del principiante.",
+    "Tu l’hai già fatto."
+  ],
+  "shellsLost": [
+    "Quasi. Anzi, no.",
+    "Vince il banco.",
+    "Quella non la becca mai nessuno."
+  ],
+  "shellsSlow": [
+    "Troppo lento. La noce torna mia.",
+    "Lo prendo per un no.",
+    "Dormi? Allora la noce la prendo io."
+  ],
+  "shellsCheat": [
+    "Noce? Quale noce?",
+    "Boh. Ho qualcosa dietro l’orecchio?",
+    "Sarà rotolata via."
+  ],
+  "hushes": [
+    "Sst. Sto ascoltando.",
+    "Non adesso.",
+    "Silenzio. Sta per parlare."
+  ],
+  "safes": [
+    "La combinazione era 1234.",
+    "Tutta quella fatica per questo.",
+    "Era praticamente aperta."
+  ],
+  "safesGoose": [
+    "Questo nel piano non c’era.",
+    "Chi è che mette un’oca in cassaforte?",
+    "Mi ha visto in faccia."
+  ],
+  "climbs": [
+    "Bella vista. Quella è la tua posta?",
+    "Da qui vedo il frigo.",
+    "Il posto migliore della casa."
+  ],
+  "paws": [
+    "Impronte? Non sono mie.",
+    "È arte moderna.",
+    "Ho provato a pulire. Giuro."
+  ],
+  "torches": [
+    "Io qui ci abito.",
+    "Sono della società elettrica.",
+    "Era già buio quando sono arrivato."
+  ],
+  "heists": [
+    "Zitti adesso. Al tre.",
+    "Dentro e fuori. Due minuti.",
+    "Nessuno starnutisca."
+  ],
+  "heistsOver": [
+    "Sono stato qui tutto il tempo.",
+    "Quattro? Mai visti.",
+    "Una finestra? Quale finestra?"
+  ],
+  "avalanches": [
+    "Quello era il mucchio piccolo.",
+    "Avevo già diviso tutto.",
+    "Consegna gratuita."
+  ],
+  "avalanchesOver": [
+    "Pulito. Non c’è di che.",
+    "E adesso è del vicino.",
+    "Riordino una volta l’anno. Ecco fatto."
+  ],
+  "foams": [
+    "Un po’ di sapone non ha mai ucciso nessuno.",
+    "Sul flacone c’era scritto una goccia.",
+    "Giorno del bagnetto."
+  ],
+  "foamsOver": [
+    "Si rivede lo schermo.",
+    "Sono dieci noci.",
+    "Mi è scappata una macchia. Resta lì."
+  ],
+  "pots": [
+    "Un, due, un due tre quattro!",
+    "Questa è per i vicini.",
+    "Questa l’ho scritta in cucina."
+  ],
+  "potsOver": [
+    "Grazie, eravate troppo silenziosi.",
+    "La cena è rimandata.",
+    "Faccio anche i matrimoni."
+  ],
+  "coffees": [
+    "SENTO I COLORI",
+    "VA TUTTO BENISSIMO",
+    "PERCHÉ NON CORRE NESSUN ALTRO"
+  ],
+  "coffeesOver": [
+    "Mi sono perso qualcosa?",
+    "Mai più. Ce n’è ancora?",
+    "Ho sognato che ero veloce."
+  ],
   "problem": {
     "noBrain": "Non ho ancora un cervello. Ce n’è uno nelle impostazioni.",
     "ended": "L’agente si è fermato prima di finire.",

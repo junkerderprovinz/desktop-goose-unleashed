@@ -4,6 +4,7 @@ use kurbo::{Point, Vec2};
 
 use crate::figure::{Act, STRIDE};
 use crate::pranks;
+use crate::raccoon;
 use crate::script::next_frame;
 use crate::settings::{Helper, Rate};
 use crate::stage::Id;
@@ -38,6 +39,10 @@ pub(crate) struct Errand {
     pub brooding: bool,
     /// Pixels per second, if not the usual ones.
     pub pace: Option<f64>,
+    /// How the raccoon holds himself, whatever his feet do.
+    pub posture: Option<raccoon::Pose>,
+    /// What the raccoon has on his head instead of a hat.
+    pub topped: Option<&'static str>,
 }
 
 /// The pranks still to come. Every allowed one is due once before any of them comes back.
@@ -140,7 +145,7 @@ impl World {
             return true;
         }
         // Sir Booh glides to a halt instead of stopping dead.
-        let brake = if self.is_goose() || self.rampage() { 1. } else { (far / 110.).clamp(0.22, 1.) };
+        let brake = if self.is_booh() && !self.rampage() { (far / 110.).clamp(0.22, 1.) } else { 1. };
         let step = far.min(self.speed() * brake * self.dt);
         self.g.at += way / far * step;
         let errand = self.errand.as_ref();
@@ -158,12 +163,19 @@ impl World {
     /// Says one of her words, or his, and jumps up if something startled her.
     pub(crate) fn honk(&mut self) {
         self.act(Act::Honk, Some(450.));
-        let goose = self.is_goose();
+        let (words, take) = match self.who {
+            Some(Helper::Booh) => ("boos", Some("boo")),
+            Some(Helper::Raccoon) => ("chitters", Some("chitter")),
+            _ => ("honks", None),
+        };
         if self.silent() {
-            let word = self.deal_text(if goose { "honks" } else { "boos" });
+            let word = self.deal_text(words);
             self.whisper(word, 1000.);
         }
-        if goose { self.voice_of_hers(1.) } else { self.take_of("boo", 4, 1.) }
+        match take {
+            Some(take) => self.take_of(take, 4, 1.),
+            None => self.voice_of_hers(1.),
+        }
     }
 
     pub(crate) fn startle(&mut self) {
@@ -177,7 +189,11 @@ impl World {
         if self.g.act == Act::Idle {
             self.act(Act::Honk, Some(450.));
         }
-        if self.is_goose() { self.voice_of_hers(1.) } else { self.take_of("hoo", 3, 0.7) }
+        match self.who {
+            Some(Helper::Booh) => self.take_of("hoo", 3, 0.7),
+            Some(Helper::Raccoon) => self.take_of("chirp", 3, 0.7),
+            _ => self.voice_of_hers(1.),
+        }
     }
 
     fn next_prank(&mut self) -> Option<&'static str> {
@@ -248,8 +264,8 @@ pub(crate) fn live(play: &Play) {
 // How long she stays, and whether something comes to her mind here.
 fn arrive(w: &mut World) -> Option<Idea> {
     if w.quiet() && w.corner().distance(w.g.at) < 4. {
-        // From there both look at the middle of the screen. The picture Sir Booh stands in looks to the left as it is.
-        w.g.dir = if w.is_goose() { -1. } else { 1. };
+        // From there all of them look at the middle of the screen. The picture Sir Booh stands in looks to the left as it is.
+        w.g.dir = if w.is_booh() { 1. } else { -1. };
     }
     if w.open || w.errand.is_some() {
         return None;
@@ -277,31 +293,30 @@ pub(crate) fn rampage(play: &Play) {
             Point::new(far(w.pointer.x, w.size.width / 2., 30., right), far(w.pointer.y, w.size.height / 2., 60., low))
         });
         play.walk_to(corner).await;
-        let goose = play.with(|w| {
-            let goose = w.is_goose();
+        let haunts = play.with(|w| {
             w.g.dir = if w.pointer.x < w.g.at.x { -1. } else { 1. };
-            let threat = w.deal_text(if goose { "threats" } else { "threatsBooh" });
+            let threat = w.deal_text("threats");
             w.shout(threat, 2600.);
-            if goose {
+            if w.is_goose() {
                 w.sound("knife");
             }
-            goose
+            w.is_booh()
         });
         play.wait(1500.).await;
-        play.sound(if goose { "wings" } else { "gust" });
+        play.sound(if haunts { "gust" } else { "wings" });
         charge(&play).await;
         play.with(|w| {
             w.errand.as_mut().unwrap().rampage = false;
             w.g.target = None;
             w.g.pause = 4000.;
-            if goose {
+            if !haunts {
                 w.act(Act::Honk, Some(900.));
-                w.voice_of_hers(1.);
+                w.speak();
                 let line = w.deal_text("punchlines");
                 w.shout(line, 2400.);
             }
         });
-        if !goose {
+        if haunts {
             scare(&play);
         }
     });
@@ -319,7 +334,7 @@ async fn charge(play: &Play) {
             w.g.target = Some(prey);
             if prey.distance(w.g.at) < 90. && w.now - bitten > BITE_MS {
                 bitten = w.now;
-                if w.is_goose() { w.sound("snap") } else { w.sound_at("cackle", 0.6) }
+                if w.is_booh() { w.sound_at("cackle", 0.6) } else { w.sound("snap") }
             }
         });
         next_frame().await;

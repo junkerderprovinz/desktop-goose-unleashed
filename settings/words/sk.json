@@ -20,6 +20,7 @@
   "helper": "Kto ťa má otravovať?",
   "gooseSub": "Hus. Hlučná, mokrá a presvedčená, že má pravdu.",
   "boohSub": "Duch. Stáročia mŕtvy, a predsa v skvelej nálade.",
+  "raccoonSub": "Medvedík čistotný. Ruky si umýva pred každým zločinom. Aj po ňom.",
   "name": "Meno",
   "nameHint": "Volaj ich, ako chceš. Aj tak nepočúva ani jeden.",
   "mode": "Aké zlé to má byť?",
@@ -51,6 +52,20 @@
       "Loví kurzor a nafúkne sa na trojnásobok. Najprv si ulož prácu."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Pokoj",
+      "Sedí v kúte so zloženými rukami a ozve sa len pri termínoch a užitočných veciach. Nuda na želanie."
+    ],
+    "normal": [
+      "Normál",
+      "Prehrabáva sa, odnáša veci a robí prácu. Zvyčajne v tomto poradí."
+    ],
+    "steroids": [
+      "Na steroidoch",
+      "Olúpi ťa o kurzor a o všetko, čo nie je pribité. Najprv si ulož prácu."
+    ]
+  },
   "pranks": "Povolené somariny",
   "rate": "Ako často",
   "rateHint": "Úplne zakázať sa dajú len v pokojnom režime.",
@@ -80,6 +95,10 @@
       "Ďobať do plochy",
       "Pod tou ikonou môže byť omrvinka."
     ],
+    "peckRaccoon": [
+      "Umývať si ruky",
+      "Na tvojej ploche, dôkladne. Čo na nich bolo, neprezradí."
+    ],
     "twirl": [
       "Robiť piruety",
       "Trénuje ich už štyristo rokov."
@@ -108,6 +127,10 @@
       "Aportovať",
       "Ty hodíš, ona sa rozhodne, či pobeží."
     ],
+    "fetchRaccoon": [
+      "Nosiť veci",
+      "Ty hodíš, on rozhodne, či to ešte uvidíš."
+    ],
     "feather": [
       "Trúsiť perie",
       "Môžeš si ho nechať. Má ho dosť."
@@ -115,6 +138,10 @@
     "nap": [
       "Spať v službe",
       "Kým sa nepreberie a nič nevidela."
+    ],
+    "napRaccoon": [
+      "Spať v práci",
+      "Stočený do klbka, s chvostom namiesto deky."
     ],
     "goslings": [
       "Priviesť rodinu",
@@ -147,6 +174,10 @@
     "ball": [
       "Hrať futbal",
       "Zjaví sa lopta a ona ju kope po celej obrazovke."
+    ],
+    "ballRaccoon": [
+      "Hrať futbal",
+      "Zjaví sa lopta a on ju kope po celej obrazovke."
     ],
     "eggball": [
       "Vajíčkový futbal",
@@ -204,6 +235,10 @@
       "Graffiti",
       "HUS TU BOLA, metrovými písmenami. Časom vybledne."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "NIKTO TU NEBOL, metrovými písmenami. Časom vybledne."
+    ],
     "tantrum": [
       "Záchvat zúrivosti",
       "Červená, naježená a syčí, až sa trasie obrazovka."
@@ -227,16 +262,66 @@
     "party": [
       "Tajná žúrka",
       "Potme tancuje polku. Zažneš a on len tak visí."
+    ],
+    "tub": [
+      "Oprať bielizeň",
+      "Čo sa povaľuje, ide do koryta a na šnúru. Cukrová vata sa nevracia."
+    ],
+    "bin": [
+      "Potápať sa v koši",
+      "Po hlave. Zaklop a vykukne."
+    ],
+    "shells": [
+      "Hrať škrupinky",
+      "Tri poháriky, jeden oriešok a medvedík, ktorému sa nedá veriť."
+    ],
+    "climb": [
+      "Liezť na tvoje okno",
+      "Sedí hore a vezie sa, keď oknom pohneš."
+    ],
+    "glass": [
+      "Maľovať na sklo",
+      "Prstom. A všetkými naraz."
+    ],
+    "torch": [
+      "Svietiť si baterkou",
+      "Zotmie sa a on obzrie, čo stojí za zobratie. Kliknutím zažneš."
+    ],
+    "safe": [
+      "Vykradnúť trezor",
+      "Počúva, krúti, cvakne to. Vnútri je zakaždým niečo iné."
+    ],
+    "heist": [
+      "Veľká lúpež",
+      "Päť medvedíkov odnáša obrázok tvojho okna. Lady Honk im je v pätách, v uniforme."
+    ],
+    "avalanche": [
+      "Spustiť lavínu odpadkov",
+      "Zosype sa hora haraburdia a on po nej surfuje na pokrievke. Potom všetko odfúkne."
+    ],
+    "foam": [
+      "Veľké pranie",
+      "Celá obrazovka sa zaplní penou. On ju zase zotrie, pás po páse."
+    ],
+    "pots": [
+      "Koncert na hrnce",
+      "Bubenícke sólo na všetko, čo dá kuchyňa."
+    ],
+    "coffee": [
+      "Päť káv",
+      "Po stenách a cez strop, rýchlejšie než stíhaš pozerať. Potom zaspí."
     ]
   },
   "show": "Ukáž",
   "ownMemes": {
     "goose": "Memes pre hus",
-    "booh": "Memes pre Sir Booh"
+    "booh": "Memes pre Sir Booh",
+    "raccoon": "Memes pre medvedíka"
   },
   "ownMemesHint": {
     "goose": "Nosí ich len ona. Ostávajú v tomto počítači.",
-    "booh": "Nosí ich len on. Ostávajú v tomto počítači."
+    "booh": "Nosí ich len on. Ostávajú v tomto počítači.",
+    "raccoon": "Nosí ich len on. Ostávajú v tomto počítači."
   },
   "addMemes": "Pridať obrázky",
   "badMeme": "Tento obrázok sa nedá otvoriť",

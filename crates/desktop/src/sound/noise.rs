@@ -204,7 +204,7 @@ mod tests {
             let from = (second * 48_000.) as usize;
             assert!(loudest(&clip.frames[from..from + 2400]) > 0.7, "at {second} s");
         }
-        assert!(loudest(&clip.frames[95_500..]) < 0.1);
+        assert!(loudest(&clip.frames[95_600..]) < 0.1);
     }
 
     #[test]

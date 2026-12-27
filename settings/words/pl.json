@@ -20,6 +20,7 @@
   "helper": "Kto ma cię dręczyć?",
   "gooseSub": "Gęś. Głośna, mokra i przekonana, że ma rację.",
   "boohSub": "Duch. Od wieków martwy, a mimo to w świetnym humorze.",
+  "raccoonSub": "Szop. Myje ręce przed każdym przestępstwem. I po nim też.",
   "name": "Imię",
   "nameHint": "Nazywaj, jak chcesz. I tak żadne nie słucha.",
   "mode": "Jak źle ma być?",
@@ -51,6 +52,20 @@
       "Poluje na kursor i puchnie do potrójnych rozmiarów. Najpierw zapisz pracę."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Cicho",
+      "Siedzi w kącie ze złożonymi łapkami i odzywa się tylko przy terminach i pożytecznych sprawach. Nuda na życzenie."
+    ],
+    "normal": [
+      "Normalnie",
+      "Grzebie, wynosi rzeczy i robi robotę. Zwykle w tej kolejności."
+    ],
+    "steroids": [
+      "Na sterydach",
+      "Rabuje kursor i wszystko, co nie jest przybite. Najpierw zapisz pracę."
+    ]
+  },
   "pranks": "Dozwolone wygłupy",
   "rate": "Jak często",
   "rateHint": "Całkiem zakazać można tylko w trybie cichym.",
@@ -80,6 +95,10 @@
       "Dziobanie pulpitu",
       "Pod tą ikoną może być okruszek."
     ],
+    "peckRaccoon": [
+      "Mycie rąk",
+      "Na twoim pulpicie, porządnie. Co na nich było, nie powie."
+    ],
     "twirl": [
       "Piruety",
       "On ćwiczy od czterystu lat."
@@ -108,6 +127,10 @@
       "Aportowanie",
       "Ty rzucasz, ona decyduje, czy pobiegnie."
     ],
+    "fetchRaccoon": [
+      "Przynoszenie rzeczy",
+      "Ty rzucasz, on decyduje, czy to odzyskasz."
+    ],
     "feather": [
       "Gubienie piór",
       "Możesz je zatrzymać. Ma zapas."
@@ -115,6 +138,10 @@
     "nap": [
       "Drzemka w pracy",
       "Aż się ocknie i nic nie widziała."
+    ],
+    "napRaccoon": [
+      "Spanie w pracy",
+      "Zwinięty w kłębek, z ogonem zamiast kołdry."
     ],
     "goslings": [
       "Rodzina w gości",
@@ -147,6 +174,10 @@
     "ball": [
       "Piłka nożna",
       "Zjawia się piłka, a ona kopie ją po całym ekranie."
+    ],
+    "ballRaccoon": [
+      "Piłka nożna",
+      "Zjawia się piłka, a on kopie ją po całym ekranie."
     ],
     "eggball": [
       "Jajko nożne",
@@ -204,6 +235,10 @@
       "Graffiti",
       "GĘŚ TU BYŁA, metrowymi literami. Z czasem blednie."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "NIKOGO TU NIE BYŁO, metrowymi literami. Z czasem blednie."
+    ],
     "tantrum": [
       "Napad złości",
       "Czerwona, napuszona i sycząca, aż trzęsie się ekran."
@@ -227,16 +262,66 @@
     "party": [
       "Tajna impreza",
       "Po ciemku tańczy polkę. Zapalasz światło, a on tylko sobie wisi."
+    ],
+    "tub": [
+      "Wielka przepierka",
+      "Co leży pod ręką, trafia do balii i na sznurek. Wata cukrowa nie wraca."
+    ],
+    "bin": [
+      "Nurkowanie w koszu",
+      "Na główkę. Zapukaj, to wyjrzy."
+    ],
+    "shells": [
+      "Gra w trzy kubki",
+      "Trzy kubki, jeden orzeszek i szop, któremu nie warto ufać."
+    ],
+    "climb": [
+      "Wspinaczka na okno",
+      "Siedzi na górze i jedzie razem z oknem, gdy je przesuwasz."
+    ],
+    "glass": [
+      "Malowanie po szybie",
+      "Palcem. Wszystkimi naraz."
+    ],
+    "torch": [
+      "Obchód z latarką",
+      "Robi się ciemno, a on sprawdza, co warto zabrać. Kliknięcie zapala światło."
+    ],
+    "safe": [
+      "Rozpruwanie sejfu",
+      "Słucha, kręci, coś klika. W środku za każdym razem co innego."
+    ],
+    "heist": [
+      "Skok stulecia",
+      "Pięć szopów wynosi obrazek twojego okna. Lady Honk depcze im po piętach, w mundurze."
+    ],
+    "avalanche": [
+      "Lawina śmieci",
+      "Zwala się cała góra, a on surfuje po niej na pokrywie. Potem wszystko zdmuchuje."
+    ],
+    "foam": [
+      "Wielkie pranie",
+      "Cały ekran zachodzi pianą. On ściera ją pas po pasie."
+    ],
+    "pots": [
+      "Koncert na garnkach",
+      "Solo perkusyjne na wszystkim, co da kuchnia."
+    ],
+    "coffee": [
+      "Pięć kaw",
+      "Po ścianach i przez sufit, szybciej niż nadążysz patrzeć. Potem śpi."
     ]
   },
   "show": "Pokaż",
   "ownMemes": {
     "goose": "Memy dla gęsi",
-    "booh": "Memy dla Sir Booh"
+    "booh": "Memy dla Sir Booh",
+    "raccoon": "Memy dla szopa"
   },
   "ownMemesHint": {
     "goose": "Przynosi je tylko ona. Zostają na tym komputerze.",
-    "booh": "Przynosi je tylko on. Zostają na tym komputerze."
+    "booh": "Przynosi je tylko on. Zostają na tym komputerze.",
+    "raccoon": "Przynosi je tylko on. Zostają na tym komputerze."
   },
   "addMemes": "Dodaj obrazki",
   "badMeme": "Ten obrazek się nie otwiera",

@@ -40,6 +40,13 @@
     "Búúú!",
     "Bú, býst ég við."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Tjikk-tjikk!",
+    "Trrrill!",
+    "Krrrk."
+  ],
   "pickTitle": "Hver á að hjálpa þér?",
   "pickHint": "Þú getur skipt seinna í stillingunum, með hægrismelli.",
   "demo": "Prufuþjónn: hér gerist ekkert í alvöru",
@@ -139,6 +146,38 @@
       "Frá miðnætti til eitt."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Ég er ekki þjófur",
+      "Ég er safnari."
+    ],
+    [
+      "raccoonWash",
+      "Glæpir borga sig ekki",
+      "Þvoðu þér samt um hendurnar."
+    ],
+    [
+      "raccoonCaught",
+      "Það var opið",
+      "Glugginn. Og ísskápurinn."
+    ],
+    [
+      "raccoonLoot",
+      "Sá á fund sem finnur",
+      "Læstu næst."
+    ],
+    [
+      "raccoonSleep",
+      "Á næturvakt",
+      "Vinsamlegast ekki vekja fyrir rökkur."
+    ],
+    [
+      "raccoonAngry",
+      "Hver læsti ruslinu?",
+      "Við vorum með samning."
+    ]
+  ],
   "peeks": [
     "Ertu þarna enn?",
     "Psst. Áttu brauð?",
@@ -158,6 +197,16 @@
     "Er komið miðnætti?",
     "Kalt hérna. Það er ég.",
     "Þú virtist svo einmana."
+  ],
+  "peeksRaccoon": [
+    "Er óhætt að koma?",
+    "Þú sást mig ekki.",
+    "Ætlarðu að klára þetta?",
+    "Bara að athuga lásana.",
+    "Hvaða tákn er verðmætast?",
+    "Psst. Er ruslatunnan orðin full?",
+    "Fínn staður. Verst með öryggið.",
+    "Haltu bara áfram. Ég var aldrei hér."
   ],
   "feathers": [
     "Hún vex aftur.",
@@ -318,6 +367,12 @@
     "Ættarmót 1702",
     "Feiminn, en með"
   ],
+  "photosRaccoon": [
+    "Sá grunaði eins og vanalega",
+    "Eftirlýstur. Mjög eftirlýstur.",
+    "Það var ekki ég.",
+    "Fyrir þvott"
+  ],
   "dialogs": [
     [
       "Gæsin vill brauðið þitt. Samþykkt?",
@@ -366,6 +421,27 @@
       "Ég kem með keðjurnar."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Má ég gramsa í ruslinu þínu?",
+      "Gjörðu svo vel",
+      "Helst ekki",
+      "Þið hendið því allra besta."
+    ],
+    [
+      "Átt þú þennan bendil?",
+      "Já",
+      "Nei",
+      "Ég skal geyma hann vel fyrir þig."
+    ],
+    [
+      "Einhver hefur étið molana þína. Kæra það?",
+      "Sleppa því",
+      "Kæra",
+      "Mjög viturlegt. Rop.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bú!",
     "Ég var hér",
@@ -400,6 +476,7 @@
     "Enginn spurði þig."
   ],
   "tag": "GÆSIN VAR HÉR",
+  "tagRaccoon": "HÉR VAR ENGINN",
   "tags": [
     "List.",
     "Árituð og allt.",
@@ -427,10 +504,16 @@
     "Ekki horfa svona á mig."
   ],
   "ransom": "1 BRAUÐ ANNARS SÉRÐU MÚSARBENDILINN ALDREI FRAMAR",
+  "ransomRaccoon": "1 OPNA RUSLATUNNU ANNARS SÉRÐU MÚSARBENDILINN ALDREI FRAMAR",
   "hostages": [
     "Gott að eiga viðskipti við þig.",
     "Jæja. Eigðu hann.",
     "Brauðið fylgdi sögunni."
+  ],
+  "hostagesRaccoon": [
+    "Gott að eiga viðskipti við þig.",
+    "Jæja. Eigðu hann.",
+    "Ruslið fylgdi sögunni."
   ],
   "poltergeists": [
     "Tók til.",
@@ -505,6 +588,28 @@
       "Það breytist núna."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Garg.",
+      "Ég er með fjarvistarsönnun.",
+      "Það spurði enginn."
+    ],
+    [
+      "Áttu brauð?",
+      "Ekki lengur.",
+      "Þetta var brauðið mitt!"
+    ],
+    [
+      "Af hverju gríman?",
+      "Hvaða gríma?",
+      "Gleymdu því."
+    ],
+    [
+      "Ég er búin að týna eggi.",
+      "Og ég er búinn að fá morgunmat.",
+      "GARG!"
+    ]
+  ],
   "notes": [
     "Sagan segir að gæsir hafi bjargað Róm með gargi. Verði ykkur að góðu.",
     "Randagæsir fljúga yfir Himalajafjöll. Ég kemst að ruslatunnunni.",
@@ -542,12 +647,26 @@
     "Ég hef verið reiður síðan 1702!",
     "Bendillinn þinn er minn, dauðlegi maður!"
   ],
+  "threatsRaccoon": [
+    "Þetta er rán!",
+    "Bendillinn kemur með mér!",
+    "Fram með molana og enginn meiðist!",
+    "Ég veit hvar ruslatunnan þín býr!",
+    "Upp með hendur! Loppur duga líka!"
+  ],
   "punchlines": [
     "Skiptir ekki máli. Áttu brauð?",
     "Þetta er smjörhnífur.",
     "Þú ættir að sjá hinn bendilinn.",
     "Klukk. Þú ert’ann.",
     "Þetta telst sem hreyfing."
+  ],
+  "punchlinesRaccoon": [
+    "Bara að æfa mig.",
+    "Eigðu afganginn.",
+    "Þú ættir að sjá hinn bendilinn.",
+    "Þetta telst sem hreyfing.",
+    "Við höfum aldrei hist."
   ],
   "bigBoo": "BÚÚÚÚÚÚ!",
   "soundOn": "Hljóð á",
@@ -570,10 +689,20 @@
     "Vatn. Ofan í þig, ekki á lyklaborðið.",
     "Ég er komin með átta glös í dag. En þú?"
   ],
+  "waterLinesRaccoon": [
+    "Vatn. Ég ýti, þú drekkur.",
+    "Beint úr krananum. Ég þvoði bara aðra höndina upp úr því.",
+    "Drekktu þetta. Kaffi telst ekki með."
+  ],
   "breakLines": [
     "Stattu upp. Kjagaðu aðeins um.",
     "Níutíu mínútur á þessum stól. Meira að segja ég hreyfi mig meira.",
     "Líttu út um gluggann. Þar gætu verið gæsir."
+  ],
+  "breakLinesRaccoon": [
+    "Stattu upp. Ruslið kemur ekki til þín.",
+    "Níutíu mínútur á þessum stól. Ég hefði getað rænt þig tvisvar.",
+    "Líttu út um gluggann. Þar vinn ég."
   ],
   "demoEvent": "tannlæknir",
   "coming": "Á leiðinni",
@@ -590,6 +719,126 @@
   "justDone": "Búið.",
   "leftIt": "Jæja. Þá læt ég það vera.",
   "thatBrain": "þessi heili",
+  "tubs": [
+    "Hreint. Ekki spyrja hvað það var áður.",
+    "Nú passar það við allt.",
+    "Ég þvæ bara það sem ég á ekki."
+  ],
+  "candies": [
+    "Það var hérna rétt áðan.",
+    "Vatnið át það.",
+    "Ég var með það í höndunum. Báðum."
+  ],
+  "bins": [
+    "Upptekið.",
+    "Fyrirgefðu? Ég er að versla.",
+    "Hentirðu þessu? Þessu?"
+  ],
+  "shells": [
+    "Hvar er hnetan?",
+    "Veldu glas. Hvaða sem er.",
+    "Fylgstu með höndunum. Ekki svona vel."
+  ],
+  "shellsWon": [
+    "Jæja. Eigðu hnetuna.",
+    "Byrjendaheppni.",
+    "Þú hefur gert þetta áður."
+  ],
+  "shellsLost": [
+    "Svo nálægt. Eða ekki.",
+    "Húsið vinnur.",
+    "Þessu nær aldrei neinn."
+  ],
+  "shellsSlow": [
+    "Of hægt. Þá á ég hnetuna aftur.",
+    "Ég tek því sem neii.",
+    "Sofandi? Þá tek ég hnetuna."
+  ],
+  "shellsCheat": [
+    "Hneta? Hvaða hneta?",
+    "Ekki hugmynd. Er eitthvað bak við eyrað á mér?",
+    "Hún hlýtur að hafa rúllað burt."
+  ],
+  "hushes": [
+    "Uss. Ég er að hlusta.",
+    "Ekki núna.",
+    "Þögn. Hann er að fara að tala."
+  ],
+  "safes": [
+    "Talnarunan var 1234.",
+    "Öll þessi vinna fyrir þetta.",
+    "Hann var nánast opinn."
+  ],
+  "safesGoose": [
+    "Þetta var ekki í planinu.",
+    "Hver læsir gæs inni?",
+    "Hún hefur séð framan í mig."
+  ],
+  "climbs": [
+    "Fínt útsýni. Er þetta pósthólfið þitt?",
+    "Ég sé ísskápinn héðan.",
+    "Besta sætið í húsinu."
+  ],
+  "paws": [
+    "Fingraför? Ekki mín.",
+    "Þetta er nútímalist.",
+    "Ég reyndi að þurrka það af. Í alvöru."
+  ],
+  "torches": [
+    "Ég á heima hér.",
+    "Ég er frá rafveitunni.",
+    "Það var dimmt þegar ég kom."
+  ],
+  "heists": [
+    "Hljóð núna. Á þremur.",
+    "Inn og út. Tvær mínútur.",
+    "Enginn hnerra."
+  ],
+  "heistsOver": [
+    "Ég var hérna allan tímann.",
+    "Fjórir þeirra? Aldrei séð þá.",
+    "Gluggi? Hvaða gluggi?"
+  ],
+  "avalanches": [
+    "Þetta var litla hrúgan.",
+    "Ég var búinn að flokka þetta allt.",
+    "Frí heimsending."
+  ],
+  "avalanchesOver": [
+    "Hreint. Ekkert að þakka.",
+    "Nú á nágranninn þetta.",
+    "Ég tek til einu sinni á ári. Það var núna."
+  ],
+  "foams": [
+    "Smá sápa hefur engan drepið.",
+    "Á flöskunni stóð einn dropi.",
+    "Baðdagur."
+  ],
+  "foamsOver": [
+    "Nú sérðu skjáinn aftur.",
+    "Það gera tíu hnetur.",
+    "Ég missti af einum bletti. Hann fær að vera."
+  ],
+  "pots": [
+    "Einn, tveir, einn tveir þrír fjórir!",
+    "Þetta er fyrir nágrannana.",
+    "Þetta samdi ég í eldhúsinu."
+  ],
+  "potsOver": [
+    "Takk, þið hafið verið alltof hljóð.",
+    "Maturinn tefst.",
+    "Ég spila líka í brúðkaupum."
+  ],
+  "coffees": [
+    "ÉG HEYRI LITI",
+    "ÞAÐ ER ALLT Í FÍNU",
+    "AF HVERJU HLEYPUR ENGINN ANNAR"
+  ],
+  "coffeesOver": [
+    "Missti ég af einhverju?",
+    "Aldrei aftur. Er til meira?",
+    "Mig dreymdi að ég væri fljótur."
+  ],
   "problem": {
     "noBrain": "Ég er ekki komin með heila. Þú finnur einn í stillingunum.",
     "ended": "Þjónninn hætti áður en verkinu lauk.",

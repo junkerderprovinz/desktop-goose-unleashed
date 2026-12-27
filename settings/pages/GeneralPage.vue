@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Card, FieldRow, FieldRowGroup, TextField } from '@glimstone/vue';
-import { NAMES, change, setMode } from '../../src/store.js';
+import { HELPERS, NAMES, change, setMode } from '../../src/store.js';
 import Switch from '../parts/Switch.vue';
 import Tiles from '../parts/Tiles.vue';
 import { state } from '../state.js';
@@ -13,10 +13,10 @@ const POSE = { quiet: 'blink', normal: 'carry', steroids: 'knife' };
 
 const modes = computed(() => {
   const { helper } = state.value;
-  const words = helper === 'booh' ? t().modesBooh : t().modes;
+  const words = { booh: t().modesBooh, raccoon: t().modesRaccoon }[helper] ?? t().modes;
   return Object.entries(words).map(([id, [title, sub]]) => ({ id, title, sub, helper, pose: POSE[id] }));
 });
-const helpers = computed(() => ['goose', 'booh'].map((id) => ({ id, title: state.value.names[id] || NAMES[id], sub: t()[`${id}Sub`], helper: id, pose: 'idle' })));
+const helpers = computed(() => HELPERS.map((id) => ({ id, title: state.value.names[id] || NAMES[id], sub: t()[`${id}Sub`], helper: id, pose: 'idle' })));
 
 const named = computed(() => state.value.helper ?? 'goose');
 const name = computed({

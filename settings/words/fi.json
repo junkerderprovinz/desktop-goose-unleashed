@@ -20,6 +20,7 @@
   "helper": "Kuka sinua kiusaa?",
   "gooseSub": "Hanhi. Äänekäs, märkä ja varma, että on oikeassa.",
   "boohSub": "Aave. Kuollut jo vuosisatoja, silti loistotuulella.",
+  "raccoonSub": "Pesukarhu. Pesee kätensä ennen jokaista rikosta ja sen jälkeen.",
   "name": "Nimi",
   "nameHint": "Kutsu heitä miksi haluat. Eivät ne kuitenkaan tottele.",
   "mode": "Kuinka pahaksi saa mennä?",
@@ -51,6 +52,20 @@
       "Jahtaa osoitintasi ja paisuu kolminkertaiseksi. Tallenna työsi ensin."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Rauhallinen",
+      "Istuu nurkassa kädet ristissä ja puhuu vain menoista ja hyödyllisistä asioista. Halusit tylsää."
+    ],
+    "normal": [
+      "Normaali",
+      "Penkoo, kantaa tavaroita pois ja tekee työt. Yleensä tuossa järjestyksessä."
+    ],
+    "steroids": [
+      "Steroideilla",
+      "Ryöstää osoittimesi ja kaiken, mitä ei ole naulattu kiinni. Tallenna työsi ensin."
+    ]
+  },
   "pranks": "Sallitut kujeet",
   "rate": "Kuinka usein",
   "rateHint": "Kokonaan kieltäminen onnistuu vain rauhallisessa tilassa.",
@@ -80,6 +95,10 @@
       "Nokkaise työpöytää",
       "Kuvakkeen alla voi olla muru."
     ],
+    "peckRaccoon": [
+      "Pese kätensä",
+      "Työpöydälläsi, perusteellisesti. Mitä niissä oli, sitä hän ei kerro."
+    ],
     "twirl": [
       "Piruetteja",
       "Hän on harjoitellut neljäsataa vuotta."
@@ -108,6 +127,10 @@
       "Noutaa",
       "Sinä heität, hanhi päättää juokseeko."
     ],
+    "fetchRaccoon": [
+      "Nouda tavaroita",
+      "Sinä heität, hän päättää saatko sen takaisin."
+    ],
     "feather": [
       "Pudottele sulkia",
       "Saat pitää. Niitä riittää."
@@ -115,6 +138,10 @@
     "nap": [
       "Nuku työajalla",
       "Kunnes hän herää eikä ole nähnyt mitään."
+    ],
+    "napRaccoon": [
+      "Nuku työajalla",
+      "Kippurassa, häntä peittona."
     ],
     "goslings": [
       "Tuo perhe mukaan",
@@ -145,6 +172,10 @@
       "Toinen apulainen piipahtaa, ja sillä on mielipiteitä."
     ],
     "ball": [
+      "Pelaa jalkapalloa",
+      "Ilmestyy pallo, ja hän potkii sitä pitkin ruutua."
+    ],
+    "ballRaccoon": [
       "Pelaa jalkapalloa",
       "Ilmestyy pallo, ja hän potkii sitä pitkin ruutua."
     ],
@@ -204,6 +235,10 @@
       "Graffiti",
       "HANHI OLI TÄÄLLÄ, metrin korkuisin kirjaimin. Se haalistuu."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "TÄÄLLÄ EI OLLUT KETÄÄN, metrin korkuisin kirjaimin. Se haalistuu."
+    ],
     "tantrum": [
       "Kiukkukohtaus",
       "Punaisena, pörhöllään ja sähisten, kunnes ruutu tärisee."
@@ -227,16 +262,66 @@
     "party": [
       "Salaiset bileet",
       "Valot pois, ja hän tanssii polkkaa. Valot päälle, ja hän vain hengaili."
+    ],
+    "tub": [
+      "Pese pyykkiä",
+      "Lojuvat tavarat päätyvät saaviin ja narulle. Hattara ei palaa."
+    ],
+    "bin": [
+      "Sukella roskikseen",
+      "Pää edellä. Koputa, niin hän kurkistaa."
+    ],
+    "shells": [
+      "Pelaa kuppipeliä",
+      "Kolme kuppia, yksi pähkinä ja pesukarhu, johon ei kannata luottaa."
+    ],
+    "climb": [
+      "Kiipeä ikkunasi päälle",
+      "Hän istuu ylhäällä ja matkustaa mukana, kun siirrät sitä."
+    ],
+    "glass": [
+      "Maalaa lasiin",
+      "Sormilla, ja kaikilla yhtä aikaa."
+    ],
+    "torch": [
+      "Katsele taskulampulla",
+      "Tulee pimeää, ja hän katsoo, mitä kannattaa ottaa. Klikkaus sytyttää valot."
+    ],
+    "safe": [
+      "Murra kassakaappi",
+      "Hän kuuntelee, hän vääntää, se naksahtaa. Sisältö on joka kerta eri."
+    ],
+    "heist": [
+      "Suuri keikka",
+      "Viisi pesukarhua kantaa pois kuvan ikkunastasi. Lady Honk on kannoilla, univormussa."
+    ],
+    "avalanche": [
+      "Roskavyöry",
+      "Vuori romua romahtaa alas, ja hän surffaa kannella. Lopuksi hän puhaltaa kaiken pois."
+    ],
+    "foam": [
+      "Suuri pyykkipäivä",
+      "Koko ruutu täyttyy vaahdosta. Hän pyyhkii sen taas kirkkaaksi, kaista kerrallaan."
+    ],
+    "pots": [
+      "Kattilakonsertti",
+      "Rumpusoolo kaikella, mitä keittiöstä löytyy."
+    ],
+    "coffee": [
+      "Viisi kahvia",
+      "Seiniä ylös ja katon poikki, nopeammin kuin ehdit katsoa. Sitten hän nukkuu."
     ]
   },
   "show": "Näytä",
   "ownMemes": {
     "goose": "Meemit hanhelle",
-    "booh": "Meemit Sir Boohille"
+    "booh": "Meemit Sir Boohille",
+    "raccoon": "Meemit pesukarhulle"
   },
   "ownMemesHint": {
     "goose": "Vain hän tuo näitä. Ne pysyvät tällä koneella.",
-    "booh": "Vain hän tuo näitä. Ne pysyvät tällä koneella."
+    "booh": "Vain hän tuo näitä. Ne pysyvät tällä koneella.",
+    "raccoon": "Vain hän tuo näitä. Ne pysyvät tällä koneella."
   },
   "addMemes": "Lisää kuvia",
   "badMeme": "Tämä kuva ei aukea",

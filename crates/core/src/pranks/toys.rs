@@ -17,11 +17,9 @@ use crate::shell::Cue;
 use crate::stage::{Depth, Id, Kind, Node};
 use crate::world::{Drag, Play, World};
 
-/// Where her beak is when she pecks at the floor, so food ends up right under it.
-const BEAK: Vec2 = Vec2::new(116., 138.);
 const FADE_MS: f64 = 1500.;
 
-fn floor(w: &World) -> f64 {
+pub(super) fn floor(w: &World) -> f64 {
     w.size.height - 60.
 }
 
@@ -411,7 +409,7 @@ pub(crate) fn crumbs(play: &Play) {
         w.sound_at("paper", 0.4);
         (0..7).map(|_| w.scatter(middle)).collect::<Vec<_>>()
     });
-    if !play.with(|w| w.is_goose()) {
+    if play.with(|w| w.is_booh()) {
         return play.with(|w| left.iter().for_each(|(id, _)| w.stage.fade(*id, w.now + 20_000., FADE_MS)));
     }
     play.perform(|play| async move {
@@ -423,14 +421,14 @@ pub(crate) fn crumbs(play: &Play) {
             });
         });
         loop {
-            let beak = play.with(|w| w.g.at) + BEAK;
+            let low = play.with(|w| w.reach_low());
+            let beak = play.with(|w| w.g.at) + low.to_vec2();
             let nearest = (0..left.len()).min_by(|a, b| left[*a].1.distance(beak).total_cmp(&left[*b].1.distance(beak)));
             let Some(nearest) = nearest else { break };
             let (id, at) = left.swap_remove(nearest);
             let (spot, dir) = play.with(|w| {
-                let right = at.x > w.middle();
-                let x = if right { at.x - BEAK.x } else { at.x - w.width() + BEAK.x };
-                (Point::new(x, at.y - BEAK.y), if right { 1. } else { -1. })
+                let dir = if at.x > w.middle() { 1. } else { -1. };
+                (Point::new(at.x - w.ahead(low, dir), at.y - low.y), dir)
             });
             play.walk_to(spot).await;
             play.with(|w| {
@@ -468,7 +466,7 @@ const LASER_MS: f64 = 20_000.;
 pub(crate) fn laser(play: &Play) {
     play.perform(|play| async move {
         let dot = play.with(|w| {
-            w.errand.as_mut().unwrap().pace = Some(if w.is_goose() { 340. } else { 300. });
+            w.errand.as_mut().unwrap().pace = Some(if w.is_booh() { 300. } else { 340. });
             w.stage.put(Node::new(Kind::Prop, Size::new(10., 10.), red_dot), Depth::Top, w.now)
         });
         let _off = play.at_the_end(move |play| play.remove(dot));
@@ -498,11 +496,11 @@ impl World {
             return false;
         }
         self.g.target = None;
-        if self.is_goose() {
+        if self.is_booh() {
+            self.act(Act::Giggle, Some(400.));
+        } else {
             self.act(Act::Snap, Some(400.));
             self.sound_at("snap", 0.7);
-        } else {
-            self.act(Act::Giggle, Some(400.));
         }
         true
     }
@@ -575,8 +573,7 @@ mod tests {
 
     // Nothing else comes to her mind in between.
     fn alone(helper: &str) -> Goose {
-        let all = pranks::of(Helper::Goose).iter().chain(pranks::of(Helper::Booh));
-        let none: HashMap<_, _> = all.map(|id| (*id, false)).collect();
+        let none: HashMap<_, _> = Helper::ALL.into_iter().flat_map(pranks::of).map(|id| (*id, false)).collect();
         goose(json!({ "helper": helper, "pranks": none }))
     }
 

@@ -2,9 +2,12 @@
 
 mod basics;
 pub(crate) mod hats;
+pub(crate) mod loot;
 mod nonsense;
 mod party;
+mod paws;
 pub(crate) mod scraps;
+mod spree;
 mod toys;
 pub(crate) mod wild;
 
@@ -48,6 +51,10 @@ pub(crate) fn of(who: Helper) -> &'static [&'static str] {
             "newspaper",
         ],
         Helper::Booh => &["shout", "meme", "peek", "peck", "lights", "vanish", "fog", "giggle", "photo", "dialog", "visit"],
+        Helper::Raccoon => &[
+            "shout", "meme", "peek", "peck", "mouse", "tub", "bin", "shells", "climb", "glass", "torch", "safe", "windows", "fetch", "nap",
+            "photo", "dialog", "visit", "ball",
+        ],
     }
 }
 
@@ -56,12 +63,13 @@ pub(crate) fn wild_of(who: Helper) -> &'static [&'static str] {
     match who {
         Helper::Goose => &["crack", "hostage", "army", "tilt", "graffiti", "tantrum"],
         Helper::Booh => &["poltergeist", "behind", "editor", "castle", "party"],
+        Helper::Raccoon => &["heist", "avalanche", "foam", "pots", "coffee", "hostage", "graffiti"],
     }
 }
 
 pub(crate) fn toys_of(who: Helper) -> &'static [MenuAct] {
     match who {
-        Helper::Goose => &[MenuAct::Crumbs, MenuAct::Laser, MenuAct::Ball, MenuAct::Cage],
+        Helper::Goose | Helper::Raccoon => &[MenuAct::Crumbs, MenuAct::Laser, MenuAct::Ball, MenuAct::Cage],
         Helper::Booh => &[MenuAct::Laser, MenuAct::Ball, MenuAct::Cage],
     }
 }
@@ -108,6 +116,18 @@ pub(crate) fn start(play: &Play, id: &str) {
         "editor" => wild::editor(play),
         "castle" => wild::castle(play),
         "party" => party::party(play),
+        "tub" => loot::tub(play),
+        "bin" => loot::bin(play),
+        "shells" => loot::shells(play),
+        "safe" => loot::safe(play),
+        "climb" => paws::climb(play),
+        "glass" => paws::glass(play),
+        "torch" => paws::torch(play),
+        "heist" => spree::heist(play),
+        "avalanche" => spree::avalanche(play),
+        "foam" => spree::foam(play),
+        "pots" => spree::pots(play),
+        "coffee" => spree::coffee(play),
         _ => {}
     }
 }

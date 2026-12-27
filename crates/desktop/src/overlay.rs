@@ -638,12 +638,12 @@ impl Overlay {
 
     /// Asks for a helper as long as there is none.
     fn pick(&mut self) {
-        if self.store.settings().helper.is_some() {
+        let settings = self.store.settings();
+        if settings.helper.is_some() {
             return self.hide(Kind::Picker);
         }
-        let names = self.store.settings().names;
-        let name = |helper: &str, known: &str| names.get(helper).filter(|name| !name.is_empty()).map_or(known, String::as_str).to_string();
-        let view = json!({ "names": { "goose": name("goose", "Lady Honk"), "booh": name("booh", "Sir Booh") } });
+        let names: HashMap<_, _> = Helper::ALL.iter().map(|helper| (helper.id(), settings.name(*helper))).collect();
+        let view = json!({ "names": names });
         if let Some(pane) = self.pane(Kind::Picker) {
             pane.show(json!({ "view": view }));
         }
@@ -784,8 +784,8 @@ impl Overlay {
     }
 
     fn keep_memes(&mut self, memes: &Memes) -> Value {
-        for (helper, files) in [(Helper::Goose, &memes.goose), (Helper::Booh, &memes.booh)] {
-            complain(self.store.set_memes(helper, &unpack(files)));
+        for (helper, files) in memes {
+            complain(self.store.set_memes(*helper, &unpack(files)));
         }
         self.lay_out_memes();
         Value::Null
@@ -817,11 +817,7 @@ struct Honks {
     files: Vec<String>,
 }
 
-#[derive(Deserialize)]
-struct Memes {
-    goose: Vec<String>,
-    booh: Vec<String>,
-}
+type Memes = HashMap<Helper, Vec<String>>;
 
 #[derive(Deserialize)]
 struct Past {

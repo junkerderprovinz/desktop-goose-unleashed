@@ -20,6 +20,7 @@
   "helper": "Qui vols que t’empipi?",
   "gooseSub": "Una oca. Sorollosa, molla i convençuda que té raó.",
   "boohSub": "Un fantasma. Mort fa segles i d’un humor esplèndid.",
+  "raccoonSub": "Un os rentador. Es renta les mans abans de cada delicte, i després també.",
   "name": "Nom",
   "nameHint": "Posa’ls el nom que vulguis. Total, cap dels dos no en fa cas.",
   "mode": "Fins on pot arribar?",
@@ -51,6 +52,20 @@
       "Caça el punter i es fa tres cops més gros. Desa la feina abans."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Tranquil",
+      "Seu en un racó amb les mans plegades i només parla per cites i coses útils. Volies avorriment."
+    ],
+    "normal": [
+      "Normal",
+      "Remena, s’endú coses i fa feina. Normalment en aquest ordre."
+    ],
+    "steroids": [
+      "Amb esteroides",
+      "Et roba el punter i tot el que no estigui clavat. Desa la feina abans."
+    ]
+  },
   "pranks": "Bestieses permeses",
   "rate": "Freqüència",
   "rateHint": "Prohibir-ho tot només es pot en mode tranquil.",
@@ -80,6 +95,10 @@
       "Picotejar l’escriptori",
       "Sota aquella icona hi pot haver una molla."
     ],
+    "peckRaccoon": [
+      "Rentar-se les mans",
+      "Al teu escriptori, a consciència. No dirà què hi tenia."
+    ],
     "twirl": [
       "Piruetes",
       "Fa quatre-cents anys que assaja."
@@ -108,6 +127,10 @@
       "Anar a buscar coses",
       "Tu llances, ella decideix si corre."
     ],
+    "fetchRaccoon": [
+      "Anar a buscar coses",
+      "Tu llances, ell decideix si t’ho torna."
+    ],
     "feather": [
       "Perdre plomes",
       "Te les pots quedar. En té de recanvi."
@@ -115,6 +138,10 @@
     "nap": [
       "Dormir a la feina",
       "Fins que es desperta i no ha vist res."
+    ],
+    "napRaccoon": [
+      "Dormir a la feina",
+      "Fet una bola, amb la cua de manta."
     ],
     "goslings": [
       "Portar la família",
@@ -147,6 +174,10 @@
     "ball": [
       "Jugar a futbol",
       "Surt una pilota i ella la xuta per tota la pantalla."
+    ],
+    "ballRaccoon": [
+      "Jugar a futbol",
+      "Surt una pilota i ell la xuta per tota la pantalla."
     ],
     "eggball": [
       "Futbol amb ou",
@@ -204,6 +235,10 @@
       "Grafit",
       "L’OCA HA ESTAT AQUÍ, en lletres d’un metre. S’esvaeix."
     ],
+    "graffitiRaccoon": [
+      "Grafit",
+      "AQUÍ NO HI HA ESTAT NINGÚ, en lletres d’un metre. S’esvaeix."
+    ],
     "tantrum": [
       "Rebequeria",
       "Vermella, inflada i esbufegant fins que tremola la pantalla."
@@ -227,16 +262,66 @@
     "party": [
       "Festa secreta",
       "Amb el llum apagat balla una polca. L’encens i només estava per allà penjat."
+    ],
+    "tub": [
+      "Fer la bugada",
+      "Tot el que hi ha pel mig va al cubell i a l’estenedor. El cotó de sucre no torna."
+    ],
+    "bin": [
+      "Capbussar-se a la paperera",
+      "De cap. Pica-hi i traurà el nas."
+    ],
+    "shells": [
+      "Fer el joc dels gots",
+      "Tres gots, una nou i un os rentador de qui no t’has de refiar."
+    ],
+    "climb": [
+      "Enfilar-se a la finestra",
+      "S’asseu a dalt i hi va de passeig quan la mous."
+    ],
+    "glass": [
+      "Pintar al vidre",
+      "Amb els dits, i amb tots alhora."
+    ],
+    "torch": [
+      "Mirar amb la llanterna",
+      "Es fa fosc i comprova què val la pena endur-se. Un clic encén el llum."
+    ],
+    "safe": [
+      "Rebentar una caixa forta",
+      "Escolta, gira, fa clic. El que hi ha a dins canvia cada cop."
+    ],
+    "heist": [
+      "El gran cop",
+      "Cinc ossos rentadors s’emporten una imatge de la teva finestra. Lady Honk els persegueix, d’uniforme."
+    ],
+    "avalanche": [
+      "Allau de deixalles",
+      "En baixa una muntanya i ell la surfeja sobre una tapa. Després ho bufa tot."
+    ],
+    "foam": [
+      "Gran dia de bugada",
+      "La pantalla sencera s’omple d’escuma. Ell la torna a aclarir, carril a carril."
+    ],
+    "pots": [
+      "Concert de cassoles",
+      "Un solo de bateria amb tot el que hi ha a la cuina."
+    ],
+    "coffee": [
+      "Prendre cinc cafès",
+      "Puja per les parets i travessa el sostre, més ràpid del que pots mirar. Després dorm."
     ]
   },
   "show": "Ensenya-m’ho",
   "ownMemes": {
     "goose": "Mems per a l’oca",
-    "booh": "Mems per a Sir Booh"
+    "booh": "Mems per a Sir Booh",
+    "raccoon": "Mems per a l’os rentador"
   },
   "ownMemesHint": {
     "goose": "Només els porta ella. Es queden en aquest ordinador.",
-    "booh": "Només els porta ell. Es queden en aquest ordinador."
+    "booh": "Només els porta ell. Es queden en aquest ordinador.",
+    "raccoon": "Només els porta ell. Es queden en aquest ordinador."
   },
   "addMemes": "Afegeix imatges",
   "badMeme": "Aquesta imatge no s’obre",

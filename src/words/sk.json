@@ -40,6 +40,13 @@
     "Bááf!",
     "No dobre, baf."
   ],
+  "chitters": [
+    "Chrrr!",
+    "Chrrr?",
+    "Čik-čik!",
+    "Trrrl!",
+    "Chrrrk."
+  ],
   "pickTitle": "Kto ti má pomáhať?",
   "pickHint": "Neskôr to prepneš v nastaveniach cez pravé tlačidlo.",
   "demo": "Ukážkový agent: nič sa tu naozaj nedeje",
@@ -139,6 +146,38 @@
       "Od polnoci do jednej."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Nie som zlodej",
+      "Som zberateľ."
+    ],
+    [
+      "raccoonWash",
+      "Zločin sa nevypláca",
+      "Ruky si aj tak umy."
+    ],
+    [
+      "raccoonCaught",
+      "Bolo otvorené",
+      "Okno. A chladnička."
+    ],
+    [
+      "raccoonLoot",
+      "Kto nájde, ten berie",
+      "Nabudúce si zamkni."
+    ],
+    [
+      "raccoonSleep",
+      "Po nočnej",
+      "Nebudiť pred súmrakom."
+    ],
+    [
+      "raccoonAngry",
+      "Kto zamkol kôš?",
+      "Mali sme dohodu."
+    ]
+  ],
   "peeks": [
     "Si tam ešte?",
     "Pst. Nemáš chlieb?",
@@ -158,6 +197,16 @@
     "Už je polnoc?",
     "Ťahá tu. To som ja.",
     "Vyzeráš akosi osamelo."
+  ],
+  "peeksRaccoon": [
+    "Je vzduch čistý?",
+    "Mňa si nevidel.",
+    "Budeš to ešte dojedať?",
+    "Len kontrolujem zámky.",
+    "Ktorá z tých ikon má najväčšiu cenu?",
+    "Pst. Už je kôš plný?",
+    "Pekne to tu máš. Škoda toho zabezpečenia.",
+    "Pokračuj. Nikdy som tu nebol."
   ],
   "feathers": [
     "Ono dorastie.",
@@ -318,6 +367,12 @@
     "Rodinný zraz 1702",
     "Hanblivý, ale je tam"
   ],
+  "photosRaccoon": [
+    "Obvyklý podozrivý",
+    "Hľadaný. Veľmi hľadaný.",
+    "To som nebol ja.",
+    "Pred praním"
+  ],
   "dialogs": [
     [
       "Hus by rada tvoj chlieb. Súhlasíš?",
@@ -366,6 +421,27 @@
       "Len si prinesiem reťaze."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Smiem ti prehrabať kôš?",
+      "Len do toho",
+      "Radšej nie",
+      "Vyhadzuješ tie najlepšie veci."
+    ],
+    [
+      "Je tento kurzor tvoj?",
+      "Áno",
+      "Nie",
+      "Postrážim ti ho."
+    ],
+    [
+      "Niekto ti zjedol omrvinky. Nahlásiť?",
+      "Nechať tak",
+      "Nahlásiť",
+      "Veľmi múdre. Grg.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Baf!",
     "Bol som tu",
@@ -400,6 +476,7 @@
     "Nikto sa ťa nepýtal."
   ],
   "tag": "HUS TU BOLA",
+  "tagRaccoon": "NIKTO TU NEBOL",
   "tags": [
     "Umenie.",
     "Dokonca podpísané.",
@@ -427,10 +504,16 @@
     "Nepozeraj na mňa tak."
   ],
   "ransom": "1 CHLIEB ALEBO KURZOR UŽ NEUVIDÍŠ",
+  "ransomRaccoon": "1 OTVORENÝ KÔŠ ALEBO KURZOR UŽ NEUVIDÍŠ",
   "hostages": [
     "Radosť s tebou obchodovať.",
     "Fajn. Nechaj si ho.",
     "Chlieb bol samozrejmosť."
+  ],
+  "hostagesRaccoon": [
+    "Bolo mi potešením.",
+    "Fajn. Nechaj si ho.",
+    "Kôš bol samozrejmosť."
   ],
   "poltergeists": [
     "Upratané.",
@@ -505,6 +588,28 @@
       "To sa hneď zmení."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Gá.",
+      "Mám alibi.",
+      "Nikto sa nepýtal."
+    ],
+    [
+      "Nemáš chlieb?",
+      "Už nie.",
+      "To bol môj chlieb!"
+    ],
+    [
+      "Načo tá maska?",
+      "Aká maska?",
+      "Ale nič."
+    ],
+    [
+      "Stratila som vajce.",
+      "A ja som po raňajkách.",
+      "GÁ!"
+    ]
+  ],
   "notes": [
     "Podľa povesti husi krikom zachránili Rím. Niet za čo.",
     "Husi tibetské lietajú ponad Himaláje. Ja doletím po kôš.",
@@ -543,12 +648,26 @@
     "Zúrim od roku 1702!",
     "Tvoj kurzor je môj, smrteľník!"
   ],
+  "threatsRaccoon": [
+    "Toto je prepad!",
+    "Tvoj kurzor ide so mnou!",
+    "Naval omrvinky a nikomu sa nič nestane!",
+    "Viem, kde máš kôš!",
+    "Ruky hore! Labky tiež berieme!"
+  ],
   "punchlines": [
     "Ale nič. Nemáš chlieb?",
     "Je to len nôž na maslo.",
     "Mal by si vidieť ten druhý kurzor.",
     "Mám ťa. Máš babu.",
     "Toto sa ráta ako šport."
+  ],
+  "punchlinesRaccoon": [
+    "Len trénujem.",
+    "Drobné si nechaj.",
+    "Mal by si vidieť ten druhý kurzor.",
+    "Toto sa ráta ako cvičenie.",
+    "My sa nepoznáme."
   ],
   "bigBoo": "BAAAAAF!",
   "soundOn": "Zapnúť zvuk",
@@ -571,10 +690,20 @@
     "Voda. Do teba, nie do klávesnice.",
     "Ja mám dnes ôsmu. A ty?"
   ],
+  "waterLinesRaccoon": [
+    "Voda. Ja tlačím, ty piješ.",
+    "Čerstvá z kohútika. Vymáchal som v nej len jednu ruku.",
+    "Vypi to. Káva sa neráta."
+  ],
   "breakLines": [
     "Vstaň. Trochu sa pokolíš.",
     "Deväťdesiat minút na stoličke. Aj ja sa hýbem viac.",
     "Pozri z okna. Možno tam budú husi."
+  ],
+  "breakLinesRaccoon": [
+    "Vstávaj. Smetiaky za tebou neprídu.",
+    "Deväťdesiat minút na stoličke. Mohol som ťa dvakrát vykradnúť.",
+    "Pozri z okna. Tam pracujem."
   ],
   "demoEvent": "zubár",
   "coming": "Už letím",
@@ -591,6 +720,126 @@
   "justDone": "Hotovo.",
   "leftIt": "Dobre. Tak to nechám tak.",
   "thatBrain": "ten mozog",
+  "tubs": [
+    "Čisté. Nepýtaj sa, čo to bolo predtým.",
+    "Teraz sa to hodí ku všetkému.",
+    "Periem len to, čo mi nepatrí."
+  ],
+  "candies": [
+    "Práve tu bola.",
+    "Voda ju zožrala.",
+    "Mal som ju v rukách. V oboch."
+  ],
+  "bins": [
+    "Obsadené.",
+    "Dovolíš? Nakupujem.",
+    "Toto vyhadzuješ? Toto?"
+  ],
+  "shells": [
+    "Kde je oriešok?",
+    "Vyber si pohárik. Ktorýkoľvek.",
+    "Sleduj mi ruky. Nie až tak zblízka."
+  ],
+  "shellsWon": [
+    "Fajn. Nechaj si oriešok.",
+    "Šťastie začiatočníka.",
+    "Toto nerobíš prvý raz."
+  ],
+  "shellsLost": [
+    "Tesne vedľa. Vlastne nie.",
+    "Banka vyhráva.",
+    "Tento nikdy nikto neuhádne."
+  ],
+  "shellsSlow": [
+    "Pomaly. Oriešok je zase môj.",
+    "Beriem to ako nie.",
+    "Spíš? Tak si ten oriešok vezmem."
+  ],
+  "shellsCheat": [
+    "Oriešok? Aký oriešok?",
+    "Netuším. Nemám niečo za uchom?",
+    "Asi sa niekam odkotúľal."
+  ],
+  "hushes": [
+    "Pst. Počúvam.",
+    "Teraz nie.",
+    "Ticho. Už to skoro povie."
+  ],
+  "safes": [
+    "Kombinácia bola 1234.",
+    "Toľko roboty kvôli tomuto.",
+    "Veď bol skoro otvorený."
+  ],
+  "safesGoose": [
+    "Toto v pláne nebolo.",
+    "Kto zamyká hus do trezora?",
+    "Videla mi do tváre."
+  ],
+  "climbs": [
+    "Pekný výhľad. To je tvoja pošta?",
+    "Odtiaľto vidno na chladničku.",
+    "Najlepšie miesto v dome."
+  ],
+  "paws": [
+    "Odtlačky? Moje nie.",
+    "To je moderné umenie.",
+    "Skúšal som to zotrieť. Čestné slovo."
+  ],
+  "torches": [
+    "Ja tu bývam.",
+    "Som z elektrární.",
+    "Keď som prišiel, už bola tma."
+  ],
+  "heists": [
+    "Teraz potichu. Na tri.",
+    "Dnu a von. Dve minúty.",
+    "Nech nikto nekýchne."
+  ],
+  "heistsOver": [
+    "Bol som tu celý čas.",
+    "Štyria? V živote som ich nevidel.",
+    "Okno? Aké okno?"
+  ],
+  "avalanches": [
+    "To bola tá malá kôpka.",
+    "Mal som to všetko roztriedené.",
+    "Doprava zadarmo."
+  ],
+  "avalanchesOver": [
+    "Čisto. Nemáš za čo.",
+    "A teraz to má sused.",
+    "Upratujem raz do roka. To bolo ono."
+  ],
+  "foams": [
+    "Trocha mydla ešte nikoho nezabila.",
+    "Na fľaši písali jednu kvapku.",
+    "Deň kúpania."
+  ],
+  "foamsOver": [
+    "Už zase vidíš obrazovku.",
+    "Robí to desať orieškov.",
+    "Jeden fľak som vynechal. Ten tu ostane."
+  ],
+  "pots": [
+    "Raz, dva, raz dva tri štyri!",
+    "Táto je pre susedov.",
+    "Túto som zložil v kuchyni."
+  ],
+  "potsOver": [
+    "Ďakujem, bolo tu priveľké ticho.",
+    "Večera bude neskôr.",
+    "Hrávam aj na svadbách."
+  ],
+  "coffees": [
+    "POČUJEM FARBY",
+    "VŠETKO JE V POHODE",
+    "PREČO NIKTO INÝ NEBEŽÍ"
+  ],
+  "coffeesOver": [
+    "Ušlo mi niečo?",
+    "Už nikdy. Ostalo ešte?",
+    "Snívalo sa mi, že som rýchly."
+  ],
   "problem": {
     "noBrain": "Zatiaľ nemám mozog. Nejaký nájdeš v nastaveniach.",
     "ended": "Agent skončil skôr, než bol hotový.",

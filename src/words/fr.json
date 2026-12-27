@@ -40,6 +40,13 @@
     "Bouuuh !",
     "Bouh, si tu y tiens."
   ],
+  "chitters": [
+    "Krrr !",
+    "Krrr ?",
+    "Tchik-tchik !",
+    "Trrrill !",
+    "Krrrk."
+  ],
   "pickTitle": "Qui doit t’aider ?",
   "pickHint": "Tu pourras changer plus tard dans les réglages, avec un clic droit.",
   "demo": "Agent de démo : rien ne se passe vraiment ici",
@@ -139,6 +146,38 @@
       "De minuit à une heure."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Je ne suis pas un voleur",
+      "Je suis collectionneur."
+    ],
+    [
+      "raccoonWash",
+      "Le crime ne paie pas",
+      "Lave-toi les mains quand même."
+    ],
+    [
+      "raccoonCaught",
+      "C’était ouvert",
+      "La fenêtre. Et le frigo."
+    ],
+    [
+      "raccoonLoot",
+      "Trouvé, c’est gardé",
+      "La prochaine fois, ferme à clé."
+    ],
+    [
+      "raccoonSleep",
+      "Équipe de nuit",
+      "Ne pas réveiller avant le crépuscule."
+    ],
+    [
+      "raccoonAngry",
+      "Qui a fermé la corbeille ?",
+      "On avait un accord."
+    ]
+  ],
   "peeks": [
     "Toujours là ?",
     "Psst. T’as du pain ?",
@@ -158,6 +197,16 @@
     "Il est minuit, là ?",
     "Il fait frais. C’est moi.",
     "Tu avais l’air bien seul."
+  ],
+  "peeksRaccoon": [
+    "La voie est libre ?",
+    "Tu ne m’as pas vu.",
+    "Tu comptes finir ça ?",
+    "Je vérifie juste les serrures.",
+    "Laquelle de ces icônes vaut le plus cher ?",
+    "Psst. Elle est pleine, la corbeille ?",
+    "C’est joli, chez toi. Dommage pour la sécurité.",
+    "Continue. Je n’ai jamais été là."
   ],
   "feathers": [
     "Ça repoussera.",
@@ -318,6 +367,12 @@
     "Réunion de famille 1702",
     "Timide, mais présent"
   ],
+  "photosRaccoon": [
+    "Le suspect habituel",
+    "Recherché. Très recherché.",
+    "C’est pas moi.",
+    "Avant le lavage"
+  ],
   "dialogs": [
     [
       "L’oie voudrait ton pain. D’accord ?",
@@ -366,6 +421,27 @@
       "Je vais chercher mes chaînes."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Je peux fouiller ta corbeille ?",
+      "Vas-y",
+      "Plutôt pas",
+      "Tu jettes ce qu’il y a de meilleur."
+    ],
+    [
+      "Il est à toi, ce pointeur ?",
+      "Oui",
+      "Non",
+      "Je vais te le mettre à l’abri."
+    ],
+    [
+      "Quelqu’un a mangé tes miettes. Porter plainte ?",
+      "Laisser couler",
+      "Porter plainte",
+      "Très sage. Burp.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bouh !",
     "J’étais là",
@@ -400,6 +476,7 @@
     "On t’a rien demandé."
   ],
   "tag": "L’OIE ÉTAIT LÀ",
+  "tagRaccoon": "PERSONNE N’EST PASSÉ",
   "tags": [
     "De l’art.",
     "Signé et tout.",
@@ -427,10 +504,16 @@
     "Me regarde pas comme ça."
   ],
   "ransom": "1 PAIN OU TU NE REVERRAS JAMAIS TON POINTEUR",
+  "ransomRaccoon": "1 CORBEILLE OUVERTE OU TU NE REVERRAS JAMAIS TON POINTEUR",
   "hostages": [
     "Ravie de faire affaire.",
     "Bon. Garde-le.",
     "Le pain était sous-entendu."
+  ],
+  "hostagesRaccoon": [
+    "Ravi de faire affaire.",
+    "Bon. Garde-le.",
+    "La corbeille, c’était sous-entendu."
   ],
   "poltergeists": [
     "Rangé.",
@@ -505,6 +588,28 @@
       "Ça va changer."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Honk.",
+      "J’ai un alibi.",
+      "On t’a rien demandé."
+    ],
+    [
+      "T’as du pain ?",
+      "Plus maintenant.",
+      "C’était mon pain !"
+    ],
+    [
+      "Pourquoi le masque ?",
+      "Quel masque ?",
+      "Laisse tomber."
+    ],
+    [
+      "J’ai perdu un œuf.",
+      "Et moi, j’ai déjeuné.",
+      "HONK !"
+    ]
+  ],
   "notes": [
     "La légende dit que des oies ont sauvé Rome en hurlant. De rien.",
     "L’oie à tête barrée survole l’Himalaya. Moi, j’arrive jusqu’à la corbeille.",
@@ -542,12 +647,26 @@
     "Je suis fâché depuis 1702 !",
     "Ton pointeur est à moi, mortel !"
   ],
+  "threatsRaccoon": [
+    "C’est un braquage !",
+    "Ton pointeur vient avec moi !",
+    "Les miettes et personne ne sera blessé !",
+    "Je sais où est ta corbeille !",
+    "Haut les mains ! Les pattes, ça marche aussi !"
+  ],
   "punchlines": [
     "Laisse tomber. T’as du pain ?",
     "C’est un couteau à beurre.",
     "Tu devrais voir l’autre curseur.",
     "Je t’ai eu. À toi.",
     "Ça compte comme du sport."
+  ],
+  "punchlinesRaccoon": [
+    "Je m’entraînais.",
+    "Garde la monnaie.",
+    "Tu devrais voir l’autre curseur.",
+    "Ça compte comme du sport.",
+    "On ne se connaît pas."
   ],
   "bigBoo": "BOUUUUUH !",
   "soundOn": "Avec le son",
@@ -570,10 +689,20 @@
     "De l’eau. En toi, pas sur le clavier.",
     "J’en suis à huit aujourd’hui. Et toi ?"
   ],
+  "waterLinesRaccoon": [
+    "De l’eau. Je pousse, tu bois.",
+    "Tout droit du robinet. J’y ai lavé qu’une seule main.",
+    "Bois ça. Le café ne compte pas."
+  ],
   "breakLines": [
     "Debout. Va te dandiner un peu.",
     "Quatre-vingt-dix minutes sur cette chaise. Même moi, je bouge plus.",
     "Regarde par la fenêtre. Il y a peut-être des oies."
+  ],
+  "breakLinesRaccoon": [
+    "Debout. Les poubelles ne viendront pas à toi.",
+    "Quatre-vingt-dix minutes sur cette chaise. J’aurais pu te cambrioler deux fois.",
+    "Regarde par la fenêtre. C’est là que je bosse."
   ],
   "demoEvent": "dentiste",
   "coming": "J’arrive",
@@ -590,6 +719,126 @@
   "justDone": "C’est fait.",
   "leftIt": "Bon. Je laisse tomber, alors.",
   "thatBrain": "ce cerveau",
+  "tubs": [
+    "Propre. Demande pas ce que c’était avant.",
+    "Maintenant, ça va avec tout.",
+    "Je ne lave que ce qui n’est pas à moi."
+  ],
+  "candies": [
+    "Elle était juste là.",
+    "L’eau l’a mangée.",
+    "Je l’avais dans les mains. Les deux."
+  ],
+  "bins": [
+    "Occupé.",
+    "Tu permets ? Je fais mes courses.",
+    "T’as jeté ça ? Ça ?"
+  ],
+  "shells": [
+    "Où est la noix ?",
+    "Choisis un gobelet. N’importe lequel.",
+    "Regarde mes mains. Pas de si près."
+  ],
+  "shellsWon": [
+    "Bon. Garde la noix.",
+    "La chance du débutant.",
+    "T’as déjà fait ça, toi."
+  ],
+  "shellsLost": [
+    "Presque. En fait, pas du tout.",
+    "La maison gagne.",
+    "Celle-là, personne ne la trouve."
+  ],
+  "shellsSlow": [
+    "Trop lent. La noix est à moi.",
+    "Je prends ça pour un non.",
+    "Tu dors ? Alors je prends la noix."
+  ],
+  "shellsCheat": [
+    "Une noix ? Quelle noix ?",
+    "Aucune idée. J’ai un truc derrière l’oreille ?",
+    "Elle a dû rouler."
+  ],
+  "hushes": [
+    "Chut. J’écoute.",
+    "Pas maintenant.",
+    "Silence. Il va parler."
+  ],
+  "safes": [
+    "La combinaison, c’était 1234.",
+    "Tout ce boulot pour ça.",
+    "Il était pratiquement ouvert."
+  ],
+  "safesGoose": [
+    "C’était pas prévu au plan.",
+    "Qui met une oie au coffre ?",
+    "Elle a vu ma tête."
+  ],
+  "climbs": [
+    "Jolie vue. C’est ta boîte mail ?",
+    "D’ici, je vois le frigo.",
+    "La meilleure place de la maison."
+  ],
+  "paws": [
+    "Des empreintes ? Pas les miennes.",
+    "C’est de l’art moderne.",
+    "J’ai essayé d’essuyer. Je te jure."
+  ],
+  "torches": [
+    "J’habite ici.",
+    "Je viens pour le compteur électrique.",
+    "Il faisait déjà noir quand je suis arrivé."
+  ],
+  "heists": [
+    "Silence. À trois.",
+    "On entre, on sort. Deux minutes.",
+    "Personne n’éternue."
+  ],
+  "heistsOver": [
+    "J’étais là tout le temps.",
+    "Quatre ? Jamais vus.",
+    "Une fenêtre ? Quelle fenêtre ?"
+  ],
+  "avalanches": [
+    "Ça, c’était le petit tas.",
+    "J’avais tout trié.",
+    "Livraison offerte."
+  ],
+  "avalanchesOver": [
+    "Propre. De rien.",
+    "Et maintenant c’est chez le voisin.",
+    "Je range une fois par an. Voilà, c’est fait."
+  ],
+  "foams": [
+    "Un peu de savon n’a jamais tué personne.",
+    "Sur le flacon, c’était marqué une goutte.",
+    "Jour du bain."
+  ],
+  "foamsOver": [
+    "On revoit l’écran.",
+    "Ça fera dix noix.",
+    "J’ai raté une tache. Elle reste."
+  ],
+  "pots": [
+    "Un, deux, un deux trois quatre !",
+    "Celle-là est pour les voisins.",
+    "Je l’ai composée dans la cuisine."
+  ],
+  "potsOver": [
+    "Merci, vous étiez beaucoup trop calmes.",
+    "Le dîner aura du retard.",
+    "Je fais aussi les mariages."
+  ],
+  "coffees": [
+    "J’ENTENDS LES COULEURS",
+    "TOUT VA TRÈS BIEN",
+    "POURQUOI PERSONNE D’AUTRE NE COURT"
+  ],
+  "coffeesOver": [
+    "J’ai raté un truc ?",
+    "Plus jamais. Il en reste ?",
+    "J’ai rêvé que j’étais rapide."
+  ],
   "problem": {
     "noBrain": "Je n’ai pas encore de cerveau. Il y en a un dans les réglages.",
     "ended": "L’agent s’est arrêté avant d’avoir fini.",

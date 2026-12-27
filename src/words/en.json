@@ -40,6 +40,13 @@
     "Booo!",
     "Boo, I suppose."
   ],
+  "chitters": [
+    "Chrrr!",
+    "Chrrr?",
+    "Chit-chit!",
+    "Trrrill!",
+    "Chrrrk."
+  ],
   "pickTitle": "Who should help you?",
   "pickHint": "You can switch later in the settings, with a right click.",
   "demo": "Demo agent: nothing really happens here",
@@ -139,6 +146,38 @@
       "From midnight to one."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "I am not a thief",
+      "I am a collector."
+    ],
+    [
+      "raccoonWash",
+      "Crime does not pay",
+      "Wash your hands anyway."
+    ],
+    [
+      "raccoonCaught",
+      "It was open",
+      "The window. And the fridge."
+    ],
+    [
+      "raccoonLoot",
+      "Finders keepers",
+      "Next time, lock it."
+    ],
+    [
+      "raccoonSleep",
+      "On the night shift",
+      "Please do not wake before dusk."
+    ],
+    [
+      "raccoonAngry",
+      "Who locked the bin?",
+      "We had a deal."
+    ]
+  ],
   "peeks": [
     "Still there?",
     "Psst. Got any bread?",
@@ -158,6 +197,16 @@
     "Is it midnight yet?",
     "Cold in here. That is me.",
     "You looked alone."
+  ],
+  "peeksRaccoon": [
+    "Is the coast clear?",
+    "You did not see me.",
+    "Are you going to finish that?",
+    "Just checking the locks.",
+    "Which of these icons is worth the most?",
+    "Psst. Is the bin full yet?",
+    "Nice place. Shame about the security.",
+    "Carry on. I was never here."
   ],
   "feathers": [
     "It will grow back.",
@@ -318,6 +367,12 @@
     "Family reunion 1702",
     "Shy, but there"
   ],
+  "photosRaccoon": [
+    "The usual suspect",
+    "Wanted. Very wanted.",
+    "It was not me.",
+    "Before the wash"
+  ],
   "dialogs": [
     [
       "The goose would like your bread. Agree?",
@@ -366,6 +421,27 @@
       "I will bring my chains."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "May I go through your bin?",
+      "Go ahead",
+      "Better not",
+      "You throw away the best things."
+    ],
+    [
+      "Is this pointer yours?",
+      "Yes",
+      "No",
+      "I will keep it safe for you."
+    ],
+    [
+      "Somebody has eaten your crumbs. Report it?",
+      "Let it go",
+      "Report it",
+      "Very wise. Burp.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Boo!",
     "I was here",
@@ -400,6 +476,7 @@
     "Nobody asked you."
   ],
   "tag": "GOOSE WAS HERE",
+  "tagRaccoon": "NOBODY WAS HERE",
   "tags": [
     "Art.",
     "Signed and everything.",
@@ -427,10 +504,16 @@
     "Do not look at me like that."
   ],
   "ransom": "1 BREAD OR YOU NEVER SEE YOUR POINTER AGAIN",
+  "ransomRaccoon": "1 OPEN BIN OR YOU NEVER SEE YOUR POINTER AGAIN",
   "hostages": [
     "Pleasure doing business.",
     "Fine. Keep it.",
     "The bread was implied."
+  ],
+  "hostagesRaccoon": [
+    "Pleasure doing business.",
+    "Fine. Keep it.",
+    "The bin was implied."
   ],
   "poltergeists": [
     "Tidied up.",
@@ -505,6 +588,28 @@
       "That is about to change."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Honk.",
+      "I have an alibi.",
+      "Nobody asked."
+    ],
+    [
+      "Got any bread?",
+      "Not any more.",
+      "That was my bread!"
+    ],
+    [
+      "Why the mask?",
+      "What mask?",
+      "Never mind."
+    ],
+    [
+      "I have lost an egg.",
+      "And I have had breakfast.",
+      "HONK!"
+    ]
+  ],
   "notes": [
     "Geese once saved Rome by screaming, the legend says. You are welcome.",
     "Bar-headed geese fly over the Himalayas. I make it to the recycle bin.",
@@ -542,12 +647,26 @@
     "I have been angry since 1702!",
     "Your pointer is mine, mortal!"
   ],
+  "threatsRaccoon": [
+    "This is a robbery!",
+    "Your pointer is coming with me!",
+    "Hand over the crumbs and nobody gets hurt!",
+    "I know where your bin is!",
+    "Hands up! Paws are fine too!"
+  ],
   "punchlines": [
     "Never mind. Got any bread?",
     "It is a butter knife.",
     "You should see the other cursor.",
     "Got you. Your turn.",
     "That counts as exercise."
+  ],
+  "punchlinesRaccoon": [
+    "Only practising.",
+    "Keep the change.",
+    "You should see the other cursor.",
+    "That counts as exercise.",
+    "We never met."
   ],
   "bigBoo": "BOOOOOO!",
   "soundOn": "Sound on",
@@ -570,10 +689,20 @@
     "Water. In you, not on the keyboard.",
     "I have had eight today. You?"
   ],
+  "waterLinesRaccoon": [
+    "Water. I push, you drink.",
+    "Fresh from the tap. I only washed one hand in it.",
+    "Drink this. Coffee does not count."
+  ],
   "breakLines": [
     "Get up. Waddle about a bit.",
     "Ninety minutes on that chair. Even I move more.",
     "Look out of the window. There may be geese."
+  ],
+  "breakLinesRaccoon": [
+    "Get up. The bins will not come to you.",
+    "Ninety minutes on that chair. I could have robbed you twice.",
+    "Look out of the window. That is where I work."
   ],
   "demoEvent": "dentist",
   "coming": "On my way",
@@ -590,6 +719,126 @@
   "justDone": "Done.",
   "leftIt": "Fine. Then I leave it.",
   "thatBrain": "that brain",
+  "tubs": [
+    "Clean. Do not ask what it was before.",
+    "It goes with everything now.",
+    "I only wash what is not mine."
+  ],
+  "candies": [
+    "It was right here.",
+    "The water ate it.",
+    "I had it in my hands. Both of them."
+  ],
+  "bins": [
+    "Occupied.",
+    "Do you mind? I am shopping.",
+    "You threw this away? This?"
+  ],
+  "shells": [
+    "Where is the nut?",
+    "Pick a cup. Any cup.",
+    "Watch my hands. Not that closely."
+  ],
+  "shellsWon": [
+    "Fine. Keep the nut.",
+    "Beginner's luck.",
+    "You have done this before."
+  ],
+  "shellsLost": [
+    "So close. Not really.",
+    "The house wins.",
+    "Nobody ever gets that one."
+  ],
+  "shellsSlow": [
+    "Too slow. It is my nut again.",
+    "I will take that as a no.",
+    "Asleep? I'll have the nut then."
+  ],
+  "shellsCheat": [
+    "Nut? What nut?",
+    "No idea. Is there something behind my ear?",
+    "It must have rolled off."
+  ],
+  "hushes": [
+    "Shh. I am listening.",
+    "Not now.",
+    "Quiet. It is about to talk."
+  ],
+  "safes": [
+    "The combination was 1234.",
+    "All that work for this.",
+    "It was practically open."
+  ],
+  "safesGoose": [
+    "That was not in the plan.",
+    "Who locks up a goose?",
+    "She has seen my face."
+  ],
+  "climbs": [
+    "Nice view. Is that your inbox?",
+    "I can see the fridge from here.",
+    "Best seat in the house."
+  ],
+  "paws": [
+    "Fingerprints? Not mine.",
+    "It is modern art.",
+    "I tried to wipe it off. Honestly."
+  ],
+  "torches": [
+    "I live here.",
+    "I am from the electricity company.",
+    "It was dark when I got here."
+  ],
+  "heists": [
+    "Quiet now. On three.",
+    "In and out. Two minutes.",
+    "Nobody sneeze."
+  ],
+  "heistsOver": [
+    "I was here the whole time.",
+    "Four of them? Never seen them before.",
+    "A window? Which window?"
+  ],
+  "avalanches": [
+    "That was the small pile.",
+    "I had it all sorted.",
+    "Free delivery."
+  ],
+  "avalanchesOver": [
+    "Clean. You are welcome.",
+    "And now it is the neighbour's.",
+    "I tidy up once a year. That was it."
+  ],
+  "foams": [
+    "A little soap never hurt anyone.",
+    "The bottle said one drop.",
+    "Bath day."
+  ],
+  "foamsOver": [
+    "You can see the screen again.",
+    "That will be ten nuts.",
+    "I missed a spot. It is staying."
+  ],
+  "pots": [
+    "One, two, one two three four!",
+    "This one goes out to the neighbours.",
+    "I wrote this one in the kitchen."
+  ],
+  "potsOver": [
+    "Thank you, you have been too quiet.",
+    "Dinner will be late.",
+    "I also do weddings."
+  ],
+  "coffees": [
+    "I CAN HEAR COLOURS",
+    "EVERYTHING IS FINE",
+    "WHY IS NOBODY ELSE RUNNING"
+  ],
+  "coffeesOver": [
+    "Did I miss anything?",
+    "Never again. Is there more?",
+    "I had a dream I was fast."
+  ],
   "problem": {
     "noBrain": "I have no brain yet. You will find one in the settings.",
     "ended": "The agent stopped before it finished.",

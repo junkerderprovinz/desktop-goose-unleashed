@@ -11,8 +11,12 @@ import { t } from '../text.js';
 import { useUpdates } from '../updates.js';
 
 const helper = computed(() => state.value.helper ?? 'goose');
-// Sir Booh spins where the goose pecks.
-const words = (id) => (id === 'peck' && helper.value === 'booh' ? 'twirl' : id);
+// Sir Booh spins where the goose pecks, and some pranks read differently when the raccoon plays them.
+const words = (id) => {
+  if (id === 'peck' && helper.value === 'booh') return 'twirl';
+  const his = `${id}Raccoon`;
+  return helper.value === 'raccoon' && t().prank[his] ? his : id;
+};
 const { about } = useUpdates();
 const NEEDS = { windows: 'windows', tilt: 'screen' };
 const possible = (id) => about.value.can[NEEDS[id]] ?? true;
@@ -38,7 +42,7 @@ const wear = (hat) => change({ hats: { ...state.value.hats, [helper.value]: hat 
   </Card>
   <Card :title="t().wildPranks">
     <FieldRowGroup>
-      <PrankRow v-for="id in WILD_OF[helper].filter(possible)" :id="id" :key="id" />
+      <PrankRow v-for="id in WILD_OF[helper].filter(possible)" :id="id" :key="id" :text="words(id)" />
     </FieldRowGroup>
   </Card>
   <Card :title="t().extras">

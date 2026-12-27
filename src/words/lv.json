@@ -40,6 +40,13 @@
     "Būūū!",
     "Nu, lai būtu bū."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Čik-čik!",
+    "Trrrr!",
+    "Krrrk."
+  ],
   "pickTitle": "Kas tev palīdzēs?",
   "pickHint": "Vēlāk vari nomainīt iestatījumos ar labo klikšķi.",
   "demo": "Demo aģents: šeit nekas īsti nenotiek",
@@ -139,6 +146,38 @@
       "No pusnakts līdz vieniem."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Es neesmu zaglis",
+      "Es esmu kolekcionārs."
+    ],
+    [
+      "raccoonWash",
+      "Noziegums neatmaksājas",
+      "Ķepas tik un tā nomazgā."
+    ],
+    [
+      "raccoonCaught",
+      "Bija vaļā",
+      "Logs. Un ledusskapis."
+    ],
+    [
+      "raccoonLoot",
+      "Kas atrod, tam pieder",
+      "Nākamreiz aizslēdz."
+    ],
+    [
+      "raccoonSleep",
+      "Nakts maiņā",
+      "Lūdzu nemodināt līdz krēslai."
+    ],
+    [
+      "raccoonAngry",
+      "Kurš aizslēdza miskasti?",
+      "Mums bija norunāts."
+    ]
+  ],
   "peeks": [
     "Vēl esi tur?",
     "Pst. Maize ir?",
@@ -158,6 +197,16 @@
     "Vai jau ir pusnakts?",
     "Auksti? Tas esmu es.",
     "Tu izskatījies vientuļš."
+  ],
+  "peeksRaccoon": [
+    "Gaiss tīrs?",
+    "Tu mani neredzēji.",
+    "Tu to vēl ēdīsi?",
+    "Tikai pārbaudu slēdzenes.",
+    "Kura no šīm ikonām ir visdārgākā?",
+    "Pst. Miskaste jau pilna?",
+    "Jauka vietiņa. Tikai apsardze švaka.",
+    "Turpini vien. Manis te nebija."
   ],
   "feathers": [
     "Ataugs.",
@@ -318,6 +367,12 @@
     "Dzimtas salidojums 1702",
     "Kautrīgs, bet klāt"
   ],
+  "photosRaccoon": [
+    "Parastais aizdomās turamais",
+    "Meklēšanā. Ļoti meklēšanā.",
+    "Tas nebiju es.",
+    "Pirms mazgāšanas"
+  ],
   "dialogs": [
     [
       "Zoss gribētu tavu maizi. Piekrīti?",
@@ -366,6 +421,27 @@
       "Tikai atnesīšu ķēdes."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Drīkst parakņāties tavā miskastē?",
+      "Aiziet",
+      "Labāk ne",
+      "Tu izmet pašas labākās lietas."
+    ],
+    [
+      "Vai šis kursors ir tavs?",
+      "Jā",
+      "Nē",
+      "Es to tev pieskatīšu."
+    ],
+    [
+      "Kāds apēdis tavas drupačas. Ziņot?",
+      "Lai paliek",
+      "Ziņot",
+      "Ļoti gudri. Atraugas.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bū!",
     "Es te biju",
@@ -400,6 +476,7 @@
     "Tev neviens neprasīja."
   ],
   "tag": "ŠEIT BIJA ZOSS",
+  "tagRaccoon": "TE NEVIENS NEBIJA",
   "tags": [
     "Māksla.",
     "Pat ar parakstu.",
@@ -427,10 +504,16 @@
     "Neskaties uz mani tā."
   ],
   "ransom": "1 MAIZE VAI SAVU KURSORU VAIRS NEREDZĒSI",
+  "ransomRaccoon": "1 ATVĒRTA MISKASTE VAI SAVU KURSORU VAIRS NEREDZĒSI",
   "hostages": [
     "Prieks sadarboties.",
     "Labi. Paturi.",
     "Maize bija iekļauta cenā."
+  ],
+  "hostagesRaccoon": [
+    "Prieks sadarboties.",
+    "Labi. Paturi.",
+    "Miskaste bija iekļauta cenā."
   ],
   "poltergeists": [
     "Sakārtots.",
@@ -505,6 +588,28 @@
       "Tūlīt tas mainīsies."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Gā.",
+      "Man ir alibi.",
+      "Neviens neprasīja."
+    ],
+    [
+      "Maize ir?",
+      "Vairs nav.",
+      "Tā bija mana maize!"
+    ],
+    [
+      "Kāpēc maska?",
+      "Kāda maska?",
+      "Aizmirsti."
+    ],
+    [
+      "Man pazudusi ola.",
+      "Un es esmu paēdis brokastis.",
+      "GĀ!"
+    ]
+  ],
   "notes": [
     "Teiksmā zosis ar klaigām izglāba Romu. Nav par ko.",
     "Kalnu zosis lido pāri Himalajiem. Es aizeju līdz atkritnei.",
@@ -543,12 +648,26 @@
     "Dusmojos kopš 1702. gada!",
     "Tavs kursors ir mans, mirstīgais!"
   ],
+  "threatsRaccoon": [
+    "Šī ir aplaupīšana!",
+    "Tavs kursors nāk man līdzi!",
+    "Drupačas šurp, un neviens necietīs!",
+    "Es zinu, kur dzīvo tava miskaste!",
+    "Rokas augšā! Ķepas arī der!"
+  ],
   "punchlines": [
     "Ai, aizmirsti. Maize ir?",
     "Tas ir sviesta nazis.",
     "Tev jāredz, kā izskatās otrs kursors.",
     "Noķēru. Tava kārta.",
     "To var pieskaitīt sportam."
+  ],
+  "punchlinesRaccoon": [
+    "Tikai patrenējos.",
+    "Atlikumu nevajag.",
+    "Tev jāredz, kā izskatās otrs kursors.",
+    "To var pieskaitīt sportam.",
+    "Mēs neesam tikušies."
   ],
   "bigBoo": "BŪŪŪŪŪ!",
   "soundOn": "Ieslēgt skaņu",
@@ -571,10 +690,20 @@
     "Ūdeni. Sevī, nevis tastatūrā.",
     "Es šodien jau izdzēru astoņas. Un tu?"
   ],
+  "waterLinesRaccoon": [
+    "Ūdens. Es stumju, tu dzer.",
+    "Svaigs no krāna. Es tur mazgāju tikai vienu ķepu.",
+    "Izdzer. Kafija neskaitās."
+  ],
   "breakLines": [
     "Celies. Pagāzelējies mazliet.",
     "Pusotra stunda krēslā. Pat es kustos vairāk.",
     "Paskaties pa logu. Varbūt tur ir zosis."
+  ],
+  "breakLinesRaccoon": [
+    "Celies. Miskastes pašas pie tevis neatnāks.",
+    "Pusotra stunda krēslā. Es tevi būtu aplaupījis divreiz.",
+    "Paskaties pa logu. Tur es strādāju."
   ],
   "demoEvent": "zobārsts",
   "coming": "Jau nāku",
@@ -591,6 +720,126 @@
   "justDone": "Gatavs.",
   "leftIt": "Labi. Tad lieku mierā.",
   "thatBrain": "tās smadzenes",
+  "tubs": [
+    "Tīrs. Nejautā, kas tas bija pirms tam.",
+    "Tagad tas piestāv pie visa.",
+    "Es mazgāju tikai to, kas nav mans."
+  ],
+  "candies": [
+    "Tikko te bija.",
+    "Ūdens to apēda.",
+    "Man tā bija ķepās. Abās."
+  ],
+  "bins": [
+    "Aizņemts.",
+    "Atvainojiet? Es iepērkos.",
+    "Šo tu izmeti? Šo?"
+  ],
+  "shells": [
+    "Kur ir rieksts?",
+    "Izvēlies krūzīti. Jebkuru.",
+    "Vēro manas ķepas. Ne tik cieši."
+  ],
+  "shellsWon": [
+    "Labi. Paturi riekstu.",
+    "Iesācēja veiksme.",
+    "Tu to nedari pirmo reizi."
+  ],
+  "shellsLost": [
+    "Gandrīz. Patiesībā ne.",
+    "Iestāde uzvar.",
+    "To nekad neviens neuzmin."
+  ],
+  "shellsSlow": [
+    "Par lēnu. Rieksts atkal mans.",
+    "Uztveršu to kā nē.",
+    "Guli? Tad riekstu ņemu es."
+  ],
+  "shellsCheat": [
+    "Rieksts? Kāds rieksts?",
+    "Nav ne jausmas. Varbūt man kaut kas aiz auss?",
+    "Laikam aizripoja."
+  ],
+  "hushes": [
+    "Kuš. Es klausos.",
+    "Ne tagad.",
+    "Klusu. Tūlīt sāks runāt."
+  ],
+  "safes": [
+    "Kods bija 1234.",
+    "Tāda ņemšanās šitā dēļ.",
+    "Tas bija praktiski vaļā."
+  ],
+  "safesGoose": [
+    "Tā plānā nebija.",
+    "Kurš ieslēdz seifā zosi?",
+    "Viņa redzēja manu seju."
+  ],
+  "climbs": [
+    "Smuks skats. Tā ir tava pastkaste?",
+    "No šejienes redzu ledusskapi.",
+    "Labākā vieta mājā."
+  ],
+  "paws": [
+    "Pirkstu nospiedumi? Ne manējie.",
+    "Tā ir modernā māksla.",
+    "Mēģināju noslaucīt. Goda vārds."
+  ],
+  "torches": [
+    "Es te dzīvoju.",
+    "Esmu no elektrības kompānijas.",
+    "Kad atnācu, jau bija tumšs."
+  ],
+  "heists": [
+    "Tagad klusu. Uz trīs.",
+    "Iekšā un ārā. Divas minūtes.",
+    "Neviens nešķauda."
+  ],
+  "heistsOver": [
+    "Es visu laiku biju tepat.",
+    "Četri tādi? Pirmo reizi dzirdu.",
+    "Logs? Kāds logs?"
+  ],
+  "avalanches": [
+    "Tā bija mazā kaudze.",
+    "Man viss bija sašķirots.",
+    "Bezmaksas piegāde."
+  ],
+  "avalanchesOver": [
+    "Tīrs. Nav par ko.",
+    "Un tagad tas ir kaimiņa.",
+    "Es kārtoju reizi gadā. Tā bija tā reize."
+  ],
+  "foams": [
+    "Mazliet ziepju nevienam nav kaitējis.",
+    "Uz pudeles rakstīts: viens piliens.",
+    "Pirts diena."
+  ],
+  "foamsOver": [
+    "Ekrānu atkal var redzēt.",
+    "Tas maksās desmit riekstus.",
+    "Vienu pleķi izlaidu. Tas paliek."
+  ],
+  "pots": [
+    "Viens, divi, viens divi trīs četri!",
+    "Šis skaņdarbs veltīts kaimiņiem.",
+    "Šo es sacerēju virtuvē."
+  ],
+  "potsOver": [
+    "Paldies, jūs bijāt pārāk klusi.",
+    "Vakariņas kavēsies.",
+    "Spēlēju arī kāzās."
+  ],
+  "coffees": [
+    "ES DZIRDU KRĀSAS",
+    "VISS IR KĀRTĪBĀ",
+    "KĀPĒC NEVIENS CITS NESKRIEN"
+  ],
+  "coffeesOver": [
+    "Vai es kaut ko palaidu garām?",
+    "Nekad vairs. Vēl ir?",
+    "Sapņoju, ka esmu ātrs."
+  ],
   "problem": {
     "noBrain": "Man vēl nav smadzeņu. Tās atradīsi iestatījumos.",
     "ended": "Aģents apstājās, pirms pabeidza.",

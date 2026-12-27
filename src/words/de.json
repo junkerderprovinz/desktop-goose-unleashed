@@ -40,6 +40,13 @@
     "Buuuh!",
     "Buh, meinetwegen."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Keck-keck!",
+    "Trrrr!",
+    "Krrrk."
+  ],
   "pickTitle": "Wer soll dir helfen?",
   "pickHint": "Umstellen kannst du später per Rechtsklick in den Einstellungen.",
   "demo": "Demo-Agent: hier passiert nichts wirklich",
@@ -139,6 +146,38 @@
       "Von Mitternacht bis eins."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Ich bin kein Dieb",
+      "Ich bin Sammler."
+    ],
+    [
+      "raccoonWash",
+      "Verbrechen lohnt sich nicht",
+      "Hände waschen trotzdem."
+    ],
+    [
+      "raccoonCaught",
+      "Es war offen",
+      "Das Fenster. Und der Kühlschrank."
+    ],
+    [
+      "raccoonLoot",
+      "Gefunden ist gefunden",
+      "Schließ das nächste Mal ab."
+    ],
+    [
+      "raccoonSleep",
+      "Nachtschicht",
+      "Bitte nicht vor der Dämmerung wecken."
+    ],
+    [
+      "raccoonAngry",
+      "Wer hat die Tonne abgesperrt?",
+      "Wir hatten eine Abmachung."
+    ]
+  ],
   "peeks": [
     "Bist du noch da?",
     "Psst. Hast du Brot?",
@@ -158,6 +197,16 @@
     "Ist schon Mitternacht?",
     "Kalt hier. Das bin ich.",
     "Du hast so allein ausgesehen."
+  ],
+  "peeksRaccoon": [
+    "Ist die Luft rein?",
+    "Du hast mich nicht gesehen.",
+    "Isst du das noch?",
+    "Ich prüfe nur die Schlösser.",
+    "Welches Symbol hier ist am meisten wert?",
+    "Psst. Ist die Tonne schon voll?",
+    "Schön hier. Nur schlecht gesichert.",
+    "Mach weiter. Ich war nie hier."
   ],
   "feathers": [
     "Die wächst nach.",
@@ -318,6 +367,12 @@
     "Familientreffen 1702",
     "Schüchtern, aber da"
   ],
+  "photosRaccoon": [
+    "Der übliche Verdächtige",
+    "Gesucht. Sehr gesucht.",
+    "Ich war es nicht.",
+    "Vor dem Waschen"
+  ],
   "dialogs": [
     [
       "Die Gans möchte dein Brot. Einverstanden?",
@@ -366,6 +421,27 @@
       "Ich hole nur meine Ketten."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Darf ich deinen Müll durchsuchen?",
+      "Nur zu",
+      "Lieber nicht",
+      "Du wirfst die besten Sachen weg."
+    ],
+    [
+      "Gehört dieser Zeiger dir?",
+      "Ja",
+      "Nein",
+      "Ich passe gut darauf auf."
+    ],
+    [
+      "Jemand hat deine Krümel gefressen. Melden?",
+      "Schwamm drüber",
+      "Melden",
+      "Sehr klug. Rülps.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Buh!",
     "Ich war hier",
@@ -400,6 +476,7 @@
     "Hat dich keiner gefragt."
   ],
   "tag": "GANS WAR HIER",
+  "tagRaccoon": "HIER WAR NIEMAND",
   "tags": [
     "Kunst.",
     "Sogar signiert.",
@@ -427,10 +504,16 @@
     "Schau mich nicht so an."
   ],
   "ransom": "1 BROT ODER DU SIEHST DEINEN ZEIGER NIE WIEDER",
+  "ransomRaccoon": "1 OFFENE TONNE ODER DU SIEHST DEINEN ZEIGER NIE WIEDER",
   "hostages": [
     "Angenehm, mit dir Geschäfte zu machen.",
     "Na gut. Behalt ihn.",
     "Das Brot war mitgemeint."
+  ],
+  "hostagesRaccoon": [
+    "War mir ein Vergnügen.",
+    "Na gut. Behalt ihn.",
+    "Und die Tonne?"
   ],
   "poltergeists": [
     "Aufgeräumt.",
@@ -505,6 +588,28 @@
       "Das ändert sich jetzt."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Honk.",
+      "Ich habe ein Alibi.",
+      "Hat keiner gefragt."
+    ],
+    [
+      "Hast du Brot?",
+      "Nicht mehr.",
+      "Das war mein Brot!"
+    ],
+    [
+      "Wozu die Maske?",
+      "Welche Maske?",
+      "Schon gut."
+    ],
+    [
+      "Mir fehlt ein Ei.",
+      "Und ich habe schon gefrühstückt.",
+      "HONK!"
+    ]
+  ],
   "notes": [
     "Der Sage nach haben Gänse Rom gerettet. Mit Geschrei. Bitte, gern geschehen.",
     "Streifengänse fliegen über den Himalaya. Ich schaffe es bis zum Papierkorb.",
@@ -543,12 +648,26 @@
     "Ich bin wütend seit 1702!",
     "Dein Zeiger gehört mir, Sterblicher!"
   ],
+  "threatsRaccoon": [
+    "Das ist ein Überfall!",
+    "Dein Zeiger kommt mit!",
+    "Krümel her, dann passiert keinem was!",
+    "Ich weiß, wo deine Tonne steht!",
+    "Hände hoch! Pfoten gehen auch!"
+  ],
   "punchlines": [
     "Ach, vergiss es. Hast du Brot?",
     "Ist nur ein Buttermesser.",
     "Du solltest den anderen Zeiger sehen.",
     "Hab dich. Du bist dran.",
     "Das zählt als Sport."
+  ],
+  "punchlinesRaccoon": [
+    "Ich übe nur.",
+    "Stimmt so.",
+    "Du solltest mal den anderen Zeiger sehen.",
+    "Das zählt als Sport.",
+    "Wir kennen uns nicht."
   ],
   "bigBoo": "BUUUUUH!",
   "soundOn": "Ton an",
@@ -571,10 +690,20 @@
     "Wasser. In dich, nicht in die Tastatur.",
     "Ich hatte heute schon acht. Und du?"
   ],
+  "waterLinesRaccoon": [
+    "Wasser. Ich schiebe, du trinkst.",
+    "Frisch aus der Leitung. Ich habe nur eine Hand darin gewaschen.",
+    "Trink das. Kaffee zählt nicht."
+  ],
   "breakLines": [
     "Steh auf. Watschel ein bisschen.",
     "Neunzig Minuten auf dem Stuhl. Sogar ich bewege mich mehr.",
     "Schau mal aus dem Fenster. Vielleicht sind da Gänse."
+  ],
+  "breakLinesRaccoon": [
+    "Steh auf. Die Tonnen kommen nicht zu dir.",
+    "Neunzig Minuten auf dem Stuhl. Ich hätte dich zweimal ausrauben können.",
+    "Schau aus dem Fenster. Da draußen arbeite ich."
   ],
   "demoEvent": "Zahnarzt",
   "coming": "Bin unterwegs",
@@ -591,6 +720,126 @@
   "justDone": "Fertig.",
   "leftIt": "Gut. Dann lass ich es halt.",
   "thatBrain": "dieses Gehirn",
+  "tubs": [
+    "Sauber. Frag nicht, was es vorher war.",
+    "Riecht jetzt nach nichts. Verdächtig.",
+    "Ich wasche nur, was mir nicht gehört."
+  ],
+  "candies": [
+    "Eben war sie noch da.",
+    "Das Wasser hat sie gefressen.",
+    "Ich hatte sie in der Hand. In beiden."
+  ],
+  "bins": [
+    "Besetzt.",
+    "Darf ich? Ich kaufe gerade ein.",
+    "Das wirfst du weg? Das hier?"
+  ],
+  "shells": [
+    "Wo ist die Nuss?",
+    "Such dir einen Becher aus.",
+    "Schau auf meine Hände. Nicht so genau."
+  ],
+  "shellsWon": [
+    "Na gut. Behalt die Nuss.",
+    "Anfängerglück.",
+    "Du machst das nicht zum ersten Mal."
+  ],
+  "shellsLost": [
+    "Knapp daneben. Also, nicht wirklich.",
+    "Die Bank gewinnt.",
+    "Da kommt nie einer drauf."
+  ],
+  "shellsSlow": [
+    "Zu langsam. Die Nuss gehört wieder mir.",
+    "Das werte ich als Nein.",
+    "Eingeschlafen? Dann nehme ich die Nuss."
+  ],
+  "shellsCheat": [
+    "Nuss? Welche Nuss?",
+    "Keine Ahnung. Hab ich was hinterm Ohr?",
+    "Die ist wohl weggerollt."
+  ],
+  "hushes": [
+    "Psst. Ich horche.",
+    "Jetzt nicht.",
+    "Leise. Gleich verrät er es mir."
+  ],
+  "safes": [
+    "Die Kombination war 1234.",
+    "Der ganze Aufwand für das hier.",
+    "Der war so gut wie offen."
+  ],
+  "safesGoose": [
+    "Das stand nicht im Plan.",
+    "Wer sperrt denn eine Gans ein?",
+    "Sie hat mein Gesicht gesehen."
+  ],
+  "climbs": [
+    "Schöne Aussicht. Ist das dein Posteingang?",
+    "Von hier sehe ich den Kühlschrank.",
+    "Der beste Platz im Haus."
+  ],
+  "paws": [
+    "Fingerabdrücke? Nicht von mir.",
+    "Das ist moderne Kunst.",
+    "Ich wollte es wegwischen. Ehrlich."
+  ],
+  "torches": [
+    "Ich wohne hier.",
+    "Ich komme vom Stromwerk.",
+    "Es war schon dunkel, als ich kam."
+  ],
+  "heists": [
+    "Leise jetzt. Auf drei.",
+    "Rein und raus. Zwei Minuten.",
+    "Dass mir keiner niest."
+  ],
+  "heistsOver": [
+    "Ich war die ganze Zeit hier.",
+    "Vier Stück? Nie gesehen.",
+    "Fenster? Welches Fenster?"
+  ],
+  "avalanches": [
+    "Das war der kleine Haufen.",
+    "Das war alles sortiert.",
+    "Lieferung frei Haus."
+  ],
+  "avalanchesOver": [
+    "Sauber. Gern geschehen.",
+    "Jetzt gehört es dem Nachbarn.",
+    "Ich räume einmal im Jahr auf. Das war es."
+  ],
+  "foams": [
+    "Ein bisschen Seife hat noch keinem geschadet.",
+    "Auf der Flasche stand: ein Tropfen.",
+    "Badetag."
+  ],
+  "foamsOver": [
+    "Man sieht den Bildschirm wieder.",
+    "Das macht zehn Nüsse.",
+    "Einen Fleck hab ich vergessen. Der bleibt."
+  ],
+  "pots": [
+    "Eins, zwei, eins zwei drei vier!",
+    "Das hier ist für die Nachbarn.",
+    "Das Stück hab ich in der Küche geschrieben."
+  ],
+  "potsOver": [
+    "Danke, ihr wart viel zu leise.",
+    "Das Essen wird später.",
+    "Ich spiele auch auf Hochzeiten."
+  ],
+  "coffees": [
+    "ICH KANN FARBEN HÖREN",
+    "MIR GEHT ES BESTENS",
+    "WARUM RENNT SONST KEINER"
+  ],
+  "coffeesOver": [
+    "Hab ich was verpasst?",
+    "Nie wieder. Ist noch was da?",
+    "Ich hab geträumt, ich wäre schnell."
+  ],
   "problem": {
     "noBrain": "Ich habe noch kein Gehirn. In den Einstellungen liegt eins.",
     "ended": "Der Agent hat aufgehört, bevor er fertig war.",

@@ -150,11 +150,12 @@ test('the outline of the bubble comes from outside and null puts the panel away'
   assert.equal(find('.talk'), null);
 });
 
-test('the picker offers both helpers by name', async () => {
-  const { acts, press } = await open(mountPicker, { view: { names: { goose: 'Berta', booh: 'Sir Booh' } } });
+test('the picker offers every helper by name', async () => {
+  const { acts, press } = await open(mountPicker, { view: { names: { goose: 'Berta', booh: 'Sir Booh', raccoon: 'Lord Loot' } } });
   press('Berta');
   press('Sir Booh');
-  assert.deepEqual(acts, [{ act: 'pick', helper: 'goose' }, { act: 'pick', helper: 'booh' }]);
+  press('Lord Loot');
+  assert.deepEqual(acts, ['goose', 'booh', 'raccoon'].map((helper) => ({ act: 'pick', helper })));
 });
 
 test('the menu sorts what makes sense at the moment into errands, toys and the program', async () => {

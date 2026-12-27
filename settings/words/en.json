@@ -20,6 +20,7 @@
   "helper": "Who is bothering you?",
   "gooseSub": "A goose. Loud, wet, convinced she is right.",
   "boohSub": "A ghost. Dead for centuries, in a splendid mood anyway.",
+  "raccoonSub": "A raccoon. Washes his hands before every crime, and after.",
   "name": "Name",
   "nameHint": "Call them what you like. Neither of them listens to it anyway.",
   "mode": "How bad should it get?",
@@ -51,6 +52,20 @@
       "Hunts your pointer and swells to three times his size. Save your work first."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Quiet",
+      "Sits in the corner with folded hands and only speaks up for appointments and useful things. You wanted boring."
+    ],
+    "normal": [
+      "Normal",
+      "Rummages about, carries things off and gets work done. Usually in that order."
+    ],
+    "steroids": [
+      "On steroids",
+      "Robs your pointer and anything else that is not nailed down. Save your work first."
+    ]
+  },
   "pranks": "Allowed nonsense",
   "rate": "How often",
   "rateHint": "Forbidding it altogether only works in quiet mode.",
@@ -80,6 +95,10 @@
       "Peck at the desktop",
       "There might be a crumb under that icon."
     ],
+    "peckRaccoon": [
+      "Wash his hands",
+      "On your desktop, thoroughly. He will not say what was on them."
+    ],
     "twirl": [
       "Pirouettes",
       "He has been practising for four hundred years."
@@ -108,6 +127,10 @@
       "Fetch things",
       "You throw, she decides whether to run."
     ],
+    "fetchRaccoon": [
+      "Fetch things",
+      "You throw, he decides whether you get it back."
+    ],
     "feather": [
       "Lose feathers",
       "You may keep them. She has spares."
@@ -115,6 +138,10 @@
     "nap": [
       "Sleep on the job",
       "Until she wakes up and has seen nothing."
+    ],
+    "napRaccoon": [
+      "Sleep on the job",
+      "Curled up, with his tail for a blanket."
     ],
     "goslings": [
       "Bring the family",
@@ -147,6 +174,10 @@
     "ball": [
       "Play football",
       "A ball turns up and she kicks it all over the screen."
+    ],
+    "ballRaccoon": [
+      "Play football",
+      "A ball turns up and he kicks it all over the screen."
     ],
     "eggball": [
       "Egg football",
@@ -204,6 +235,10 @@
       "Graffiti",
       "GOOSE WAS HERE, in letters a metre high. It fades."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "NOBODY WAS HERE, in letters a metre high. It fades."
+    ],
     "tantrum": [
       "Tantrum",
       "Red, puffed up and hissing until the screen shakes."
@@ -227,16 +262,66 @@
     "party": [
       "Secret party",
       "With the light off he dances to a polka. Turn it on, and he was only hanging around."
+    ],
+    "tub": [
+      "Do the washing",
+      "Whatever lies around goes into the tub and onto a line. Cotton candy does not come back."
+    ],
+    "bin": [
+      "Dive into the bin",
+      "Head first. Knock on it and he looks out."
+    ],
+    "shells": [
+      "Play the shell game",
+      "Three cups, one nut and a raccoon you should not trust."
+    ],
+    "climb": [
+      "Climb on your window",
+      "He sits up there and rides along when you move it."
+    ],
+    "glass": [
+      "Paint on the glass",
+      "With his fingers, and with all of them at once."
+    ],
+    "torch": [
+      "Look around with a torch",
+      "It goes dark and he checks what is worth taking. A click turns the light on."
+    ],
+    "safe": [
+      "Crack a safe",
+      "He listens, he turns, it clicks. What is in there changes every time."
+    ],
+    "heist": [
+      "The big heist",
+      "Five raccoons carry off a picture of your window. Lady Honk is after them, in uniform."
+    ],
+    "avalanche": [
+      "Rubbish avalanche",
+      "A mountain of it comes down and he surfs on a lid. He blows it all away afterwards."
+    ],
+    "foam": [
+      "Big washing day",
+      "The whole screen fills with foam. He wipes it clear again, lane by lane."
+    ],
+    "pots": [
+      "Pot concert",
+      "A drum solo on everything the kitchen has."
+    ],
+    "coffee": [
+      "Five coffees",
+      "Up the walls and across the ceiling, faster than you can look. Then he sleeps."
     ]
   },
   "show": "Show me",
   "ownMemes": {
     "goose": "Memes for the goose",
-    "booh": "Memes for Sir Booh"
+    "booh": "Memes for Sir Booh",
+    "raccoon": "Memes for the raccoon"
   },
   "ownMemesHint": {
     "goose": "Only she brings them. They stay on this computer.",
-    "booh": "Only he brings them. They stay on this computer."
+    "booh": "Only he brings them. They stay on this computer.",
+    "raccoon": "Only he brings them. They stay on this computer."
   },
   "addMemes": "Add pictures",
   "badMeme": "That picture won't open",

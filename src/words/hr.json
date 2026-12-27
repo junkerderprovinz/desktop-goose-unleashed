@@ -40,6 +40,13 @@
     "Buuuu!",
     "Ajde, buu."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Čik-čik!",
+    "Trrrl!",
+    "Krrrk."
+  ],
   "pickTitle": "Tko da ti pomaže?",
   "pickHint": "Kasnije to mijenjaš u postavkama, desnim klikom.",
   "demo": "Demo agent: ovdje se ništa ne događa stvarno",
@@ -139,6 +146,38 @@
       "Od ponoći do jedan."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Nisam lopov",
+      "Ja sam kolekcionar."
+    ],
+    [
+      "raccoonWash",
+      "Zločin se ne isplati",
+      "Ruke ipak operi."
+    ],
+    [
+      "raccoonCaught",
+      "Bilo je otvoreno",
+      "Prozor. I hladnjak."
+    ],
+    [
+      "raccoonLoot",
+      "Tko nađe, njegovo je",
+      "Drugi put zaključaj."
+    ],
+    [
+      "raccoonSleep",
+      "Nakon noćne",
+      "Ne buditi prije sumraka."
+    ],
+    [
+      "raccoonAngry",
+      "Tko je zaključao koš?",
+      "Imali smo dogovor."
+    ]
+  ],
   "peeks": [
     "Jesi još tu?",
     "Pst. Imaš kruha?",
@@ -158,6 +197,16 @@
     "Je li već ponoć?",
     "Hladno je. To sam ja.",
     "Djeluješ nekako usamljeno."
+  ],
+  "peeksRaccoon": [
+    "Je li zrak čist?",
+    "Nisi me vidio.",
+    "Hoćeš li to pojesti do kraja?",
+    "Samo provjeravam brave.",
+    "Koja od ovih ikona najviše vrijedi?",
+    "Pst. Je li koš već pun?",
+    "Lijepo ti je tu. Šteta za osiguranje.",
+    "Samo nastavi. Nisam nikad bio ovdje."
   ],
   "feathers": [
     "Narast će.",
@@ -318,6 +367,12 @@
     "Obiteljski skup 1702.",
     "Sramežljiv, ali tu"
   ],
+  "photosRaccoon": [
+    "Uobičajeni sumnjivac",
+    "Tražen. Jako tražen.",
+    "Nisam ja.",
+    "Prije pranja"
+  ],
   "dialogs": [
     [
       "Guska bi tvoj kruh. Slažeš se?",
@@ -366,6 +421,27 @@
       "Samo skočim po lance."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Smijem li ti prekopati koš?",
+      "Samo daj",
+      "Bolje ne",
+      "Bacaš najbolje stvari."
+    ],
+    [
+      "Je li ovaj pokazivač tvoj?",
+      "Da",
+      "Ne",
+      "Pričuvat ću ti ga."
+    ],
+    [
+      "Netko ti je pojeo mrvice. Da prijavim?",
+      "Pusti",
+      "Prijavi",
+      "Vrlo mudro. Podrig.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Buu!",
     "Bio sam ovdje",
@@ -400,6 +476,7 @@
     "Nitko te nije pitao."
   ],
   "tag": "GUSKA JE BILA OVDJE",
+  "tagRaccoon": "NITKO NIJE BIO OVDJE",
   "tags": [
     "Umjetnost.",
     "Čak i potpisano.",
@@ -427,10 +504,16 @@
     "Ne gledaj me tako."
   ],
   "ransom": "1 KRUH ILI VIŠE NE VIDIŠ SVOJ POKAZIVAČ",
+  "ransomRaccoon": "1 OTVOREN KOŠ ILI VIŠE NE VIDIŠ SVOJ POKAZIVAČ",
   "hostages": [
     "Bilo mi je zadovoljstvo poslovati.",
     "Dobro. Zadrži ga.",
     "Kruh se podrazumijevao."
+  ],
+  "hostagesRaccoon": [
+    "Bilo mi je zadovoljstvo poslovati.",
+    "Dobro. Zadrži ga.",
+    "Koš se podrazumijevao."
   ],
   "poltergeists": [
     "Pospremljeno.",
@@ -505,6 +588,28 @@
       "To će se promijeniti."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Ga.",
+      "Imam alibi.",
+      "Nitko nije pitao."
+    ],
+    [
+      "Imaš kruha?",
+      "Više nemam.",
+      "To je bio moj kruh!"
+    ],
+    [
+      "Čemu maska?",
+      "Koja maska?",
+      "Ma ništa."
+    ],
+    [
+      "Nestalo mi je jaje.",
+      "A ja sam doručkovao.",
+      "GA!"
+    ]
+  ],
   "notes": [
     "Legenda kaže da su guske vikom spasile Rim. Nema na čemu.",
     "Indijske guske lete preko Himalaje. Ja dobacim do koša za smeće.",
@@ -543,12 +648,26 @@
     "Bijesan sam od 1702.!",
     "Tvoj pokazivač je moj, smrtniče!"
   ],
+  "threatsRaccoon": [
+    "Ovo je pljačka!",
+    "Tvoj pokazivač ide sa mnom!",
+    "Daj mrvice i nitko neće stradati!",
+    "Znam gdje ti je koš!",
+    "Ruke uvis! Može i šapice!"
+  ],
   "punchlines": [
     "Nema veze. Imaš kruha?",
     "To je samo nož za maslac.",
     "Trebaš vidjeti onaj drugi pokazivač.",
     "Imam te. Sad ti loviš.",
     "Ovo se računa kao sport."
+  ],
+  "punchlinesRaccoon": [
+    "Samo vježbam.",
+    "Zadrži sitniš.",
+    "Trebaš vidjeti onaj drugi pokazivač.",
+    "Ovo se računa kao tjelovježba.",
+    "Mi se ne znamo."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Uključi zvuk",
@@ -571,10 +690,20 @@
     "Voda. U tebe, ne u tipkovnicu.",
     "Meni je ovo osma danas. A tebi?"
   ],
+  "waterLinesRaccoon": [
+    "Voda. Ja guram, ti piješ.",
+    "Svježa iz slavine. Oprao sam u njoj samo jednu ruku.",
+    "Popij ovo. Kava se ne računa."
+  ],
   "breakLines": [
     "Ustani. Malo se progegaj.",
     "Devedeset minuta na stolcu. I ja se više mičem.",
     "Pogledaj kroz prozor. Možda ima gusaka."
+  ],
+  "breakLinesRaccoon": [
+    "Ustaj. Kante neće doći k tebi.",
+    "Devedeset minuta na toj stolici. Mogao sam te dvaput opljačkati.",
+    "Pogledaj kroz prozor. Tamo radim."
   ],
   "demoEvent": "zubar",
   "coming": "Evo letim",
@@ -591,6 +720,126 @@
   "justDone": "Gotovo.",
   "leftIt": "Dobro. Onda ostavljam.",
   "thatBrain": "taj mozak",
+  "tubs": [
+    "Čisto. Ne pitaj što je bilo prije.",
+    "Sad paše uz sve.",
+    "Perem samo ono što nije moje."
+  ],
+  "candies": [
+    "Sad je bila tu.",
+    "Voda ju je pojela.",
+    "Držao sam je u rukama. U objema."
+  ],
+  "bins": [
+    "Zauzeto.",
+    "Oprosti? Ja tu kupujem.",
+    "Ovo bacaš? Ovo?"
+  ],
+  "shells": [
+    "Gdje je orah?",
+    "Biraj čašu. Bilo koju.",
+    "Gledaj mi ruke. Ne baš tako izbliza."
+  ],
+  "shellsWon": [
+    "Dobro. Zadrži orah.",
+    "Početnička sreća.",
+    "Nije ti ovo prvi put."
+  ],
+  "shellsLost": [
+    "Za dlaku. Zapravo ne.",
+    "Kuća dobiva.",
+    "To nitko nikad ne pogodi."
+  ],
+  "shellsSlow": [
+    "Presporo. Orah je opet moj.",
+    "Shvatit ću to kao ne.",
+    "Spavaš? Onda uzimam orah."
+  ],
+  "shellsCheat": [
+    "Orah? Kakav orah?",
+    "Nemam pojma. Imam li nešto iza uha?",
+    "Valjda se nekamo otkotrljao."
+  ],
+  "hushes": [
+    "Pšš. Slušam.",
+    "Ne sad.",
+    "Tiho. Samo što nije propjevao."
+  ],
+  "safes": [
+    "Kombinacija je bila 1234.",
+    "Toliki posao za ovo.",
+    "Bio je praktički otvoren."
+  ],
+  "safesGoose": [
+    "Ovo nije bilo u planu.",
+    "Tko zaključava gusku u sef?",
+    "Vidjela mi je lice."
+  ],
+  "climbs": [
+    "Lijep pogled. Je li to tvoja pošta?",
+    "Odavde vidim hladnjak.",
+    "Najbolje mjesto u kući."
+  ],
+  "paws": [
+    "Otisci prstiju? Nisu moji.",
+    "To je moderna umjetnost.",
+    "Probao sam obrisati. Časna riječ."
+  ],
+  "torches": [
+    "Ja ovdje živim.",
+    "Ja sam iz elektre.",
+    "Već je bio mrak kad sam došao."
+  ],
+  "heists": [
+    "Sad tiho. Na tri.",
+    "Unutra i van. Dvije minute.",
+    "Da nitko nije kihnuo."
+  ],
+  "heistsOver": [
+    "Cijelo sam vrijeme bio ovdje.",
+    "Njih četvorica? Prvi put ih vidim.",
+    "Prozor? Koji prozor?"
+  ],
+  "avalanches": [
+    "To je bila mala hrpa.",
+    "Sve sam imao posloženo.",
+    "Dostava besplatna."
+  ],
+  "avalanchesOver": [
+    "Čisto. Nema na čemu.",
+    "A sad to ima susjed.",
+    "Pospremam jednom godišnje. To je bilo to."
+  ],
+  "foams": [
+    "Malo sapuna nije nikad nikome naškodilo.",
+    "Na boci je pisalo jedna kap.",
+    "Dan za kupanje."
+  ],
+  "foamsOver": [
+    "Opet se vidi ekran.",
+    "To će biti deset oraha.",
+    "Jednu sam mrlju preskočio. Ona ostaje."
+  ],
+  "pots": [
+    "Jedan, dva, jedan dva tri četiri!",
+    "Ova ide susjedima.",
+    "Ovu sam napisao u kuhinji."
+  ],
+  "potsOver": [
+    "Hvala, bili ste pretihi.",
+    "Večera će kasniti.",
+    "Sviram i na svadbama."
+  ],
+  "coffees": [
+    "ČUJEM BOJE",
+    "SVE JE U NAJBOLJEM REDU",
+    "ZAŠTO NITKO DRUGI NE TRČI"
+  ],
+  "coffeesOver": [
+    "Jesam li što propustio?",
+    "Nikad više. Ima li još?",
+    "Sanjao sam da sam brz."
+  ],
   "problem": {
     "noBrain": "Još nemam mozak. Naći ćeš ga u postavkama.",
     "ended": "Agent je stao prije nego što je završio.",

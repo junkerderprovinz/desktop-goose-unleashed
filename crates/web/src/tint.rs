@@ -42,6 +42,7 @@ fn solid(color: [u8; 3]) -> Filter {
 fn filters(tint: Tint) -> Vec<Filter> {
     match tint {
         Tint::None => vec![],
+        Tint::Shaded => vec![brightness(0.8)],
         Tint::Muddy => vec![brightness(0.42), saturate(0.6)],
         Tint::Furious => vec![brightness(0.6), sepia(), saturate(15.), hue_rotate(-43.), contrast(1.15)],
         Tint::Black => vec![brightness(0.04)],

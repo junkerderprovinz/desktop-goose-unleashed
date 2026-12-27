@@ -20,6 +20,7 @@
   "helper": "Hver á að trufla þig?",
   "gooseSub": "Gæs. Hávær, blaut og viss um að hún hafi rétt fyrir sér.",
   "boohSub": "Draugur. Dauður öldum saman en samt í fínu skapi.",
+  "raccoonSub": "Þvottabjörn. Þvær sér um hendurnar fyrir hvern glæp, og eftir.",
   "name": "Nafn",
   "nameHint": "Kallaðu þau það sem þú vilt. Hvorugt hlustar hvort eð er.",
   "mode": "Hversu slæmt má það verða?",
@@ -51,6 +52,20 @@
       "Eltir bendilinn og þenst út í þrefalda stærð. Vistaðu fyrst."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Rólegt",
+      "Situr úti í horni með spenntar greipar og lætur bara vita af fundum og nytsömum hlutum. Þú baðst um leiðindi."
+    ],
+    "normal": [
+      "Venjulegt",
+      "Gramsar, ber hluti í burtu og klárar verk. Yfirleitt í þeirri röð."
+    ],
+    "steroids": [
+      "Á sterum",
+      "Rænir bendlinum og öllu öðru sem er ekki neglt niður. Vistaðu fyrst."
+    ]
+  },
   "pranks": "Leyfð vitleysa",
   "rate": "Hversu oft",
   "rateHint": "Að banna allt er bara hægt í rólegum ham.",
@@ -80,6 +95,10 @@
       "Gogga í skjáborðið",
       "Það gæti leynst moli undir þessu tákni."
     ],
+    "peckRaccoon": [
+      "Þvo sér um hendurnar",
+      "Á skjáborðinu þínu, vandlega. Hann segir ekki hvað var á þeim."
+    ],
     "twirl": [
       "Snúningar á tá",
       "Hann hefur æft sig í fjögur hundruð ár."
@@ -108,6 +127,10 @@
       "Sækja prik",
       "Þú kastar, hún ræður hvort hún hleypur."
     ],
+    "fetchRaccoon": [
+      "Sækja dót",
+      "Þú kastar, hann ræður hvort þú færð það aftur."
+    ],
     "feather": [
       "Fella fjaðrir",
       "Þú mátt eiga þær. Hún á fleiri."
@@ -115,6 +138,10 @@
     "nap": [
       "Sofa í vinnunni",
       "Þar til hún vaknar og hefur ekkert séð."
+    ],
+    "napRaccoon": [
+      "Sofa í vinnunni",
+      "Í hnipri, með skottið fyrir sæng."
     ],
     "goslings": [
       "Taka fjölskylduna með",
@@ -147,6 +174,10 @@
     "ball": [
       "Spila fótbolta",
       "Bolti birtist og hún sparkar honum um allan skjá."
+    ],
+    "ballRaccoon": [
+      "Spila fótbolta",
+      "Bolti birtist og hann sparkar honum um allan skjá."
     ],
     "eggball": [
       "Eggjabolti",
@@ -204,6 +235,10 @@
       "Veggjakrot",
       "GÆSIN VAR HÉR, með metraháum stöfum. Það dofnar."
     ],
+    "graffitiRaccoon": [
+      "Veggjakrot",
+      "HÉR VAR ENGINN, með metraháum stöfum. Það dofnar."
+    ],
     "tantrum": [
       "Frekjukast",
       "Rauð, úfin og hvæsandi þar til skjárinn nötrar."
@@ -227,16 +262,66 @@
     "party": [
       "Leynipartí",
       "Þegar ljósið er slökkt dansar hann polka. Kveiktu, og hann var bara að hanga."
+    ],
+    "tub": [
+      "Þvo þvott",
+      "Allt sem liggur á glámbekk fer í balann og upp á snúru. Kandífloss kemur ekki aftur."
+    ],
+    "bin": [
+      "Stinga sér í ruslatunnuna",
+      "Með hausinn á undan. Bankaðu og hann gægist upp úr."
+    ],
+    "shells": [
+      "Spila skeljaleikinn",
+      "Þrjú glös, ein hneta og þvottabjörn sem er ekki treystandi."
+    ],
+    "climb": [
+      "Klifra upp á gluggann þinn",
+      "Hann situr þar uppi og fær far þegar þú færir hann."
+    ],
+    "glass": [
+      "Mála á glerið",
+      "Með fingrunum, og öllum í einu."
+    ],
+    "torch": [
+      "Litast um með vasaljósi",
+      "Það dimmir og hann athugar hvað borgar sig að taka. Smellur kveikir ljósið."
+    ],
+    "safe": [
+      "Brjótast í peningaskáp",
+      "Hann hlustar, hann snýr, það smellur. Innihaldið er nýtt í hvert sinn."
+    ],
+    "heist": [
+      "Stóra ránið",
+      "Fimm þvottabirnir rogast burt með mynd af glugganum þínum. Lady Honk er á hælunum á þeim, í einkennisbúningi."
+    ],
+    "avalanche": [
+      "Ruslaskriða",
+      "Heilt fjall hrynur niður og hann rennir sér á loki. Á eftir blæs hann öllu burt."
+    ],
+    "foam": [
+      "Stórþvottadagur",
+      "Allur skjárinn fyllist af froðu. Hann þurrkar hann hreinan aftur, rönd fyrir rönd."
+    ],
+    "pots": [
+      "Pottatónleikar",
+      "Trommusóló á allt sem eldhúsið á til."
+    ],
+    "coffee": [
+      "Fimm kaffibollar",
+      "Upp veggina og þvert yfir loftið, hraðar en auga á festir. Svo sefur hann."
     ]
   },
   "show": "Sýndu mér",
   "ownMemes": {
     "goose": "Meme fyrir gæsina",
-    "booh": "Meme fyrir Sir Booh"
+    "booh": "Meme fyrir Sir Booh",
+    "raccoon": "Meme fyrir þvottabjörninn"
   },
   "ownMemesHint": {
     "goose": "Bara hún kemur með þau. Þau verða eftir í þessari tölvu.",
-    "booh": "Bara hann kemur með þau. Þau verða eftir í þessari tölvu."
+    "booh": "Bara hann kemur með þau. Þau verða eftir í þessari tölvu.",
+    "raccoon": "Bara hann kemur með þau. Þau verða eftir í þessari tölvu."
   },
   "addMemes": "Bæta við myndum",
   "badMeme": "Þessi mynd opnast ekki",

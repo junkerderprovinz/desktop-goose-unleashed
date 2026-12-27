@@ -40,6 +40,13 @@
     "Buuuu!",
     "No, powiedzmy, buu."
   ],
+  "chitters": [
+    "Chrrr!",
+    "Chrrr?",
+    "Czik-czik!",
+    "Trrrl!",
+    "Chrrrk."
+  ],
   "pickTitle": "Kto ma ci pomagać?",
   "pickHint": "Potem zmienisz to w ustawieniach, pod prawym przyciskiem.",
   "demo": "Agent demo: nic tu nie dzieje się naprawdę",
@@ -139,6 +146,38 @@
       "Od północy do pierwszej."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Nie jestem złodziejem",
+      "Jestem kolekcjonerem."
+    ],
+    [
+      "raccoonWash",
+      "Zbrodnia nie popłaca",
+      "Ale ręce i tak umyj."
+    ],
+    [
+      "raccoonCaught",
+      "Było otwarte",
+      "Okno. I lodówka."
+    ],
+    [
+      "raccoonLoot",
+      "Znalezione, nie kradzione",
+      "Następnym razem zamknij."
+    ],
+    [
+      "raccoonSleep",
+      "Po nocnej zmianie",
+      "Proszę nie budzić przed zmierzchem."
+    ],
+    [
+      "raccoonAngry",
+      "Kto zamknął kosz?",
+      "Mieliśmy umowę."
+    ]
+  ],
   "peeks": [
     "Jesteś tam jeszcze?",
     "Psst. Masz chleb?",
@@ -158,6 +197,16 @@
     "Czy już północ?",
     "Chłodno tu. To ja.",
     "Wyglądasz na samotnego."
+  ],
+  "peeksRaccoon": [
+    "Teren czysty?",
+    "Wcale mnie nie widzisz.",
+    "Będziesz to kończyć?",
+    "Tylko sprawdzam zamki.",
+    "Która z tych ikon jest najdroższa?",
+    "Psst. Kosz już pełny?",
+    "Ładnie tu. Szkoda tych zabezpieczeń.",
+    "Nie przeszkadzaj sobie. Mnie tu nie było."
   ],
   "feathers": [
     "Odrośnie.",
@@ -318,6 +367,12 @@
     "Zjazd rodzinny 1702",
     "Nieśmiały, ale jest"
   ],
+  "photosRaccoon": [
+    "Stały podejrzany",
+    "Poszukiwany. Bardzo.",
+    "To nie ja.",
+    "Przed praniem"
+  ],
   "dialogs": [
     [
       "Gęś chce twój chleb. Zgoda?",
@@ -366,6 +421,27 @@
       "Przyniosę tylko łańcuchy."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Mogę przejrzeć twój kosz?",
+      "Śmiało",
+      "Lepiej nie",
+      "Wyrzucasz najlepsze rzeczy."
+    ],
+    [
+      "Czy to twój kursor?",
+      "Tak",
+      "Nie",
+      "Przechowam ci go."
+    ],
+    [
+      "Ktoś zjadł twoje okruszki. Zgłosić?",
+      "Odpuść",
+      "Zgłoś",
+      "Bardzo mądrze. Bek.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Buu!",
     "Byłem tu",
@@ -400,6 +476,7 @@
     "Nikt cię nie pytał."
   ],
   "tag": "GĘŚ TU BYŁA",
+  "tagRaccoon": "NIKOGO TU NIE BYŁO",
   "tags": [
     "Sztuka.",
     "Nawet z podpisem.",
@@ -427,10 +504,16 @@
     "Nie patrz tak na mnie."
   ],
   "ransom": "1 CHLEB ALBO PO KURSORZE",
+  "ransomRaccoon": "1 OTWARTY KOSZ ALBO PO KURSORZE",
   "hostages": [
     "Interesy z tobą to przyjemność.",
     "Dobra. Zatrzymaj go.",
     "Chleb był w domyśle."
+  ],
+  "hostagesRaccoon": [
+    "Interesy z tobą to przyjemność.",
+    "Dobra. Zatrzymaj go.",
+    "Kosz był w domyśle."
   ],
   "poltergeists": [
     "Posprzątane.",
@@ -505,6 +588,28 @@
       "Zaraz się to zmieni."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Gęg.",
+      "Mam alibi.",
+      "Nikt nie pytał."
+    ],
+    [
+      "Masz chleb?",
+      "Już nie.",
+      "To był mój chleb!"
+    ],
+    [
+      "Po co ta maska?",
+      "Jaka maska?",
+      "Nieważne."
+    ],
+    [
+      "Zgubiłam jajko.",
+      "A ja już po śniadaniu.",
+      "GĘG!"
+    ]
+  ],
   "notes": [
     "Legenda mówi, że gęsi ocaliły Rzym wrzaskiem. Nie ma za co.",
     "Gęsi tybetańskie latają nad Himalajami. Ja dolatuję do kosza.",
@@ -543,12 +648,26 @@
     "Jestem wściekły od 1702 roku!",
     "Twój kursor jest mój, śmiertelniku!"
   ],
+  "threatsRaccoon": [
+    "To jest napad!",
+    "Twój kursor idzie ze mną!",
+    "Dawaj okruszki, a nikomu nic się nie stanie!",
+    "Wiem, gdzie stoi twój kosz!",
+    "Ręce do góry! Łapki też mogą być!"
+  ],
   "punchlines": [
     "Zresztą nieważne. Masz chleb?",
     "To tylko nóż do masła.",
     "Szkoda, że nie widzisz tamtego kursora.",
     "Mam cię. Teraz ty gonisz.",
     "To się liczy jako sport."
+  ],
+  "punchlinesRaccoon": [
+    "Tylko ćwiczę.",
+    "Reszty nie trzeba.",
+    "Szkoda, że nie widzisz tamtego kursora.",
+    "To się liczy jako gimnastyka.",
+    "My się nie znamy."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Włącz dźwięk",
@@ -571,10 +690,20 @@
     "Woda. Do ciebie, nie na klawiaturę.",
     "U mnie dziś ósma szklanka. A u ciebie?"
   ],
+  "waterLinesRaccoon": [
+    "Woda. Ja pcham, ty pijesz.",
+    "Prosto z kranu. Umyłem w niej tylko jedną rękę.",
+    "Wypij. Kawa się nie liczy."
+  ],
   "breakLines": [
     "Wstań. Pokołysz się trochę.",
     "Dziewięćdziesiąt minut na krześle. Nawet ja ruszam się więcej.",
     "Wyjrzyj przez okno. Może są gęsi."
+  ],
+  "breakLinesRaccoon": [
+    "Wstawaj. Śmietniki same do ciebie nie przyjdą.",
+    "Dziewięćdziesiąt minut na krześle. Można było cię okraść dwa razy.",
+    "Wyjrzyj przez okno. Tam pracuję."
   ],
   "demoEvent": "dentysta",
   "coming": "Już lecę",
@@ -591,6 +720,126 @@
   "justDone": "Gotowe.",
   "leftIt": "Dobra. To zostawiam.",
   "thatBrain": "ten mózg",
+  "tubs": [
+    "Czyste. Nie pytaj, co to było przedtem.",
+    "Teraz pasuje do wszystkiego.",
+    "Piorę tylko to, co nie moje."
+  ],
+  "candies": [
+    "Przed chwilą tu była.",
+    "Woda ją zjadła.",
+    "Miałem ją w rękach. W obu."
+  ],
+  "bins": [
+    "Zajęte.",
+    "Można? Robię zakupy.",
+    "To wyrzucasz? TO?"
+  ],
+  "shells": [
+    "Gdzie jest orzeszek?",
+    "Wybierz kubek. Dowolny.",
+    "Patrz mi na ręce. Byle nie za dokładnie."
+  ],
+  "shellsWon": [
+    "Dobra. Bierz orzeszek.",
+    "Szczęście nowicjusza.",
+    "To nie jest twój pierwszy raz."
+  ],
+  "shellsLost": [
+    "Blisko. Wcale nie.",
+    "Kasyno wygrywa.",
+    "Tego nikt nigdy nie zgaduje."
+  ],
+  "shellsSlow": [
+    "Za wolno. Orzeszek znowu mój.",
+    "Uznam to za odmowę.",
+    "Śpisz? To biorę orzeszek."
+  ],
+  "shellsCheat": [
+    "Orzeszek? Jaki orzeszek?",
+    "Pojęcia nie mam. Coś mi siedzi za uchem?",
+    "Pewnie się gdzieś potoczył."
+  ],
+  "hushes": [
+    "Ćśś. Słucham.",
+    "Nie teraz.",
+    "Cicho. Zaraz się wygada."
+  ],
+  "safes": [
+    "Szyfr to 1234.",
+    "Tyle roboty dla czegoś takiego.",
+    "Przecież był prawie otwarty."
+  ],
+  "safesGoose": [
+    "Tego nie było w planie.",
+    "Kto zamyka gęś w sejfie?",
+    "Widziała moją twarz."
+  ],
+  "climbs": [
+    "Ładny widok. To twoja skrzynka?",
+    "Widać stąd lodówkę.",
+    "Najlepsze miejsce w domu."
+  ],
+  "paws": [
+    "Odciski? Nie moje.",
+    "To sztuka nowoczesna.",
+    "Próbowałem to zetrzeć. Słowo."
+  ],
+  "torches": [
+    "Ja tu mieszkam.",
+    "Ja z elektrowni.",
+    "Już było ciemno, jak przyszedłem."
+  ],
+  "heists": [
+    "Teraz cicho. Na trzy.",
+    "Wchodzimy i wychodzimy. Dwie minuty.",
+    "Tylko niech nikt nie kichnie."
+  ],
+  "heistsOver": [
+    "Byłem tu cały czas.",
+    "Czterech? Pierwsze widzę.",
+    "Okno? Jakie okno?"
+  ],
+  "avalanches": [
+    "To była ta mała kupka.",
+    "Wszystko było posegregowane.",
+    "Dostawa gratis."
+  ],
+  "avalanchesOver": [
+    "Czysto. Nie ma za co.",
+    "A teraz to problem sąsiada.",
+    "Sprzątam raz w roku. To było to."
+  ],
+  "foams": [
+    "Trochę mydła jeszcze nikomu nie zaszkodziło.",
+    "Na butelce było: jedna kropla.",
+    "Dzień kąpieli."
+  ],
+  "foamsOver": [
+    "Znowu widać ekran.",
+    "Należy się dziesięć orzeszków.",
+    "Jedną plamkę pominąłem. Zostaje."
+  ],
+  "pots": [
+    "Raz, dwa, raz dwa trzy cztery!",
+    "Ten kawałek dedykuję sąsiadom.",
+    "Ten numer powstał w kuchni."
+  ],
+  "potsOver": [
+    "Dziękuję, było tu stanowczo za cicho.",
+    "Kolacja się spóźni.",
+    "Gram też na weselach."
+  ],
+  "coffees": [
+    "SŁYSZĘ KOLORY",
+    "WSZYSTKO GRA",
+    "CZEMU NIKT INNY NIE BIEGA"
+  ],
+  "coffeesOver": [
+    "Coś mnie ominęło?",
+    "Nigdy więcej. Zostało jeszcze?",
+    "Śniło mi się, że jestem szybki."
+  ],
   "problem": {
     "noBrain": "Nie mam jeszcze mózgu. Jakiś leży w ustawieniach.",
     "ended": "Agent przerwał, zanim skończył.",

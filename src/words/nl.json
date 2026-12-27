@@ -40,6 +40,13 @@
     "Boeee!",
     "Boe, vooruit dan."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Tjik-tjik!",
+    "Trrril!",
+    "Krrrk."
+  ],
   "pickTitle": "Wie mag je helpen?",
   "pickHint": "Wisselen kan later in de instellingen, via de rechtermuisknop.",
   "demo": "Demo-agent: hier gebeurt niets echt",
@@ -139,6 +146,38 @@
       "Van twaalf tot één ’s nachts."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Ik ben geen dief",
+      "Ik ben verzamelaar."
+    ],
+    [
+      "raccoonWash",
+      "Misdaad loont niet",
+      "Toch even je handen wassen."
+    ],
+    [
+      "raccoonCaught",
+      "Het stond open",
+      "Het raam. En de koelkast."
+    ],
+    [
+      "raccoonLoot",
+      "Wie wat vindt, mag het houden",
+      "Volgende keer op slot."
+    ],
+    [
+      "raccoonSleep",
+      "Ik draai nachtdienst",
+      "Niet wekken voor de schemering."
+    ],
+    [
+      "raccoonAngry",
+      "Wie heeft de bak op slot gedaan?",
+      "We hadden een afspraak."
+    ]
+  ],
   "peeks": [
     "Ben je er nog?",
     "Psst. Heb je brood?",
@@ -158,6 +197,16 @@
     "Is het al middernacht?",
     "Fris hier. Dat ben ik.",
     "Je zag er zo alleen uit."
+  ],
+  "peeksRaccoon": [
+    "Is de kust veilig?",
+    "Je hebt me niet gezien.",
+    "Eet je dat nog op?",
+    "Ik controleer even de sloten.",
+    "Welk pictogram is het meeste waard?",
+    "Psst. Is de prullenbak al vol?",
+    "Leuk huis. Jammer van de beveiliging.",
+    "Ga gerust door. Ik ben hier nooit geweest."
   ],
   "feathers": [
     "Die groeit wel weer aan.",
@@ -318,6 +367,12 @@
     "Familiereünie 1702",
     "Verlegen, maar aanwezig"
   ],
+  "photosRaccoon": [
+    "De gebruikelijke verdachte",
+    "Gezocht. Heel erg gezocht.",
+    "Ik was het niet.",
+    "Voor de was"
+  ],
   "dialogs": [
     [
       "De gans wil graag je brood. Akkoord?",
@@ -366,6 +421,27 @@
       "Ik neem mijn kettingen mee."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Mag ik even door je prullenbak?",
+      "Ga je gang",
+      "Liever niet",
+      "Jullie gooien de mooiste dingen weg."
+    ],
+    [
+      "Is deze muispijl van jou?",
+      "Ja",
+      "Nee",
+      "Ik bewaar hem goed voor je."
+    ],
+    [
+      "Iemand heeft je kruimels opgegeten. Aangifte doen?",
+      "Laat maar",
+      "Aangifte",
+      "Heel verstandig. Boer.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Boe!",
     "Ik was hier",
@@ -400,6 +476,7 @@
     "Niemand vroeg je wat."
   ],
   "tag": "GANS WAS HIER",
+  "tagRaccoon": "HIER WAS NIEMAND",
   "tags": [
     "Kunst.",
     "Nog gesigneerd ook.",
@@ -427,10 +504,16 @@
     "Kijk niet zo naar me."
   ],
   "ransom": "1 BROOD OF JE ZIET JE MUISPIJL NOOIT MEER TERUG",
+  "ransomRaccoon": "1 OPEN VUILNISBAK OF JE ZIET JE MUISPIJL NOOIT MEER TERUG",
   "hostages": [
     "Fijn zakendoen met je.",
     "Goed. Hou hem maar.",
     "Het brood was inbegrepen."
+  ],
+  "hostagesRaccoon": [
+    "Fijn zakendoen met je.",
+    "Goed. Hou hem maar.",
+    "De vuilnisbak was inbegrepen."
   ],
   "poltergeists": [
     "Opgeruimd.",
@@ -505,6 +588,28 @@
       "Daar komt nu verandering in."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Gak.",
+      "Ik heb een alibi.",
+      "Niemand vroeg iets."
+    ],
+    [
+      "Heb je brood?",
+      "Nu niet meer.",
+      "Dat was mijn brood!"
+    ],
+    [
+      "Waarom dat masker?",
+      "Welk masker?",
+      "Laat maar."
+    ],
+    [
+      "Ik ben een ei kwijt.",
+      "En ik heb net ontbeten.",
+      "GAK!"
+    ]
+  ],
   "notes": [
     "Volgens de sage hebben ganzen Rome gered door te krijsen. Graag gedaan.",
     "Indische ganzen vliegen over de Himalaya. Ik haal de prullenbak.",
@@ -542,12 +647,26 @@
     "Ik ben al boos sinds 1702!",
     "Je muispijl is van mij, sterveling!"
   ],
+  "threatsRaccoon": [
+    "Dit is een overval!",
+    "Je muispijl gaat met mij mee!",
+    "Kruimels hier en er gebeurt niemand iets!",
+    "Ik weet waar je vuilnisbak woont!",
+    "Handen omhoog! Pootjes mag ook!"
+  ],
   "punchlines": [
     "Laat maar. Heb je brood?",
     "Het is maar een botermes.",
     "Je moet die andere muispijl eens zien.",
     "Tikkie. Jij bent hem.",
     "Dat telt als sporten."
+  ],
+  "punchlinesRaccoon": [
+    "Ik oefen alleen maar.",
+    "Hou het wisselgeld maar.",
+    "Je moet die andere muispijl eens zien.",
+    "Dat telt als sporten.",
+    "Wij kennen elkaar niet."
   ],
   "bigBoo": "BOEEEEEE!",
   "soundOn": "Geluid aan",
@@ -570,10 +689,20 @@
     "Water. In jou, niet op het toetsenbord.",
     "Ik heb er vandaag al acht op. En jij?"
   ],
+  "waterLinesRaccoon": [
+    "Water. Ik duw, jij drinkt.",
+    "Vers uit de kraan. Ik heb er maar één hand in gewassen.",
+    "Drink dit op. Koffie telt niet."
+  ],
   "breakLines": [
     "Sta op. Waggel een stukje.",
     "Negentig minuten op die stoel. Zelfs ik beweeg meer.",
     "Kijk eens uit het raam. Misschien zitten er ganzen."
+  ],
+  "breakLinesRaccoon": [
+    "Opstaan. De vuilnisbakken komen niet naar jou.",
+    "Negentig minuten op die stoel. Ik had je twee keer kunnen beroven.",
+    "Kijk eens uit het raam. Daar werk ik."
   ],
   "demoEvent": "tandarts",
   "coming": "Kom eraan",
@@ -590,6 +719,126 @@
   "justDone": "Klaar.",
   "leftIt": "Goed. Dan laat ik het.",
   "thatBrain": "dat brein",
+  "tubs": [
+    "Schoon. Vraag niet wat het eerst was.",
+    "Nu past het overal bij.",
+    "Ik was alleen wat niet van mij is."
+  ],
+  "candies": [
+    "Het lag net nog hier.",
+    "Het water heeft het opgegeten.",
+    "Ik had het in mijn handen. Allebei."
+  ],
+  "bins": [
+    "Bezet.",
+    "Mag het even? Ik ben aan het winkelen.",
+    "Heb je dit weggegooid? Dit?"
+  ],
+  "shells": [
+    "Waar is de noot?",
+    "Kies een bekertje. Maakt niet uit welk.",
+    "Let op mijn handen. Niet zo goed."
+  ],
+  "shellsWon": [
+    "Goed. Hou die noot maar.",
+    "Beginnersgeluk.",
+    "Jij hebt dit vaker gedaan."
+  ],
+  "shellsLost": [
+    "Bijna. Niet echt.",
+    "Het huis wint.",
+    "Die heeft nog nooit iemand goed."
+  ],
+  "shellsSlow": [
+    "Te traag. De noot is weer van mij.",
+    "Dat zie ik als een nee.",
+    "Slaap je? Dan neem ik de noot."
+  ],
+  "shellsCheat": [
+    "Noot? Welke noot?",
+    "Geen idee. Zit er iets achter mijn oor?",
+    "Die is vast weggerold."
+  ],
+  "hushes": [
+    "Sst. Ik luister.",
+    "Nu even niet.",
+    "Stil. Hij gaat zo praten."
+  ],
+  "safes": [
+    "De code was 1234.",
+    "Al dat werk hiervoor.",
+    "Hij stond zowat open."
+  ],
+  "safesGoose": [
+    "Dat stond niet in het plan.",
+    "Wie sluit er nou een gans op?",
+    "Ze heeft mijn gezicht gezien."
+  ],
+  "climbs": [
+    "Mooi uitzicht. Is dat je inbox?",
+    "Ik kan de koelkast zien vanaf hier.",
+    "De beste plek van het huis."
+  ],
+  "paws": [
+    "Vingerafdrukken? Niet de mijne.",
+    "Het is moderne kunst.",
+    "Ik heb het nog proberen weg te vegen. Echt."
+  ],
+  "torches": [
+    "Ik woon hier.",
+    "Ik ben van het energiebedrijf.",
+    "Het was al donker toen ik kwam."
+  ],
+  "heists": [
+    "Stil nu. Op drie.",
+    "Erin en eruit. Twee minuten.",
+    "Niemand niest."
+  ],
+  "heistsOver": [
+    "Ik ben hier de hele tijd geweest.",
+    "Vier van die lui? Nooit gezien.",
+    "Een venster? Welk venster?"
+  ],
+  "avalanches": [
+    "Dat was het kleine stapeltje.",
+    "Ik had alles net gesorteerd.",
+    "Gratis bezorgd."
+  ],
+  "avalanchesOver": [
+    "Schoon. Graag gedaan.",
+    "En nu is het van de buren.",
+    "Ik ruim één keer per jaar op. Dat was hem."
+  ],
+  "foams": [
+    "Van een beetje zeep is nog niemand doodgegaan.",
+    "Op de fles stond één druppel.",
+    "Baddag."
+  ],
+  "foamsOver": [
+    "Je kunt je scherm weer zien.",
+    "Dat is dan tien noten.",
+    "Ik heb een plekje gemist. Dat blijft zo."
+  ],
+  "pots": [
+    "Een, twee, een twee drie vier!",
+    "Deze is voor de buren.",
+    "Deze heb ik in de keuken geschreven."
+  ],
+  "potsOver": [
+    "Dank je, jullie waren veel te stil.",
+    "Het eten wordt wat later.",
+    "Ik speel ook op bruiloften."
+  ],
+  "coffees": [
+    "IK KAN KLEUREN HOREN",
+    "ER IS NIKS AAN DE HAND",
+    "WAAROM RENT VERDER NIEMAND"
+  ],
+  "coffeesOver": [
+    "Heb ik iets gemist?",
+    "Nooit meer. Is er nog?",
+    "Ik droomde dat ik snel was."
+  ],
   "problem": {
     "noBrain": "Ik heb nog geen brein. In de instellingen ligt er een.",
     "ended": "De agent stopte voordat hij klaar was.",

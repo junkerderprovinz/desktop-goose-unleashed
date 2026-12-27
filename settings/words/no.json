@@ -20,6 +20,7 @@
   "helper": "Hvem skal plage deg?",
   "gooseSub": "En gås. Høylytt, våt og sikker på at hun har rett.",
   "boohSub": "Et spøkelse. Død i århundrer, likevel i strålende humør.",
+  "raccoonSub": "En vaskebjørn. Vasker hendene før hver forbrytelse, og etter.",
   "name": "Navn",
   "nameHint": "Kall dem hva du vil. Ingen av dem hører etter uansett.",
   "mode": "Hvor ille får det bli?",
@@ -51,6 +52,20 @@
       "Jager musepekeren din og sveller til tre ganger størrelsen. Lagre først."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Rolig",
+      "Sitter i kroken med foldede hender og sier bare fra om avtaler og nyttige ting. Du ville ha det kjedelig."
+    ],
+    "normal": [
+      "Normal",
+      "Roter rundt, bærer av gårde med ting og får noe gjort. Som regel i den rekkefølgen."
+    ],
+    "steroids": [
+      "På steroider",
+      "Raner musepekeren din og alt annet som ikke er spikret fast. Lagre først."
+    ]
+  },
   "pranks": "Tillatt tull",
   "rate": "Hvor ofte",
   "rateHint": "Å forby alt går bare i rolig modus.",
@@ -80,6 +95,10 @@
       "Hakke på skrivebordet",
       "Det kan ligge en smule under det ikonet."
     ],
+    "peckRaccoon": [
+      "Vaske hendene",
+      "På skrivebordet ditt, grundig. Han vil ikke si hva som var på dem."
+    ],
     "twirl": [
       "Piruetter",
       "Han har øvd i fire hundre år."
@@ -108,6 +127,10 @@
       "Hente pinner",
       "Du kaster, hun bestemmer om hun gidder."
     ],
+    "fetchRaccoon": [
+      "Hente ting",
+      "Du kaster, han bestemmer om du får det igjen."
+    ],
     "feather": [
       "Miste fjær",
       "Bare behold dem. Hun har flere."
@@ -115,6 +138,10 @@
     "nap": [
       "Sove på jobben",
       "Til hun våkner og ikke har sett noe."
+    ],
+    "napRaccoon": [
+      "Sove på jobben",
+      "Sammenkrøllet, med halen som dyne."
     ],
     "goslings": [
       "Ta med familien",
@@ -147,6 +174,10 @@
     "ball": [
       "Spille fotball",
       "En ball dukker opp, og hun sparker den over hele skjermen."
+    ],
+    "ballRaccoon": [
+      "Spille fotball",
+      "En ball dukker opp, og han sparker den over hele skjermen."
     ],
     "eggball": [
       "Eggfotball",
@@ -204,6 +235,10 @@
       "Tagging",
       "GÅSA VAR HER, i meterhøye bokstaver. Det blekner bort."
     ],
+    "graffitiRaccoon": [
+      "Tagging",
+      "INGEN HAR VÆRT HER, i meterhøye bokstaver. Det blekner bort."
+    ],
     "tantrum": [
       "Raserianfall",
       "Rød, oppblåst og vesende til skjermen rister."
@@ -227,16 +262,66 @@
     "party": [
       "Hemmelig fest",
       "Med lyset av danser han polka. Slå det på, og han hang bare der."
+    ],
+    "tub": [
+      "Vaske klær",
+      "Alt som ligger og slenger, går i stampen og opp på snora. Sukkerspinn kommer ikke tilbake."
+    ],
+    "bin": [
+      "Stupe i papirkurven",
+      "Med hodet først. Bank på, så titter han ut."
+    ],
+    "shells": [
+      "Spille skallspill",
+      "Tre begre, én nøtt og en vaskebjørn du ikke bør stole på."
+    ],
+    "climb": [
+      "Klatre opp på vinduet ditt",
+      "Han sitter der oppe og henger med når du flytter det."
+    ],
+    "glass": [
+      "Male på ruta",
+      "Med fingrene, og med alle på én gang."
+    ],
+    "torch": [
+      "Se seg om med lommelykt",
+      "Det blir mørkt, og han sjekker hva som er verdt å ta. Et klikk slår på lyset."
+    ],
+    "safe": [
+      "Dirke opp en safe",
+      "Han lytter, han vrir, det klikker. Innholdet er nytt hver gang."
+    ],
+    "heist": [
+      "Det store kuppet",
+      "Fem vaskebjørner bærer av gårde med et bilde av vinduet ditt. Lady Honk er i hælene på dem, i uniform."
+    ],
+    "avalanche": [
+      "Søppelskred",
+      "Et helt fjell raser ned, og han surfer på et lokk. Etterpå blåser han alt bort."
+    ],
+    "foam": [
+      "Stor vaskedag",
+      "Hele skjermen fylles med skum. Han tørker den klar igjen, felt for felt."
+    ],
+    "pots": [
+      "Grytekonsert",
+      "Et trommesolo på alt kjøkkenet har."
+    ],
+    "coffee": [
+      "Fem kopper kaffe",
+      "Opp veggene og bortover taket, raskere enn du rekker å se. Så sover han."
     ]
   },
   "show": "Vis meg",
   "ownMemes": {
     "goose": "Memer til gåsa",
-    "booh": "Memer til Sir Booh"
+    "booh": "Memer til Sir Booh",
+    "raccoon": "Memer til vaskebjørnen"
   },
   "ownMemesHint": {
     "goose": "Bare hun kommer med dem. De blir på denne maskinen.",
-    "booh": "Bare han kommer med dem. De blir på denne maskinen."
+    "booh": "Bare han kommer med dem. De blir på denne maskinen.",
+    "raccoon": "Bare han kommer med dem. De blir på denne maskinen."
   },
   "addMemes": "Legg til bilder",
   "badMeme": "Det bildet vil ikke åpne seg",

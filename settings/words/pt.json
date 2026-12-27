@@ -20,6 +20,7 @@
   "helper": "Quem te vai chatear?",
   "gooseSub": "Uma gansa. Barulhenta, molhada e certa de que tem razão.",
   "boohSub": "Um fantasma. Morto há séculos e mesmo assim de ótimo humor.",
+  "raccoonSub": "Um guaxinim. Lava as mãos antes de cada crime, e depois.",
   "name": "Nome",
   "nameHint": "Chama-lhes o que quiseres. Nenhum dos dois liga.",
   "mode": "Até onde pode ir?",
@@ -51,6 +52,20 @@
       "Caça o ponteiro e cresce até ao triplo. Guarda o trabalho primeiro."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Calmo",
+      "Fica no canto de mãos postas e só fala por causa de compromissos e coisas úteis. Querias tédio."
+    ],
+    "normal": [
+      "Normal",
+      "Remexe, leva coisas e despacha trabalho. Geralmente por esta ordem."
+    ],
+    "steroids": [
+      "Com esteroides",
+      "Assalta-te o ponteiro e tudo o que não esteja pregado. Guarda o trabalho primeiro."
+    ]
+  },
   "pranks": "Disparates permitidos",
   "rate": "Com que frequência",
   "rateHint": "Proibir tudo só se pode no modo calmo.",
@@ -80,6 +95,10 @@
       "Debicar o ambiente de trabalho",
       "Pode haver uma migalha debaixo desse ícone."
     ],
+    "peckRaccoon": [
+      "Lavar as mãos",
+      "No teu ambiente de trabalho, a fundo. Não diz o que tinha nelas."
+    ],
     "twirl": [
       "Piruetas",
       "Treina há quatrocentos anos."
@@ -108,6 +127,10 @@
       "Ir buscar coisas",
       "Tu atiras, ela decide se corre."
     ],
+    "fetchRaccoon": [
+      "Ir buscar coisas",
+      "Tu atiras, ele decide se o recuperas."
+    ],
     "feather": [
       "Perder penas",
       "Podes ficar com elas. Tem mais."
@@ -115,6 +138,10 @@
     "nap": [
       "Dormir em serviço",
       "Até acordar e não ter visto nada."
+    ],
+    "napRaccoon": [
+      "Dormir em serviço",
+      "Enroscado, com a cauda a fazer de manta."
     ],
     "goslings": [
       "Trazer a família",
@@ -147,6 +174,10 @@
     "ball": [
       "Jogar à bola",
       "Surge uma bola e ela chuta-a pelo ecrã todo."
+    ],
+    "ballRaccoon": [
+      "Jogar à bola",
+      "Surge uma bola e ele chuta-a pelo ecrã todo."
     ],
     "eggball": [
       "Futebol de ovo",
@@ -204,6 +235,10 @@
       "Grafíti",
       "O GANSO ESTEVE AQUI, em letras de um metro. Depois desaparece."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "NÃO ESTEVE AQUI NINGUÉM, em letras de um metro. Depois desaparece."
+    ],
     "tantrum": [
       "Birra",
       "Vermelha, inchada e a bufar até o ecrã tremer."
@@ -227,16 +262,66 @@
     "party": [
       "Festa secreta",
       "De luz apagada dança polca. Acende, e só andava por aí."
+    ],
+    "tub": [
+      "Lavar a roupa",
+      "O que andar por aí vai para a tina e depois para a corda. O algodão doce não volta."
+    ],
+    "bin": [
+      "Mergulhar no caixote",
+      "De cabeça. Bate à porta e ele espreita."
+    ],
+    "shells": [
+      "Jogo dos três copos",
+      "Três copos, uma noz e um guaxinim em quem não deves confiar."
+    ],
+    "climb": [
+      "Trepar à tua janela",
+      "Senta-se lá em cima e vai à boleia quando a moves."
+    ],
+    "glass": [
+      "Pintar no vidro",
+      "Com os dedos, e com todos ao mesmo tempo."
+    ],
+    "torch": [
+      "Espreitar com a lanterna",
+      "Fica escuro e ele vê o que vale a pena levar. Um clique acende a luz."
+    ],
+    "safe": [
+      "Arrombar um cofre",
+      "Ouve, roda, faz clique. O que está lá dentro muda sempre."
+    ],
+    "heist": [
+      "O grande golpe",
+      "Cinco guaxinins levam uma imagem da tua janela. Lady Honk vai atrás deles, fardada."
+    ],
+    "avalanche": [
+      "Avalanche de lixo",
+      "Cai uma montanha dele e ele faz surf numa tampa. No fim sopra tudo para longe."
+    ],
+    "foam": [
+      "Grande dia de lavagem",
+      "O ecrã todo enche-se de espuma. Ele vai limpando, faixa a faixa."
+    ],
+    "pots": [
+      "Concerto de tachos",
+      "Um solo de bateria em tudo o que a cozinha tiver."
+    ],
+    "coffee": [
+      "Cinco cafés",
+      "Pelas paredes acima e pelo teto fora, mais depressa do que consegues olhar. Depois dorme."
     ]
   },
   "show": "Mostra",
   "ownMemes": {
     "goose": "Memes para a gansa",
-    "booh": "Memes para Sir Booh"
+    "booh": "Memes para Sir Booh",
+    "raccoon": "Memes para o guaxinim"
   },
   "ownMemesHint": {
     "goose": "Só ela os traz. Ficam neste computador.",
-    "booh": "Só ele os traz. Ficam neste computador."
+    "booh": "Só ele os traz. Ficam neste computador.",
+    "raccoon": "Só ele os traz. Ficam neste computador."
   },
   "addMemes": "Adicionar imagens",
   "badMeme": "Essa imagem não abre",

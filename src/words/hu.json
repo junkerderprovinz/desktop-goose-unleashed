@@ -40,6 +40,13 @@
     "Húúú!",
     "Hát, hú."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Csik-csik!",
+    "Trrrr!",
+    "Krrrk."
+  ],
   "pickTitle": "Ki segítsen neked?",
   "pickHint": "Később átválthatod a beállításokban, jobb kattintással.",
   "demo": "Demó ügynök: itt igazából nem történik semmi",
@@ -139,6 +146,38 @@
       "Éjféltől egyig."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Nem vagyok tolvaj",
+      "Gyűjtő vagyok."
+    ],
+    [
+      "raccoonWash",
+      "A bűn nem kifizetődő",
+      "Azért moss kezet."
+    ],
+    [
+      "raccoonCaught",
+      "Nyitva volt",
+      "Az ablak. Meg a hűtő."
+    ],
+    [
+      "raccoonLoot",
+      "Aki kapja, marja",
+      "Máskor zárd be."
+    ],
+    [
+      "raccoonSleep",
+      "Éjszakás műszakban",
+      "Szürkület előtt ne ébressz."
+    ],
+    [
+      "raccoonAngry",
+      "Ki zárta le a kukát?",
+      "Megegyeztünk."
+    ]
+  ],
   "peeks": [
     "Itt vagy még?",
     "Pszt. Van kenyered?",
@@ -158,6 +197,16 @@
     "Éjfél van már?",
     "Hideg van? Az én vagyok.",
     "Magányosnak tűntél."
+  ],
+  "peeksRaccoon": [
+    "Tiszta a levegő?",
+    "Nem láttál.",
+    "Azt még megeszed?",
+    "Csak a zárakat ellenőrzöm.",
+    "Melyik ikon ér a legtöbbet?",
+    "Pszt. Tele van már a kuka?",
+    "Szép hely. Kár a biztonságért.",
+    "Folytasd csak. Itt se voltam."
   ],
   "feathers": [
     "Visszanő.",
@@ -318,6 +367,12 @@
     "Családi összejövetel 1702",
     "Félénk, de itt van"
   ],
+  "photosRaccoon": [
+    "A szokásos gyanúsított",
+    "Körözik. Nagyon körözik.",
+    "Nem én voltam.",
+    "Mosás előtt"
+  ],
   "dialogs": [
     [
       "A liba kéri a kenyeredet. Beleegyezel?",
@@ -366,6 +421,27 @@
       "Csak hozom a láncaimat."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Átnézhetem a lomtáradat?",
+      "Csak tessék",
+      "Inkább ne",
+      "A legjobb dolgokat dobod ki."
+    ],
+    [
+      "A tiéd ez a kurzor?",
+      "Igen",
+      "Nem",
+      "Majd én vigyázok rá."
+    ],
+    [
+      "Valaki megette a morzsáidat. Feljelented?",
+      "Hagyom",
+      "Feljelentem",
+      "Nagyon bölcs. Böff.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Hú!",
     "Itt jártam",
@@ -400,6 +476,7 @@
     "Senki nem kérdezett."
   ],
   "tag": "ITT JÁRT A LIBA",
+  "tagRaccoon": "ITT NEM JÁRT SENKI",
   "tags": [
     "Művészet.",
     "Még alá is írtam.",
@@ -427,10 +504,16 @@
     "Ne nézz így rám."
   ],
   "ransom": "1 KENYÉR VAGY SOHA TÖBBÉ NEM LÁTOD A KURZORODAT",
+  "ransomRaccoon": "1 NYITOTT KUKA VAGY SOHA TÖBBÉ NEM LÁTOD A KURZORODAT",
   "hostages": [
     "Öröm veled üzletelni.",
     "Jó. Tartsd meg.",
     "A kenyér benne volt az árban."
+  ],
+  "hostagesRaccoon": [
+    "Öröm veled üzletelni.",
+    "Jó. Tartsd meg.",
+    "A kuka benne volt az árban."
   ],
   "poltergeists": [
     "Rendet raktam.",
@@ -505,6 +588,28 @@
       "Ez most megváltozik."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Gá.",
+      "Van alibim.",
+      "Senki nem kérdezte."
+    ],
+    [
+      "Van kenyered?",
+      "Már nincs.",
+      "Az az én kenyerem volt!"
+    ],
+    [
+      "Minek az álarc?",
+      "Milyen álarc?",
+      "Hagyjuk."
+    ],
+    [
+      "Eltűnt egy tojásom.",
+      "Én meg megreggeliztem.",
+      "GÁ!"
+    ]
+  ],
   "notes": [
     "A monda szerint a libák gágogással mentették meg Rómát. Szívesen.",
     "Az indiai ludak átrepülnek a Himaláján. Én eljutok a lomtárig.",
@@ -543,12 +648,26 @@
     "1702 óta dühös vagyok!",
     "A kurzorod az enyém, halandó!"
   ],
+  "threatsRaccoon": [
+    "Ez rablás!",
+    "A kurzorod velem jön!",
+    "Ide a morzsákat, és senkinek nem esik baja!",
+    "Tudom, hol lakik a kukád!",
+    "Fel a kezekkel! Mancs is jó!"
+  ],
   "punchlines": [
     "Hagyjuk. Van kenyered?",
     "Csak egy vajazókés.",
     "Látnád a másik kurzort.",
     "Megvagy. Te jössz.",
     "Ez edzésnek számít."
+  ],
+  "punchlinesRaccoon": [
+    "Csak gyakoroltam.",
+    "A visszajárót tartsd meg.",
+    "Látnád a másik kurzort.",
+    "Ez edzésnek számít.",
+    "Sosem találkoztunk."
   ],
   "bigBoo": "HÚÚÚÚÚ!",
   "soundOn": "Hang be",
@@ -571,10 +690,20 @@
     "Vizet. Magadba, ne a billentyűzetre.",
     "Én ma már nyolcat ittam. És te?"
   ],
+  "waterLinesRaccoon": [
+    "Víz. Én tolom, te iszod.",
+    "Frissen a csapból. Csak az egyik kezemet mostam meg benne.",
+    "Ezt idd meg. A kávé nem számít."
+  ],
   "breakLines": [
     "Állj fel. Totyogj egy kicsit.",
     "Másfél órája ülsz. Még én is többet mozgok.",
     "Nézz ki az ablakon. Hátha libák vannak ott."
+  ],
+  "breakLinesRaccoon": [
+    "Állj fel. A kukák nem jönnek házhoz.",
+    "Másfél órája ülsz. Kétszer kirabolhattalak volna.",
+    "Nézz ki az ablakon. Ott dolgozom."
   ],
   "demoEvent": "fogorvos",
   "coming": "Úton vagyok",
@@ -591,6 +720,126 @@
   "justDone": "Kész.",
   "leftIt": "Jó. Akkor hagyom.",
   "thatBrain": "az az agy",
+  "tubs": [
+    "Tiszta. Ne kérdezd, mi volt előtte.",
+    "Most már mindenhez passzol.",
+    "Csak azt mosom, ami nem az enyém."
+  ],
+  "candies": [
+    "Az előbb még itt volt.",
+    "Megette a víz.",
+    "A kezemben volt. Mindkettőben."
+  ],
+  "bins": [
+    "Foglalt.",
+    "Megengeded? Vásárolok.",
+    "Ezt kidobtad? Ezt?"
+  ],
+  "shells": [
+    "Hol a dió?",
+    "Válassz poharat. Bármelyiket.",
+    "Figyeld a kezem. Ne ennyire."
+  ],
+  "shellsWon": [
+    "Jó. Tartsd meg a diót.",
+    "Kezdők szerencséje.",
+    "Te ezt nem először csinálod."
+  ],
+  "shellsLost": [
+    "Majdnem. Vagyis nem.",
+    "A ház nyer.",
+    "Ezt még senki nem találta el."
+  ],
+  "shellsSlow": [
+    "Lassú voltál. Megint enyém a dió.",
+    "Ezt nemnek veszem.",
+    "Alszol? Akkor enyém a dió."
+  ],
+  "shellsCheat": [
+    "Dió? Miféle dió?",
+    "Fogalmam sincs. Van valami a fülem mögött?",
+    "Biztos elgurult."
+  ],
+  "hushes": [
+    "Csitt. Hallgatózom.",
+    "Most ne.",
+    "Csend. Mindjárt megszólal."
+  ],
+  "safes": [
+    "A kód 1234 volt.",
+    "Ennyi munka ezért.",
+    "Gyakorlatilag nyitva volt."
+  ],
+  "safesGoose": [
+    "Ez nem volt a tervben.",
+    "Ki zár be egy libát?",
+    "Látta az arcomat."
+  ],
+  "climbs": [
+    "Szép kilátás. Az a postafiókod?",
+    "Innen látni a hűtőt.",
+    "A ház legjobb helye."
+  ],
+  "paws": [
+    "Ujjlenyomat? Nem az enyém.",
+    "Ez modern művészet.",
+    "Próbáltam letörölni. Becsszó."
+  ],
+  "torches": [
+    "Itt lakom.",
+    "A villanyóra miatt jöttem.",
+    "Már sötét volt, mikor jöttem."
+  ],
+  "heists": [
+    "Most csendben. Háromra.",
+    "Be és ki. Két perc.",
+    "Senki ne tüsszentsen."
+  ],
+  "heistsOver": [
+    "Végig itt voltam.",
+    "Négyen voltak? Sose láttam őket.",
+    "Ablak? Milyen ablak?"
+  ],
+  "avalanches": [
+    "Ez volt a kisebbik kupac.",
+    "Pedig szét volt válogatva.",
+    "Ingyenes házhozszállítás."
+  ],
+  "avalanchesOver": [
+    "Tiszta. Szívesen.",
+    "Most már a szomszédé.",
+    "Évente egyszer takarítok. Ez volt az."
+  ],
+  "foams": [
+    "Egy kis szappan még senkinek nem ártott.",
+    "A flakonon az állt: egy csepp.",
+    "Fürdőnap."
+  ],
+  "foamsOver": [
+    "Megint látszik a képernyő.",
+    "Tíz dió lesz.",
+    "Egy folt kimaradt. Az marad."
+  ],
+  "pots": [
+    "Egy, két, egy két há négy!",
+    "Ez a szám a szomszédoknak megy.",
+    "Ezt a konyhában szereztem."
+  ],
+  "potsOver": [
+    "Köszönöm, túl csendesek voltatok.",
+    "A vacsora késik.",
+    "Lagzit is vállalok."
+  ],
+  "coffees": [
+    "HALLOM A SZÍNEKET",
+    "MINDEN A LEGNAGYOBB RENDBEN",
+    "MIÉRT NEM ROHAN SENKI MÁS"
+  ],
+  "coffeesOver": [
+    "Lemaradtam valamiről?",
+    "Soha többet. Van még?",
+    "Azt álmodtam, hogy gyors vagyok."
+  ],
   "problem": {
     "noBrain": "Még nincs agyam. A beállításokban találsz egyet.",
     "ended": "Az ügynök megállt, mielőtt végzett volna.",

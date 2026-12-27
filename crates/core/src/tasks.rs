@@ -166,6 +166,10 @@ impl World {
         self.tasks.now.as_ref().is_some_and(|t| matches!(t.phase, Phase::Lock | Phase::Work))
     }
 
+    pub(crate) fn has_letter(&self) -> bool {
+        self.tasks.letter.is_some()
+    }
+
     fn view(&self) -> PanelView {
         let idle = Task::default();
         let task = self.tasks.now.as_ref().unwrap_or(&idle);

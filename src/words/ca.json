@@ -40,6 +40,13 @@
     "Buuu!",
     "Bu, suposo."
   ],
+  "chitters": [
+    "Xrrr!",
+    "Xrrr?",
+    "Xic-xic!",
+    "Trrril!",
+    "Xrrrc."
+  ],
   "pickTitle": "Qui vols que t’ajudi?",
   "pickHint": "Ho pots canviar més tard a la configuració, amb el botó dret.",
   "demo": "Agent de demostració: aquí no passa res de veritat",
@@ -139,6 +146,38 @@
       "De dotze a una de la nit."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "No soc cap lladre",
+      "Soc col·leccionista."
+    ],
+    [
+      "raccoonWash",
+      "El crim no compensa",
+      "Renta’t les mans igualment."
+    ],
+    [
+      "raccoonCaught",
+      "Estava oberta",
+      "La finestra. I la nevera."
+    ],
+    [
+      "raccoonLoot",
+      "Qui ho troba s’ho queda",
+      "A la pròxima, tanca amb clau."
+    ],
+    [
+      "raccoonSleep",
+      "Faig torn de nit",
+      "No despertar abans que es faci fosc."
+    ],
+    [
+      "raccoonAngry",
+      "Qui ha tancat la paperera?",
+      "Teníem un tracte."
+    ]
+  ],
   "peeks": [
     "Encara hi ets?",
     "Pst. Tens pa?",
@@ -158,6 +197,16 @@
     "Ja és mitjanit?",
     "Quin fred. Soc jo.",
     "Se’t veia molt sol."
+  ],
+  "peeksRaccoon": [
+    "Hi ha moros a la costa?",
+    "No m’has vist.",
+    "Això t’ho acabaràs?",
+    "Només reviso els panys.",
+    "Quina d’aquestes icones val més?",
+    "Pst. La paperera ja és plena?",
+    "Quin pis més maco. Llàstima de seguretat.",
+    "Tu continua. Jo no hi he estat mai."
   ],
   "feathers": [
     "Ja tornarà a créixer.",
@@ -318,6 +367,12 @@
     "Trobada familiar 1702",
     "Tímid, però hi soc"
   ],
+  "photosRaccoon": [
+    "El sospitós habitual",
+    "Es busca. Molt.",
+    "Jo no he sigut.",
+    "Abans de la rentada"
+  ],
   "dialogs": [
     [
       "L’oca vol el teu pa. D’acord?",
@@ -366,6 +421,27 @@
       "Vaig a buscar les cadenes."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Puc remenar la teva paperera?",
+      "Endavant",
+      "Millor no",
+      "Llences les millors coses."
+    ],
+    [
+      "Aquest punter és teu?",
+      "Sí",
+      "No",
+      "Doncs te’l guardo jo."
+    ],
+    [
+      "Algú s’ha menjat les teves molles. Ho vols denunciar?",
+      "Deixa-ho córrer",
+      "Denuncia-ho",
+      "Molt assenyat. Rot.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bu!",
     "He estat aquí",
@@ -400,6 +476,7 @@
     "Ningú no t’ho ha demanat."
   ],
   "tag": "L’OCA HA ESTAT AQUÍ",
+  "tagRaccoon": "AQUÍ NO HI HA ESTAT NINGÚ",
   "tags": [
     "Art.",
     "Signat i tot.",
@@ -427,10 +504,16 @@
     "No em miris així."
   ],
   "ransom": "1 PA O NO TORNARÀS A VEURE MAI MÉS EL TEU PUNTER",
+  "ransomRaccoon": "1 PAPERERA OBERTA O NO TORNARÀS A VEURE MAI MÉS EL TEU PUNTER",
   "hostages": [
     "Un plaer fer negocis.",
     "Va. Queda-te’l.",
     "El pa se sobreentenia."
+  ],
+  "hostagesRaccoon": [
+    "Un plaer fer negocis.",
+    "Va. Queda-te’l.",
+    "La paperera se sobreentenia."
   ],
   "poltergeists": [
     "Endreçat.",
@@ -505,6 +588,28 @@
       "Això està a punt de canviar."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Nyac.",
+      "Tinc coartada.",
+      "Ningú no t’ho ha preguntat."
+    ],
+    [
+      "Tens pa?",
+      "Ja no.",
+      "Era el meu pa!"
+    ],
+    [
+      "Per què l’antifaç?",
+      "Quin antifaç?",
+      "Deixa-ho."
+    ],
+    [
+      "He perdut un ou.",
+      "I jo ja he esmorzat.",
+      "NYAC!"
+    ]
+  ],
   "notes": [
     "Diu la llegenda que les oques van salvar Roma a crits. De res.",
     "Les oques índies passen volant per sobre l’Himàlaia. Jo arribo a la paperera.",
@@ -543,12 +648,26 @@
     "Estic enfadat des del 1702!",
     "El teu punter és meu, mortal!"
   ],
+  "threatsRaccoon": [
+    "Això és un atracament!",
+    "El teu punter se’n ve amb mi!",
+    "Les molles, i ningú no prendrà mal!",
+    "Sé on tens la paperera!",
+    "Mans enlaire! Les potes també valen!"
+  ],
   "punchlines": [
     "Deixa-ho. Tens pa?",
     "És un ganivet de mantega.",
     "Hauries de veure l’altre cursor.",
     "T’he enxampat. Et toca.",
     "Això compta com a exercici."
+  ],
+  "punchlinesRaccoon": [
+    "Només practicava.",
+    "Queda’t el canvi.",
+    "Hauries de veure l’altre cursor.",
+    "Això compta com a esport.",
+    "No ens coneixem de res."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Amb so",
@@ -571,10 +690,20 @@
     "Aigua. Dins teu, no al teclat.",
     "Jo n’he begut vuit avui. I tu?"
   ],
+  "waterLinesRaccoon": [
+    "Aigua. Jo empenyo, tu beus.",
+    "Acabada de sortir de l’aixeta. Només hi he rentat una mà.",
+    "Beu-te això. El cafè no compta."
+  ],
   "breakLines": [
     "Aixeca’t. Camina com un ànec una estona.",
     "Noranta minuts en aquesta cadira. Fins i tot jo em moc més.",
     "Mira per la finestra. Potser hi ha oques."
+  ],
+  "breakLinesRaccoon": [
+    "Aixeca’t. Les papereres no vindran soles.",
+    "Noranta minuts a la cadira. T’hauria pogut robar dos cops.",
+    "Mira per la finestra. Allà és on treballo."
   ],
   "demoEvent": "dentista",
   "coming": "Hi vaig",
@@ -591,6 +720,126 @@
   "justDone": "Fet.",
   "leftIt": "D’acord. Doncs ho deixo estar.",
   "thatBrain": "aquest cervell",
+  "tubs": [
+    "Net. No preguntis què era abans.",
+    "Ara combina amb tot.",
+    "Només rento el que no és meu."
+  ],
+  "candies": [
+    "Era aquí mateix.",
+    "L’aigua se l’ha menjat.",
+    "El tenia a les mans. A totes dues."
+  ],
+  "bins": [
+    "Ocupat.",
+    "Et fa res? Estic comprant.",
+    "Això has llençat? Això?"
+  ],
+  "shells": [
+    "On és la nou?",
+    "Tria un got. El que vulguis.",
+    "Mira’m les mans. No tant."
+  ],
+  "shellsWon": [
+    "Va. Queda’t la nou.",
+    "Sort de principiant.",
+    "Tu això ja ho havies fet."
+  ],
+  "shellsLost": [
+    "Per poc. Bé, no.",
+    "La banca guanya.",
+    "Aquesta no l’encerta ningú."
+  ],
+  "shellsSlow": [
+    "Massa lent. La nou torna a ser meva.",
+    "M’ho prenc com un no.",
+    "Dorms? Doncs em quedo la nou."
+  ],
+  "shellsCheat": [
+    "Nou? Quina nou?",
+    "Ni idea. Tinc res darrere l’orella?",
+    "Deu haver rodolat."
+  ],
+  "hushes": [
+    "Xxt. Estic escoltant.",
+    "Ara no.",
+    "Silenci. Està a punt de cantar."
+  ],
+  "safes": [
+    "La combinació era 1234.",
+    "Tanta feina per a això.",
+    "Estava pràcticament oberta."
+  ],
+  "safesGoose": [
+    "Això no entrava al pla.",
+    "Qui tanca una oca allà dins?",
+    "M’ha vist la cara."
+  ],
+  "climbs": [
+    "Quines vistes. Allò és la teva safata d’entrada?",
+    "Des d’aquí veig la nevera.",
+    "El millor seient de la casa."
+  ],
+  "paws": [
+    "Empremtes? Meves no.",
+    "És art modern.",
+    "He provat de netejar-ho. De veritat."
+  ],
+  "torches": [
+    "Jo visc aquí.",
+    "Vinc de la companyia de la llum.",
+    "Ja era fosc quan he arribat."
+  ],
+  "heists": [
+    "Ara silenci. A la de tres.",
+    "Entrar i sortir. Dos minuts.",
+    "Que ningú no esternudi."
+  ],
+  "heistsOver": [
+    "He estat aquí tota l’estona.",
+    "Quatre? No els he vist mai.",
+    "Una finestra? Quina finestra?"
+  ],
+  "avalanches": [
+    "Aquest era el munt petit.",
+    "Ho tenia tot classificat.",
+    "Enviament gratuït."
+  ],
+  "avalanchesOver": [
+    "Net. De res.",
+    "I ara és del veí.",
+    "Endreço un cop l’any. Ja està fet."
+  ],
+  "foams": [
+    "Una mica de sabó no fa mal a ningú.",
+    "L’ampolla deia una gota.",
+    "Dia de bany."
+  ],
+  "foamsOver": [
+    "Ja tornes a veure la pantalla.",
+    "Seran deu nous.",
+    "M’he deixat una taca. Es queda."
+  ],
+  "pots": [
+    "Un, dos, un dos tres quatre!",
+    "Aquesta va dedicada als veïns.",
+    "Aquesta la vaig compondre a la cuina."
+  ],
+  "potsOver": [
+    "Gràcies, heu estat massa callats.",
+    "El sopar anirà tard.",
+    "També faig casaments."
+  ],
+  "coffees": [
+    "SENTO ELS COLORS",
+    "TOT VA PERFECTAMENT",
+    "PER QUÈ NO CORRE NINGÚ MÉS"
+  ],
+  "coffeesOver": [
+    "M’he perdut res?",
+    "Mai més. En queda?",
+    "He somiat que era ràpid."
+  ],
   "problem": {
     "noBrain": "Encara no tinc cervell. En trobaràs un a la configuració.",
     "ended": "L’agent ha parat abans d’acabar.",

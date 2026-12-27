@@ -6,20 +6,26 @@ const KEY = 'goose-settings';
 export const PRANKS_OF = {
   goose: ['shout', 'note', 'meme', 'peek', 'peck', 'mouse', 'windows', 'mud', 'egg', 'fetch', 'feather', 'nap', 'goslings', 'flock', 'ceiling', 'scribble', 'photo', 'dialog', 'visit', 'ball', 'eggball', 'duck', 'puddle', 'brood', 'newspaper'],
   booh: ['shout', 'meme', 'peek', 'peck', 'lights', 'vanish', 'fog', 'giggle', 'photo', 'dialog', 'visit'],
+  raccoon: ['shout', 'meme', 'peek', 'peck', 'mouse', 'tub', 'bin', 'shells', 'climb', 'glass', 'torch', 'safe', 'windows', 'fetch', 'nap', 'photo', 'dialog', 'visit', 'ball'],
 };
 
 // Only on steroids, and each can still be switched off.
 export const WILD_OF = {
   goose: ['crack', 'hostage', 'army', 'tilt', 'graffiti', 'tantrum'],
   booh: ['poltergeist', 'behind', 'editor', 'castle', 'party'],
+  raccoon: ['heist', 'avalanche', 'foam', 'pots', 'coffee', 'hostage', 'graffiti'],
 };
+
+// What the helpers are called until somebody knows better.
+export const NAMES = { goose: 'Lady Honk', booh: 'Sir Booh', raccoon: 'Lord Loot' };
+export const HELPERS = Object.keys(NAMES);
 
 const defaults = {
   helper: null,
-  names: { goose: '', booh: '' },
+  names: { goose: '', booh: '', raccoon: '' },
   mode: 'normal',
   rate: 'normal',
-  pranks: Object.fromEntries(['chase', ...PRANKS_OF.goose, ...PRANKS_OF.booh, ...WILD_OF.goose, ...WILD_OF.booh].map((id) => [id, true])),
+  pranks: Object.fromEntries(['chase', ...HELPERS.flatMap((helper) => [...PRANKS_OF[helper], ...WILD_OF[helper]])].map((id) => [id, true])),
   sound: true,
   volume: 60,
   doneSound: 'kalimba',
@@ -50,7 +56,7 @@ const defaults = {
   language: 'system',
   autostart: false,
   fullscreen: true,
-  hats: { goose: 'none', booh: 'none' },
+  hats: { goose: 'none', booh: 'none', raccoon: 'none' },
   specialDays: true,
   steps: true,
   sleepy: true,
@@ -80,8 +86,6 @@ function reload() {
   listeners.forEach((fn) => fn());
 }
 
-// What the helpers are called until somebody knows better.
-export const NAMES = { goose: 'Lady Honk', booh: 'Sir Booh' };
 export const nameOf = (helper = settings.helper) => settings.names[helper] || NAMES[helper];
 
 export function change(patch) {
@@ -121,8 +125,11 @@ export function setOwnHonks(dataUrls) {
 // Pictures are too big for localStorage, so they live in a small database with a pile for each helper.
 function shelf(helper, mode, work) {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('goose-piles', 1);
-    open.onupgradeneeded = () => ['goose', 'booh'].forEach((name) => open.result.createObjectStore(name, { autoIncrement: true }));
+    const open = indexedDB.open('goose-piles', 2);
+    open.onupgradeneeded = () => {
+      const there = open.result.objectStoreNames;
+      HELPERS.filter((name) => !there.contains(name)).forEach((name) => open.result.createObjectStore(name, { autoIncrement: true }));
+    };
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const store = open.result.transaction(helper, mode);

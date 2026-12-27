@@ -7,6 +7,7 @@ const CLIPS = [
   'honk-1', 'honk-2', 'honk-3', 'honk-4', 'step-1', 'step-2', 'step-3', 'step-4', 'ask', 'egg', 'gust', 'hiss', 'horn', 'knife', 'mud', 'paper', 'peck', 'wind', 'wings',
   'cackle', 'crack', 'crayon', 'flock', 'knock', 'spray', 'moan', 'scrape', 'snap', 'squeak', 'whoosh', 'giggle', 'fail', 'snore', 'slide', 'duck', 'typing', 'inhale', 'tap',
   'boo-1', 'boo-2', 'boo-3', 'boo-4', 'bigboo', 'hoo-1', 'hoo-2', 'hoo-3',
+  'chitter-1', 'chitter-2', 'chitter-3', 'chitter-4', 'chirp-1', 'chirp-2', 'chirp-3', 'wash', 'clang-1', 'clang-2', 'clang-3', 'clang-4', 'crash', 'drum', 'slurp',
   ...DONE.map((name) => `done-${name}`),
 ];
 const TUNES = ['march', 'polka'];

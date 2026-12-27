@@ -6,6 +6,7 @@ use peniko::Color;
 use crate::art::rgb;
 use crate::canvas::{Canvas, Group, Picture, Tint};
 use crate::motion::{along, bezier, ease, ease_in_out, ease_out, mix, part, to_and_fro, wave};
+use crate::raccoon::{self, Puppet};
 use crate::settings::Helper;
 use crate::sound::Mouth;
 use crate::stage::Id;
@@ -122,13 +123,14 @@ pub(crate) struct Body {
     pub furious: f64,
     /// Extra growth on top of the size, sideways and up.
     pub swell: Vec2,
-    /// How far a dance leans him over, in degrees.
+    /// How far he is turned over, in degrees.
     pub tilt: f64,
     pub armoured: bool,
     pub helmet: bool,
     /// A picture a prank insists on.
     pub posing: Option<(&'static str, f64)>,
     pub pose: Pose,
+    pub puppet: Puppet,
     pub hidden: bool,
     /// How much of her is there while she vanishes or returns.
     pub veil: f64,
@@ -168,6 +170,7 @@ impl Body {
             helmet: false,
             posing: None,
             pose: Pose::still("idle"),
+            puppet: Puppet::default(),
             hidden: false,
             veil: 1.,
             startled: f64::MIN,
@@ -180,6 +183,7 @@ pub(crate) fn frame_of(who: Helper) -> Size {
     match who {
         Helper::Goose => Size::new(138., 150.),
         Helper::Booh => Size::new(80., 112.),
+        Helper::Raccoon => raccoon::FRAME,
     }
 }
 
@@ -206,10 +210,10 @@ const DOWN: Beak = (
     &[[109., 76.8], [113.4, 76.4], [117.7, 72.5], [122.2, 74.], [122.6, 80.], [125., 91.], [122.5, 94.2], [119.5, 91.], [110., 80.6]],
 );
 /// How far below the beak on the ground sits, compared to the one on its way there.
-pub(crate) const TO_THE_GROUND: f64 = 50.;
+const TO_THE_GROUND: f64 = 50.;
 /// The grip with the beak down, from the corner of her frame.
-pub(crate) const REACH: Point = Point::new(DOWN.0[0], DOWN.0[1]);
-pub(crate) const LEVEL: f64 = UP.0[1];
+const REACH: Point = Point::new(DOWN.0[0], DOWN.0[1]);
+const LEVEL: f64 = UP.0[1];
 // How far the beak moves in each walking frame.
 const NOD: [[f64; 2]; 8] = [[0., 0.], [0.7, 2.6], [0., 0.], [-1.2, -3.], [-1.6, -3.4], [-2.4, -2.8], [-1.6, -2.8], [-0.4, -1.3]];
 
@@ -258,6 +262,27 @@ impl World {
         if self.g.dir > 0. { self.g.at.x + x } else { self.art_left() + self.width() - x }
     }
 
+    /// Where she closes her beak, or he his hands, on something at the height of the head.
+    pub(crate) fn reach(&self) -> Point {
+        if self.who == Some(Helper::Raccoon) { raccoon::REACH } else { REACH }
+    }
+
+    /// The same for something on the ground.
+    pub(crate) fn reach_low(&self) -> Point {
+        if self.who == Some(Helper::Raccoon) { raccoon::REACH_LOW } else { REACH + Vec2::new(0., TO_THE_GROUND) }
+    }
+
+    /// How far a point of the frame is from its left edge once the figure looks to that side.
+    pub(crate) fn ahead(&self, at: Point, dir: f64) -> f64 {
+        let whole = if self.who == Some(Helper::Raccoon) { 2. * raccoon::FEET.x } else { self.width() * 0.84 };
+        if dir > 0. { at.x } else { whole - at.x }
+    }
+
+    /// Where a point of the frame is on the screen.
+    pub(crate) fn spot(&self, at: Point) -> Point {
+        Point::new(self.g.at.x + self.ahead(at, self.g.dir), self.g.at.y + at.y)
+    }
+
     fn beak_now(&self) -> (Beak, Vec2) {
         let g = &self.g;
         match (g.row, g.col) {
@@ -273,8 +298,10 @@ impl World {
     /// Where she holds things: between the halves of her beak, or in his hand.
     pub(crate) fn beak(&self) -> Point {
         let g = &self.g;
-        if !self.is_goose() {
-            return Point::new(self.middle() + g.dir * 34., g.at.y + 56. + self.floating());
+        match self.who {
+            Some(Helper::Booh) => return Point::new(self.middle() + g.dir * 34., g.at.y + 56. + self.floating()),
+            Some(Helper::Raccoon) => return self.spot(g.puppet.grip()),
+            _ => {}
         }
         let (([x, y], _), nod) = self.beak_now();
         Point::new(self.across(x + nod.x), g.at.y + y + nod.y)
@@ -285,7 +312,7 @@ impl World {
     }
 
     // Walking mostly up or down the screen, she shows her front or her back.
-    fn facing(&self) -> Option<Facing> {
+    pub(crate) fn facing(&self) -> Option<Facing> {
         let g = &self.g;
         if g.approaching.is_some() {
             return g.approaching;
@@ -409,6 +436,9 @@ impl World {
     pub(crate) fn show_her(&mut self, dt: f64) {
         let step = dt / 600.;
         self.g.veil = (self.g.veil + if self.g.hidden { -step } else { step }).clamp(0., 1.);
+        if self.who == Some(Helper::Raccoon) {
+            return self.move_raccoon(dt);
+        }
         if !self.is_goose() {
             let spin = self.pirouette();
             let next = self.g.posing.map(|(pose, _)| pose).or(spin.map(|(pose, _)| pose)).unwrap_or_else(|| self.picture_of_him());
@@ -456,12 +486,17 @@ impl World {
         let at = self.beak();
         let (dir, now) = (self.g.dir, self.now);
         let step = wave(self.g.walked / STRIDE);
-        let level = self.g.at.y + LEVEL;
+        let level = if self.is_goose() { self.g.at.y + LEVEL } else { at.y };
         let Some(node) = self.stage.get_mut(id) else { return };
         // Paper is heavy and slides along the floor, it does not follow the nodding head.
         if node.kind == Kind::Scrap {
             node.at = Point::new(at.x - if dir > 0. { 4. } else { node.size.width - 4. }, level - node.size.height * PINCH);
             node.turn = 0.;
+            return;
+        }
+        if node.kind == Kind::Prop {
+            node.at = at - node.pivot.to_vec2();
+            node.scale.x = node.scale.x.abs() * dir;
             return;
         }
         let (grip, turn) = match node.kind {
@@ -488,6 +523,7 @@ impl World {
         match who {
             Helper::Goose => self.draw_goose(c),
             Helper::Booh => self.draw_booh(c),
+            Helper::Raccoon => self.draw_raccoon(c),
         }
         c.end();
         c.end();
@@ -573,10 +609,15 @@ impl World {
         c.end();
     }
 
-    /// The upper half of the beak once more, over whatever she holds.
+    /// The upper half of the beak once more, or his arm in front, over whatever is held.
     pub(crate) fn draw_jaw(&self, c: &mut dyn Canvas) {
-        if !self.is_goose() || self.errand.as_ref().is_none_or(|e| e.held.is_none()) {
+        if self.errand.as_ref().is_none_or(|e| e.held.is_none()) {
             return;
+        }
+        match self.who {
+            Some(Helper::Goose) => {}
+            Some(Helper::Raccoon) => return self.draw_near_arm(c),
+            _ => return,
         }
         let ((_, upper), nod) = self.beak_now();
         let mut clip = BezPath::new();
@@ -674,7 +715,11 @@ pub(crate) fn cell(col: u32, row: u32) -> Rect {
 }
 
 pub(crate) fn art_left(who: Helper, x: f64, dir: f64) -> f64 {
-    if who == Helper::Goose && dir < 0. { x - 138. * 0.16 } else { x }
+    match who {
+        Helper::Goose if dir < 0. => x - 138. * 0.16,
+        Helper::Raccoon if dir < 0. => x - (raccoon::FRAME.width - 2. * raccoon::FEET.x),
+        _ => x,
+    }
 }
 
 /// A picture of her as she stands on the sheet, for whoever only looks like her.

@@ -40,6 +40,13 @@
     "Bøøøh!",
     "Bøh, så da."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Tjik-tjik!",
+    "Trrril!",
+    "Krrrk."
+  ],
   "pickTitle": "Hvem skal hjælpe dig?",
   "pickHint": "Du kan skifte senere i indstillingerne, med et højreklik.",
   "demo": "Demoagent: her sker intet rigtigt",
@@ -139,6 +146,38 @@
       "Fra midnat til et."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Jeg er ikke en tyv",
+      "Jeg er samler."
+    ],
+    [
+      "raccoonWash",
+      "Forbrydelse betaler sig ikke",
+      "Vask hænder alligevel."
+    ],
+    [
+      "raccoonCaught",
+      "Det stod åbent",
+      "Vinduet. Og køleskabet."
+    ],
+    [
+      "raccoonLoot",
+      "Den der finder, beholder",
+      "Lås næste gang."
+    ],
+    [
+      "raccoonSleep",
+      "Har nattevagt",
+      "Må ikke vækkes før skumring."
+    ],
+    [
+      "raccoonAngry",
+      "Hvem låste skraldet?",
+      "Vi havde en aftale."
+    ]
+  ],
   "peeks": [
     "Er du der stadig?",
     "Psst. Har du brød?",
@@ -158,6 +197,16 @@
     "Er det midnat endnu?",
     "Koldt herinde. Det er mig.",
     "Du så så alene ud."
+  ],
+  "peeksRaccoon": [
+    "Er kysten klar?",
+    "Du har ikke set mig.",
+    "Skal du have resten?",
+    "Jeg tjekker bare låsene.",
+    "Hvilket ikon er mest værd?",
+    "Psst. Er papirkurven fuld endnu?",
+    "Pænt sted. Skidt med sikkerheden.",
+    "Fortsæt bare. Jeg har aldrig været her."
   ],
   "feathers": [
     "Den vokser ud igen.",
@@ -318,6 +367,12 @@
     "Familiefest 1702",
     "Genert, men med"
   ],
+  "photosRaccoon": [
+    "Den sædvanlige mistænkte",
+    "Efterlyst. Meget efterlyst.",
+    "Det var ikke mig.",
+    "Før vasken"
+  ],
   "dialogs": [
     [
       "Gåsen vil gerne have dit brød. Er det i orden?",
@@ -366,6 +421,27 @@
       "Jeg tager mine lænker med."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Må jeg kigge din papirkurv igennem?",
+      "Værsgo",
+      "Helst ikke",
+      "I smider de bedste ting ud."
+    ],
+    [
+      "Er den musemarkør din?",
+      "Ja",
+      "Nej",
+      "Jeg passer godt på den for dig."
+    ],
+    [
+      "Nogen har spist dine krummer. Anmelde det?",
+      "Lad det ligge",
+      "Anmeld",
+      "Meget klogt. Bøvs.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bøh!",
     "Jeg var her",
@@ -400,6 +476,7 @@
     "Ingen spurgte dig."
   ],
   "tag": "GÅSEN VAR HER",
+  "tagRaccoon": "HER HAR INGEN VÆRET",
   "tags": [
     "Kunst.",
     "Med signatur og det hele.",
@@ -427,10 +504,16 @@
     "Lad være med at kigge sådan."
   ],
   "ransom": "1 BRØD ELLERS SER DU ALDRIG DIN MUSEMARKØR IGEN",
+  "ransomRaccoon": "1 ÅBEN SKRALDESPAND ELLERS SER DU ALDRIG DIN MUSEMARKØR IGEN",
   "hostages": [
     "En fornøjelse at handle med dig.",
     "Fint. Behold den.",
     "Brødet var underforstået."
+  ],
+  "hostagesRaccoon": [
+    "En fornøjelse at handle med dig.",
+    "Fint. Behold den.",
+    "Skraldet var underforstået."
   ],
   "poltergeists": [
     "Ryddet op.",
@@ -505,6 +588,28 @@
       "Det bliver der lavet om på."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Honk.",
+      "Jeg har et alibi.",
+      "Ingen har spurgt."
+    ],
+    [
+      "Har du brød?",
+      "Ikke længere.",
+      "Det var mit brød!"
+    ],
+    [
+      "Hvorfor masken?",
+      "Hvilken maske?",
+      "Glem det."
+    ],
+    [
+      "Jeg har mistet et æg.",
+      "Og jeg har fået morgenmad.",
+      "HONK!"
+    ]
+  ],
   "notes": [
     "Sagnet siger, at gæs reddede Rom ved at skrige. Selv tak.",
     "Indiske gæs flyver over Himalaya. Jeg kan nå hen til papirkurven.",
@@ -542,12 +647,26 @@
     "Jeg har været vred siden 1702!",
     "Din musemarkør er min, dødelige!"
   ],
+  "threatsRaccoon": [
+    "Det her er et røveri!",
+    "Din musemarkør kommer med mig!",
+    "Krummerne frem, så sker der ingen noget!",
+    "Jeg ved, hvor din skraldespand bor!",
+    "Hænderne op! Poter går også!"
+  ],
   "punchlines": [
     "Glem det. Har du brød?",
     "Det er en smørekniv.",
     "Du skulle se den anden markør.",
     "Fanget. Din tur.",
     "Det tæller som motion."
+  ],
+  "punchlinesRaccoon": [
+    "Jeg øver mig bare.",
+    "Behold byttepengene.",
+    "Du skulle se den anden markør.",
+    "Det tæller som motion.",
+    "Vi har aldrig mødt hinanden."
   ],
   "bigBoo": "BØØØØØH!",
   "soundOn": "Lyd til",
@@ -570,10 +689,20 @@
     "Vand. I dig, ikke i tastaturet.",
     "Jeg har fået otte i dag. Hvad med dig?"
   ],
+  "waterLinesRaccoon": [
+    "Vand. Jeg skubber, du drikker.",
+    "Frisk fra hanen. Jeg har kun vasket den ene hånd i det.",
+    "Drik det her. Kaffe tæller ikke."
+  ],
   "breakLines": [
     "Rejs dig. Vralt lidt rundt.",
     "Halvanden time på den stol. Selv jeg rører mig mere.",
     "Kig ud ad vinduet. Der er måske gæs."
+  ],
+  "breakLinesRaccoon": [
+    "Op med dig. Skraldet kommer ikke til dig.",
+    "Halvanden time på den stol. Jeg kunne have røvet dig to gange.",
+    "Kig ud ad vinduet. Det er der, jeg arbejder."
   ],
   "demoEvent": "tandlæge",
   "coming": "På vej",
@@ -590,6 +719,126 @@
   "justDone": "Færdig.",
   "leftIt": "Fint. Så lader jeg det ligge.",
   "thatBrain": "den hjerne",
+  "tubs": [
+    "Rent. Spørg ikke, hvad det var før.",
+    "Nu går det til alt.",
+    "Jeg vasker kun det, der ikke er mit."
+  ],
+  "candies": [
+    "Den var lige her.",
+    "Vandet har spist den.",
+    "Jeg havde den i hænderne. Begge to."
+  ],
+  "bins": [
+    "Optaget.",
+    "Undskyld? Jeg handler ind.",
+    "Har du smidt det her ud? Det her?"
+  ],
+  "shells": [
+    "Hvor er nødden?",
+    "Vælg et bæger. Bare et.",
+    "Hold øje med hænderne. Ikke så tæt."
+  ],
+  "shellsWon": [
+    "Fint. Behold nødden.",
+    "Begynderheld.",
+    "Du har prøvet det før."
+  ],
+  "shellsLost": [
+    "Så tæt på. Ikke rigtigt.",
+    "Huset vinder.",
+    "Den tager ingen nogensinde."
+  ],
+  "shellsSlow": [
+    "For langsom. Så er det min nød igen.",
+    "Det tager jeg som et nej.",
+    "Sover du? Så tager jeg nødden."
+  ],
+  "shellsCheat": [
+    "Nød? Hvilken nød?",
+    "Aner det ikke. Er der noget bag mit øre?",
+    "Den må være trillet væk."
+  ],
+  "hushes": [
+    "Tys. Jeg lytter.",
+    "Ikke nu.",
+    "Stille. Den er ved at sige noget."
+  ],
+  "safes": [
+    "Koden var 1234.",
+    "Alt det arbejde for det her.",
+    "Det stod jo nærmest åbent."
+  ],
+  "safesGoose": [
+    "Det var ikke en del af planen.",
+    "Hvem låser en gås inde?",
+    "Hun har set mit ansigt."
+  ],
+  "climbs": [
+    "Flot udsigt. Er det din indbakke?",
+    "Jeg kan se køleskabet herfra.",
+    "Husets bedste plads."
+  ],
+  "paws": [
+    "Fingeraftryk? Ikke mine.",
+    "Det er moderne kunst.",
+    "Jeg prøvede at tørre det af. Ærligt."
+  ],
+  "torches": [
+    "Jeg bor her.",
+    "Jeg kommer fra elselskabet.",
+    "Der var mørkt, da jeg kom."
+  ],
+  "heists": [
+    "Stille nu. På tre.",
+    "Ind og ud. To minutter.",
+    "Ingen nyser."
+  ],
+  "heistsOver": [
+    "Jeg har været her hele tiden.",
+    "Fire af dem? Aldrig set dem før.",
+    "Et vindue? Hvilket vindue?"
+  ],
+  "avalanches": [
+    "Det var den lille bunke.",
+    "Jeg havde sorteret det hele.",
+    "Fri levering."
+  ],
+  "avalanchesOver": [
+    "Rent. Selv tak.",
+    "Nu er det naboens.",
+    "Jeg rydder op én gang om året. Det var den."
+  ],
+  "foams": [
+    "Lidt sæbe har ingen taget skade af.",
+    "Der stod én dråbe på flasken.",
+    "Badedag."
+  ],
+  "foamsOver": [
+    "Nu kan du se skærmen igen.",
+    "Det bliver ti nødder.",
+    "Jeg har glemt en plet. Den bliver."
+  ],
+  "pots": [
+    "En, to, en to tre fire!",
+    "Den her er til naboerne.",
+    "Den skrev jeg i køkkenet."
+  ],
+  "potsOver": [
+    "Tak, I har været alt for stille.",
+    "Maden bliver forsinket.",
+    "Jeg spiller også til bryllupper."
+  ],
+  "coffees": [
+    "JEG KAN HØRE FARVER",
+    "ALT ER HELT FINT",
+    "HVORFOR LØBER INGEN ANDRE"
+  ],
+  "coffeesOver": [
+    "Gik jeg glip af noget?",
+    "Aldrig igen. Er der mere?",
+    "Jeg drømte, at jeg var hurtig."
+  ],
   "problem": {
     "noBrain": "Jeg har ingen hjerne endnu. Der ligger en i indstillingerne.",
     "ended": "Agenten stoppede, før den var færdig.",

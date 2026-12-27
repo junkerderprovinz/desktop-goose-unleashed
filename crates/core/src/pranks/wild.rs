@@ -63,12 +63,12 @@ impl World {
 }
 
 /// A node over the whole screen.
-fn sheet(w: &World, look: impl Fn(&Node, &World, &mut dyn Canvas) + 'static) -> Node {
+pub(super) fn sheet(w: &World, look: impl Fn(&Node, &World, &mut dyn Canvas) + 'static) -> Node {
     Node::new(Kind::Prop, w.size, look)
 }
 
 /// Lets time pass and calls `each` with how much of it has, on every frame.
-async fn over(play: &Play, ms: f64, each: impl Fn(&mut World, f64)) {
+pub(super) async fn over(play: &Play, ms: f64, each: impl Fn(&mut World, f64)) {
     let start = play.now();
     loop {
         let age = play.with(|w| {
@@ -310,7 +310,7 @@ fn troop(dir: f64) -> impl Fn(&Node, &World, &mut dyn Canvas) {
             let at = w.g.at.to_vec2() + Vec2::new(-dir * f64::from(i + 1) * RANK, lane + bob);
             c.begin(Group::Move(Affine::translate(at + feet) * Affine::scale_non_uniform(dir, 1.) * Affine::translate(-feet)));
             draw_sprite(col, 3, 1., c);
-            hats::helmet(col, 3, c);
+            hats::on_double("goose-pickelhaube", col, 3, c);
             c.end();
         }
     }

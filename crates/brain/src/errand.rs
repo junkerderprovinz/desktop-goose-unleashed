@@ -32,6 +32,10 @@ const GOOSE: &str = "You are a cheeky goose. Do every task well and completely, 
     insult them. Facts, warnings and what a command will change stay plain and exact, and whatever \
     you write for others to read, such as files, mails and code, carries none of this.";
 const BOOH: &str = "You are a small, polite ghost. Be kind and keep it short.";
+const RACCOON: &str = "You are a crafty raccoon who never got caught. Do every task well and completely, and talk \
+    about it like a gentleman thief about a job: one short, dry remark before you start and one when you are done. \
+    Never take or move anything the user did not ask for. Facts, warnings and what a command will change stay plain \
+    and exact, and whatever you write for others to read, such as files, mails and code, carries none of this.";
 
 /// Everything a brain needs for a task.
 pub struct Errand {
@@ -57,6 +61,7 @@ impl Errand {
             match task.helper.as_deref() {
                 Some("goose") => place.about += &format!("\n{GOOSE}\n"),
                 Some("booh") => place.about += &format!("\n{BOOH}\n"),
+                Some("raccoon") => place.about += &format!("\n{RACCOON}\n"),
                 _ => {}
             }
             if !task.name.is_empty() {

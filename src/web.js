@@ -4,7 +4,7 @@ import { mountMenu, mountPanel, mountPicker } from './ui/ui.js';
 import { t } from './i18n.js';
 import { wish, work } from './socket.js';
 import { speaker } from './speaker.js';
-import { change, direction, nameOf, onChange, onPoke, ownHonks, ownMemes, settings, showTheme, spoken } from './store.js';
+import { HELPERS, change, direction, nameOf, onChange, onPoke, ownHonks, ownMemes, settings, showTheme, spoken } from './store.js';
 
 // Laid over somebody else's page by overlay.js.
 const guest = new URLSearchParams(location.search).has('overlay');
@@ -202,7 +202,7 @@ async function follow() {
   showTheme();
   page.lang = spoken();
   for (const el of [panelEl, menuEl, pickerEl]) el.dir = direction();
-  picker.show(settings.helper ? null : { view: { names: { goose: nameOf('goose'), booh: nameOf('booh') } } });
+  picker.show(settings.helper ? null : { view: { names: Object.fromEntries(HELPERS.map((helper) => [helper, nameOf(helper)])) } });
   goose.settings(JSON.stringify(settings));
   if (known.helper !== was.helper) bringMemes();
   if (known.lang === (was.lang ?? known.lang)) return;

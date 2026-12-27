@@ -20,6 +20,7 @@
   "helper": "Cine să te bată la cap?",
   "gooseSub": "O gâscă. Gălăgioasă, udă și sigură că are dreptate.",
   "boohSub": "Un duh. Mort de secole și totuși în mare formă.",
+  "raccoonSub": "Un raton. Se spală pe mâini înainte de fiecare infracțiune, și după.",
   "name": "Nume",
   "nameHint": "Zi-le cum vrei. Oricum nu ascultă niciunul.",
   "mode": "Cât de rău să fie?",
@@ -51,6 +52,20 @@
       "Îți vânează cursorul și crește de trei ori. Salvează-ți munca."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Liniștit",
+      "Stă în colț cu mâinile împreunate și vorbește doar despre programări și lucruri utile. Ai vrut plictiseală."
+    ],
+    "normal": [
+      "Normal",
+      "Scotocește, cară lucruri și face treabă. De obicei în ordinea asta."
+    ],
+    "steroids": [
+      "Pe steroizi",
+      "Îți jefuiește cursorul și tot ce nu e bătut în cuie. Salvează-ți munca."
+    ]
+  },
   "pranks": "Prostioare permise",
   "rate": "Cât de des",
   "rateHint": "Interzicerea totală merge doar în modul liniștit.",
@@ -80,6 +95,10 @@
       "Ciugulit desktopul",
       "Poate e o firimitură sub iconița aia."
     ],
+    "peckRaccoon": [
+      "Spălat pe mâini",
+      "Pe desktopul tău, temeinic. Ce avea pe ele nu spune."
+    ],
     "twirl": [
       "Piruete",
       "Exersează de patru sute de ani."
@@ -108,6 +127,10 @@
       "Adus lucruri",
       "Tu arunci, ea decide dacă fuge."
     ],
+    "fetchRaccoon": [
+      "Adus lucruri",
+      "Tu arunci, el decide dacă îl mai primești."
+    ],
     "feather": [
       "Pierdut pene",
       "Le poți păstra. Mai are."
@@ -115,6 +138,10 @@
     "nap": [
       "Somn în timpul serviciului",
       "Până se trezește și n-a văzut nimic."
+    ],
+    "napRaccoon": [
+      "Somn în timpul serviciului",
+      "Făcut ghem, cu coada pe post de pătură."
     ],
     "goslings": [
       "Adus familia",
@@ -147,6 +174,10 @@
     "ball": [
       "Jucat fotbal",
       "Apare o minge și ea o șutează prin tot ecranul."
+    ],
+    "ballRaccoon": [
+      "Jucat fotbal",
+      "Apare o minge și el o șutează prin tot ecranul."
     ],
     "eggball": [
       "Fotbal cu oul",
@@ -204,6 +235,10 @@
       "Graffiti",
       "GÂSCA A FOST AICI, cu litere de un metru. Apoi se șterge."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "N-A FOST NIMENI AICI, cu litere de un metru. Apoi se șterge."
+    ],
     "tantrum": [
       "Criză de nervi",
       "Roșie, zburlită și sâsâind până tremură ecranul."
@@ -227,16 +262,66 @@
     "party": [
       "Petrecere secretă",
       "Cu lumina stinsă dansează polca. Aprinzi, și doar stătea pe aici."
+    ],
+    "tub": [
+      "Spălat rufe",
+      "Ce zace pe acolo ajunge în albie și apoi pe sârmă. Vata de zahăr nu se mai întoarce."
+    ],
+    "bin": [
+      "Plonjat în coș",
+      "Cu capul înainte. Ciocăne și scoate capul."
+    ],
+    "shells": [
+      "Jucat alba-neagra",
+      "Trei pahare, o nucă și un raton în care n-ar trebui să ai încredere."
+    ],
+    "climb": [
+      "Cățărat pe fereastră",
+      "Stă acolo sus și se plimbă cu ea când o muți."
+    ],
+    "glass": [
+      "Pictat pe geam",
+      "Cu degetele, și cu toate deodată."
+    ],
+    "torch": [
+      "Cercetat cu lanterna",
+      "Se face întuneric și vede ce merită luat. Un clic aprinde lumina."
+    ],
+    "safe": [
+      "Spart un seif",
+      "Ascultă, învârte, face clic. Înăuntru e de fiecare dată altceva."
+    ],
+    "heist": [
+      "Marea lovitură",
+      "Cinci ratoni cară o poză a ferestrei tale. Lady Honk e pe urmele lor, în uniformă."
+    ],
+    "avalanche": [
+      "Avalanșă de gunoi",
+      "Vine la vale un munte și el face surf pe un capac. După aia suflă totul de acolo."
+    ],
+    "foam": [
+      "Ziua cea mare de spălat",
+      "Tot ecranul se umple de spumă. El îl curăță la loc, fâșie cu fâșie."
+    ],
+    "pots": [
+      "Concert la oale",
+      "Un solo de tobe pe tot ce are bucătăria."
+    ],
+    "coffee": [
+      "Cinci cafele",
+      "Sus pe pereți și de-a lungul tavanului, mai repede decât poți privi. Apoi doarme."
     ]
   },
   "show": "Arată-mi",
   "ownMemes": {
     "goose": "Meme pentru gâscă",
-    "booh": "Meme pentru Sir Booh"
+    "booh": "Meme pentru Sir Booh",
+    "raccoon": "Meme pentru raton"
   },
   "ownMemesHint": {
     "goose": "Doar ea le aduce. Rămân pe calculatorul ăsta.",
-    "booh": "Doar el le aduce. Rămân pe calculatorul ăsta."
+    "booh": "Doar el le aduce. Rămân pe calculatorul ăsta.",
+    "raccoon": "Doar el le aduce. Rămân pe calculatorul ăsta."
   },
   "addMemes": "Adaugă poze",
   "badMeme": "Poza asta nu se deschide",

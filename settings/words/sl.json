@@ -20,6 +20,7 @@
   "helper": "Kdo naj ti teži?",
   "gooseSub": "Gos. Glasna, mokra in prepričana, da ima prav.",
   "boohSub": "Duh. Že stoletja mrtev, a vseeno odlično razpoložen.",
+  "raccoonSub": "Rakun. Roke si umije pred vsakim zločinom. In po njem tudi.",
   "name": "Ime",
   "nameHint": "Kliči ju, kakor hočeš. Tako ali tako ne uboga nobeden.",
   "mode": "Kako hudo naj bo?",
@@ -51,6 +52,20 @@
       "Lovi kazalec in zraste na trikratno velikost. Najprej shrani delo."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Mirno",
+      "Sedi v kotu s sklenjenimi tačkami in se oglasi le zaradi terminov in koristnih reči. Dolgčas po naročilu."
+    ],
+    "normal": [
+      "Običajno",
+      "Brska, odnaša stvari in opravlja delo. Ponavadi v tem vrstnem redu."
+    ],
+    "steroids": [
+      "Na steroidih",
+      "Oropa te za kazalec in vse, kar ni pribito. Najprej shrani delo."
+    ]
+  },
   "pranks": "Dovoljene neumnosti",
   "rate": "Kako pogosto",
   "rateHint": "Vse prepovedati se da le v mirnem načinu.",
@@ -80,6 +95,10 @@
       "Kljuvanje po namizju",
       "Pod tisto ikono je morda drobtina."
     ],
+    "peckRaccoon": [
+      "Umivanje rok",
+      "Na tvojem namizju, temeljito. Kaj je bilo na njih, ne pove."
+    ],
     "twirl": [
       "Piruete",
       "Vadi jih že štiristo let."
@@ -108,6 +127,10 @@
       "Prinašanje",
       "Ti vržeš, ona se odloči, ali bo tekla."
     ],
+    "fetchRaccoon": [
+      "Prinašanje stvari",
+      "Ti vržeš, on se odloči, ali dobiš nazaj."
+    ],
     "feather": [
       "Izpadanje perja",
       "Lahko ga obdržiš. Ima ga še."
@@ -115,6 +138,10 @@
     "nap": [
       "Spanje v službi",
       "Dokler se ne zdrzne in ni nič videla."
+    ],
+    "napRaccoon": [
+      "Spanje na delu",
+      "Zvit v klobčič, z repom namesto odeje."
     ],
     "goslings": [
       "Družina na obisku",
@@ -147,6 +174,10 @@
     "ball": [
       "Nogomet",
       "Pojavi se žoga in ona jo brca po vsem zaslonu."
+    ],
+    "ballRaccoon": [
+      "Nogomet",
+      "Pojavi se žoga in on jo brca po vsem zaslonu."
     ],
     "eggball": [
       "Jajčni nogomet",
@@ -204,6 +235,10 @@
       "Grafiti",
       "GOS JE BILA TU, v metrskih črkah. Sčasoma zbledi."
     ],
+    "graffitiRaccoon": [
+      "Grafiti",
+      "NIKOGAR NI BILO TU, v metrskih črkah. Sčasoma zbledi."
+    ],
     "tantrum": [
       "Izpad besa",
       "Rdeča, naščeperjena in sika, da se zaslon trese."
@@ -227,16 +262,66 @@
     "party": [
       "Skrivna zabava",
       "V temi pleše polko. Prižgeš luč in on samo visi naokoli."
+    ],
+    "tub": [
+      "Pranje perila",
+      "Kar leži naokoli, gre v čeber in na vrv. Sladkorna pena se ne vrne."
+    ],
+    "bin": [
+      "Potop v koš",
+      "Na glavo. Potrkaj in pokuka ven."
+    ],
+    "shells": [
+      "Igra s tremi lončki",
+      "Trije lončki, en oreh in rakun, ki mu ne gre zaupati."
+    ],
+    "climb": [
+      "Plezanje na okno",
+      "Sedi na vrhu in se pelje zraven, ko okno premakneš."
+    ],
+    "glass": [
+      "Risanje po šipi",
+      "S prstom. Z vsemi naenkrat."
+    ],
+    "torch": [
+      "Ogled z baterijo",
+      "Stemni se in on preveri, kaj se splača vzeti. S klikom prižgeš luč."
+    ],
+    "safe": [
+      "Vlom v sef",
+      "Posluša, vrti, klikne. Notri je vsakič nekaj drugega."
+    ],
+    "heist": [
+      "Veliki rop",
+      "Pet rakunov odnaša sliko tvojega okna. Lady Honk jim je za petami, v uniformi."
+    ],
+    "avalanche": [
+      "Plaz smeti",
+      "Zgrmi cela gora, on pa na pokrovu deska po njej. Potem vse odpihne."
+    ],
+    "foam": [
+      "Veliko pranje",
+      "Ves zaslon se napolni s peno. On jo spet obriše, progo za progo."
+    ],
+    "pots": [
+      "Koncert na loncih",
+      "Bobnarski solo na vsem, kar premore kuhinja."
+    ],
+    "coffee": [
+      "Pet kav",
+      "Po stenah gor in čez strop, hitreje kot lahko gledaš. Potem zaspi."
     ]
   },
   "show": "Pokaži",
   "ownMemes": {
     "goose": "Memi za gos",
-    "booh": "Memi za Sir Booh"
+    "booh": "Memi za Sir Booh",
+    "raccoon": "Memi za rakuna"
   },
   "ownMemesHint": {
     "goose": "Nosi jih samo ona. Ostanejo na tem računalniku.",
-    "booh": "Nosi jih samo on. Ostanejo na tem računalniku."
+    "booh": "Nosi jih samo on. Ostanejo na tem računalniku.",
+    "raccoon": "Nosi jih samo on. Ostanejo na tem računalniku."
   },
   "addMemes": "Dodaj slike",
   "badMeme": "Ta slika se ne odpre",

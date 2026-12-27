@@ -129,7 +129,7 @@ The logos in `settings/marks.json` come from [LobeHub Icons](https://github.com/
 
 ## Sounds
 
-The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/speaker.js` and `crates/desktop/src/sound/noise.rs`, and `snore`, `slide` and `done-chime` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
+The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/speaker.js` and `crates/desktop/src/sound/noise.rs`, and `snore`, `slide`, `done-chime`, `clang-1` to `clang-4`, `crash`, `drum` and `slurp` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
 
 | File | Sound |
 | --- | --- |
@@ -166,3 +166,5 @@ The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/de
 | `fail` | [175409](https://freesound.org/s/175409/) |
 | `flock` | [425488](https://freesound.org/s/425488/) |
 | `snap` | [691909](https://freesound.org/s/691909/) |
+| `chitter-1` to `chitter-4`, `chirp-1` to `chirp-3` | [637445](https://freesound.org/s/637445/) |
+| `wash` | [185057](https://freesound.org/s/185057/) |

@@ -20,6 +20,7 @@
   "helper": "Wer soll dich nerven?",
   "gooseSub": "Eine Gans. Laut, nass und immer im Recht.",
   "boohSub": "Ein Geist. Seit Jahrhunderten tot, trotzdem in bester Laune.",
+  "raccoonSub": "Ein Waschbär. Wäscht sich vor jeder Tat die Hände und danach gleich noch mal.",
   "name": "Name",
   "nameHint": "Nenn sie, wie du magst. Hören tun sie beide nicht darauf.",
   "mode": "Wie schlimm darf es werden?",
@@ -51,6 +52,20 @@
       "Jagt deinen Mauszeiger und wird dabei riesengroß. Speicher vorher ab."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Ruhig",
+      "Sitzt mit gefalteten Händen in der Ecke und meldet sich nur bei Terminen und Nützlichem. Du wolltest es langweilig."
+    ],
+    "normal": [
+      "Normal",
+      "Kramt herum, schleppt Sachen weg und erledigt Arbeit. Meistens in dieser Reihenfolge."
+    ],
+    "steroids": [
+      "Auf Steroiden",
+      "Raubt deinen Zeiger und alles, was nicht festgenagelt ist. Speichere vorher deine Arbeit."
+    ]
+  },
   "pranks": "Erlaubter Unfug",
   "rate": "Wie oft",
   "rateHint": "Ganz verbieten geht nur im ruhigen Modus.",
@@ -80,6 +95,10 @@
       "Auf dem Desktop picken",
       "Unter dem Symbol könnte ein Krümel liegen."
     ],
+    "peckRaccoon": [
+      "Hände waschen",
+      "Auf deinem Desktop, gründlich. Was dran war, verrät er nicht."
+    ],
     "twirl": [
       "Pirouetten drehen",
       "Er übt seit vierhundert Jahren."
@@ -108,6 +127,10 @@
       "Stöckchen holen",
       "Du wirfst, sie entscheidet, ob sie läuft."
     ],
+    "fetchRaccoon": [
+      "Sachen holen",
+      "Du wirfst, er entscheidet, ob du es wiederbekommst."
+    ],
     "feather": [
       "Federn lassen",
       "Darfst du behalten. Sie hat noch welche."
@@ -115,6 +138,10 @@
     "nap": [
       "Im Dienst schlafen",
       "Bis sie aufschreckt und nichts gesehen hat."
+    ],
+    "napRaccoon": [
+      "Bei der Arbeit schlafen",
+      "Zusammengerollt, mit dem Schwanz als Decke."
     ],
     "goslings": [
       "Familie mitbringen",
@@ -147,6 +174,10 @@
     "ball": [
       "Fußball spielen",
       "Ein Ball taucht auf, und sie kickt ihn über den ganzen Bildschirm."
+    ],
+    "ballRaccoon": [
+      "Fußball spielen",
+      "Ein Ball taucht auf, und er kickt ihn über den ganzen Bildschirm."
     ],
     "eggball": [
       "Eierfußball",
@@ -204,6 +235,10 @@
       "Graffiti",
       "GANS WAR HIER, in meterhohen Buchstaben. Es verblasst wieder."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "HIER WAR NIEMAND, in meterhohen Buchstaben. Es verblasst."
+    ],
     "tantrum": [
       "Wutanfall",
       "Rot, aufgeplustert und zischend, bis der Bildschirm wackelt."
@@ -227,16 +262,66 @@
     "party": [
       "Heimliche Party",
       "Ist das Licht aus, tanzt er zur Polka. Machst du es an, hängt er nur so rum."
+    ],
+    "tub": [
+      "Wäsche waschen",
+      "Was herumliegt, kommt in den Zuber und auf die Leine. Zuckerwatte kommt nicht wieder."
+    ],
+    "bin": [
+      "In die Tonne tauchen",
+      "Kopfüber. Klopf an, dann schaut er heraus."
+    ],
+    "shells": [
+      "Hütchenspiel",
+      "Drei Becher, eine Nuss und ein Waschbär, dem man nicht trauen sollte."
+    ],
+    "climb": [
+      "Auf dein Fenster klettern",
+      "Er sitzt oben und fährt mit, wenn du es verschiebst."
+    ],
+    "glass": [
+      "Auf die Scheibe malen",
+      "Mit dem Finger, und mit allen zehn auf einmal."
+    ],
+    "torch": [
+      "Mit der Taschenlampe umsehen",
+      "Es wird dunkel, und er schaut, was sich mitzunehmen lohnt. Ein Klick macht das Licht an."
+    ],
+    "safe": [
+      "Einen Tresor knacken",
+      "Er horcht, er dreht, es klickt. Drin ist jedes Mal etwas anderes."
+    ],
+    "heist": [
+      "Der große Coup",
+      "Fünf Waschbären tragen ein Bild deines Fensters davon. Lady Honk ist ihnen auf den Fersen, in Uniform."
+    ],
+    "avalanche": [
+      "Müllawine",
+      "Ein Berg davon kommt herunter, und er surft auf einem Deckel. Danach pustet er alles weg."
+    ],
+    "foam": [
+      "Großer Waschtag",
+      "Der ganze Bildschirm läuft voll Schaum. Er zieht ihn wieder klar, Bahn für Bahn."
+    ],
+    "pots": [
+      "Topfkonzert",
+      "Ein Schlagzeugsolo auf allem, was die Küche hergibt."
+    ],
+    "coffee": [
+      "Fünf Kaffee",
+      "Die Wände hoch und über die Decke, schneller als man schauen kann. Dann schläft er."
     ]
   },
   "show": "Vormachen",
   "ownMemes": {
     "goose": "Memes für die Gans",
-    "booh": "Memes für Sir Booh"
+    "booh": "Memes für Sir Booh",
+    "raccoon": "Memes für den Waschbären"
   },
   "ownMemesHint": {
     "goose": "Die bringt nur sie. Sie bleiben auf diesem Rechner.",
-    "booh": "Die bringt nur er. Sie bleiben auf diesem Rechner."
+    "booh": "Die bringt nur er. Sie bleiben auf diesem Rechner.",
+    "raccoon": "Nur er bringt sie. Sie bleiben auf diesem Rechner."
   },
   "addMemes": "Bilder dazulegen",
   "badMeme": "Das Bild geht nicht auf",

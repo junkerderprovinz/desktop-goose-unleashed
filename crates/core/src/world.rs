@@ -114,6 +114,21 @@ impl World {
         self.who == Some(Helper::Goose)
     }
 
+    pub fn is_booh(&self) -> bool {
+        self.who == Some(Helper::Booh)
+    }
+
+    /// The texts of whoever is here, where they differ from hers.
+    pub fn own(&self, key: &str) -> String {
+        let whose = match self.who {
+            Some(Helper::Booh) => "Booh",
+            Some(Helper::Raccoon) => "Raccoon",
+            _ => "",
+        };
+        let own = format!("{key}{whose}");
+        if self.words.has(&own) { own } else { key.into() }
+    }
+
     /// The accent and the ink that can be read on it.
     pub fn tint(&self) -> (Color, Color) {
         let hex = self.settings.accent.strip_prefix('#').and_then(|h| u32::from_str_radix(h, 16).ok()).unwrap_or(0xfcc419);
@@ -153,12 +168,13 @@ impl World {
 
     /// Deals one of the texts under a key, and repeats none before all of them were used.
     pub fn deal(&mut self, key: &str) -> Vec<String> {
-        if self.hands.get(key).is_none_or(Vec::is_empty) {
-            let mut hand = if key == "notes" { self.all_notes() } else { self.words.lines(key) };
+        let key = self.own(key);
+        if self.hands.get(&key).is_none_or(Vec::is_empty) {
+            let mut hand = if key == "notes" { self.all_notes() } else { self.words.lines(&key) };
             self.rng.shuffle(&mut hand);
-            self.hands.insert(key.into(), hand);
+            self.hands.insert(key.clone(), hand);
         }
-        self.hands.get_mut(key).and_then(Vec::pop).unwrap_or_default()
+        self.hands.get_mut(&key).and_then(Vec::pop).unwrap_or_default()
     }
 
     pub fn deal_text(&mut self, key: &str) -> String {
@@ -166,7 +182,7 @@ impl World {
     }
 
     pub fn text(&self, path: &str) -> String {
-        self.words.text(path, &[])
+        self.words.text(&self.own(path), &[])
     }
 }
 

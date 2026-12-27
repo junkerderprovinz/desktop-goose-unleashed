@@ -40,6 +40,13 @@
     "Pöööö!",
     "No pöö sitten."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Kik-kik!",
+    "Trrrr!",
+    "Krrrk."
+  ],
   "pickTitle": "Kuka saa auttaa sinua?",
   "pickHint": "Voit vaihtaa myöhemmin asetuksista oikealla klikkauksella.",
   "demo": "Demoagentti: mitään ei oikeasti tapahdu",
@@ -139,6 +146,38 @@
       "Puoliyöstä yhteen."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "En ole varas",
+      "Olen keräilijä."
+    ],
+    [
+      "raccoonWash",
+      "Rikos ei kannata",
+      "Pese kädet silti."
+    ],
+    [
+      "raccoonCaught",
+      "Se oli auki",
+      "Ikkuna. Ja jääkaappi."
+    ],
+    [
+      "raccoonLoot",
+      "Löytäjä saa pitää",
+      "Lukitse ensi kerralla."
+    ],
+    [
+      "raccoonSleep",
+      "Yövuorossa",
+      "Ei herätystä ennen hämärää."
+    ],
+    [
+      "raccoonAngry",
+      "Kuka lukitsi roskiksen?",
+      "Meillä oli diili."
+    ]
+  ],
   "peeks": [
     "Vieläkö olet siellä?",
     "Psst. Onko leipää?",
@@ -158,6 +197,16 @@
     "Joko on keskiyö?",
     "Täällä on kylmä. Se olen minä.",
     "Näytit yksinäiseltä."
+  ],
+  "peeksRaccoon": [
+    "Onko reitti selvä?",
+    "Et nähnyt minua.",
+    "Aiotko syödä tuon loppuun?",
+    "Tarkistan vain lukot.",
+    "Mikä näistä kuvakkeista on arvokkain?",
+    "Psst. Joko roskis on täynnä?",
+    "Kiva paikka. Harmi tuo turvallisuus.",
+    "Jatka vain. En ollut täällä."
   ],
   "feathers": [
     "Kasvaa kyllä takaisin.",
@@ -318,6 +367,12 @@
     "Sukukokous 1702",
     "Ujo, mutta mukana"
   ],
+  "photosRaccoon": [
+    "Tuttu epäilty",
+    "Etsintäkuulutettu. Todella etsitty.",
+    "En se minä ollut.",
+    "Ennen pesua"
+  ],
   "dialogs": [
     [
       "Hanhi haluaisi leipäsi. Sopiiko?",
@@ -366,6 +421,27 @@
       "Haen vain kahleeni."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Saanko penkoa roskakorisi?",
+      "Siitä vain",
+      "Mieluummin ei",
+      "Heität parhaat jutut pois."
+    ],
+    [
+      "Onko tämä osoitin sinun?",
+      "Kyllä",
+      "Ei",
+      "Säilytän sen sinulle."
+    ],
+    [
+      "Joku on syönyt murusi. Teetkö ilmoituksen?",
+      "Antaa olla",
+      "Ilmoita",
+      "Viisasta. Röyh.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Pöö!",
     "Olin täällä",
@@ -400,6 +476,7 @@
     "Kukaan ei kysynyt sinulta."
   ],
   "tag": "HANHI OLI TÄÄLLÄ",
+  "tagRaccoon": "TÄÄLLÄ EI OLLUT KETÄÄN",
   "tags": [
     "Taidetta.",
     "Signeerattu ja kaikki.",
@@ -427,10 +504,16 @@
     "Älä katso minua noin."
   ],
   "ransom": "1 LEIPÄ TAI ET ENÄÄ IKINÄ NÄE OSOITINTASI",
+  "ransomRaccoon": "1 AVOIN ROSKIS TAI ET ENÄÄ IKINÄ NÄE OSOITINTASI",
   "hostages": [
     "Ilo tehdä kauppaa.",
     "Hyvä on. Pidä se.",
     "Leipä kuului hintaan."
+  ],
+  "hostagesRaccoon": [
+    "Ilo tehdä kauppaa.",
+    "Hyvä on. Pidä se.",
+    "Roskis kuului hintaan."
   ],
   "poltergeists": [
     "Siivottu.",
@@ -505,6 +588,28 @@
       "Se muuttuu nyt."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Kaak.",
+      "Minulla on alibi.",
+      "Kukaan ei kysynyt."
+    ],
+    [
+      "Onko leipää?",
+      "Ei ole enää.",
+      "Se oli minun leipäni!"
+    ],
+    [
+      "Miksi tuo naamio?",
+      "Mikä naamio?",
+      "Antaa olla."
+    ],
+    [
+      "Minulta on kadonnut muna.",
+      "Ja minä söin juuri aamiaisen.",
+      "KAAK!"
+    ]
+  ],
   "notes": [
     "Tarun mukaan hanhet pelastivat Rooman huutamalla. Ole hyvä vain.",
     "Tiibetinhanhet lentävät Himalajan yli. Minä pääsen roskakoriin asti.",
@@ -543,12 +648,26 @@
     "Olen ollut vihainen vuodesta 1702!",
     "Osoittimesi on minun, kuolevainen!"
   ],
+  "threatsRaccoon": [
+    "Tämä on ryöstö!",
+    "Osoittimesi lähtee minun mukaani!",
+    "Murut tänne, niin kenellekään ei käy kuinkaan!",
+    "Tiedän, missä roskiksesi asuu!",
+    "Kädet ylös! Tassutkin käyvät!"
+  ],
   "punchlines": [
     "Antaa olla. Onko leipää?",
     "Se on voiveitsi.",
     "Näkisitpä sen toisen osoittimen.",
     "Sainpas. Sinun vuorosi.",
     "Tuo lasketaan liikunnaksi."
+  ],
+  "punchlinesRaccoon": [
+    "Kunhan harjoittelin.",
+    "Pidä vaihtorahat.",
+    "Näkisitpä sen toisen osoittimen.",
+    "Tuo lasketaan liikunnaksi.",
+    "Me ei olla koskaan tavattu."
   ],
   "bigBoo": "PÖÖÖÖÖ!",
   "soundOn": "Ääni päälle",
@@ -571,10 +690,20 @@
     "Vettä. Sinuun, ei näppäimistöön.",
     "Olen juonut tänään jo kahdeksan. Entä sinä?"
   ],
+  "waterLinesRaccoon": [
+    "Vettä. Minä työnnän, sinä juot.",
+    "Suoraan hanasta. Pesin siinä vain toisen käden.",
+    "Juo tämä. Kahvia ei lasketa."
+  ],
   "breakLines": [
     "Ylös. Vaapu vähän.",
     "Puolitoista tuntia tuolissa. Jopa minä liikun enemmän.",
     "Katso ikkunasta. Siellä voi olla hanhia."
+  ],
+  "breakLinesRaccoon": [
+    "Ylös. Roskikset eivät tule luoksesi.",
+    "Puolitoista tuntia tuolissa. Olisin ryöstänyt sinut kahdesti.",
+    "Katso ikkunasta. Siellä minä käyn töissä."
   ],
   "demoEvent": "hammaslääkäri",
   "coming": "Olen tulossa",
@@ -591,6 +720,126 @@
   "justDone": "Valmis.",
   "leftIt": "Selvä. Jätän sen sitten.",
   "thatBrain": "ne aivot",
+  "tubs": [
+    "Puhdas. Älä kysy, mikä se oli ennen.",
+    "Nyt se sopii kaiken kanssa.",
+    "Pesen vain sitä, mikä ei ole minun."
+  ],
+  "candies": [
+    "Se oli juuri tässä.",
+    "Vesi söi sen.",
+    "Se oli käsissäni. Molemmissa."
+  ],
+  "bins": [
+    "Varattu.",
+    "Anteeksi? Teen ostoksia.",
+    "Heititkö tämän pois? Tämän?"
+  ],
+  "shells": [
+    "Missä pähkinä on?",
+    "Valitse kuppi. Mikä vain.",
+    "Katso käsiäni. Ei ihan noin tarkasti."
+  ],
+  "shellsWon": [
+    "Hyvä on. Pidä pähkinä.",
+    "Aloittelijan tuuria.",
+    "Olet tehnyt tätä ennenkin."
+  ],
+  "shellsLost": [
+    "Läheltä piti. Ei oikeasti.",
+    "Talo voittaa.",
+    "Tuota ei arvaa kukaan ikinä."
+  ],
+  "shellsSlow": [
+    "Liian hidas. Pähkinä on taas minun.",
+    "Tulkitsen tuon kieltäväksi.",
+    "Nukutko? Otan sitten pähkinän."
+  ],
+  "shellsCheat": [
+    "Pähkinä? Mikä pähkinä?",
+    "Ei hajuakaan. Onko korvani takana jotain?",
+    "Se on varmaan vierinyt pois."
+  ],
+  "hushes": [
+    "Hys. Minä kuuntelen.",
+    "Ei nyt.",
+    "Hiljaa. Kohta se puhuu."
+  ],
+  "safes": [
+    "Koodi oli 1234.",
+    "Kaikki se vaiva tämän takia.",
+    "Se oli käytännössä auki."
+  ],
+  "safesGoose": [
+    "Tätä ei ollut suunnitelmassa.",
+    "Kuka lukitsee hanhen kaappiin?",
+    "Se näki kasvoni."
+  ],
+  "climbs": [
+    "Komea näköala. Onko tuo sähköpostisi?",
+    "Täältä näkee jääkaapille.",
+    "Talon paras paikka."
+  ],
+  "paws": [
+    "Sormenjäljet? Eivät minun.",
+    "Se on modernia taidetta.",
+    "Yritin pyyhkiä ne pois. Rehellisesti."
+  ],
+  "torches": [
+    "Minä asun täällä.",
+    "Olen sähköyhtiöstä.",
+    "Oli jo pimeää, kun tulin."
+  ],
+  "heists": [
+    "Nyt hiljaa. Kolmosella.",
+    "Sisään ja ulos. Kaksi minuuttia.",
+    "Kukaan ei aivasta."
+  ],
+  "heistsOver": [
+    "Olin koko ajan tässä.",
+    "Neljä niitä? En ole ikinä nähnyt.",
+    "Ikkuna? Mikä ikkuna?"
+  ],
+  "avalanches": [
+    "Tuo oli se pieni kasa.",
+    "Minulla oli kaikki lajiteltuna.",
+    "Ilmainen kotiinkuljetus."
+  ],
+  "avalanchesOver": [
+    "Puhdasta. Ole hyvä.",
+    "Ja nyt se on naapurin ongelma.",
+    "Siivoan kerran vuodessa. Se oli siinä."
+  ],
+  "foams": [
+    "Vähän saippuaa ei ole ketään satuttanut.",
+    "Pullossa luki: yksi tippa.",
+    "Saunapäivä."
+  ],
+  "foamsOver": [
+    "Näyttö näkyy taas.",
+    "Se tekee kymmenen pähkinää.",
+    "Yksi tahra jäi. Se jää siihen."
+  ],
+  "pots": [
+    "Yy, kaa, yy kaa koo nee!",
+    "Tämä biisi lähtee naapureille.",
+    "Tämän sävelsin keittiössä."
+  ],
+  "potsOver": [
+    "Kiitos, olitte aivan liian hiljaa.",
+    "Ruoka myöhästyy.",
+    "Keikkailen myös häissä."
+  ],
+  "coffees": [
+    "MINÄ KUULEN VÄRIT",
+    "KAIKKI ON HYVIN",
+    "MIKSEI KUKAAN MUU JUOKSE"
+  ],
+  "coffeesOver": [
+    "Menikö minulta jotain ohi?",
+    "Ei ikinä enää. Onko lisää?",
+    "Näin unta, että olin nopea."
+  ],
   "problem": {
     "noBrain": "Minulla ei ole vielä aivoja. Asetuksista löytyy.",
     "ended": "Agentti lopetti kesken.",

@@ -20,6 +20,7 @@
   "helper": "Tko te gnjavi?",
   "gooseSub": "Guska. Glasna, mokra i uvjerena da je u pravu.",
   "boohSub": "Duh. Stoljećima mrtav, a svejedno sjajno raspoložen.",
+  "raccoonSub": "Rakun. Pere ruke prije svakog zločina. A i poslije.",
   "name": "Ime",
   "nameHint": "Zovi ih kako hoćeš. Ionako nitko od njih ne sluša.",
   "mode": "Koliko gadno smije biti?",
@@ -51,6 +52,20 @@
       "Lovi pokazivač i nabubri na trostruku veličinu. Prvo spremi rad."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Tiho",
+      "Sjedi u kutu sklopljenih šapa i javlja se samo zbog termina i korisnih stvari. Dosada po narudžbi."
+    ],
+    "normal": [
+      "Normalno",
+      "Prekapa, odnosi stvari i odrađuje posao. Obično tim redom."
+    ],
+    "steroids": [
+      "Na steroidima",
+      "Opljačka ti pokazivač i sve što nije zakovano. Prvo spremi rad."
+    ]
+  },
   "pranks": "Dopuštene gluposti",
   "rate": "Koliko često",
   "rateHint": "Sve zabraniti može se samo u tihom načinu.",
@@ -80,6 +95,10 @@
       "Kljucanje po radnoj površini",
       "Ispod te ikone možda je mrvica."
     ],
+    "peckRaccoon": [
+      "Pranje ruku",
+      "Na tvojoj radnoj površini, temeljito. Što je bilo na njima, ne odaje."
+    ],
     "twirl": [
       "Piruete",
       "Vježba ih već četiristo godina."
@@ -108,6 +127,10 @@
       "Aportiranje",
       "Ti baciš, ona odlučuje hoće li trčati."
     ],
+    "fetchRaccoon": [
+      "Donošenje stvari",
+      "Ti baciš, on odlučuje hoćeš li to dobiti natrag."
+    ],
     "feather": [
       "Ispadanje perja",
       "Slobodno ga zadrži. Ima ga još."
@@ -115,6 +138,10 @@
     "nap": [
       "Spavanje na poslu",
       "Dok se ne trgne i ništa nije vidjela."
+    ],
+    "napRaccoon": [
+      "Spavanje na poslu",
+      "Sklupčan, s repom umjesto deke."
     ],
     "goslings": [
       "Obitelj u posjetu",
@@ -147,6 +174,10 @@
     "ball": [
       "Nogomet",
       "Pojavi se lopta i ona je šuta po cijelom ekranu."
+    ],
+    "ballRaccoon": [
+      "Nogomet",
+      "Pojavi se lopta i on je šuta po cijelom ekranu."
     ],
     "eggball": [
       "Jajašni nogomet",
@@ -204,6 +235,10 @@
       "Grafit",
       "GUSKA JE BILA OVDJE, metarskim slovima. S vremenom izblijedi."
     ],
+    "graffitiRaccoon": [
+      "Grafit",
+      "NITKO NIJE BIO OVDJE, metarskim slovima. S vremenom izblijedi."
+    ],
     "tantrum": [
       "Napad bijesa",
       "Crvena, nakostriješena i sikće dok se ekran ne zatrese."
@@ -227,16 +262,66 @@
     "party": [
       "Tajni tulum",
       "U mraku pleše polku. Upališ svjetlo, a on samo visi tu."
+    ],
+    "tub": [
+      "Pranje rublja",
+      "Što god leži uokolo, ide u korito i na konopac. Šećerna vuna se ne vraća."
+    ],
+    "bin": [
+      "Ronjenje po košu",
+      "Na glavu. Pokucaj pa će proviriti."
+    ],
+    "shells": [
+      "Igra s tri čaše",
+      "Tri čaše, jedan orah i rakun kojem ne treba vjerovati."
+    ],
+    "climb": [
+      "Penjanje na prozor",
+      "Sjedi gore i vozi se kad pomakneš prozor."
+    ],
+    "glass": [
+      "Crtanje po staklu",
+      "Prstom. I to svima odjednom."
+    ],
+    "torch": [
+      "Razgledavanje s baterijom",
+      "Smrači se, a on gleda što se isplati ponijeti. Klik pali svjetlo."
+    ],
+    "safe": [
+      "Obijanje sefa",
+      "Sluša, okreće, klikne. Unutra je svaki put nešto drugo."
+    ],
+    "heist": [
+      "Velika pljačka",
+      "Pet rakuna odnosi sliku tvog prozora. Lady Honk im je za petama, u uniformi."
+    ],
+    "avalanche": [
+      "Lavina smeća",
+      "Sruči se cijelo brdo, a on surfa po njemu na poklopcu. Poslije sve otpuše."
+    ],
+    "foam": [
+      "Veliko pranje",
+      "Cijeli se ekran napuni pjenom. On je opet obriše, traku po traku."
+    ],
+    "pots": [
+      "Koncert na loncima",
+      "Bubnjarski solo na svemu što kuhinja ima."
+    ],
+    "coffee": [
+      "Pet kava",
+      "Uza zidove i preko stropa, brže nego što stigneš gledati. Onda zaspi."
     ]
   },
   "show": "Pokaži",
   "ownMemes": {
     "goose": "Memeovi za gusku",
-    "booh": "Memeovi za Sir Booh"
+    "booh": "Memeovi za Sir Booh",
+    "raccoon": "Memeovi za rakuna"
   },
   "ownMemesHint": {
     "goose": "Donosi ih samo ona. Ostaju na ovom računalu.",
-    "booh": "Donosi ih samo on. Ostaju na ovom računalu."
+    "booh": "Donosi ih samo on. Ostaju na ovom računalu.",
+    "raccoon": "Donosi ih samo on. Ostaju na ovom računalu."
   },
   "addMemes": "Dodaj slike",
   "badMeme": "Ta se slika ne da otvoriti",

@@ -7,7 +7,7 @@ use crate::art::{CHART, Drawing, SHADES, STICK, WHITE, card, rgb};
 use crate::canvas::{Align, Block, Canvas, Face, Font, Group, Ink, Picture, Tint};
 use crate::figure::{PINCH, WHOLE, draw_sprite, pose};
 use crate::mind::held;
-use crate::settings::Helper;
+use crate::raccoon;
 use crate::stage::{Cross, Depth, Id, Kind, Node};
 use crate::words::letters;
 use crate::world::{Play, World};
@@ -45,7 +45,7 @@ pub(crate) fn fetch(play: &Play, urgent: bool, make: impl FnOnce(&mut World) -> 
             let id = w.stage.put(node, Depth::Before, w.now);
             w.take(id);
             match kind {
-                _ if !w.is_goose() => w.sound_at("whoosh", 0.5),
+                _ if w.is_booh() => w.sound_at("whoosh", 0.5),
                 Kind::Stick => w.sound("peck"),
                 _ => w.sound("paper"),
             }
@@ -172,6 +172,7 @@ fn own(w: &World, i: usize) -> Node {
 enum Scene {
     Sheet(u32, u32),
     File(&'static str, f64),
+    Raccoon(&'static str),
 }
 
 const SPRITE: Size = Size::new(138., 150.);
@@ -191,6 +192,12 @@ fn scene(name: &str) -> Scene {
         "ghostBrain" => Scene::File("scenes/booh-brain", 157. / 360.),
         "ghostTools" => Scene::File("scenes/booh-tools", 324. / 360.),
         "ghostCalendar" => Scene::File("scenes/booh-calendar", 298. / 360.),
+        "raccoon" => Scene::Raccoon("calm"),
+        "raccoonWash" => Scene::Raccoon("wash"),
+        "raccoonCaught" => Scene::Raccoon("caught"),
+        "raccoonLoot" => Scene::Raccoon("loot"),
+        "raccoonSleep" => Scene::Raccoon("sleep"),
+        "raccoonAngry" => Scene::Raccoon("angry"),
         _ => Scene::Sheet(pose::IDLE, 2),
     }
 }
@@ -200,6 +207,7 @@ impl Scene {
         match self {
             Scene::Sheet(..) => SPRITE,
             Scene::File(_, wide) => Size::new(130. * wide, 130.),
+            Scene::Raccoon(_) => raccoon::FRAME,
         }
     }
 
@@ -207,6 +215,7 @@ impl Scene {
         match self {
             Scene::Sheet(col, row) => draw_sprite(col, row, 1., c),
             Scene::File(file, _) => c.picture(&Picture::of(file), WHOLE, self.size().to_rect(), Tint::None),
+            Scene::Raccoon(name) => raccoon::draw(&raccoon::sitting(name), &mut |_| {}, c),
         }
     }
 }
@@ -222,7 +231,7 @@ fn beside(drawing: &Drawing, x: f64, y: f64, width: f64, turn: f64, c: &mut dyn 
 fn drawn(w: &World, parts: &[String]) -> Node {
     let part = |i: usize| parts.get(i).cloned().unwrap_or_default();
     let name = part(0);
-    let haunted = !w.is_goose();
+    let haunted = w.is_booh();
     let (width, zoom) = if w.size.width > 900. { (420., 1.6) } else { (260., 1.) };
     let inside = (width - 12.) / zoom;
     let font = Font::new(Face::Sans, 18., 800, 1.15);
@@ -336,7 +345,7 @@ pub(crate) fn ransom(w: &mut World) -> Node {
 impl World {
     /// Puts a thing into her beak, or his hand.
     pub(crate) fn take(&mut self, id: Id) {
-        let depth = if self.who == Some(Helper::Goose) { Depth::Before } else { Depth::Behind };
+        let depth = if self.is_booh() { Depth::Behind } else { Depth::Before };
         self.stage.shift(id, depth);
         if let Some(errand) = &mut self.errand {
             errand.held = Some(id);

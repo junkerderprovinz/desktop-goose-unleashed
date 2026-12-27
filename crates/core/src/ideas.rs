@@ -40,7 +40,7 @@ impl Muse {
 
 impl World {
     fn meme_lines(&self) -> Vec<Vec<String>> {
-        self.words.lines(if self.is_goose() { "memes" } else { "memesBooh" })
+        self.words.lines(&self.own("memes"))
     }
 
     fn like(&self) -> String {

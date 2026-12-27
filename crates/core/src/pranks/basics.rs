@@ -7,21 +7,27 @@ use kurbo::{Affine, Point, Rect, Size, Vec2};
 use super::scraps;
 use crate::art::{ARROW, EGG, HAND, IBEAM, STICK, footprint};
 use crate::canvas::{Canvas, Group};
-use crate::figure::{Act, MUD, REACH, SNAP_MS, TO_THE_GROUND, stick_end};
+use crate::figure::{Act, MUD, SNAP_MS, stick_end};
 use crate::mind::{Peek, held};
 use crate::motion::{bezier, ease_out, mix, part};
+use crate::raccoon;
 use crate::script::next_frame;
+use crate::settings::Helper;
 use crate::shell::{Effect, Look};
 use crate::stage::{Depth, Id, Kind, Node};
 use crate::world::{Play, World};
 
 pub(crate) fn peck(play: &Play) {
     play.with(|w| {
-        let ms = if w.is_goose() { 1300. } else { 1600. };
+        let (ms, sound) = match w.who {
+            Some(Helper::Booh) => (1600., Some("whoosh")),
+            Some(Helper::Raccoon) => (2600., Some("wash")),
+            _ => (1300., None),
+        };
         w.act(Act::Peck, Some(ms));
         w.g.pause = w.g.pause.max(ms);
-        if !w.is_goose() {
-            w.sound("whoosh");
+        if let Some(sound) = sound {
+            w.sound(sound);
         }
     });
 }
@@ -44,7 +50,7 @@ pub(crate) fn peek(play: &Play) {
         play.walk_to(seen).await;
         play.with(|w| {
             w.act(Act::Honk, Some(2600.));
-            let line = w.deal_text(if w.is_goose() { "peeks" } else { "peeksBooh" });
+            let line = w.deal_text("peeks");
             w.shout(line, 2400.);
             w.sound("ask");
         });
@@ -62,13 +68,17 @@ pub(crate) fn peek(play: &Play) {
 // Where she waits out of sight, and how far she leans in from there.
 fn look_in(w: &mut World, side: f64) -> (Point, Point) {
     let below = w.chance(0.4);
-    let goose = w.is_goose();
+    // How much of each shows below and at either side.
+    let (low, left, right) = match w.who {
+        Some(Helper::Booh) => (72., -42., 38.),
+        Some(Helper::Raccoon) => (70., -34., 72.),
+        _ => (64., -92., 24.),
+    };
     let (hidden, seen) = if below {
         let x = w.size.width * w.between(0.2, 0.8);
-        (Point::new(x, w.size.height + 12.), Point::new(x, w.size.height - if goose { 64. } else { 72. }))
+        (Point::new(x, w.size.height + 12.), Point::new(x, w.size.height - low))
     } else {
         let y = held(w.g.at.y, 120., w.size.height - w.height() - 60.);
-        let (left, right) = if goose { (-92., 24.) } else { (-42., 38.) };
         (Point::new(w.beyond(side).x, y), Point::new(if side < 0. { left } else { w.size.width - right }, y))
     };
     w.errand.as_mut().unwrap().peek = Some(if below { Peek::Below } else { Peek::Side });
@@ -203,9 +213,9 @@ async fn bring(play: &Play, id: Id) {
     let Some(spot) = play.with(|w| {
         let node = w.stage.get(id)?;
         w.g.dir = if node.bounds().center().x > w.middle() { 1. } else { -1. };
-        let x = node.at.x + stick_end(w.g.dir);
-        let x = if w.g.dir > 0. { x - REACH.x } else { x + REACH.x - w.width() * 0.84 };
-        let y = node.at.y + 21. - REACH.y - TO_THE_GROUND;
+        let low = w.reach_low();
+        let x = node.at.x + stick_end(w.g.dir) - w.ahead(low, w.g.dir);
+        let y = node.at.y + 21. - low.y;
         Some(Point::new(held(x, -w.width() / 2., w.size.width - w.width() / 2.), held(y, -60., w.size.height - w.height())))
     }) else {
         return;
@@ -226,7 +236,7 @@ async fn grab(play: &Play, act: Act, id: Id) -> impl Drop + use<> {
     play.act(act, Some(520.));
     play.wait(SNAP_MS).await;
     play.with(|w| {
-        if !w.is_goose() {
+        if w.is_booh() {
             w.sound_at("whoosh", 0.5);
         }
         w.take(id);
@@ -279,12 +289,32 @@ pub(crate) fn steal_pointer(play: &Play, hostage: bool) {
         if hostage {
             return ransom(&play).await;
         }
+        if play.with(|w| w.who == Some(Helper::Raccoon)) {
+            gloat(&play, prey).await;
+        }
         drop(back);
         play.with(|w| {
             let line = w.text("gotPointer");
             w.shout(line, 1800.);
         });
     });
+}
+
+// He looks at his loot from all sides, then hides it behind his back and has seen nothing.
+async fn gloat(play: &Play, loot: Id) {
+    play.errand(|e| e.posture = Some(raccoon::INSPECTING));
+    play.wait(1300.).await;
+    for _ in 0..2 {
+        for (face, ms) in [("shout", 170.), ("grin", 230.)] {
+            play.errand(|e| e.posture = Some(raccoon::biting(face)));
+            play.wait(ms).await;
+        }
+        play.with(|w| w.sound_at("peck", 0.6));
+    }
+    play.with(|w| w.stage.shift(loot, Depth::Behind));
+    play.errand(|e| e.posture = Some(raccoon::INNOCENT));
+    play.wait(1900.).await;
+    play.errand(|e| e.posture = None);
 }
 
 async fn ransom(play: &Play) {
@@ -328,9 +358,10 @@ async fn hunt(play: &Play) -> bool {
 }
 
 fn under_the_beak(w: &World) -> Point {
-    let ahead = if w.pointer.x > w.middle() { REACH.x } else { w.width() * 0.84 - REACH.x };
+    let reach = w.reach();
+    let ahead = w.ahead(reach, w.pointer.x - w.middle());
     let x = held(w.pointer.x - ahead, -w.width() / 2., w.size.width - w.width() / 2.);
-    Point::new(x, held(w.pointer.y - REACH.y, -60., w.size.height - w.height()))
+    Point::new(x, held(w.pointer.y - reach.y, -60., w.size.height - w.height()))
 }
 
 // A sneaky way round to the pointer, different every time.
@@ -359,7 +390,11 @@ pub(crate) fn push_window(play: &Play) {
         let Some((start, dir)) = play.with(|w| {
             let dir = if window.place.center().x < w.size.width / 2. { 1. } else { -1. };
             // With her neck stretched out the beak reaches the far end of her frame and rests on the edge.
-            let x = if dir > 0. { x0 - w.width() + 4. } else { x1 - 4. };
+            let x = match w.who {
+                Some(Helper::Raccoon) => (if dir > 0. { x0 } else { x1 }) - w.ahead(raccoon::PUSH, dir),
+                _ if dir > 0. => x0 - w.width() + 4.,
+                _ => x1 - 4.,
+            };
             let y = held(window.place.center().y - w.height() / 2., 20., w.size.height - w.height() - 60.);
             (x >= -w.width() && x <= w.size.width).then_some((Point::new(x, y), dir))
         }) else {

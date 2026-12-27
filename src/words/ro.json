@@ -40,6 +40,13 @@
     "Bauuu!",
     "Bau, dacă insiști."
   ],
+  "chitters": [
+    "Chrrr!",
+    "Chrrr?",
+    "Cic-cic!",
+    "Trrril!",
+    "Chrrrk."
+  ],
   "pickTitle": "Cine să te ajute?",
   "pickHint": "Poți schimba mai târziu din setări, cu click dreapta.",
   "demo": "Agent demo: aici nu se întâmplă nimic pe bune",
@@ -139,6 +146,38 @@
       "De la miezul nopții la unu."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Nu sunt hoț",
+      "Sunt colecționar."
+    ],
+    [
+      "raccoonWash",
+      "Crima nu aduce profit",
+      "Spală-te pe mâini oricum."
+    ],
+    [
+      "raccoonCaught",
+      "Era deschis",
+      "Geamul. Și frigiderul."
+    ],
+    [
+      "raccoonLoot",
+      "Cine găsește păstrează",
+      "Data viitoare, încuie."
+    ],
+    [
+      "raccoonSleep",
+      "Tura de noapte",
+      "Vă rog, fără treziri înainte de amurg."
+    ],
+    [
+      "raccoonAngry",
+      "Cine a încuiat coșul?",
+      "Aveam o înțelegere."
+    ]
+  ],
   "peeks": [
     "Mai ești aici?",
     "Pst. Ai niște pâine?",
@@ -158,6 +197,16 @@
     "E deja miezul nopții?",
     "E frig. Eu sunt.",
     "Păreai singur."
+  ],
+  "peeksRaccoon": [
+    "E liber?",
+    "Nu m-ai văzut.",
+    "Mai mănânci aia?",
+    "Doar verific încuietorile.",
+    "Care dintre iconițele astea valorează mai mult?",
+    "Psst. S-a umplut coșul?",
+    "Frumos la tine. Păcat de securitate.",
+    "Vezi-ți de treabă. N-am fost aici."
   ],
   "feathers": [
     "Crește la loc.",
@@ -318,6 +367,12 @@
     "Reuniune de familie 1702",
     "Timid, dar prezent"
   ],
+  "photosRaccoon": [
+    "Suspectul de serviciu",
+    "Căutat. Foarte căutat.",
+    "N-am fost eu.",
+    "Înainte de spălat"
+  ],
   "dialogs": [
     [
       "Gâsca vrea pâinea ta. De acord?",
@@ -366,6 +421,27 @@
       "Îmi aduc lanțurile."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Pot să umblu prin coșul tău?",
+      "Dă-i drumul",
+      "Mai bine nu",
+      "Arunci cele mai bune lucruri."
+    ],
+    [
+      "E al tău cursorul ăsta?",
+      "Da",
+      "Nu",
+      "Ți-l țin eu în siguranță."
+    ],
+    [
+      "Cineva ți-a mâncat firimiturile. Depui plângere?",
+      "Las-o baltă",
+      "Depun plângere",
+      "Foarte înțelept. Bârp.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bau!",
     "Am fost aici",
@@ -400,6 +476,7 @@
     "Te-a întrebat cineva?"
   ],
   "tag": "GÂSCA A FOST AICI",
+  "tagRaccoon": "N-A FOST NIMENI AICI",
   "tags": [
     "Artă.",
     "Cu semnătură și tot.",
@@ -427,10 +504,16 @@
     "Nu te uita așa la mine."
   ],
   "ransom": "1 PÂINE SAU NU-ȚI MAI VEZI NICIODATĂ CURSORUL",
+  "ransomRaccoon": "1 COȘ DESCHIS SAU NU-ȚI MAI VEZI NICIODATĂ CURSORUL",
   "hostages": [
     "O plăcere să facem afaceri.",
     "Bine. Ține-l.",
     "Pâinea era subînțeleasă."
+  ],
+  "hostagesRaccoon": [
+    "O plăcere să facem afaceri.",
+    "Bine. Ține-l.",
+    "Coșul se subînțelegea."
   ],
   "poltergeists": [
     "Am făcut ordine.",
@@ -505,6 +588,28 @@
       "Asta se schimbă."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Ga.",
+      "Am alibi.",
+      "Nu te-a întrebat nimeni."
+    ],
+    [
+      "Ai niște pâine?",
+      "Nu mai am.",
+      "Era pâinea mea!"
+    ],
+    [
+      "Ce-i cu masca?",
+      "Care mască?",
+      "Lasă."
+    ],
+    [
+      "Am pierdut un ou.",
+      "Iar eu am luat micul dejun.",
+      "GA!"
+    ]
+  ],
   "notes": [
     "Legenda spune că gâștele au salvat Roma țipând. Cu plăcere.",
     "Gâștele indiene zboară peste Himalaya. Eu ajung până la coșul de reciclare.",
@@ -542,12 +647,26 @@
     "Sunt supărat din 1702!",
     "Cursorul tău e al meu, muritorule!"
   ],
+  "threatsRaccoon": [
+    "Ăsta e un jaf!",
+    "Cursorul tău vine cu mine!",
+    "Dă firimiturile și nu pățește nimeni nimic!",
+    "Știu unde ți-e coșul!",
+    "Mâinile sus! Merg și lăbuțele!"
+  ],
   "punchlines": [
     "Lasă. Ai niște pâine?",
     "E un cuțit de unt.",
     "Să vezi cum arată celălalt cursor.",
     "Te-am prins. E rândul tău.",
     "Se pune ca sport."
+  ],
+  "punchlinesRaccoon": [
+    "Doar exersam.",
+    "Păstrează restul.",
+    "Să vezi cum arată celălalt cursor.",
+    "Se pune ca sport.",
+    "Nu ne cunoaștem."
   ],
   "bigBoo": "BAUUUUUU!",
   "soundOn": "Cu sunet",
@@ -570,10 +689,20 @@
     "Apă. În tine, nu în tastatură.",
     "Eu sunt la a opta azi. Tu?"
   ],
+  "waterLinesRaccoon": [
+    "Apă. Eu împing, tu bei.",
+    "Proaspătă de la robinet. Am spălat în ea doar o mână.",
+    "Bea asta. Cafeaua nu se pune."
+  ],
   "breakLines": [
     "Ridică-te. Leagănă-te puțin.",
     "Nouăzeci de minute pe scaunul ăla. Până și eu mă mișc mai mult.",
     "Uită-te pe geam. Poate sunt gâște."
+  ],
+  "breakLinesRaccoon": [
+    "Ridică-te. Pubelele nu vin la tine.",
+    "Nouăzeci de minute pe scaunul ăla. Te jefuiam de două ori.",
+    "Uită-te pe geam. Acolo muncesc eu."
   ],
   "demoEvent": "dentist",
   "coming": "Vin acum",
@@ -590,6 +719,126 @@
   "justDone": "Gata.",
   "leftIt": "Bine. Atunci las așa.",
   "thatBrain": "creierul ăla",
+  "tubs": [
+    "Curat. Nu întreba ce era înainte.",
+    "Acum merge cu orice.",
+    "Spăl doar ce nu e al meu."
+  ],
+  "candies": [
+    "Era chiar aici.",
+    "A mâncat-o apa.",
+    "O aveam în mâini. În amândouă."
+  ],
+  "bins": [
+    "Ocupat.",
+    "Te superi? Fac cumpărături.",
+    "Ai aruncat asta? Asta?"
+  ],
+  "shells": [
+    "Unde e nuca?",
+    "Alege un pahar. Oricare.",
+    "Uită-te la mâinile mele. Nu chiar așa atent."
+  ],
+  "shellsWon": [
+    "Bine. Păstrează nuca.",
+    "Norocul începătorului.",
+    "Tu ai mai făcut asta."
+  ],
+  "shellsLost": [
+    "Pe aproape. De fapt, deloc.",
+    "Casa câștigă.",
+    "Pe asta n-o ghicește nimeni."
+  ],
+  "shellsSlow": [
+    "Prea încet. Nuca e iar a mea.",
+    "Iau asta drept un nu.",
+    "Dormi? Atunci iau eu nuca."
+  ],
+  "shellsCheat": [
+    "Nucă? Ce nucă?",
+    "Habar n-am. Am ceva după ureche?",
+    "S-o fi rostogolit."
+  ],
+  "hushes": [
+    "Șșt. Ascult.",
+    "Nu acum.",
+    "Liniște. Acuși vorbește."
+  ],
+  "safes": [
+    "Cifrul era 1234.",
+    "Atâta muncă pentru asta.",
+    "Era ca și deschis."
+  ],
+  "safesGoose": [
+    "Asta nu era în plan.",
+    "Cine încuie o gâscă în seif?",
+    "Mi-a văzut fața."
+  ],
+  "climbs": [
+    "Frumoasă priveliște. Ăla e mailul tău?",
+    "De aici văd frigiderul.",
+    "Cel mai bun loc din casă."
+  ],
+  "paws": [
+    "Amprente? Nu-s ale mele.",
+    "E artă modernă.",
+    "Am încercat să șterg. Pe cuvânt."
+  ],
+  "torches": [
+    "Eu aici locuiesc.",
+    "Sunt de la compania de electricitate.",
+    "Era deja întuneric când am venit."
+  ],
+  "heists": [
+    "Liniște acum. La trei.",
+    "Intrăm și ieșim. Două minute.",
+    "Să nu strănute nimeni."
+  ],
+  "heistsOver": [
+    "Am fost aici tot timpul.",
+    "Patru? Nu i-am văzut în viața mea.",
+    "Fereastră? Care fereastră?"
+  ],
+  "avalanches": [
+    "Ăsta era mormanul mic.",
+    "Le aveam pe toate sortate.",
+    "Livrare gratuită."
+  ],
+  "avalanchesOver": [
+    "Curat. Cu plăcere.",
+    "Iar acum e la vecin.",
+    "Fac curat o dată pe an. Gata, a fost."
+  ],
+  "foams": [
+    "Puțin săpun n-a omorât pe nimeni.",
+    "Pe sticlă scria o picătură.",
+    "Zi de baie."
+  ],
+  "foamsOver": [
+    "Se vede iar ecranul.",
+    "Face zece nuci.",
+    "Am sărit o pată. Aia rămâne."
+  ],
+  "pots": [
+    "Un, doi, un doi trei patru!",
+    "Asta e pentru vecini.",
+    "Pe asta am compus-o în bucătărie."
+  ],
+  "potsOver": [
+    "Mulțumesc, ați fost mult prea liniștiți.",
+    "Cina întârzie.",
+    "Cânt și la nunți."
+  ],
+  "coffees": [
+    "AUD CULORILE",
+    "TOTUL E ÎN REGULĂ",
+    "DE CE NU MAI FUGE NIMENI"
+  ],
+  "coffeesOver": [
+    "Am pierdut ceva?",
+    "Gata, nu mai beau. Mai e?",
+    "Am visat că eram rapid."
+  ],
   "problem": {
     "noBrain": "Încă n-am creier. Găsești unul în setări.",
     "ended": "Agentul s-a oprit înainte să termine.",

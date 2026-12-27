@@ -33,13 +33,6 @@ pub fn has_past() -> bool {
     web_folder().is_some_and(|folder| if cfg!(windows) { folder.join("EBWebView").exists() } else { folder.exists() })
 }
 
-fn name(helper: Helper) -> &'static str {
-    match helper {
-        Helper::Goose => "goose",
-        Helper::Booh => "booh",
-    }
-}
-
 /// Everything she keeps between two starts, as files in a folder.
 pub struct Store {
     folder: PathBuf,
@@ -97,11 +90,11 @@ impl Store {
 
     /// The pictures the user brought along for a helper.
     pub fn memes(&self, helper: Helper) -> Vec<Vec<u8>> {
-        pile(&self.folder.join("memes").join(name(helper)))
+        pile(&self.folder.join("memes").join(helper.id()))
     }
 
     pub fn set_memes(&self, helper: Helper, pictures: &[Vec<u8>]) -> io::Result<()> {
-        replace(&self.folder.join("memes").join(name(helper)), pictures)
+        replace(&self.folder.join("memes").join(helper.id()), pictures)
     }
 
     // A computer that goes down while a file is written leaves half of it, so the old one stays until the new one is whole.

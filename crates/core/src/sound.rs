@@ -9,12 +9,13 @@ pub(crate) enum Mouth {
     Talk,
 }
 
-// Sir Booh's mouth follows his voice, also with the sound turned off.
+// The mouths of Sir Booh and the raccoon follow their voices, also with the sound turned off.
 fn mouth_of(name: &str) -> Option<(Mouth, f64)> {
     Some(match name.trim_end_matches(|c: char| c.is_ascii_digit() || c == '-') {
         "boo" => (Mouth::Boo, 750.),
         "bigboo" => (Mouth::Boo, 900.),
-        "hoo" => (Mouth::Talk, 500.),
+        "hoo" | "chirp" => (Mouth::Talk, 500.),
+        "chitter" => (Mouth::Talk, 850.),
         "cackle" => (Mouth::Laugh, 1600.),
         "giggle" => (Mouth::Laugh, 1350.),
         "moan" => (Mouth::Boo, 1800.),

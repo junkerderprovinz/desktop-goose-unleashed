@@ -40,6 +40,13 @@
     "Buuuu!",
     "Buu, supoño."
   ],
+  "chitters": [
+    "Chrrr!",
+    "Chrrr?",
+    "Chic-chic!",
+    "Trrril!",
+    "Chrrrc."
+  ],
   "pickTitle": "Quen queres que che axude?",
   "pickHint": "Podes cambialo despois nos axustes, co botón dereito.",
   "demo": "Axente de demostración: aquí non pasa nada de verdade",
@@ -139,6 +146,38 @@
       "De doce a unha da noite."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Non son un ladrón",
+      "Son coleccionista."
+    ],
+    [
+      "raccoonWash",
+      "O crime non compensa",
+      "Lava as mans igual."
+    ],
+    [
+      "raccoonCaught",
+      "Estaba aberta",
+      "A xanela. E a neveira."
+    ],
+    [
+      "raccoonLoot",
+      "Quen o atopa queda con el",
+      "A próxima vez pecha con chave."
+    ],
+    [
+      "raccoonSleep",
+      "Quenda de noite",
+      "Non espertar antes do solpor."
+    ],
+    [
+      "raccoonAngry",
+      "Quen pechou o lixo?",
+      "Tiñamos un trato."
+    ]
+  ],
   "peeks": [
     "Segues aí?",
     "Psst. Tes pan?",
@@ -158,6 +197,16 @@
     "Xa é medianoite?",
     "Vai frío. Son eu.",
     "Parecías moi só."
+  ],
+  "peeksRaccoon": [
+    "Hai mouros na costa?",
+    "Ti non me viches.",
+    "Vas rematar iso?",
+    "Só comprobo as pechaduras.",
+    "Cal destas iconas vale máis?",
+    "Chsss. Xa está cheo o lixo?",
+    "Bonita casa. Mágoa de seguridade.",
+    "Segue ao teu. Eu nunca estiven aquí."
   ],
   "feathers": [
     "Xa volverá medrar.",
@@ -318,6 +367,12 @@
     "Xuntanza familiar 1702",
     "Tímido, pero presente"
   ],
+  "photosRaccoon": [
+    "O sospeitoso habitual",
+    "Búscase. Moito.",
+    "Eu non fun.",
+    "Antes do lavado"
+  ],
   "dialogs": [
     [
       "A oca quere o teu pan. De acordo?",
@@ -366,6 +421,27 @@
       "Vou polas cadeas."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Podo revolver no teu lixo?",
+      "Adiante",
+      "Mellor non",
+      "Tiras as mellores cousas."
+    ],
+    [
+      "É teu este punteiro?",
+      "Si",
+      "Non",
+      "Xa cho gardo eu."
+    ],
+    [
+      "Alguén comeu as túas faragullas. Queres denuncialo?",
+      "Deixalo estar",
+      "Denunciar",
+      "Moi sensato. Burp.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Buu!",
     "Estiven aquí",
@@ -400,6 +476,7 @@
     "Ninguén che preguntou."
   ],
   "tag": "A OCA ESTIVO AQUÍ",
+  "tagRaccoon": "AQUÍ NON ESTIVO NINGUÉN",
   "tags": [
     "Arte.",
     "Asinado e todo.",
@@ -427,10 +504,16 @@
     "Non me mires así."
   ],
   "ransom": "1 PAN OU NON VOLVES VER O TEU PUNTEIRO NUNCA MÁIS",
+  "ransomRaccoon": "1 LIXO ABERTO OU NON VOLVES VER O TEU PUNTEIRO NUNCA MÁIS",
   "hostages": [
     "Un pracer facer negocios.",
     "Vale. Queda con el.",
     "O pan sobreentendíase."
+  ],
+  "hostagesRaccoon": [
+    "Un pracer facer negocios.",
+    "Vale. Queda con el.",
+    "O lixo sobreentendíase."
   ],
   "poltergeists": [
     "Ordenado.",
@@ -505,6 +588,28 @@
       "Iso está a piques de cambiar."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Cuac.",
+      "Teño coartada.",
+      "Ninguén che preguntou."
+    ],
+    [
+      "Tes pan?",
+      "Xa non.",
+      "Era o meu pan!"
+    ],
+    [
+      "E logo ese antefaz?",
+      "Que antefaz?",
+      "Déixao."
+    ],
+    [
+      "Perdín un ovo.",
+      "E eu xa almorcei.",
+      "CUAC!"
+    ]
+  ],
   "notes": [
     "Di a lenda que as ocas salvaron Roma a berros. De nada.",
     "Os gansos indios voan sobre o Himalaia. Eu chego ata o lixo.",
@@ -543,12 +648,26 @@
     "Estou enfadado desde 1702!",
     "O teu punteiro é meu, mortal!"
   ],
+  "threatsRaccoon": [
+    "Isto é un atraco!",
+    "O teu punteiro vén comigo!",
+    "Veñan esas faragullas e ninguén sae ferido!",
+    "Sei onde tes o lixo!",
+    "Mans arriba! As patas tamén valen!"
+  ],
   "punchlines": [
     "Déixao. Tes pan?",
     "É un coitelo da manteiga.",
     "Terías que ver o outro cursor.",
     "Pilleite. Tócache.",
     "Iso conta como exercicio."
+  ],
+  "punchlinesRaccoon": [
+    "Só estaba a practicar.",
+    "Queda coa volta.",
+    "Tiñas que ver o outro cursor.",
+    "Iso conta como exercicio.",
+    "Non nos coñecemos de nada."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Son activado",
@@ -571,10 +690,20 @@
     "Auga. Dentro de ti, non no teclado.",
     "Eu levo oito hoxe. E ti?"
   ],
+  "waterLinesRaccoon": [
+    "Auga. Eu empurro, ti bebes.",
+    "Recén saída da billa. Só lavei nela unha man.",
+    "Bebe isto. O café non conta."
+  ],
   "breakLines": [
     "Érguete. Abanéate un pouco.",
     "Noventa minutos nesa cadeira. Ata eu me movo máis.",
     "Mira pola xanela. Igual hai ocas."
+  ],
+  "breakLinesRaccoon": [
+    "Érguete. Os lixos non van vir onda ti.",
+    "Noventa minutos nesa cadeira. Podíache roubar dúas veces.",
+    "Mira pola xanela. Aí é onde traballo."
   ],
   "demoEvent": "dentista",
   "coming": "Vou indo",
@@ -591,6 +720,126 @@
   "justDone": "Feito.",
   "leftIt": "Vale. Pois déixoo estar.",
   "thatBrain": "ese cerebro",
+  "tubs": [
+    "Limpo. Non preguntes o que era antes.",
+    "Agora combina con todo.",
+    "Só lavo o que non é meu."
+  ],
+  "candies": [
+    "Estaba aquí mesmo.",
+    "Comeuno a auga.",
+    "Tíñao nas mans. Nas dúas."
+  ],
+  "bins": [
+    "Ocupado.",
+    "Impórtache? Estou de compras.",
+    "Tiraches isto? Isto?"
+  ],
+  "shells": [
+    "Onde está a noz?",
+    "Escolle un vaso. Calquera.",
+    "Mírame as mans. Non tanto."
+  ],
+  "shellsWon": [
+    "Vale. Queda coa noz.",
+    "A sorte do principiante.",
+    "Ti isto xa o fixeras antes."
+  ],
+  "shellsLost": [
+    "Case. Ben, non.",
+    "A banca gaña.",
+    "Esa non a acerta ninguén."
+  ],
+  "shellsSlow": [
+    "Moi lento. A noz volve ser miña.",
+    "Tómoo como un non.",
+    "Dormes? Pois quedo coa noz."
+  ],
+  "shellsCheat": [
+    "Noz? Que noz?",
+    "Nin idea. Teño algo detrás da orella?",
+    "Debeu de rodar."
+  ],
+  "hushes": [
+    "Chsss. Estou escoitando.",
+    "Agora non.",
+    "Calade. Está a piques de cantar."
+  ],
+  "safes": [
+    "A combinación era 1234.",
+    "Tanto traballo para isto.",
+    "Estaba practicamente aberta."
+  ],
+  "safesGoose": [
+    "Isto non estaba no plan.",
+    "Quen pecha unha oca aí dentro?",
+    "Viume a cara."
+  ],
+  "climbs": [
+    "Boas vistas. Esa é a túa caixa de entrada?",
+    "Desde aquí vexo a neveira.",
+    "O mellor sitio da casa."
+  ],
+  "paws": [
+    "Pegadas? Miñas non.",
+    "É arte moderna.",
+    "Tentei limpalo. De verdade."
+  ],
+  "torches": [
+    "Eu vivo aquí.",
+    "Veño da compañía da luz.",
+    "Xa era de noite cando cheguei."
+  ],
+  "heists": [
+    "Agora calados. Á de tres.",
+    "Entrar e saír. Dous minutos.",
+    "Que ninguén esbirre."
+  ],
+  "heistsOver": [
+    "Estiven aquí todo o tempo.",
+    "Catro? Non os vin na vida.",
+    "Unha xanela? Que xanela?"
+  ],
+  "avalanches": [
+    "Ese era o montón pequeno.",
+    "Tíñao todo clasificado.",
+    "Envío de balde."
+  ],
+  "avalanchesOver": [
+    "Limpo. De nada.",
+    "E agora é do veciño.",
+    "Ordeno unha vez ao ano. Foi esta."
+  ],
+  "foams": [
+    "Un pouco de xabón non lle fai mal a ninguén.",
+    "A botella dicía unha pinga.",
+    "Día de baño."
+  ],
+  "foamsOver": [
+    "Xa volves ver a pantalla.",
+    "Son dez noces.",
+    "Quedoume unha mancha. Aí queda."
+  ],
+  "pots": [
+    "Un, dous, un dous tres catro!",
+    "Esta vai polos veciños.",
+    "Esta compúxena na cociña."
+  ],
+  "potsOver": [
+    "Grazas, estabades demasiado calados.",
+    "A cea vai tardar.",
+    "Tamén toco en vodas."
+  ],
+  "coffees": [
+    "OIO AS CORES",
+    "TODO VAI PERFECTAMENTE",
+    "POR QUE NON CORRE NINGUÉN MÁIS"
+  ],
+  "coffeesOver": [
+    "Perdín algo?",
+    "Nunca máis. Queda máis?",
+    "Soñei que era rápido."
+  ],
   "problem": {
     "noBrain": "Aínda non teño cerebro. Atoparás un nos axustes.",
     "ended": "O axente parou antes de rematar.",

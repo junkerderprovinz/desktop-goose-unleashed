@@ -20,6 +20,7 @@
   "helper": "Nork emango dizu lata?",
   "gooseSub": "Antzara bat. Zaratatsua, bustia eta beti arrazoiduna.",
   "boohSub": "Mamu bat. Mendeak hilda, eta hala ere umore bikainean.",
+  "raccoonSub": "Mapatxe bat. Eskuak garbitzen ditu delitu bakoitzaren aurretik, eta ondoren.",
   "name": "Izena",
   "nameHint": "Deitu nahi duzun bezala. Batak ere ez du kasurik egingo.",
   "mode": "Noraino gaiztotu daiteke?",
@@ -51,6 +52,20 @@
       "Erakuslea ehizatzen du eta hiru aldiz handiago egiten da. Gorde lana lehenago."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Lasai",
+      "Txoko batean esertzen da eskuak elkartuta, eta hitzorduetarako eta gauza erabilgarrietarako bakarrik hitz egiten du. Aspergarria nahi zenuen."
+    ],
+    "normal": [
+      "Normala",
+      "Arakatu, gauzak eraman eta lana egiten du. Normalean ordena horretan."
+    ],
+    "steroids": [
+      "Esteroideekin",
+      "Erakuslea lapurtzen dizu, eta iltzatuta ez dagoen guztia. Gorde lana lehenago."
+    ]
+  },
   "pranks": "Onartutako txorakeriak",
   "rate": "Maiztasuna",
   "rateHint": "Dena debekatzea modu lasaian bakarrik da posible.",
@@ -80,6 +95,10 @@
       "Mahaigaina mokokatu",
       "Ikono horren azpian papur bat egon daiteke."
     ],
+    "peckRaccoon": [
+      "Eskuak garbitu",
+      "Zure mahaigainean, ondo-ondo. Ez du esango zer zuten."
+    ],
     "twirl": [
       "Piruetak",
       "Laurehun urte daramatza entseatzen."
@@ -108,6 +127,10 @@
       "Gauzak ekarri",
       "Zuk bota, berak erabaki korrika egin ala ez."
     ],
+    "fetchRaccoon": [
+      "Gauzak ekarri",
+      "Zuk bota, berak erabaki itzuli ala ez."
+    ],
     "feather": [
       "Lumak galdu",
       "Gorde ditzakezu. Ordezkoak ditu."
@@ -115,6 +138,10 @@
     "nap": [
       "Lanean lo egin",
       "Esnatu arte, eta ez du ezer ikusi."
+    ],
+    "napRaccoon": [
+      "Lanean lo egin",
+      "Kiribilduta, buztana manta duela."
     ],
     "goslings": [
       "Familia ekarri",
@@ -145,6 +172,10 @@
       "Beste laguntzailea sartu eta iritzia ematen du."
     ],
     "ball": [
+      "Futbolean jokatu",
+      "Baloi bat agertu eta pantaila osoan ostikoka dabil."
+    ],
+    "ballRaccoon": [
       "Futbolean jokatu",
       "Baloi bat agertu eta pantaila osoan ostikoka dabil."
     ],
@@ -204,6 +235,10 @@
       "Grafitia",
       "ANTZARA HEMEN IZAN DA, metro bateko letretan. Desagertzen da."
     ],
+    "graffitiRaccoon": [
+      "Grafitia",
+      "HEMEN EZ DA INOR IZAN, metro bateko letretan. Desagertzen da."
+    ],
     "tantrum": [
       "Amorrualdia",
       "Gorri, puztuta eta txistuka pantaila dardaratu arte."
@@ -227,16 +262,66 @@
     "party": [
       "Festa sekretua",
       "Argia itzalita polka dantzatzen du. Piztu, eta zintzilik zegoen besterik ez."
+    ],
+    "tub": [
+      "Bokata egin",
+      "Bazterrean dagoena baldera doa eta gero sokara. Kotoizko azukrea ez da itzultzen."
+    ],
+    "bin": [
+      "Zakarrontzian murgildu",
+      "Buruz behera. Jo atea eta burua aterako du."
+    ],
+    "shells": [
+      "Edalontzien jokoan aritu",
+      "Hiru edalontzi, intxaur bat eta fidatzekoa ez den mapatxe bat."
+    ],
+    "climb": [
+      "Zure leihora igo",
+      "Gainean eseri eta leihoa mugitzean paseoan doa."
+    ],
+    "glass": [
+      "Beiran margotu",
+      "Hatzekin, eta denekin batera."
+    ],
+    "torch": [
+      "Linternarekin miatu",
+      "Iluntzen da eta eramatea zer merezi duen begiratzen du. Klik batek argia pizten du."
+    ],
+    "safe": [
+      "Kutxa gotorra ireki",
+      "Entzun, biratu, klik. Barruan dagoena aldiro aldatzen da."
+    ],
+    "heist": [
+      "Kolpe handia",
+      "Bost mapatxek zure leihoaren irudi bat daramate. Lady Honk atzetik dute, uniformez."
+    ],
+    "avalanche": [
+      "Zabor elurjausia",
+      "Mendi bat erortzen da eta bera tapa baten gainean surfean. Gero dena putz batez botatzen du."
+    ],
+    "foam": [
+      "Bokata egun handia",
+      "Pantaila osoa aparrez betetzen da. Berak garbitzen du, errailez errail."
+    ],
+    "pots": [
+      "Lapiko kontzertua",
+      "Bateria soloa sukaldeko tresna guztiekin."
+    ],
+    "coffee": [
+      "Bost kafe hartu",
+      "Hormetan gora eta sabaian zehar, begiratu baino azkarrago. Gero lo egiten du."
     ]
   },
   "show": "Erakutsi",
   "ownMemes": {
     "goose": "Antzararen memeak",
-    "booh": "Sir Booh-en memeak"
+    "booh": "Sir Booh-en memeak",
+    "raccoon": "Mapatxearen memeak"
   },
   "ownMemesHint": {
     "goose": "Berak bakarrik ekartzen ditu. Ordenagailu honetan geratzen dira.",
-    "booh": "Berak bakarrik ekartzen ditu. Ordenagailu honetan geratzen dira."
+    "booh": "Berak bakarrik ekartzen ditu. Ordenagailu honetan geratzen dira.",
+    "raccoon": "Berak bakarrik ekartzen ditu. Ordenagailu honetan geratzen dira."
   },
   "addMemes": "Gehitu irudiak",
   "badMeme": "Irudi hori ez da irekitzen",

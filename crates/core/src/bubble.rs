@@ -89,15 +89,16 @@ struct Head {
 impl Head {
     fn of(b: &Speaker) -> Self {
         let Size { width: bw, height: bh } = frame_of(b.who);
-        let goose = b.who == Helper::Goose;
         let gap = TAIL + 2.;
         // She grows from her feet, so the head and the beak move away from that point as she gets bigger.
         // Sir Booh's picture has room above the halo, and that room grows with him.
         let foot = art_left(b.who, b.at.x, b.dir) + bw * 0.42;
-        let lips = match (goose, b.dir > 0.) {
-            (true, true) => 100.,
-            (true, false) => 16.,
-            (false, _) => bw / 2. + b.dir * 14.,
+        let lips = match (b.who, b.dir > 0.) {
+            (Helper::Goose, true) => 100.,
+            (Helper::Goose, false) => 16.,
+            (Helper::Booh, _) => bw / 2. + b.dir * 14.,
+            (Helper::Raccoon, true) => 84.,
+            (Helper::Raccoon, false) => 20.,
         };
         let share = if b.hanging {
             -0.7
@@ -107,7 +108,7 @@ impl Head {
             0.7
         };
         Self {
-            top: b.at.y + bh - (bh - 4.) * b.size + if goose { 0. } else { 44. * (b.size - 1.) } - gap,
+            top: b.at.y + bh - (bh - 4.) * b.size + if b.who == Helper::Booh { 44. * (b.size - 1.) } else { 0. } - gap,
             left: foot - bw * 0.42 * b.size - gap,
             right: foot + bw * 0.58 * b.size + gap,
             mouth: foot + (b.at.x + lips - foot) * b.size,

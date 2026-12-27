@@ -40,6 +40,13 @@
     "Hùùù!",
     "Hù, tạm vậy."
   ],
+  "chitters": [
+    "Khẹc khẹc!",
+    "Khẹc?",
+    "Chít chít!",
+    "Rúc rúc!",
+    "Khẹcc."
+  ],
   "pickTitle": "Ai sẽ giúp bạn?",
   "pickHint": "Đổi sau trong cài đặt, bấm chuột phải.",
   "demo": "Bản thử: chẳng có gì xảy ra thật đâu",
@@ -139,6 +146,38 @@
       "Từ nửa đêm đến một giờ."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Tôi không phải kẻ trộm",
+      "Tôi là nhà sưu tầm."
+    ],
+    [
+      "raccoonWash",
+      "Phạm tội chẳng lời lãi gì",
+      "Nhưng tay vẫn phải rửa."
+    ],
+    [
+      "raccoonCaught",
+      "Nó mở sẵn mà",
+      "Cửa sổ. Cả tủ lạnh."
+    ],
+    [
+      "raccoonLoot",
+      "Ai nhặt được người nấy hưởng",
+      "Lần sau nhớ khóa."
+    ],
+    [
+      "raccoonSleep",
+      "Dân làm ca đêm",
+      "Xin đừng đánh thức trước hoàng hôn."
+    ],
+    [
+      "raccoonAngry",
+      "Ai khóa Thùng rác?",
+      "Ta giao kèo rồi mà."
+    ]
+  ],
   "peeks": [
     "Còn đó không?",
     "Ê. Có bánh mì không?",
@@ -158,6 +197,16 @@
     "Nửa đêm chưa nhỉ?",
     "Lạnh nhỉ. Tại tôi đấy.",
     "Trông bạn cô đơn quá."
+  ],
+  "peeksRaccoon": [
+    "Vắng người chưa?",
+    "Bạn chưa thấy tôi đâu nhé.",
+    "Cái đó bạn có ăn nốt không?",
+    "Tôi kiểm tra ổ khóa thôi.",
+    "Biểu tượng nào đáng tiền nhất?",
+    "Này. Thùng rác đầy chưa?",
+    "Nhà đẹp. Tiếc cái an ninh.",
+    "Cứ làm đi. Tôi chưa từng ở đây."
   ],
   "feathers": [
     "Rồi nó mọc lại.",
@@ -318,6 +367,12 @@
     "Họp họ năm 1702",
     "Ngại, nhưng có mặt"
   ],
+  "photosRaccoon": [
+    "Nghi phạm quen mặt",
+    "Truy nã. Rất nã.",
+    "Không phải tôi.",
+    "Trước khi giặt"
+  ],
   "dialogs": [
     [
       "Ngỗng muốn bánh mì của bạn. Đồng ý không?",
@@ -366,6 +421,27 @@
       "Để tôi đi lấy xiềng xích."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Tôi lục Thùng rác của bạn được chứ?",
+      "Cứ tự nhiên",
+      "Đừng",
+      "Bạn toàn vứt đồ xịn."
+    ],
+    [
+      "Con trỏ này của bạn à?",
+      "Có",
+      "Không",
+      "Để tôi giữ hộ cho an toàn."
+    ],
+    [
+      "Có kẻ ăn mất vụn bánh của bạn. Trình báo không?",
+      "Bỏ qua",
+      "Trình báo",
+      "Sáng suốt lắm. Ợ.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Hù!",
     "Đã ghé qua",
@@ -400,6 +476,7 @@
     "Ai mượn."
   ],
   "tag": "NGỖNG ĐÃ Ở ĐÂY",
+  "tagRaccoon": "CHẲNG AI Ở ĐÂY CẢ",
   "tags": [
     "Nghệ thuật.",
     "Có ký tên hẳn hoi.",
@@ -427,10 +504,16 @@
     "Đừng nhìn ta kiểu đó."
   ],
   "ransom": "NỘP 1 BÁNH MÌ HOẶC VĨNH BIỆT CON TRỎ CHUỘT",
+  "ransomRaccoon": "NỘP 1 THÙNG RÁC ĐANG MỞ HOẶC VĨNH BIỆT CON TRỎ",
   "hostages": [
     "Hợp tác vui vẻ.",
     "Được. Giữ lấy đi.",
     "Bánh mì là bao gồm sẵn rồi."
+  ],
+  "hostagesRaccoon": [
+    "Hợp tác vui vẻ.",
+    "Được. Giữ lấy đi.",
+    "Thùng rác là tính kèm rồi."
   ],
   "poltergeists": [
     "Dọn xong rồi.",
@@ -505,6 +588,28 @@
       "Sắp có rồi."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Quạc.",
+      "Tôi có bằng chứng ngoại phạm.",
+      "Ai hỏi."
+    ],
+    [
+      "Có bánh mì không?",
+      "Hết rồi.",
+      "Đó là bánh mì của ta!"
+    ],
+    [
+      "Đeo mặt nạ làm gì?",
+      "Mặt nạ nào?",
+      "Thôi bỏ đi."
+    ],
+    [
+      "Ta mất một quả trứng.",
+      "Còn tôi ăn sáng rồi.",
+      "QUẠC!"
+    ]
+  ],
   "notes": [
     "Tương truyền ngỗng la toáng lên mà cứu được thành Rome. Khỏi cảm ơn.",
     "Ngỗng đầu sọc bay qua Himalaya. Ta đi tới được Thùng rác.",
@@ -542,12 +647,26 @@
     "Tôi giận từ năm 1702 đến giờ!",
     "Con trỏ của ngươi là của ta, hỡi phàm nhân!"
   ],
+  "threatsRaccoon": [
+    "Cướp đây!",
+    "Con trỏ của bạn đi theo tôi!",
+    "Nộp vụn bánh ra thì không ai bị thương!",
+    "Tôi biết Thùng rác của bạn ở đâu!",
+    "Giơ tay lên! Giơ chân trước cũng được!"
+  ],
   "punchlines": [
     "Thôi bỏ đi. Có bánh mì không?",
     "Dao phết bơ thôi.",
     "Bạn chưa thấy con trỏ kia đâu.",
     "Dính nhé. Tới lượt bạn.",
     "Tính là tập thể dục rồi."
+  ],
+  "punchlinesRaccoon": [
+    "Tập dượt thôi.",
+    "Khỏi thối lại.",
+    "Bạn chưa thấy con trỏ kia đâu.",
+    "Tính là tập thể dục rồi.",
+    "Ta chưa từng gặp nhau."
   ],
   "bigBoo": "HÙÙÙÙÙÙ!",
   "soundOn": "Bật tiếng",
@@ -570,10 +689,20 @@
     "Nước vào người bạn, không vào bàn phím.",
     "Ta uống tám ly rồi. Còn bạn?"
   ],
+  "waterLinesRaccoon": [
+    "Nước đây. Tôi đẩy, bạn uống.",
+    "Mới hứng từ vòi. Tôi chỉ rửa một tay trong đó.",
+    "Uống đi. Cà phê không tính."
+  ],
   "breakLines": [
     "Đứng dậy. Lạch bạch vài vòng.",
     "Chín mươi phút dính ghế. Ta còn vận động hơn.",
     "Nhìn ra cửa sổ đi. Biết đâu có ngỗng."
+  ],
+  "breakLinesRaccoon": [
+    "Đứng dậy. Thùng rác không tự đến đâu.",
+    "Chín mươi phút trên ghế. Đủ cho tôi trộm hai chuyến.",
+    "Nhìn ra cửa sổ đi. Chỗ làm của tôi đấy."
   ],
   "demoEvent": "nha sĩ",
   "coming": "Tới ngay",
@@ -590,6 +719,126 @@
   "justDone": "Xong.",
   "leftIt": "Ừ. Vậy thì thôi.",
   "thatBrain": "bộ não đó",
+  "tubs": [
+    "Sạch rồi. Đừng hỏi trước đó là gì.",
+    "Giờ phối với gì cũng hợp.",
+    "Tôi chỉ giặt đồ không phải của mình."
+  ],
+  "candies": [
+    "Vừa còn đây mà.",
+    "Nước ăn mất rồi.",
+    "Tôi cầm trong tay. Cả hai tay."
+  ],
+  "bins": [
+    "Có người.",
+    "Phiền chút, tôi đang mua sắm.",
+    "Bạn vứt cái này? Cái này á?"
+  ],
+  "shells": [
+    "Hạt dẻ đâu nào?",
+    "Chọn một cái cốc đi.",
+    "Nhìn tay tôi này. Đừng kỹ quá."
+  ],
+  "shellsWon": [
+    "Được. Cầm hạt dẻ đi.",
+    "Ăn may thôi.",
+    "Bạn chơi trò này rồi hả."
+  ],
+  "shellsLost": [
+    "Suýt nữa. Thật ra còn xa.",
+    "Nhà cái thắng.",
+    "Cái đó chưa ai đoán trúng."
+  ],
+  "shellsSlow": [
+    "Chậm quá. Hạt dẻ lại là của tôi.",
+    "Vậy coi như không chơi.",
+    "Ngủ à? Thế tôi xin hạt dẻ."
+  ],
+  "shellsCheat": [
+    "Hạt dẻ? Hạt dẻ nào?",
+    "Chịu. Sau tai tôi có gì không?",
+    "Chắc nó lăn đi đâu rồi."
+  ],
+  "hushes": [
+    "Suỵt. Tôi đang nghe.",
+    "Chưa phải lúc.",
+    "Im nào. Nó sắp khai."
+  ],
+  "safes": [
+    "Mã khóa là 1234.",
+    "Cất công vậy để được cái này.",
+    "Thế này khác gì để ngỏ."
+  ],
+  "safesGoose": [
+    "Kế hoạch đâu có đoạn này.",
+    "Ai lại đi nhốt ngỗng?",
+    "Cô ấy thấy mặt tôi rồi."
+  ],
+  "climbs": [
+    "Cảnh đẹp đấy. Hộp thư đến của bạn kia à?",
+    "Từ đây thấy được tủ lạnh.",
+    "Chỗ ngồi đẹp nhất nhà."
+  ],
+  "paws": [
+    "Dấu vân tay? Không phải của tôi.",
+    "Nghệ thuật đương đại đấy.",
+    "Tôi có chùi rồi. Thật mà."
+  ],
+  "torches": [
+    "Tôi sống ở đây.",
+    "Tôi bên công ty điện lực.",
+    "Tôi đến thì trời đã tối rồi."
+  ],
+  "heists": [
+    "Khẽ thôi. Đếm đến ba.",
+    "Vào rồi ra. Hai phút.",
+    "Cấm hắt xì."
+  ],
+  "heistsOver": [
+    "Tôi ở đây suốt.",
+    "Bốn đứa? Chưa gặp bao giờ.",
+    "Cửa sổ? Cửa sổ nào?"
+  ],
+  "avalanches": [
+    "Đó mới là đống nhỏ.",
+    "Tôi phân loại xong hết rồi mà.",
+    "Miễn phí giao hàng."
+  ],
+  "avalanchesOver": [
+    "Sạch bong. Khỏi cảm ơn.",
+    "Giờ là của nhà hàng xóm.",
+    "Mỗi năm tôi dọn một lần. Vừa xong đấy."
+  ],
+  "foams": [
+    "Tí xà phòng có hại ai bao giờ.",
+    "Chai ghi một giọt thôi.",
+    "Ngày tắm rửa."
+  ],
+  "foamsOver": [
+    "Lại thấy màn hình rồi nhé.",
+    "Cho xin mười hạt dẻ.",
+    "Còn sót một chỗ. Cứ để đó."
+  ],
+  "pots": [
+    "Một, hai, một hai ba bốn!",
+    "Bài này tặng bà con lối xóm.",
+    "Bài này tôi sáng tác trong bếp."
+  ],
+  "potsOver": [
+    "Cảm ơn, khán giả im lặng quá.",
+    "Cơm tối sẽ trễ.",
+    "Tôi nhận diễn cả đám cưới."
+  ],
+  "coffees": [
+    "TÔI NGHE ĐƯỢC MÀU SẮC",
+    "MỌI THỨ ĐỀU ỔN",
+    "SAO CHẲNG AI CHẠY HẾT VẬY"
+  ],
+  "coffeesOver": [
+    "Tôi có lỡ gì không?",
+    "Chừa đến già. Còn nữa không?",
+    "Tôi mơ mình chạy nhanh lắm."
+  ],
   "problem": {
     "noBrain": "Ta chưa có não. Trong cài đặt có một cái.",
     "ended": "Tác tử dừng khi chưa làm xong.",

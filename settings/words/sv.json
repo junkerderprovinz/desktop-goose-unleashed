@@ -20,6 +20,7 @@
   "helper": "Vem ska få störa dig?",
   "gooseSub": "En gås. Högljudd, blöt och säker på att hon har rätt.",
   "boohSub": "Ett spöke. Död sedan århundraden, på strålande humör ändå.",
+  "raccoonSub": "En tvättbjörn. Tvättar händerna före varje brott, och efter.",
   "name": "Namn",
   "nameHint": "Kalla dem vad du vill. Ingen av dem lyssnar ändå.",
   "mode": "Hur illa får det bli?",
@@ -51,6 +52,20 @@
       "Jagar din muspekare och sväller till tre gånger sin storlek. Spara först."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Lugn",
+      "Sitter i hörnet med knäppta händer och säger bara till om möten och nyttiga saker. Du ville ha det tråkigt."
+    ],
+    "normal": [
+      "Normal",
+      "Rotar runt, bär iväg saker och får jobb gjorda. Oftast i den ordningen."
+    ],
+    "steroids": [
+      "På steroider",
+      "Rånar din muspekare och allt annat som inte är fastspikat. Spara först."
+    ]
+  },
   "pranks": "Tillåtet bus",
   "rate": "Hur ofta",
   "rateHint": "Att förbjuda allt går bara i lugnt läge.",
@@ -80,6 +95,10 @@
       "Picka på skrivbordet",
       "Det kan ligga en smula under den där ikonen."
     ],
+    "peckRaccoon": [
+      "Tvätta händerna",
+      "På ditt skrivbord, grundligt. Vad han hade på dem säger han inte."
+    ],
     "twirl": [
       "Piruetter",
       "Han har övat i fyrahundra år."
@@ -108,6 +127,10 @@
       "Hämta pinne",
       "Du kastar, hon avgör om hon springer."
     ],
+    "fetchRaccoon": [
+      "Hämta saker",
+      "Du kastar, han avgör om du får tillbaka det."
+    ],
     "feather": [
       "Tappa fjädrar",
       "Behåll dem gärna. Hon har fler."
@@ -115,6 +138,10 @@
     "nap": [
       "Sova på jobbet",
       "Tills hon vaknar och inte har sett något."
+    ],
+    "napRaccoon": [
+      "Sova på jobbet",
+      "Hopkurad, med svansen som täcke."
     ],
     "goslings": [
       "Ta med familjen",
@@ -147,6 +174,10 @@
     "ball": [
       "Spela fotboll",
       "En boll dyker upp och hon sparkar den över hela skärmen."
+    ],
+    "ballRaccoon": [
+      "Spela fotboll",
+      "En boll dyker upp och han sparkar den över hela skärmen."
     ],
     "eggball": [
       "Äggfotboll",
@@ -204,6 +235,10 @@
       "Klotter",
       "GÅSEN VAR HÄR, i meterhöga bokstäver. Det bleknar bort."
     ],
+    "graffitiRaccoon": [
+      "Klotter",
+      "INGEN HAR VARIT HÄR, i meterhöga bokstäver. Det bleknar bort."
+    ],
     "tantrum": [
       "Vredesutbrott",
       "Röd, uppburrad och väsande tills skärmen skakar."
@@ -227,16 +262,66 @@
     "party": [
       "Hemlig fest",
       "Med lampan släckt dansar han polka. Tänd, så har han bara hängt där."
+    ],
+    "tub": [
+      "Tvätta",
+      "Allt som ligger och skräpar åker ner i baljan och upp på tvättlinan. Sockervadd kommer inte tillbaka."
+    ],
+    "bin": [
+      "Dyka i papperskorgen",
+      "Med huvudet först. Knacka på, så tittar han ut."
+    ],
+    "shells": [
+      "Spela skalspelet",
+      "Tre muggar, en nöt och en tvättbjörn du inte ska lita på."
+    ],
+    "climb": [
+      "Klättra upp på ditt fönster",
+      "Han sitter där uppe och åker med när du flyttar det."
+    ],
+    "glass": [
+      "Måla på rutan",
+      "Med fingrarna, och med alla på en gång."
+    ],
+    "torch": [
+      "Se sig om med ficklampa",
+      "Det blir mörkt och han kollar vad som är värt att ta. Ett klick tänder lampan."
+    ],
+    "safe": [
+      "Knäcka ett kassaskåp",
+      "Han lyssnar, han vrider, det klickar. Innehållet är nytt varje gång."
+    ],
+    "heist": [
+      "Den stora stöten",
+      "Fem tvättbjörnar kånkar iväg med en bild av ditt fönster. Lady Honk är dem i hälarna, i uniform."
+    ],
+    "avalanche": [
+      "Soplavin",
+      "Ett helt berg rasar ner och han surfar på ett lock. Sedan blåser han bort alltihop."
+    ],
+    "foam": [
+      "Stortvätt",
+      "Hela skärmen fylls med skum. Han torkar den klar igen, bana för bana."
+    ],
+    "pots": [
+      "Kastrullkonsert",
+      "Ett trumsolo på allt köket har att bjuda på."
+    ],
+    "coffee": [
+      "Fem koppar kaffe",
+      "Uppför väggarna och tvärs över taket, snabbare än du hinner titta. Sedan sover han."
     ]
   },
   "show": "Visa mig",
   "ownMemes": {
     "goose": "Memes till gåsen",
-    "booh": "Memes till Sir Booh"
+    "booh": "Memes till Sir Booh",
+    "raccoon": "Memes till tvättbjörnen"
   },
   "ownMemesHint": {
     "goose": "Bara hon kommer med dem. De stannar på den här datorn.",
-    "booh": "Bara han kommer med dem. De stannar på den här datorn."
+    "booh": "Bara han kommer med dem. De stannar på den här datorn.",
+    "raccoon": "Bara han kommer med dem. De stannar på den här datorn."
   },
   "addMemes": "Lägg till bilder",
   "badMeme": "Den bilden går inte att öppna",

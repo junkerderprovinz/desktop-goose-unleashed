@@ -40,6 +40,13 @@
     "Bøøø!",
     "Bø, da vel."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Tsjikk-tsjikk!",
+    "Trrrill!",
+    "Krrrk."
+  ],
   "pickTitle": "Hvem skal hjelpe deg?",
   "pickHint": "Du kan bytte senere i innstillingene, med et høyreklikk.",
   "demo": "Demoagent: ingenting skjer på ordentlig her",
@@ -139,6 +146,38 @@
       "Fra midnatt til ett."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Jeg er ingen tyv",
+      "Jeg er samler."
+    ],
+    [
+      "raccoonWash",
+      "Kriminalitet lønner seg ikke",
+      "Vask hendene likevel."
+    ],
+    [
+      "raccoonCaught",
+      "Det sto åpent",
+      "Vinduet. Og kjøleskapet."
+    ],
+    [
+      "raccoonLoot",
+      "Den som finner, får beholde",
+      "Lås neste gang."
+    ],
+    [
+      "raccoonSleep",
+      "Har nattevakt",
+      "Vennligst ikke vekk før skumringen."
+    ],
+    [
+      "raccoonAngry",
+      "Hvem låste søpla?",
+      "Vi hadde en avtale."
+    ]
+  ],
   "peeks": [
     "Er du der ennå?",
     "Pst. Har du brød?",
@@ -158,6 +197,16 @@
     "Er det midnatt snart?",
     "Kaldt her. Det er meg.",
     "Du så så alene ut."
+  ],
+  "peeksRaccoon": [
+    "Er kysten klar?",
+    "Du så meg ikke.",
+    "Skal du ha resten?",
+    "Bare sjekker låsene.",
+    "Hvilket ikon er mest verdt?",
+    "Pst. Er papirkurven full ennå?",
+    "Fint sted. Synd med sikkerheten.",
+    "Bare fortsett. Jeg var aldri her."
   ],
   "feathers": [
     "Den vokser ut igjen.",
@@ -318,6 +367,12 @@
     "Slektstreff 1702",
     "Sjenert, men med"
   ],
+  "photosRaccoon": [
+    "Den vanlige mistenkte",
+    "Etterlyst. Veldig etterlyst.",
+    "Det var ikke meg.",
+    "Før vasken"
+  ],
   "dialogs": [
     [
       "Gåsa vil gjerne ha brødet ditt. Greit?",
@@ -366,6 +421,27 @@
       "Jeg tar med lenkene mine."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Får jeg gå gjennom papirkurven din?",
+      "Vær så god",
+      "Helst ikke",
+      "Dere kaster de beste tingene."
+    ],
+    [
+      "Er denne pekeren din?",
+      "Ja",
+      "Nei",
+      "Jeg skal passe godt på den for deg."
+    ],
+    [
+      "Noen har spist smulene dine. Anmelde det?",
+      "La det ligge",
+      "Anmeld",
+      "Svært klokt. Rap.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bø!",
     "Jeg var her",
@@ -400,6 +476,7 @@
     "Ingen spurte deg."
   ],
   "tag": "GÅSA VAR HER",
+  "tagRaccoon": "INGEN HAR VÆRT HER",
   "tags": [
     "Kunst.",
     "Signert og greier.",
@@ -427,10 +504,16 @@
     "Ikke se sånn på meg."
   ],
   "ransom": "1 BRØD ELLERS SER DU ALDRI MUSEPEKEREN DIN IGJEN",
+  "ransomRaccoon": "1 ÅPEN SØPPELBØTTE ELLERS SER DU ALDRI MUSEPEKEREN DIN IGJEN",
   "hostages": [
     "Hyggelig å handle med deg.",
     "Greit. Behold den.",
     "Brødet var underforstått."
+  ],
+  "hostagesRaccoon": [
+    "Hyggelig å handle med deg.",
+    "Greit. Behold den.",
+    "Søpla var underforstått."
   ],
   "poltergeists": [
     "Ryddet.",
@@ -505,6 +588,28 @@
       "Det skal det bli en slutt på."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Gakk.",
+      "Jeg har alibi.",
+      "Ingen spurte."
+    ],
+    [
+      "Har du brød?",
+      "Ikke nå lenger.",
+      "Det var mitt brød!"
+    ],
+    [
+      "Hvorfor maske?",
+      "Hvilken maske?",
+      "Glem det."
+    ],
+    [
+      "Jeg har mistet et egg.",
+      "Og jeg har spist frokost.",
+      "GAKK!"
+    ]
+  ],
   "notes": [
     "Sagnet sier at gjess reddet Roma ved å skrike. Bare hyggelig.",
     "Stripegås flyr over Himalaya. Jeg kommer meg til papirkurven.",
@@ -542,12 +647,26 @@
     "Jeg har vært sint siden 1702!",
     "Musepekeren din er min, dødelige!"
   ],
+  "threatsRaccoon": [
+    "Dette er et ran!",
+    "Pekeren din blir med meg!",
+    "Fram med smulene, så blir ingen skadet!",
+    "Jeg vet hvor søppelbøtta di bor!",
+    "Hendene opp! Poter går også!"
+  ],
   "punchlines": [
     "Glem det. Har du brød?",
     "Det er en smørkniv.",
     "Du skulle sett den andre pekeren.",
     "Sisten! Din tur.",
     "Det teller som trim."
+  ],
+  "punchlinesRaccoon": [
+    "Bare øver.",
+    "Behold vekslepengene.",
+    "Du skulle sett den andre pekeren.",
+    "Det teller som trim.",
+    "Vi har aldri møttes."
   ],
   "bigBoo": "BØØØØØØ!",
   "soundOn": "Lyd på",
@@ -570,10 +689,20 @@
     "Vann. I deg, ikke i tastaturet.",
     "Jeg har drukket åtte i dag. Du da?"
   ],
+  "waterLinesRaccoon": [
+    "Vann. Jeg dytter, du drikker.",
+    "Rett fra springen. Jeg har bare vasket én hånd i det.",
+    "Drikk dette. Kaffe teller ikke."
+  ],
   "breakLines": [
     "Reis deg. Vralt litt rundt.",
     "Nitti minutter på den stolen. Til og med jeg rører meg mer.",
     "Se ut av vinduet. Kanskje det er gjess der."
+  ],
+  "breakLinesRaccoon": [
+    "Opp med deg. Søpla kommer ikke til deg.",
+    "Nitti minutter på den stolen. Jeg kunne ha ranet deg to ganger.",
+    "Se ut av vinduet. Det er der jeg jobber."
   ],
   "demoEvent": "tannlege",
   "coming": "På vei",
@@ -590,6 +719,126 @@
   "justDone": "Ferdig.",
   "leftIt": "Greit. Da lar jeg det være.",
   "thatBrain": "den hjernen",
+  "tubs": [
+    "Rent. Ikke spør hva det var før.",
+    "Nå passer det til alt.",
+    "Jeg vasker bare det som ikke er mitt."
+  ],
+  "candies": [
+    "Den var jo her.",
+    "Vannet spiste den.",
+    "Jeg hadde den i hendene. Begge to."
+  ],
+  "bins": [
+    "Opptatt.",
+    "Unnskyld? Jeg handler.",
+    "Har du kastet dette? Dette?"
+  ],
+  "shells": [
+    "Hvor er nøtta?",
+    "Velg et beger. Hvilket som helst.",
+    "Følg med på hendene. Ikke så nøye."
+  ],
+  "shellsWon": [
+    "Greit. Behold nøtta.",
+    "Nybegynnerflaks.",
+    "Du har gjort dette før."
+  ],
+  "shellsLost": [
+    "Så nære. Eller ikke.",
+    "Huset vinner.",
+    "Den tar ingen noen gang."
+  ],
+  "shellsSlow": [
+    "For treg. Da er nøtta min igjen.",
+    "Det tar jeg som et nei.",
+    "Sover du? Da tar jeg nøtta."
+  ],
+  "shellsCheat": [
+    "Nøtt? Hvilken nøtt?",
+    "Aner ikke. Er det noe bak øret mitt?",
+    "Den må ha trillet av gårde."
+  ],
+  "hushes": [
+    "Hysj. Jeg lytter.",
+    "Ikke nå.",
+    "Stille. Den skal til å si noe."
+  ],
+  "safes": [
+    "Koden var 1234.",
+    "Alt det strevet for dette.",
+    "Den sto jo nesten åpen."
+  ],
+  "safesGoose": [
+    "Det sto ikke i planen.",
+    "Hvem låser inne en gås?",
+    "Hun har sett ansiktet mitt."
+  ],
+  "climbs": [
+    "Fin utsikt. Er det innboksen din?",
+    "Jeg ser kjøleskapet herfra.",
+    "Husets beste plass."
+  ],
+  "paws": [
+    "Fingeravtrykk? Ikke mine.",
+    "Det er moderne kunst.",
+    "Jeg prøvde å tørke det bort. Ærlig talt."
+  ],
+  "torches": [
+    "Jeg bor her.",
+    "Jeg kommer fra strømselskapet.",
+    "Det var mørkt da jeg kom."
+  ],
+  "heists": [
+    "Stille nå. På tre.",
+    "Inn og ut. To minutter.",
+    "Ingen nyser."
+  ],
+  "heistsOver": [
+    "Jeg har vært her hele tiden.",
+    "Fire stykker? Aldri sett dem før.",
+    "Et vindu? Hvilket vindu?"
+  ],
+  "avalanches": [
+    "Det var den lille haugen.",
+    "Jeg hadde sortert alt.",
+    "Gratis levering."
+  ],
+  "avalanchesOver": [
+    "Rent. Bare hyggelig.",
+    "Nå er det naboens.",
+    "Jeg rydder én gang i året. Det var den."
+  ],
+  "foams": [
+    "Litt såpe har ingen dødd av.",
+    "Det sto én dråpe på flasken.",
+    "Badedag."
+  ],
+  "foamsOver": [
+    "Nå ser du skjermen igjen.",
+    "Det blir ti nøtter.",
+    "Jeg glemte en flekk. Den får bli."
+  ],
+  "pots": [
+    "En, to, en to tre fire!",
+    "Denne går til naboene.",
+    "Den her skrev jeg på kjøkkenet."
+  ],
+  "potsOver": [
+    "Takk, dere har vært altfor stille.",
+    "Middagen blir forsinket.",
+    "Jeg spiller i bryllup også."
+  ],
+  "coffees": [
+    "JEG KAN HØRE FARGER",
+    "ALT ER HELT FINT",
+    "HVORFOR LØPER INGEN ANDRE"
+  ],
+  "coffeesOver": [
+    "Gikk jeg glipp av noe?",
+    "Aldri mer. Er det mer igjen?",
+    "Jeg drømte at jeg var rask."
+  ],
   "problem": {
     "noBrain": "Jeg har ingen hjerne ennå. Det ligger en i innstillingene.",
     "ended": "Agenten stoppet før den var ferdig.",

@@ -20,6 +20,7 @@
   "helper": "Seni kim rahatsız etsin?",
   "gooseSub": "Bir kaz. Gürültücü, ıslak ve haklı olduğundan emin.",
   "boohSub": "Bir hayalet. Asırlardır ölü, yine de keyfi yerinde.",
+  "raccoonSub": "Bir rakun. Her suçtan önce ellerini yıkar, sonra da.",
   "name": "Ad",
   "nameHint": "İstediğin adı ver. İkisi de dönüp bakmaz zaten.",
   "mode": "Ne kadar azıtsın?",
@@ -51,6 +52,20 @@
       "İmlecini avlar ve üç katına şişer. Önce işini kaydet."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Sakin",
+      "Ellerini kavuşturup köşede oturur, sadece randevu ve faydalı şeyler için konuşur. Sıkıcılık istemiştin."
+    ],
+    "normal": [
+      "Normal",
+      "Ortalığı karıştırır, bir şeyler götürür, iş bitirir. Genelde bu sırayla."
+    ],
+    "steroids": [
+      "Dopingli",
+      "İmlecini ve çivilenmemiş ne varsa soyar. Önce işini kaydet."
+    ]
+  },
   "pranks": "İzinli yaramazlıklar",
   "rate": "Ne sıklıkta",
   "rateHint": "Hepsini yasaklamak yalnızca sakin modda olur.",
@@ -80,6 +95,10 @@
       "Masaüstünü gagalama",
       "O simgenin altında kırıntı olabilir."
     ],
+    "peckRaccoon": [
+      "El yıkama",
+      "Masaüstünde, güzelce. Ellerinde ne olduğunu söylemez."
+    ],
     "twirl": [
       "Piruet",
       "Dört yüz yıldır çalışıyor."
@@ -108,6 +127,10 @@
       "Getir götür",
       "Sen atarsın, koşup koşmayacağına o karar verir."
     ],
+    "fetchRaccoon": [
+      "Getir götür",
+      "Sen atarsın, geri alıp almayacağına o karar verir."
+    ],
     "feather": [
       "Tüy dökme",
       "Sende kalabilir. Yedeği var."
@@ -115,6 +138,10 @@
     "nap": [
       "Görevde uyuma",
       "Uyanana kadar. Sonra hiçbir şey görmemiştir."
+    ],
+    "napRaccoon": [
+      "Görevde uyuma",
+      "Top olmuş, kuyruğu da yorganı."
     ],
     "goslings": [
       "Aileyi getirme",
@@ -145,6 +172,10 @@
       "Öbür yardımcı uğrar ve fikir belirtir."
     ],
     "ball": [
+      "Futbol",
+      "Bir top çıkar, ekranın her yerinde tekmeler."
+    ],
+    "ballRaccoon": [
       "Futbol",
       "Bir top çıkar, ekranın her yerinde tekmeler."
     ],
@@ -204,6 +235,10 @@
       "Duvar yazısı",
       "KAZ BURADAYDI, bir metrelik harflerle. Zamanla solar."
     ],
+    "graffitiRaccoon": [
+      "Duvar yazısı",
+      "BURADA KİMSE YOKTU, bir metrelik harflerle. Zamanla solar."
+    ],
     "tantrum": [
       "Öfke nöbeti",
       "Kıpkırmızı, kabarmış, ekran titreyene kadar tıslar."
@@ -227,16 +262,66 @@
     "party": [
       "Gizli parti",
       "Işık kapalıyken polka oynar. Açarsan sadece öylece asılıdır."
+    ],
+    "tub": [
+      "Çamaşır yıkama",
+      "Ortada ne varsa leğene, oradan ipe. Pamuk şeker geri gelmez."
+    ],
+    "bin": [
+      "Çöp kutusuna dalma",
+      "Kafa üstü. Tıklat, dışarı bakar."
+    ],
+    "shells": [
+      "Bul karayı al parayı",
+      "Üç bardak, bir ceviz ve güvenmemen gereken bir rakun."
+    ],
+    "climb": [
+      "Pencerene tırmanma",
+      "Tepesine oturur, sen taşıdıkça o da gezer."
+    ],
+    "glass": [
+      "Cama resim yapma",
+      "Parmaklarıyla, hem de hepsiyle birden."
+    ],
+    "torch": [
+      "Fenerle etrafa bakma",
+      "Ortalık kararır, neyin götürmeye değer olduğuna bakar. Bir tık ışığı açar."
+    ],
+    "safe": [
+      "Kasa açma",
+      "Dinler, çevirir, tık. İçinden her seferinde başka şey çıkar."
+    ],
+    "heist": [
+      "Büyük vurgun",
+      "Beş rakun pencerenin bir resmini kaçırır. Lady Honk üniformasıyla peşlerinde."
+    ],
+    "avalanche": [
+      "Çöp çığı",
+      "Dağ gibi çöp iner, o da bir kapağın üstünde sörf yapar. Sonra hepsini üfleyip götürür."
+    ],
+    "foam": [
+      "Büyük çamaşır günü",
+      "Bütün ekran köpükle dolar. Şerit şerit silip açar."
+    ],
+    "pots": [
+      "Tencere konseri",
+      "Mutfakta ne varsa üstünde davul solosu."
+    ],
+    "coffee": [
+      "Beş kahve içme",
+      "Duvarlardan yukarı, tavandan karşıya, gözün yetişemez. Sonra uyur."
     ]
   },
   "show": "Göster",
   "ownMemes": {
     "goose": "Kaz için caps",
-    "booh": "Sir Booh için caps"
+    "booh": "Sir Booh için caps",
+    "raccoon": "Rakun için caps"
   },
   "ownMemesHint": {
     "goose": "Bunları yalnız o getirir. Bu bilgisayarda kalır.",
-    "booh": "Bunları yalnız o getirir. Bu bilgisayarda kalır."
+    "booh": "Bunları yalnız o getirir. Bu bilgisayarda kalır.",
+    "raccoon": "Bunları yalnız o getirir. Bu bilgisayarda kalır."
   },
   "addMemes": "Resim ekle",
   "badMeme": "Bu resim açılmıyor",

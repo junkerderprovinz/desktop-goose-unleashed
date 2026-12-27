@@ -20,6 +20,7 @@
   "helper": "Kas tau įkyrės?",
   "gooseSub": "Žąsis. Garsi, šlapia ir įsitikinusi, kad teisi.",
   "boohSub": "Vaiduoklis. Šimtmečius miręs, o nuotaika vis tiek puiki.",
+  "raccoonSub": "Meškėnas. Plaunasi letenas prieš kiekvieną nusikaltimą ir po jo.",
   "name": "Vardas",
   "nameHint": "Vadink juos kaip nori. Vis tiek nė vienas neklauso.",
   "mode": "Kiek blogai gali būti?",
@@ -51,6 +52,20 @@
       "Medžioja tavo žymeklį ir išsipučia trigubai. Pirma išsaugok darbą."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Ramus",
+      "Sėdi kampe sudėjęs letenas ir prabyla tik apie susitikimus ir naudingus dalykus. Norėjai nuobodžiai."
+    ],
+    "normal": [
+      "Įprastas",
+      "Rausiasi, tempia daiktus ir nudirba darbus. Paprastai tokia tvarka."
+    ],
+    "steroids": [
+      "Ant steroidų",
+      "Apiplėšia tavo žymeklį ir viską, kas neprikalta. Pirma išsaugok darbą."
+    ]
+  },
   "pranks": "Leidžiamos nesąmonės",
   "rate": "Kaip dažnai",
   "rateHint": "Visiškai uždrausti galima tik ramiame režime.",
@@ -80,6 +95,10 @@
       "Kapoti darbalaukį",
       "Po ta piktograma gali būti trupinys."
     ],
+    "peckRaccoon": [
+      "Plautis letenas",
+      "Tavo darbalaukyje, kruopščiai. Kas ant jų buvo, jis nesako."
+    ],
     "twirl": [
       "Piruetai",
       "Jis treniruojasi keturis šimtus metų."
@@ -108,6 +127,10 @@
       "Nešti pagalį",
       "Tu meti, ji sprendžia, ar bėgti."
     ],
+    "fetchRaccoon": [
+      "Nešti daiktus",
+      "Tu meti, jis sprendžia, ar atgausi."
+    ],
     "feather": [
       "Barstyti plunksnas",
       "Gali pasilikti. Ji turi atsarginių."
@@ -115,6 +138,10 @@
     "nap": [
       "Miegoti darbe",
       "Kol pabunda ir nieko nematė."
+    ],
+    "napRaccoon": [
+      "Miegoti darbe",
+      "Susirietęs, su uodega vietoj antklodės."
     ],
     "goslings": [
       "Atsivesti šeimą",
@@ -147,6 +174,10 @@
     "ball": [
       "Žaisti futbolą",
       "Atsiranda kamuolys, ir ji spardo jį po visą ekraną."
+    ],
+    "ballRaccoon": [
+      "Žaisti futbolą",
+      "Atsiranda kamuolys, ir jis spardo jį po visą ekraną."
     ],
     "eggball": [
       "Kiaušinio futbolas",
@@ -204,6 +235,10 @@
       "Grafiti",
       "ČIA BUVO ŽĄSIS, metro aukščio raidėmis. Paskui išblunka."
     ],
+    "graffitiRaccoon": [
+      "Grafiti",
+      "ČIA NIEKO NEBUVO, metro aukščio raidėmis. Paskui išblunka."
+    ],
     "tantrum": [
       "Pykčio priepuolis",
       "Raudona, pasišiaušusi ir šnypščia, kol ekranas dreba."
@@ -227,16 +262,66 @@
     "party": [
       "Slaptas vakarėlis",
       "Išjungus šviesą jis šoka polką. Įjunk, ir jis tik šiaip kabojo."
+    ],
+    "tub": [
+      "Skalbti",
+      "Kas mėtosi, keliauja į geldą ir ant virvės. Cukraus vata negrįžta."
+    ],
+    "bin": [
+      "Nerti į šiukšliadėžę",
+      "Galva žemyn. Pabelsk, ir jis iškiš nosį."
+    ],
+    "shells": [
+      "Žaisti antpirščius",
+      "Trys puodeliai, vienas riešutas ir meškėnas, kuriuo geriau nepasitikėti."
+    ],
+    "climb": [
+      "Užlipti ant lango",
+      "Sėdi viršuje ir važiuoja kartu, kai langą patrauki."
+    ],
+    "glass": [
+      "Tapyti ant stiklo",
+      "Pirštais, ir visais iš karto."
+    ],
+    "torch": [
+      "Apsidairyti su žibintuvėliu",
+      "Sutemsta, ir jis žiūri, ką verta pasiimti. Spustelėjimas įjungia šviesą."
+    ],
+    "safe": [
+      "Nulaužti seifą",
+      "Klauso, suka, spragt. Viduje kaskart vis kas kita."
+    ],
+    "heist": [
+      "Didysis apiplėšimas",
+      "Penki meškėnai išsineša tavo lango atvaizdą. Lady Honk su uniforma lipa jiems ant kulnų."
+    ],
+    "avalanche": [
+      "Šiukšlių lavina",
+      "Nugriūva visas kalnas, o jis čiuožia ant dangčio. Paskui viską nupučia."
+    ],
+    "foam": [
+      "Didžioji skalbimo diena",
+      "Visas ekranas prisipildo putų. Jis jį vėl nuvalo, ruožas po ruožo."
+    ],
+    "pots": [
+      "Puodų koncertas",
+      "Būgnų solo viskuo, kas tik yra virtuvėje."
+    ],
+    "coffee": [
+      "Penkios kavos",
+      "Sienomis aukštyn ir per lubas, greičiau, nei spėji pamatyti. Tada miega."
     ]
   },
   "show": "Parodyk",
   "ownMemes": {
     "goose": "Memai žąsiai",
-    "booh": "Memai Sir Booh"
+    "booh": "Memai Sir Booh",
+    "raccoon": "Memai meškėnui"
   },
   "ownMemesHint": {
     "goose": "Juos neša tik ji. Jie lieka šiame kompiuteryje.",
-    "booh": "Juos neša tik jis. Jie lieka šiame kompiuteryje."
+    "booh": "Juos neša tik jis. Jie lieka šiame kompiuteryje.",
+    "raccoon": "Juos neša tik jis. Jie lieka šiame kompiuteryje."
   },
   "addMemes": "Pridėti paveikslų",
   "badMeme": "Šis paveikslas neatsidaro",

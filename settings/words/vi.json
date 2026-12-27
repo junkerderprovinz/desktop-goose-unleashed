@@ -20,6 +20,7 @@
   "helper": "Ai sẽ làm phiền bạn?",
   "gooseSub": "Một con ngỗng. Ồn, ướt, tin chắc mình đúng.",
   "boohSub": "Một con ma. Chết mấy trăm năm mà vẫn yêu đời.",
+  "raccoonSub": "Một con gấu mèo. Rửa tay trước mỗi phi vụ, xong lại rửa.",
   "name": "Tên",
   "nameHint": "Muốn gọi gì thì gọi. Đằng nào cả hai cũng chẳng nghe.",
   "mode": "Quậy tới mức nào?",
@@ -51,6 +52,20 @@
       "Săn con trỏ và phình to gấp ba. Lưu bài trước đi."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Ngoan",
+      "Khoanh tay ngồi góc, chỉ lên tiếng khi có lịch hẹn và việc có ích. Bạn muốn chán mà."
+    ],
+    "normal": [
+      "Bình thường",
+      "Lục lọi, tha đồ đi và làm việc. Thường theo thứ tự đó."
+    ],
+    "steroids": [
+      "Tăng động",
+      "Cướp con trỏ và mọi thứ không bị đóng đinh. Lưu bài trước đi."
+    ]
+  },
   "pranks": "Trò được phép",
   "rate": "Tần suất",
   "rateHint": "Muốn cấm sạch thì phải ở chế độ ngoan.",
@@ -80,6 +95,10 @@
       "Mổ desktop",
       "Biết đâu dưới biểu tượng đó có vụn bánh."
     ],
+    "peckRaccoon": [
+      "Rửa tay",
+      "Ngay trên desktop, rửa rất kỹ. Tay dính gì thì ông ấy không khai."
+    ],
     "twirl": [
       "Xoay vòng",
       "Ông ấy tập món này bốn trăm năm rồi."
@@ -108,6 +127,10 @@
       "Nhặt que",
       "Bạn ném, chạy hay không là quyền cô ấy."
     ],
+    "fetchRaccoon": [
+      "Nhặt đồ",
+      "Bạn ném, trả hay không là quyền ông ấy."
+    ],
     "feather": [
       "Rụng lông",
       "Cứ giữ lấy. Cô ấy còn nhiều."
@@ -115,6 +138,10 @@
     "nap": [
       "Ngủ trong giờ làm",
       "Giật mình dậy và bảo không thấy gì."
+    ],
+    "napRaccoon": [
+      "Ngủ trong giờ làm",
+      "Cuộn tròn, lấy đuôi làm chăn."
     ],
     "goslings": [
       "Dắt cả nhà tới",
@@ -147,6 +174,10 @@
     "ball": [
       "Đá bóng",
       "Quả bóng hiện ra và cô ấy đá khắp màn hình."
+    ],
+    "ballRaccoon": [
+      "Đá bóng",
+      "Quả bóng hiện ra và ông ấy đá khắp màn hình."
     ],
     "eggball": [
       "Đá bóng trứng",
@@ -204,6 +235,10 @@
       "Vẽ bậy",
       "NGỖNG ĐÃ Ở ĐÂY, chữ cao cả mét. Rồi sẽ phai."
     ],
+    "graffitiRaccoon": [
+      "Vẽ bậy",
+      "CHẲNG AI Ở ĐÂY CẢ, chữ cao cả mét. Rồi sẽ phai."
+    ],
     "tantrum": [
       "Nổi cơn",
       "Đỏ mặt, xù lông, khè tới khi màn hình rung."
@@ -227,16 +262,66 @@
     "party": [
       "Tiệc bí mật",
       "Tắt đèn là ông ấy nhảy polka. Bật lên thì chỉ đang lơ lửng."
+    ],
+    "tub": [
+      "Giặt giũ",
+      "Có gì vương vãi là vào chậu rồi lên dây phơi. Kẹo bông thì một đi không trở lại."
+    ],
+    "bin": [
+      "Lặn vào Thùng rác",
+      "Cắm đầu xuống. Gõ một cái là ông ấy ló ra."
+    ],
+    "shells": [
+      "Trò ba cái cốc",
+      "Ba cái cốc, một hạt dẻ và một con gấu mèo không đáng tin."
+    ],
+    "climb": [
+      "Trèo lên cửa sổ",
+      "Ông ấy ngồi trên đó, bạn kéo cửa sổ thì đi ké luôn."
+    ],
+    "glass": [
+      "Vẽ lên mặt kính",
+      "Bằng ngón tay, mà là cả mười ngón cùng lúc."
+    ],
+    "torch": [
+      "Soi đèn pin",
+      "Trời tối sầm và ông ấy xem thứ gì đáng cuỗm. Bấm một cái là đèn sáng."
+    ],
+    "safe": [
+      "Phá két sắt",
+      "Áp tai nghe, xoay, cạch. Trong đó mỗi lần một món khác."
+    ],
+    "heist": [
+      "Phi vụ để đời",
+      "Năm con gấu mèo khiêng đi bức hình cửa sổ của bạn. Lady Honk mặc đồng phục đuổi theo."
+    ],
+    "avalanche": [
+      "Lở núi rác",
+      "Cả núi rác đổ xuống và ông ấy lướt trên nắp thùng. Xong thổi bay hết."
+    ],
+    "foam": [
+      "Ngày đại giặt",
+      "Bọt ngập cả màn hình. Ông ấy lau lại cho trong, từng vệt một."
+    ],
+    "pots": [
+      "Hòa nhạc xoong nồi",
+      "Độc tấu trống trên mọi thứ trong bếp."
+    ],
+    "coffee": [
+      "Năm ly cà phê",
+      "Phóng lên tường, băng qua trần, nhanh hơn mắt nhìn. Rồi lăn ra ngủ."
     ]
   },
   "show": "Diễn thử",
   "ownMemes": {
     "goose": "Meme cho ngỗng",
-    "booh": "Meme cho Sir Booh"
+    "booh": "Meme cho Sir Booh",
+    "raccoon": "Meme cho gấu mèo"
   },
   "ownMemesHint": {
     "goose": "Chỉ cô ấy đem ra. Ảnh nằm yên trên máy này.",
-    "booh": "Chỉ ông ấy đem ra. Ảnh nằm yên trên máy này."
+    "booh": "Chỉ ông ấy đem ra. Ảnh nằm yên trên máy này.",
+    "raccoon": "Chỉ ông ấy đem ra. Ảnh nằm yên trên máy này."
   },
   "addMemes": "Thêm ảnh",
   "badMeme": "Ảnh này không mở được",

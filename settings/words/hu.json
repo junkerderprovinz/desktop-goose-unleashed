@@ -20,6 +20,7 @@
   "helper": "Ki zaklasson?",
   "gooseSub": "Egy liba. Hangos, vizes, és meg van győződve az igazáról.",
   "boohSub": "Egy szellem. Évszázadok óta halott, mégis remek a kedve.",
+  "raccoonSub": "Egy mosómedve. Minden bűntett előtt kezet mos, és utána is.",
   "name": "Név",
   "nameHint": "Hívd őket, ahogy akarod. Úgysem hallgat rá egyik sem.",
   "mode": "Mennyire fajulhat el?",
@@ -51,6 +52,20 @@
       "A kurzorodra vadászik, és háromszorosára dagad. Előbb ments."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Csendes",
+      "Összetett mancsokkal ül a sarokban, és csak időpontoknál meg hasznos dolgoknál szól. Unalmasat akartál."
+    ],
+    "normal": [
+      "Normál",
+      "Turkál, elhord ezt-azt és elvégzi a munkát. Általában ebben a sorrendben."
+    ],
+    "steroids": [
+      "Szteroidokon",
+      "Kirabolja a kurzorodat és mindent, ami nincs leszögelve. Előbb ments."
+    ]
+  },
   "pranks": "Engedélyezett butaságok",
   "rate": "Milyen gyakran",
   "rateHint": "Teljesen letiltani csak csendes módban lehet.",
@@ -80,6 +95,10 @@
       "Csipegetés az asztalon",
       "Hátha van morzsa az ikon alatt."
     ],
+    "peckRaccoon": [
+      "Kézmosás",
+      "Az asztalodon, alaposan. Hogy mi volt a kezén, nem árulja el."
+    ],
     "twirl": [
       "Piruettek",
       "Négyszáz éve gyakorol."
@@ -108,6 +127,10 @@
       "Apportírozás",
       "Te dobod, ő eldönti, fut-e."
     ],
+    "fetchRaccoon": [
+      "Apportírozás",
+      "Te dobod, ő dönti el, visszakapod-e."
+    ],
     "feather": [
       "Tollhullatás",
       "Megtarthatod. Van neki pótlás."
@@ -115,6 +138,10 @@
     "nap": [
       "Alvás munka közben",
       "Amíg fel nem ébred, és nem látott semmit."
+    ],
+    "napRaccoon": [
+      "Alvás munka közben",
+      "Összegömbölyödve, a farka a takaró."
     ],
     "goslings": [
       "Család is jön",
@@ -145,6 +172,10 @@
       "Beugrik a másik segítő, és van véleménye."
     ],
     "ball": [
+      "Focizás",
+      "Előkerül egy labda, és végigrugdossa a képernyőn."
+    ],
+    "ballRaccoon": [
       "Focizás",
       "Előkerül egy labda, és végigrugdossa a képernyőn."
     ],
@@ -204,6 +235,10 @@
       "Graffiti",
       "ITT JÁRT A LIBA, méteres betűkkel. Idővel elhalványul."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "ITT NEM JÁRT SENKI, méteres betűkkel. Idővel elhalványul."
+    ],
     "tantrum": [
       "Dühroham",
       "Vörös, felborzolt és sziszeg, míg a képernyő remeg."
@@ -227,16 +262,66 @@
     "party": [
       "Titkos buli",
       "Sötétben polkát táncol. Ha felkapcsolod a villanyt, csak lógott ott."
+    ],
+    "tub": [
+      "Nagymosás",
+      "Ami szanaszét hever, a teknőbe és a szárítókötélre kerül. A vattacukor nem jön vissza."
+    ],
+    "bin": [
+      "Kukába merülés",
+      "Fejjel előre. Kopogj, és kinéz."
+    ],
+    "shells": [
+      "Itt a piros, hol a piros",
+      "Három pohár, egy dió és egy mosómedve, akiben nem érdemes bízni."
+    ],
+    "climb": [
+      "Mászás az ablakodra",
+      "Fent üldögél, és utazik vele, ha arrébb húzod."
+    ],
+    "glass": [
+      "Festés az üvegre",
+      "Az ujjaival, méghozzá mind egyszerre."
+    ],
+    "torch": [
+      "Körülnézés zseblámpával",
+      "Besötétedik, és felméri, mit érdemes elvinni. Egy kattintás felkapcsolja a villanyt."
+    ],
+    "safe": [
+      "Széffeltörés",
+      "Fülel, teker, kattan. Mindig más van benne."
+    ],
+    "heist": [
+      "A nagy balhé",
+      "Öt mosómedve elcipeli az ablakod képét. Lady Honk egyenruhában a nyomukban."
+    ],
+    "avalanche": [
+      "Szemétlavina",
+      "Lezúdul egy egész hegy, ő meg egy fedélen szörfözik rajta. Utána mindent elfúj."
+    ],
+    "foam": [
+      "Nagy mosónap",
+      "Az egész képernyő megtelik habbal. Sávonként törli tisztára."
+    ],
+    "pots": [
+      "Fazékkoncert",
+      "Dobszóló mindenen, ami a konyhában akad."
+    ],
+    "coffee": [
+      "Öt kávé",
+      "Fel a falon és át a plafonon, gyorsabban, mint a szemed. Aztán alszik."
     ]
   },
   "show": "Mutasd",
   "ownMemes": {
     "goose": "Mémek a libának",
-    "booh": "Mémek Sir Boohnak"
+    "booh": "Mémek Sir Boohnak",
+    "raccoon": "Mémek a mosómedvének"
   },
   "ownMemesHint": {
     "goose": "Ezeket csak ő hozza. Ezen a gépen maradnak.",
-    "booh": "Ezeket csak ő hozza. Ezen a gépen maradnak."
+    "booh": "Ezeket csak ő hozza. Ezen a gépen maradnak.",
+    "raccoon": "Ezeket csak ő hozza. Ezen a gépen maradnak."
   },
   "addMemes": "Képek hozzáadása",
   "badMeme": "Ez a kép nem nyílik meg",

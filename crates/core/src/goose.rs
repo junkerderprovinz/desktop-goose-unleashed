@@ -218,7 +218,11 @@ impl Goose {
         if picked_up {
             play.drop_everything();
             play.with(|w| {
-                w.sound(if w.is_goose() { "hiss" } else { "moan" });
+                match w.who {
+                    Some(Helper::Booh) => w.sound("moan"),
+                    Some(Helper::Raccoon) => w.take_of("chirp", 3, 1.),
+                    _ => w.sound("hiss"),
+                }
                 w.act(Act::Carried, None);
             });
         }
@@ -482,9 +486,11 @@ impl World {
         if let Some(who) = self.who.filter(|_| !self.aside) {
             if !self.quiet() && !self.works() {
                 acts.push(MenuAct::Meme);
-                if who == Helper::Goose {
-                    acts.extend([MenuAct::Note, MenuAct::Stick]);
-                }
+                acts.extend(match who {
+                    Helper::Goose => &[MenuAct::Note, MenuAct::Stick][..],
+                    Helper::Booh => &[],
+                    Helper::Raccoon => &[MenuAct::Stick],
+                });
             }
             if !self.around().is_empty() {
                 acts.push(MenuAct::Tidy);
@@ -785,7 +791,7 @@ pub(crate) mod tests {
         effects.iter().filter_map(|e| if let Effect::Sound(Cue::Clip { name, .. }) = e { Some(name.as_str()) } else { None }).collect()
     }
 
-    fn letter(goose: &mut Goose) {
+    pub(crate) fn letter(goose: &mut Goose) {
         let letter = Letter { text: "# Is it done?\n\nYes.".into(), reply: "https://example.com/reply/7".into() };
         let notice = Notice { id: "7".into(), title: "An answer".into(), letter: Some(letter), ..Notice::default() };
         let feed = |notices| Input::Feeds(vec![Feed { id: 4.into(), source: "Board".into(), notices, again: 0. }]);

@@ -11,9 +11,10 @@ use super::scraps;
 use crate::art::{INK, WHITE, card, rgb, round};
 use crate::bubble::{Bubble, Speaker};
 use crate::canvas::{Align, Block, Canvas, Face, Font, Group, Ink, Picture, Tint};
-use crate::figure::{Act, Pose, REACH, STRIDE, TO_THE_GROUND, WHOLE, cell, draw_ghost, draw_sprite, frame_of, ghost_shade, pose};
+use crate::figure::{Act, Pose, STRIDE, WHOLE, cell, draw_ghost, draw_sprite, frame_of, ghost_shade, pose};
 use crate::mind::{held, scare};
 use crate::motion::{along, beat, ease, ease_in, ease_in_out, ease_out, mix, part, to_and_fro};
+use crate::raccoon::{self, Stance};
 use crate::script::next_frame;
 use crate::settings::Helper;
 use crate::shell::Cue;
@@ -25,7 +26,7 @@ fn left_or_right(w: &mut World) -> f64 {
 }
 
 /// Walks her there and lets something keep up with her on every frame.
-async fn walk_along(play: &Play, to: Point, mut each: impl FnMut(&mut World)) {
+pub(super) async fn walk_along(play: &Play, to: Point, mut each: impl FnMut(&mut World)) {
     play.with(|w| {
         w.g.target = Some(to);
         w.g.arrived = false;
@@ -108,7 +109,7 @@ pub(crate) fn nap(play: &Play) {
     });
 }
 
-fn snores(w: &World) -> Node {
+pub(super) fn snores(w: &World) -> Node {
     let letters = [("z", 22.), ("z", 28.), ("Z", 34.)].map(|(z, size)| w.block(z, Font::new(Face::Sans, size, 800, 1.), 60., Align::Start));
     Node::new(Kind::Prop, Size::ZERO, move |node, w, c| {
         for (i, letter) in letters.iter().enumerate() {
@@ -413,7 +414,7 @@ pub(crate) fn dialog(play: &Play) {
         return;
     }
     let (id, question, reply, food) = play.with(|w| {
-        let mut parts = w.deal(if w.is_goose() { "dialogs" } else { "dialogsBooh" }).into_iter();
+        let mut parts = w.deal("dialogs").into_iter();
         let mut next = || parts.next().unwrap_or_default();
         let question = Question::new(w, next(), next(), next());
         let (reply, food) = (next(), parts.next());
@@ -434,7 +435,7 @@ pub(crate) fn dialog(play: &Play) {
         play.with(|w| {
             let mut q = question.borrow_mut();
             q.flee(w.now);
-            if !w.is_goose() {
+            if w.is_booh() {
                 w.sound("cackle");
             }
             if let Some(node) = w.stage.get_mut(id) {
@@ -498,8 +499,8 @@ fn feed(play: &Play, food: &str, reply: String) {
         let middle = at.x + size.width / 2.;
         let (dir, spot) = play.with(|w| {
             let dir = if middle > w.middle() { 1. } else { -1. };
-            let x = if dir > 0. { middle - REACH.x } else { middle - w.width() + REACH.x };
-            (dir, Point::new(x, at.y + size.height * 0.6 - REACH.y - TO_THE_GROUND))
+            let low = w.reach_low();
+            (dir, Point::new(middle - w.ahead(low, dir), at.y + size.height * 0.6 - low.y))
         });
         play.walk_to(spot).await;
         play.with(|w| w.g.dir = dir);
@@ -541,9 +542,9 @@ pub(crate) fn photo(play: &Play) {
 
 pub(super) fn snapshot(w: &mut World) -> Node {
     const SHOT: Rect = Rect::new(12., 12., 202., 192.);
-    // Ghosts do not show up in photographs.
-    let sitter = w.is_goose().then(|| [(pose::HONK, 2), (pose::BLINK, 2), (pose::HISS, 2), (3, 4)][w.rng.usize(..4)]);
-    let line = w.deal_text(if w.is_goose() { "photos" } else { "photosBooh" });
+    let who = w.who;
+    let take = w.rng.usize(..4);
+    let line = w.deal_text("photos");
     let line = w.block(line, Font::new(Face::Hand, 19., 400, 1.3), SHOT.width(), Align::Middle);
     let size = Size::new(214., SHOT.y1 + 10. + line.size.height + 14.);
     let look = move |node: &Node, w: &World, c: &mut dyn Canvas| {
@@ -552,10 +553,20 @@ pub(super) fn snapshot(w: &mut World) -> Node {
         c.begin(Group::Clip(shot.clone()));
         let sky = Gradient::new_linear((0., SHOT.y0), (0., SHOT.y1)).with_stops([rgb(0x8fc3d8), rgb(0xcfe3c0)]);
         c.fill(&shot, &sky.into());
-        if let Some((col, row)) = sitter {
-            c.begin(Group::Move(Affine::translate(SHOT.center() - Point::new(69., 75.))));
-            draw_sprite(col, row, 1., c);
-            c.end();
+        match who {
+            // Ghosts do not show up in photographs.
+            Some(Helper::Booh) => {}
+            Some(Helper::Raccoon) => {
+                c.begin(Group::Move(Affine::translate(SHOT.center() - Point::new(56., 60.))));
+                raccoon::draw(&raccoon::sitting(["caught", "calm", "angry", "wave"][take]), &mut |_| {}, c);
+                c.end();
+            }
+            _ => {
+                let (col, row) = [(pose::HONK, 2), (pose::BLINK, 2), (pose::HISS, 2), (3, 4)][take];
+                c.begin(Group::Move(Affine::translate(SHOT.center() - Point::new(69., 75.))));
+                draw_sprite(col, row, 1., c);
+                c.end();
+            }
         }
         // A brown and a black veil thin out while the picture develops.
         let k = part(node.age(w.now), 4000.);
@@ -871,6 +882,11 @@ impl Visitor {
                 draw_ghost(&self.pose, w.now, false, c);
                 c.end();
             }
+            Helper::Raccoon => {
+                let mut pose = raccoon::Pose::new(if self.moving { Stance::Fours } else { Stance::Upright }, "grin");
+                pose.steps = self.moving.then_some(self.walked / raccoon::TROT);
+                raccoon::facing(self.dir, c, |c| raccoon::draw(&pose, &mut |_| {}, c));
+            }
         }
         c.end();
         if let Some(balloon) = &self.balloon {
@@ -904,7 +920,7 @@ pub(crate) fn visit(play: &Play) {
         while guest.borrow().moving {
             next_frame().await;
         }
-        let mut lines = play.with(|w| w.deal(if w.is_goose() { "visits" } else { "visitsBooh" })).into_iter();
+        let mut lines = play.with(|w| w.deal("visits")).into_iter();
         let mut next = || lines.next().unwrap_or_default();
         let (first, second, last) = (next(), next(), next());
         let say = |text| guest.borrow_mut().balloon = Some(play.with(|w| Bubble::new(w, text, &[])));
@@ -936,7 +952,7 @@ async fn come_and_go(play: Play, guest: Rc<RefCell<Visitor>>, id: Id) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use serde_json::json;
 
     use super::*;
@@ -945,29 +961,28 @@ mod tests {
     use crate::{Effect, Goose, Input};
 
     /// Somebody who does nothing but what she is told.
-    fn obedient(helper: &str, mode: &str) -> Goose {
-        let ids =
-            [Helper::Goose, Helper::Booh].into_iter().flat_map(|who| crate::pranks::of(who).iter().chain(crate::pranks::wild_of(who)));
+    pub(crate) fn obedient(helper: &str, mode: &str) -> Goose {
+        let ids = Helper::ALL.into_iter().flat_map(|who| crate::pranks::of(who).iter().chain(crate::pranks::wild_of(who)));
         let off: serde_json::Map<_, _> = ids.chain(&["chase"]).map(|id| (id.to_string(), false.into())).collect();
         goose(json!({ "helper": helper, "mode": mode, "pranks": off }))
     }
 
-    fn start(helper: &str, id: &str) -> Goose {
+    pub(crate) fn start(helper: &str, id: &str) -> Goose {
         let mut goose = obedient(helper, "normal");
         poke(&mut goose, id);
         goose
     }
 
-    fn poke(goose: &mut Goose, id: &str) {
+    pub(crate) fn poke(goose: &mut Goose, id: &str) {
         goose.input(Input::Poke(format!("prank:{id}")));
     }
 
-    fn count(goose: &Goose, kind: Kind) -> usize {
+    pub(crate) fn count(goose: &Goose, kind: Kind) -> usize {
         goose.play.with(|w| w.stage.count(kind))
     }
 
     /// Lets time pass and draws every moment of it.
-    fn watch(goose: &mut Goose, mut done: impl FnMut(&Goose) -> bool) -> bool {
+    pub(crate) fn watch(goose: &mut Goose, mut done: impl FnMut(&Goose) -> bool) -> bool {
         until(goose, |goose, _| {
             let mut paper = Paper::default();
             goose.draw(&mut paper);
@@ -976,12 +991,12 @@ mod tests {
         })
     }
 
-    fn pass(goose: &mut Goose, ms: f64) {
+    pub(crate) fn pass(goose: &mut Goose, ms: f64) {
         let end = goose.play.now() + ms;
         assert!(watch(goose, |goose| goose.play.now() >= end));
     }
 
-    fn finish(goose: &mut Goose) {
+    pub(crate) fn finish(goose: &mut Goose) {
         assert!(watch(goose, |goose| goose.play.with(|w| w.errand.is_none())));
     }
 

@@ -20,6 +20,7 @@
   "helper": "Qui va t’embêter ?",
   "gooseSub": "Une oie. Bruyante, mouillée et sûre d’avoir raison.",
   "boohSub": "Un fantôme. Mort depuis des siècles, et pourtant d’excellente humeur.",
+  "raccoonSub": "Un raton laveur. Se lave les mains avant chaque crime, et après.",
   "name": "Nom",
   "nameHint": "Appelle-les comme tu veux. Aucun des deux n’écoute, de toute façon.",
   "mode": "Jusqu’où ça peut aller ?",
@@ -51,6 +52,20 @@
       "Traque ton pointeur et triple de taille. Enregistre ton travail d’abord."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Calme",
+      "Reste dans son coin, les mains jointes, et ne parle que pour les rendez-vous et les choses utiles. Tu voulais de l’ennui."
+    ],
+    "normal": [
+      "Normal",
+      "Farfouille, embarque des trucs et abat du boulot. Souvent dans cet ordre."
+    ],
+    "steroids": [
+      "Sous stéroïdes",
+      "Braque ton pointeur et tout ce qui n’est pas cloué. Enregistre ton travail d’abord."
+    ]
+  },
   "pranks": "Bêtises autorisées",
   "rate": "Fréquence",
   "rateHint": "Tout interdire n’est possible qu’en mode calme.",
@@ -80,6 +95,10 @@
       "Picorer le bureau",
       "Il y a peut-être une miette sous cette icône."
     ],
+    "peckRaccoon": [
+      "Se laver les mains",
+      "Sur ton bureau, à fond. Il ne dira pas ce qu’il y avait dessus."
+    ],
     "twirl": [
       "Pirouettes",
       "Il s’entraîne depuis quatre cents ans."
@@ -108,6 +127,10 @@
       "Rapporter des trucs",
       "Tu lances, elle décide si elle court."
     ],
+    "fetchRaccoon": [
+      "Rapporter des trucs",
+      "Tu lances, il décide si tu le récupères."
+    ],
     "feather": [
       "Perdre des plumes",
       "Tu peux les garder. Elle en a d’autres."
@@ -115,6 +138,10 @@
     "nap": [
       "Dormir au boulot",
       "Jusqu’à ce qu’elle se réveille et n’ait rien vu."
+    ],
+    "napRaccoon": [
+      "Dormir au boulot",
+      "Roulé en boule, avec sa queue pour couverture."
     ],
     "goslings": [
       "Amener la famille",
@@ -147,6 +174,10 @@
     "ball": [
       "Jouer au foot",
       "Un ballon surgit et elle le tape partout sur l’écran."
+    ],
+    "ballRaccoon": [
+      "Jouer au foot",
+      "Un ballon surgit et il le tape partout sur l’écran."
     ],
     "eggball": [
       "Foot à l’œuf",
@@ -204,6 +235,10 @@
       "Graffiti",
       "L’OIE ÉTAIT LÀ, en lettres d’un mètre. Ça s’efface."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "PERSONNE N’EST PASSÉ, en lettres d’un mètre de haut. Ça s’efface."
+    ],
     "tantrum": [
       "Crise de nerfs",
       "Rouge, gonflée et sifflante jusqu’à ce que l’écran tremble."
@@ -227,16 +262,66 @@
     "party": [
       "Fête secrète",
       "Lumière éteinte, il danse la polka. Allume, et il traînait juste là."
+    ],
+    "tub": [
+      "Faire la lessive",
+      "Tout ce qui traîne passe à la bassine puis sur le fil. La barbe à papa ne revient pas."
+    ],
+    "bin": [
+      "Plonger dans la corbeille",
+      "La tête la première. Toque et il regarde dehors."
+    ],
+    "shells": [
+      "Jouer au bonneteau",
+      "Trois gobelets, une noix et un raton laveur dont il faut se méfier."
+    ],
+    "climb": [
+      "Grimper sur ta fenêtre",
+      "Il s’assoit là-haut et suit le mouvement quand tu la déplaces."
+    ],
+    "glass": [
+      "Peindre sur la vitre",
+      "Avec les doigts, et avec tous à la fois."
+    ],
+    "torch": [
+      "Inspecter à la lampe torche",
+      "Il fait noir et il regarde ce qui vaut le coup. Un clic rallume."
+    ],
+    "safe": [
+      "Percer un coffre",
+      "Il écoute, il tourne, ça fait clic. Le contenu change à chaque fois."
+    ],
+    "heist": [
+      "Le grand casse",
+      "Cinq ratons laveurs embarquent une image de ta fenêtre. Lady Honk les poursuit, en uniforme."
+    ],
+    "avalanche": [
+      "Avalanche d’ordures",
+      "Une montagne dégringole et il surfe dessus sur un couvercle. Après, il souffle tout au loin."
+    ],
+    "foam": [
+      "Grand jour de lessive",
+      "Tout l’écran se remplit de mousse. Il le dégage, bande par bande."
+    ],
+    "pots": [
+      "Concert de casseroles",
+      "Un solo de batterie sur tout ce que la cuisine possède."
+    ],
+    "coffee": [
+      "Cinq cafés",
+      "Il monte aux murs et traverse le plafond, plus vite que tes yeux. Puis il dort."
     ]
   },
   "show": "Montre",
   "ownMemes": {
     "goose": "Mèmes pour l’oie",
-    "booh": "Mèmes pour Sir Booh"
+    "booh": "Mèmes pour Sir Booh",
+    "raccoon": "Mèmes pour le raton laveur"
   },
   "ownMemesHint": {
     "goose": "Elle seule les apporte. Ils restent sur cet ordinateur.",
-    "booh": "Lui seul les apporte. Ils restent sur cet ordinateur."
+    "booh": "Lui seul les apporte. Ils restent sur cet ordinateur.",
+    "raccoon": "Lui seul les apporte. Ils restent sur cet ordinateur."
   },
   "addMemes": "Ajouter des images",
   "badMeme": "Cette image ne s’ouvre pas",

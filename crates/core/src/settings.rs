@@ -8,6 +8,20 @@ use serde_json::Value;
 pub enum Helper {
     Goose,
     Booh,
+    Raccoon,
+}
+
+impl Helper {
+    pub const ALL: [Self; 3] = [Self::Goose, Self::Booh, Self::Raccoon];
+
+    /// What the settings and the files call it.
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Goose => "goose",
+            Self::Booh => "booh",
+            Self::Raccoon => "raccoon",
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
@@ -133,11 +147,12 @@ impl Settings {
 
     /// What a helper is called, by the user or by birth.
     pub fn name(&self, helper: Helper) -> &str {
-        let (key, known) = match helper {
-            Helper::Goose => ("goose", "Lady Honk"),
-            Helper::Booh => ("booh", "Sir Booh"),
+        let known = match helper {
+            Helper::Goose => "Lady Honk",
+            Helper::Booh => "Sir Booh",
+            Helper::Raccoon => "Lord Loot",
         };
-        self.names.get(key).filter(|name| !name.is_empty()).map_or(known, String::as_str)
+        self.names.get(helper.id()).filter(|name| !name.is_empty()).map_or(known, String::as_str)
     }
 }
 

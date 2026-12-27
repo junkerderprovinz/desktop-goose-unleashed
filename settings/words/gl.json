@@ -20,6 +20,7 @@
   "helper": "Quen queres que che dea a lata?",
   "gooseSub": "Unha oca. Ruidosa, mollada e convencida de que ten razón.",
   "boohSub": "Unha pantasma. Morta hai séculos e cun humor estupendo.",
+  "raccoonSub": "Un mapache. Lava as mans antes de cada delito, e despois tamén.",
   "name": "Nome",
   "nameHint": "Chámalles como queiras. Ningún dos dous vai facer caso.",
   "mode": "Ata onde pode chegar?",
@@ -51,6 +52,20 @@
       "Caza o punteiro e faise tres veces máis grande. Garda o traballo antes."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Tranquilo",
+      "Senta nun recuncho coas mans xuntas e só fala para citas e cousas útiles. Querías aburrimento."
+    ],
+    "normal": [
+      "Normal",
+      "Revolve, leva cousas e fai tarefas. Case sempre nesa orde."
+    ],
+    "steroids": [
+      "Con esteroides",
+      "Róubache o punteiro e todo o que non estea cravado. Garda o traballo antes."
+    ]
+  },
   "pranks": "Trasnadas permitidas",
   "rate": "Frecuencia",
   "rateHint": "Prohibilo todo só se pode no modo tranquilo.",
@@ -80,6 +95,10 @@
       "Peteirar o escritorio",
       "Debaixo desa icona pode haber unha faragulla."
     ],
+    "peckRaccoon": [
+      "Lavar as mans",
+      "No teu escritorio, a fondo. Non vai dicir o que tiña nelas."
+    ],
     "twirl": [
       "Piruetas",
       "Leva catrocentos anos ensaiando."
@@ -108,6 +127,10 @@
       "Ir buscar cousas",
       "Ti tiras, ela decide se corre."
     ],
+    "fetchRaccoon": [
+      "Ir buscar cousas",
+      "Ti tiras, el decide se cho devolve."
+    ],
     "feather": [
       "Perder plumas",
       "Podes quedar con elas. Ten de reposto."
@@ -115,6 +138,10 @@
     "nap": [
       "Durmir no traballo",
       "Ata que esperta e non viu nada."
+    ],
+    "napRaccoon": [
+      "Durmir no traballo",
+      "Feito un nobelo, co rabo de manta."
     ],
     "goslings": [
       "Traer a familia",
@@ -147,6 +174,10 @@
     "ball": [
       "Xogar ao fútbol",
       "Aparece un balón e ela dálle patadas por toda a pantalla."
+    ],
+    "ballRaccoon": [
+      "Xogar ao fútbol",
+      "Aparece un balón e el dálle patadas por toda a pantalla."
     ],
     "eggball": [
       "Fútbol con ovo",
@@ -204,6 +235,10 @@
       "Grafiti",
       "A OCA ESTIVO AQUÍ, en letras dun metro. Vaise borrando."
     ],
+    "graffitiRaccoon": [
+      "Grafiti",
+      "AQUÍ NON ESTIVO NINGUÉN, en letras dun metro. Vaise borrando."
+    ],
     "tantrum": [
       "Perrencha",
       "Vermella, inchada e bufando ata que treme a pantalla."
@@ -227,16 +262,66 @@
     "party": [
       "Festa secreta",
       "Coa luz apagada baila unha polca. Acéndela e só andaba por alí colgado."
+    ],
+    "tub": [
+      "Facer a colada",
+      "O que ande por aí vai á tina e ao tendal. O algodón de azucre non volve."
+    ],
+    "bin": [
+      "Mergullarse no lixo",
+      "De cabeza. Peta e asoma."
+    ],
+    "shells": [
+      "Xogar aos trileiros",
+      "Tres vasos, unha noz e un mapache do que non te debes fiar."
+    ],
+    "climb": [
+      "Gabear pola xanela",
+      "Senta arriba e vai de paseo cando a moves."
+    ],
+    "glass": [
+      "Pintar no cristal",
+      "Cos dedos, e con todos á vez."
+    ],
+    "torch": [
+      "Mirar coa lanterna",
+      "Faise de noite e comproba que paga a pena levar. Un clic acende a luz."
+    ],
+    "safe": [
+      "Forzar unha caixa forte",
+      "Escoita, xira, fai clic. O que hai dentro cambia cada vez."
+    ],
+    "heist": [
+      "O gran golpe",
+      "Cinco mapaches levan unha imaxe da túa xanela. Lady Honk vai detrás deles, de uniforme."
+    ],
+    "avalanche": [
+      "Avalancha de lixo",
+      "Baixa unha montaña del e el fai surf nunha tapa. Despois sópraa toda."
+    ],
+    "foam": [
+      "Gran día de colada",
+      "A pantalla enteira énchese de escuma. El vaina limpando, carril a carril."
+    ],
+    "pots": [
+      "Concerto de potas",
+      "Un solo de batería con todo o que hai na cociña."
+    ],
+    "coffee": [
+      "Tomar cinco cafés",
+      "Sobe polas paredes e cruza o teito, máis rápido do que podes mirar. Despois dorme."
     ]
   },
   "show": "Amósame",
   "ownMemes": {
     "goose": "Memes para a oca",
-    "booh": "Memes para Sir Booh"
+    "booh": "Memes para Sir Booh",
+    "raccoon": "Memes para o mapache"
   },
   "ownMemesHint": {
     "goose": "Só os trae ela. Quedan neste computador.",
-    "booh": "Só os trae el. Quedan neste computador."
+    "booh": "Só os trae el. Quedan neste computador.",
+    "raccoon": "Só os trae el. Quedan neste computador."
   },
   "addMemes": "Engadir imaxes",
   "badMeme": "Esa imaxe non abre",

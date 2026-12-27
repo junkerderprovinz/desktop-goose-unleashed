@@ -20,6 +20,7 @@
   "helper": "Kes sind tüütab?",
   "gooseSub": "Hani. Lärmakas, märg ja veendunud, et tal on õigus.",
   "boohSub": "Vaim. Sajandeid surnud, aga ikka heas tujus.",
+  "raccoonSub": "Pesukaru. Peseb käsi enne iga kuritegu ja pärast ka.",
   "name": "Nimi",
   "nameHint": "Kutsu neid kuidas tahad. Kumbki ei kuula nagunii.",
   "mode": "Kui hulluks võib minna?",
@@ -51,6 +52,20 @@
       "Jahib su kursorit ja paisub kolm korda suuremaks. Salvesta enne töö."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Vaikne",
+      "Istub nurgas, käed rüpes, ja räägib ainult kohtumistest ja kasulikust. Sina tahtsid igavat."
+    ],
+    "normal": [
+      "Tavaline",
+      "Sobrab ringi, tassib asju minema ja teeb tööd ära. Tavaliselt selles järjekorras."
+    ],
+    "steroids": [
+      "Steroididel",
+      "Röövib su kursori ja kõik, mis pole kinni naelutatud. Salvesta enne töö."
+    ]
+  },
   "pranks": "Lubatud lollused",
   "rate": "Kui tihti",
   "rateHint": "Päriselt ära keelata saab ainult vaikses režiimis.",
@@ -80,6 +95,10 @@
       "Noki töölauda",
       "Selle ikooni all võib olla puru."
     ],
+    "peckRaccoon": [
+      "Pese käsi",
+      "Su töölaual, põhjalikult. Mis nende küljes oli, ta ei ütle."
+    ],
     "twirl": [
       "Piruetid",
       "Ta on harjutanud nelisada aastat."
@@ -108,6 +127,10 @@
       "Too kepp",
       "Sina viskad, tema otsustab, kas joosta."
     ],
+    "fetchRaccoon": [
+      "Too asju",
+      "Sina viskad, tema otsustab, kas sa selle tagasi saad."
+    ],
     "feather": [
       "Pillu sulgi",
       "Võid endale jätta. Tal on veel."
@@ -115,6 +138,10 @@
     "nap": [
       "Maga töö ajal",
       "Kuni ta ärkab ja pole midagi näinud."
+    ],
+    "napRaccoon": [
+      "Maga töö ajal",
+      "Kerra tõmbunud, saba tekiks."
     ],
     "goslings": [
       "Too pere kaasa",
@@ -145,6 +172,10 @@
       "Teine abiline vaatab sisse ja tal on arvamus."
     ],
     "ball": [
+      "Mängi jalgpalli",
+      "Ilmub pall ja ta taob seda mööda ekraani."
+    ],
+    "ballRaccoon": [
       "Mängi jalgpalli",
       "Ilmub pall ja ta taob seda mööda ekraani."
     ],
@@ -204,6 +235,10 @@
       "Grafiti",
       "HANI KÄIS SIIN, meetrikõrguste tähtedega. See tuhmub."
     ],
+    "graffitiRaccoon": [
+      "Grafiti",
+      "SIIN POLE KEEGI KÄINUD, meetrikõrguste tähtedega. See tuhmub."
+    ],
     "tantrum": [
       "Jonnihoog",
       "Punane, turris ja susiseb, kuni ekraan väriseb."
@@ -227,16 +262,66 @@
     "party": [
       "Salapidu",
       "Tuli kustus ja ta tantsib polkat. Paned tule põlema ja ta lihtsalt tolgendas."
+    ],
+    "tub": [
+      "Pese pesu",
+      "Mis vedeleb, läheb vanni ja nöörile. Suhkruvatt tagasi ei tule."
+    ],
+    "bin": [
+      "Sukeldu prügikasti",
+      "Pea ees. Koputa ja ta piilub välja."
+    ],
+    "shells": [
+      "Mängi topsimängu",
+      "Kolm topsi, üks pähkel ja pesukaru, keda ei tasu usaldada."
+    ],
+    "climb": [
+      "Roni su aknale",
+      "Istub seal üleval ja sõidab kaasa, kui sa akent liigutad."
+    ],
+    "glass": [
+      "Maali klaasile",
+      "Näppudega, ja kõigiga korraga."
+    ],
+    "torch": [
+      "Vaata taskulambiga ringi",
+      "Läheb pimedaks ja ta uurib, mida tasub kaasa võtta. Klõps paneb tule põlema."
+    ],
+    "safe": [
+      "Murra seif lahti",
+      "Kuulatab, keerab, klõps. Sees on iga kord midagi muud."
+    ],
+    "heist": [
+      "Suur rööv",
+      "Viis pesukaru tassivad su akna pildi minema. Lady Honk on neil vormiriietuses kannul."
+    ],
+    "avalanche": [
+      "Prügilaviin",
+      "Terve mägi vajub alla ja tema surfab kaane peal. Pärast puhub kõik minema."
+    ],
+    "foam": [
+      "Suur pesupäev",
+      "Terve ekraan läheb vahtu täis. Ta pühib selle rida-realt puhtaks."
+    ],
+    "pots": [
+      "Potikontsert",
+      "Trummisoolo kõigel, mida köögist leiab."
+    ],
+    "coffee": [
+      "Viis kohvi",
+      "Mööda seinu üles ja üle lae, kiiremini kui silm näeb. Siis magab."
     ]
   },
   "show": "Näita",
   "ownMemes": {
     "goose": "Meemid hanele",
-    "booh": "Meemid Sir Boohile"
+    "booh": "Meemid Sir Boohile",
+    "raccoon": "Meemid pesukarule"
   },
   "ownMemesHint": {
     "goose": "Neid toob ainult tema. Need jäävad siia arvutisse.",
-    "booh": "Neid toob ainult tema. Need jäävad siia arvutisse."
+    "booh": "Neid toob ainult tema. Need jäävad siia arvutisse.",
+    "raccoon": "Neid toob ainult tema. Need jäävad siia arvutisse."
   },
   "addMemes": "Lisa pilte",
   "badMeme": "See pilt ei avane",

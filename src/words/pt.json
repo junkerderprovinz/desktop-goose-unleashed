@@ -40,6 +40,13 @@
     "Buuuu!",
     "Buu, pronto."
   ],
+  "chitters": [
+    "Crrr!",
+    "Crrr?",
+    "Tchic-tchic!",
+    "Trrril!",
+    "Crrrk."
+  ],
   "pickTitle": "Quem te vai ajudar?",
   "pickHint": "Podes mudar depois nas definições, com o botão direito.",
   "demo": "Agente de demonstração: aqui nada acontece a sério",
@@ -139,6 +146,38 @@
       "Da meia-noite à uma."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Não sou um ladrão",
+      "Sou colecionador."
+    ],
+    [
+      "raccoonWash",
+      "O crime não compensa",
+      "Lava as mãos na mesma."
+    ],
+    [
+      "raccoonCaught",
+      "Estava aberto",
+      "A janela. E o frigorífico."
+    ],
+    [
+      "raccoonLoot",
+      "Achado não é roubado",
+      "Para a próxima, tranca."
+    ],
+    [
+      "raccoonSleep",
+      "Turno da noite",
+      "Não acordar antes de anoitecer."
+    ],
+    [
+      "raccoonAngry",
+      "Quem trancou o caixote?",
+      "Tínhamos um acordo."
+    ]
+  ],
   "peeks": [
     "Ainda aí estás?",
     "Psst. Tens pão?",
@@ -158,6 +197,16 @@
     "Já é meia-noite?",
     "Está frio. Sou eu.",
     "Parecias muito só."
+  ],
+  "peeksRaccoon": [
+    "Há mouro na costa?",
+    "Não me viste.",
+    "Vais acabar isso?",
+    "Estou só a ver as fechaduras.",
+    "Qual destes ícones vale mais?",
+    "Psst. A reciclagem já está cheia?",
+    "Bela casa. Pena a segurança.",
+    "Continua. Eu nunca estive aqui."
   ],
   "feathers": [
     "Volta a crescer.",
@@ -318,6 +367,12 @@
     "Reunião de família 1702",
     "Tímido, mas presente"
   ],
+  "photosRaccoon": [
+    "O suspeito do costume",
+    "Procurado. Muito procurado.",
+    "Não fui eu.",
+    "Antes da lavagem"
+  ],
   "dialogs": [
     [
       "A gansa quer o teu pão. Aceitas?",
@@ -366,6 +421,27 @@
       "Vou buscar as correntes."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Posso vasculhar a tua reciclagem?",
+      "À vontade",
+      "Melhor não",
+      "Deitas fora o melhor que tens."
+    ],
+    [
+      "Este ponteiro é teu?",
+      "Sim",
+      "Não",
+      "Eu guardo-to bem guardado."
+    ],
+    [
+      "Alguém comeu as tuas migalhas. Apresentar queixa?",
+      "Deixar passar",
+      "Apresentar queixa",
+      "Muito sensato. Burp.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Buu!",
     "Estive aqui",
@@ -400,6 +476,7 @@
     "Ninguém te perguntou."
   ],
   "tag": "O GANSO ESTEVE AQUI",
+  "tagRaccoon": "NÃO ESTEVE AQUI NINGUÉM",
   "tags": [
     "Arte.",
     "Até está assinada.",
@@ -427,10 +504,16 @@
     "Não olhes assim para mim."
   ],
   "ransom": "1 PÃO OU NUNCA MAIS VÊS O TEU PONTEIRO",
+  "ransomRaccoon": "1 CAIXOTE ABERTO OU NUNCA MAIS VÊS O TEU PONTEIRO",
   "hostages": [
     "Um prazer fazer negócio.",
     "Pronto. Fica com ele.",
     "O pão estava subentendido."
+  ],
+  "hostagesRaccoon": [
+    "Um prazer fazer negócio.",
+    "Pronto. Fica com ele.",
+    "O caixote estava subentendido."
   ],
   "poltergeists": [
     "Arrumado.",
@@ -505,6 +588,28 @@
       "Isso vai mudar."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Honk.",
+      "Tenho um álibi.",
+      "Ninguém perguntou."
+    ],
+    [
+      "Tens pão?",
+      "Já não.",
+      "Era o meu pão!"
+    ],
+    [
+      "Para quê a máscara?",
+      "Qual máscara?",
+      "Esquece."
+    ],
+    [
+      "Perdi um ovo.",
+      "E eu já tomei o pequeno-almoço.",
+      "HONK!"
+    ]
+  ],
   "notes": [
     "Diz a lenda que os gansos salvaram Roma aos gritos. De nada.",
     "O ganso-de-cabeça-listada voa por cima dos Himalaias. Eu chego até à reciclagem.",
@@ -542,12 +647,26 @@
     "Estou zangado desde 1702!",
     "O teu ponteiro é meu, mortal!"
   ],
+  "threatsRaccoon": [
+    "Isto é um assalto!",
+    "O teu ponteiro vem comigo!",
+    "Passa para cá as migalhas e ninguém se magoa!",
+    "Sei onde está o teu caixote!",
+    "Mãos ao ar! Patas também serve!"
+  ],
   "punchlines": [
     "Deixa lá. Tens pão?",
     "É uma faca de manteiga.",
     "Devias ver como ficou o outro cursor.",
     "Apanhei-te. É a tua vez.",
     "Isto conta como exercício."
+  ],
+  "punchlinesRaccoon": [
+    "Era só a treinar.",
+    "Fica com o troco.",
+    "Devias ver como ficou o outro cursor.",
+    "Isso conta como exercício.",
+    "Nunca nos vimos."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Com som",
@@ -570,10 +689,20 @@
     "Água. Dentro de ti, não no teclado.",
     "Hoje já vou em oito. E tu?"
   ],
+  "waterLinesRaccoon": [
+    "Água. Eu empurro, tu bebes.",
+    "Fresquinha da torneira. Só lavei lá uma mão.",
+    "Bebe isto. Café não conta."
+  ],
   "breakLines": [
     "Levanta-te. Bamboleia um bocado.",
     "Noventa minutos nessa cadeira. Até eu me mexo mais.",
     "Olha pela janela. Pode haver gansos."
+  ],
+  "breakLinesRaccoon": [
+    "Levanta-te. Os caixotes não vêm ter contigo.",
+    "Noventa minutos nessa cadeira. Já te podia ter assaltado duas vezes.",
+    "Olha pela janela. É lá que eu trabalho."
   ],
   "demoEvent": "dentista",
   "coming": "Vou a caminho",
@@ -590,6 +719,126 @@
   "justDone": "Feito.",
   "leftIt": "Pronto. Então deixo estar.",
   "thatBrain": "esse cérebro",
+  "tubs": [
+    "Limpo. Não perguntes o que era antes.",
+    "Agora combina com tudo.",
+    "Só lavo o que não é meu."
+  ],
+  "candies": [
+    "Estava mesmo aqui.",
+    "A água comeu-o.",
+    "Tinha-o nas mãos. Nas duas."
+  ],
+  "bins": [
+    "Ocupado.",
+    "Dás licença? Estou às compras.",
+    "Deitaste isto fora? Isto?"
+  ],
+  "shells": [
+    "Onde está a noz?",
+    "Escolhe um copo. Um qualquer.",
+    "Olha para as minhas mãos. Não tão de perto."
+  ],
+  "shellsWon": [
+    "Pronto. Fica com a noz.",
+    "Sorte de principiante.",
+    "Já fizeste isto antes."
+  ],
+  "shellsLost": [
+    "Foi por pouco. Mentira.",
+    "A banca ganha.",
+    "Essa nunca ninguém acerta."
+  ],
+  "shellsSlow": [
+    "Muito devagar. A noz volta a ser minha.",
+    "Vou tomar isso como um não.",
+    "A dormir? Então fico com a noz."
+  ],
+  "shellsCheat": [
+    "Noz? Qual noz?",
+    "Não faço ideia. Tenho alguma coisa atrás da orelha?",
+    "Deve ter rebolado."
+  ],
+  "hushes": [
+    "Chiu. Estou a ouvir.",
+    "Agora não.",
+    "Silêncio. Está quase a falar."
+  ],
+  "safes": [
+    "O código era 1234.",
+    "Tanto trabalho para isto.",
+    "Estava praticamente aberto."
+  ],
+  "safesGoose": [
+    "Isto não estava no plano.",
+    "Quem é que tranca uma gansa num cofre?",
+    "Ela viu-me a cara."
+  ],
+  "climbs": [
+    "Bela vista. Aquilo é o teu correio?",
+    "Daqui vejo o frigorífico.",
+    "O melhor lugar da casa."
+  ],
+  "paws": [
+    "Impressões digitais? Minhas não são.",
+    "É arte moderna.",
+    "Tentei limpar. A sério."
+  ],
+  "torches": [
+    "Eu moro aqui.",
+    "Venho da companhia da luz.",
+    "Já estava escuro quando cheguei."
+  ],
+  "heists": [
+    "Caladinhos. Aos três.",
+    "Entrar e sair. Dois minutos.",
+    "Ninguém espirra."
+  ],
+  "heistsOver": [
+    "Estive sempre aqui.",
+    "Quatro? Nunca os vi na vida.",
+    "Janela? Qual janela?"
+  ],
+  "avalanches": [
+    "Esse era o monte pequeno.",
+    "Tinha tudo separadinho.",
+    "Entrega grátis."
+  ],
+  "avalanchesOver": [
+    "Limpo. De nada.",
+    "E agora é do vizinho.",
+    "Arrumo uma vez por ano. Está feito."
+  ],
+  "foams": [
+    "Um bocadinho de sabão nunca fez mal a ninguém.",
+    "No frasco dizia uma gota.",
+    "Dia de banho."
+  ],
+  "foamsOver": [
+    "Já se vê o ecrã outra vez.",
+    "São dez nozes.",
+    "Escapou-me uma mancha. Fica aí."
+  ],
+  "pots": [
+    "Um, dois, um dois três quatro!",
+    "Esta vai para os vizinhos.",
+    "Compus esta na cozinha."
+  ],
+  "potsOver": [
+    "Obrigado, estavam demasiado calados.",
+    "O jantar vai atrasar.",
+    "Também faço casamentos."
+  ],
+  "coffees": [
+    "OIÇO AS CORES",
+    "ESTÁ TUDO ÓTIMO",
+    "PORQUE É QUE MAIS NINGUÉM CORRE"
+  ],
+  "coffeesOver": [
+    "Perdi alguma coisa?",
+    "Nunca mais. Há mais?",
+    "Sonhei que era rápido."
+  ],
   "problem": {
     "noBrain": "Ainda não tenho cérebro. Há um nas definições.",
     "ended": "O agente parou antes de acabar.",

@@ -40,6 +40,13 @@
     "Būūū!",
     "Na, tebūnie bū."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Kik-kik!",
+    "Trrrr!",
+    "Krrrk."
+  ],
   "pickTitle": "Kas tau padės?",
   "pickHint": "Vėliau galėsi pakeisti nustatymuose, dešiniuoju spustelėjimu.",
   "demo": "Demonstracinis agentas: čia niekas iš tikrųjų nevyksta",
@@ -139,6 +146,38 @@
       "Nuo vidurnakčio iki pirmos."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Aš ne vagis",
+      "Aš kolekcininkas."
+    ],
+    [
+      "raccoonWash",
+      "Nusikaltimas neapsimoka",
+      "Letenas vis tiek nusiplauk."
+    ],
+    [
+      "raccoonCaught",
+      "Buvo atidaryta",
+      "Langas. Ir šaldytuvas."
+    ],
+    [
+      "raccoonLoot",
+      "Kas rado, to ir yra",
+      "Kitąkart užrakink."
+    ],
+    [
+      "raccoonSleep",
+      "Naktinė pamaina",
+      "Prašom nežadinti iki sutemų."
+    ],
+    [
+      "raccoonAngry",
+      "Kas užrakino šiukšliadėžę?",
+      "Juk buvom sutarę."
+    ]
+  ],
   "peeks": [
     "Dar čia?",
     "Pst. Turi duonos?",
@@ -158,6 +197,16 @@
     "Ar jau vidurnaktis?",
     "Šalta? Čia aš.",
     "Atrodei vienišas."
+  ],
+  "peeksRaccoon": [
+    "Horizontas švarus?",
+    "Tu manęs nematei.",
+    "Dar valgysi šitą?",
+    "Tik tikrinu spynas.",
+    "Kuri iš šitų piktogramų brangiausia?",
+    "Pst. Šiukšliadėžė jau pilna?",
+    "Jauki vietelė. Tik apsauga silpnoka.",
+    "Tęsk. Manęs čia nebuvo."
   ],
   "feathers": [
     "Ataugs.",
@@ -318,6 +367,12 @@
     "Giminės susitikimas 1702",
     "Drovus, bet yra"
   ],
+  "photosRaccoon": [
+    "Įprastas įtariamasis",
+    "Ieškomas. Labai ieškomas.",
+    "Čia ne aš.",
+    "Prieš skalbimą"
+  ],
   "dialogs": [
     [
       "Žąsis norėtų tavo duonos. Sutinki?",
@@ -366,6 +421,27 @@
       "Tik atsinešiu grandines."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Galima pasirausti tavo šiukšliadėžėje?",
+      "Pirmyn",
+      "Geriau ne",
+      "Išmeti pačius geriausius daiktus."
+    ],
+    [
+      "Ar šitas žymeklis tavo?",
+      "Taip",
+      "Ne",
+      "Aš tau jį pasaugosiu."
+    ],
+    [
+      "Kažkas suėdė tavo trupinius. Pranešti?",
+      "Tiek to",
+      "Pranešti",
+      "Labai išmintinga. Atsirūgsta.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bū!",
     "Čia buvau aš",
@@ -400,6 +476,7 @@
     "Tavęs niekas neklausė."
   ],
   "tag": "ČIA BUVO ŽĄSIS",
+  "tagRaccoon": "ČIA NIEKO NEBUVO",
   "tags": [
     "Menas.",
     "Net su parašu.",
@@ -427,10 +504,16 @@
     "Nežiūrėk į mane taip."
   ],
   "ransom": "1 DUONA ARBA SAVO ŽYMEKLIO NEBEPAMATYSI",
+  "ransomRaccoon": "1 ATIDARYTA ŠIUKŠLIADĖŽĖ ARBA SAVO ŽYMEKLIO NEBEPAMATYSI",
   "hostages": [
     "Malonu turėti reikalų.",
     "Gerai. Pasilik.",
     "Duona ėjo į komplektą."
+  ],
+  "hostagesRaccoon": [
+    "Malonu turėti reikalų.",
+    "Gerai. Pasilik.",
+    "Šiukšliadėžė ėjo į komplektą."
   ],
   "poltergeists": [
     "Sutvarkyta.",
@@ -505,6 +588,28 @@
       "Tuoj tai pasikeis."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Ga.",
+      "Turiu alibi.",
+      "Niekas neklausė."
+    ],
+    [
+      "Turi duonos?",
+      "Nebeturiu.",
+      "Čia buvo mano duona!"
+    ],
+    [
+      "Kam ta kaukė?",
+      "Kokia kaukė?",
+      "Nesvarbu."
+    ],
+    [
+      "Dingo mano kiaušinis.",
+      "O aš jau papusryčiavau.",
+      "GA!"
+    ]
+  ],
   "notes": [
     "Sakoma, kad žąsys klyksmu išgelbėjo Romą. Nėra už ką.",
     "Kalninės žąsys skrenda per Himalajus. Aš nueinu iki šiukšliadėžės.",
@@ -543,12 +648,26 @@
     "Pykstu nuo 1702 metų!",
     "Tavo žymeklis mano, mirtingasis!"
   ],
+  "threatsRaccoon": [
+    "Tai apiplėšimas!",
+    "Tavo žymeklis eina su manim!",
+    "Atiduok trupinius, ir niekas nenukentės!",
+    "Žinau, kur gyvena tavo šiukšliadėžė!",
+    "Rankas aukštyn! Letenos irgi tinka!"
+  ],
   "punchlines": [
     "Ai, pamiršk. Turi duonos?",
     "Tai sviesto peilis.",
     "Pamatytum, kaip atrodo kitas žymeklis.",
     "Pagavau. Tavo eilė.",
     "Tai skaitosi kaip sportas."
+  ],
+  "punchlinesRaccoon": [
+    "Tik treniruojuosi.",
+    "Grąžos nereikia.",
+    "Pamatytum, kaip atrodo kitas žymeklis.",
+    "Tai skaitosi kaip sportas.",
+    "Mes nepažįstami."
   ],
   "bigBoo": "BŪŪŪŪŪ!",
   "soundOn": "Įjungti garsą",
@@ -571,10 +690,20 @@
     "Vandens. Į save, ne į klaviatūrą.",
     "Šiandien išgėriau jau aštuonias. O tu?"
   ],
+  "waterLinesRaccoon": [
+    "Vanduo. Aš stumiu, tu geri.",
+    "Ką tik iš čiaupo. Jame ploviau tik vieną leteną.",
+    "Išgerk. Kava nesiskaito."
+  ],
   "breakLines": [
     "Stokis. Pakrypuok truputį.",
     "Pusantros valandos ant kėdės. Net aš judu daugiau.",
     "Pažiūrėk pro langą. Gal ten žąsys."
+  ],
+  "breakLinesRaccoon": [
+    "Stokis. Šiukšliadėžės pačios pas tave neateis.",
+    "Pusantros valandos ant kėdės. Būčiau tave apvogęs du kartus.",
+    "Pažiūrėk pro langą. Ten aš dirbu."
   ],
   "demoEvent": "odontologas",
   "coming": "Jau einu",
@@ -591,6 +720,126 @@
   "justDone": "Padaryta.",
   "leftIt": "Gerai. Tada palieku.",
   "thatBrain": "tos smegenys",
+  "tubs": [
+    "Švaru. Neklausk, kas tai buvo anksčiau.",
+    "Dabar dera prie visko.",
+    "Skalbiu tik tai, kas ne mano."
+  ],
+  "candies": [
+    "Ką tik buvo čia.",
+    "Vanduo suėdė.",
+    "Turėjau letenose. Abiejose."
+  ],
+  "bins": [
+    "Užimta.",
+    "Atsiprašau? Aš apsiperku.",
+    "Šitą išmetei? Šitą?"
+  ],
+  "shells": [
+    "Kur riešutas?",
+    "Rinkis puodelį. Bet kurį.",
+    "Sek mano letenas. Ne taip įdėmiai."
+  ],
+  "shellsWon": [
+    "Gerai. Pasilik riešutą.",
+    "Naujoko sėkmė.",
+    "Tu tai darai ne pirmą kartą."
+  ],
+  "shellsLost": [
+    "Visai arti. Nelabai.",
+    "Kazino laimi.",
+    "Šito niekas niekada neatspėja."
+  ],
+  "shellsSlow": [
+    "Per lėtai. Riešutas vėl mano.",
+    "Laikysiu tai atsakymu „ne“.",
+    "Miegi? Tada riešutą imu aš."
+  ],
+  "shellsCheat": [
+    "Riešutas? Koks riešutas?",
+    "Nė nenutuokiu. Gal man kažkas už ausies?",
+    "Turbūt nuriedėjo."
+  ],
+  "hushes": [
+    "Ša. Klausausi.",
+    "Ne dabar.",
+    "Tyliau. Tuoj prabils."
+  ],
+  "safes": [
+    "Kodas buvo 1234.",
+    "Tiek vargo dėl šito.",
+    "Jis buvo beveik atviras."
+  ],
+  "safesGoose": [
+    "To plane nebuvo.",
+    "Kas rakina žąsį seife?",
+    "Ji matė mano veidą."
+  ],
+  "climbs": [
+    "Gražus vaizdas. Čia tavo paštas?",
+    "Iš čia matau šaldytuvą.",
+    "Geriausia vieta namuose."
+  ],
+  "paws": [
+    "Pirštų atspaudai? Ne mano.",
+    "Tai šiuolaikinis menas.",
+    "Bandžiau nuvalyti. Garbės žodis."
+  ],
+  "torches": [
+    "Aš čia gyvenu.",
+    "Aš iš elektros tinklų.",
+    "Kai atėjau, jau buvo tamsu."
+  ],
+  "heists": [
+    "Dabar tyliai. Skaičiuojam iki trijų.",
+    "Įeinam ir išeinam. Dvi minutės.",
+    "Niekas nečiaudi."
+  ],
+  "heistsOver": [
+    "Aš visą laiką buvau čia.",
+    "Keturi? Pirmą kartą matau.",
+    "Langas? Koks langas?"
+  ],
+  "avalanches": [
+    "Čia buvo mažoji krūva.",
+    "Man viskas buvo surūšiuota.",
+    "Nemokamas pristatymas."
+  ],
+  "avalanchesOver": [
+    "Švaru. Nėra už ką.",
+    "O dabar tai kaimyno.",
+    "Tvarkausi kartą per metus. Šiemet jau viskas."
+  ],
+  "foams": [
+    "Truputis muilo dar niekam nepakenkė.",
+    "Ant butelio parašyta: vienas lašas.",
+    "Pirties diena."
+  ],
+  "foamsOver": [
+    "Ekraną vėl matyti.",
+    "Su tavęs dešimt riešutų.",
+    "Vieną dėmę praleidau. Ji lieka."
+  ],
+  "pots": [
+    "Vienas, du, vienas du trys keturi!",
+    "Šitas kūrinys skiriamas kaimynams.",
+    "Šitą parašiau virtuvėje."
+  ],
+  "potsOver": [
+    "Ačiū, buvot per daug tylūs.",
+    "Vakarienė vėluos.",
+    "Groju ir vestuvėse."
+  ],
+  "coffees": [
+    "AŠ GIRDŽIU SPALVAS",
+    "VISKAS GERAI",
+    "KODĖL DAUGIAU NIEKAS NEBĖGA"
+  ],
+  "coffeesOver": [
+    "Ar ką nors praleidau?",
+    "Daugiau niekada. Dar yra?",
+    "Sapnavau, kad esu greitas."
+  ],
   "problem": {
     "noBrain": "Dar neturiu smegenų. Jų rasi nustatymuose.",
     "ended": "Agentas sustojo nebaigęs.",

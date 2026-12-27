@@ -31,7 +31,7 @@ function pick(doneSound) {
           <IconButton v-if="state.doneSound !== 'none'" :tip="t().show" :glyph="GLYPHS.SendTest" @click="poke('done')" />
           <Select :options="chimes" :model-value="state.doneSound" @update:model-value="pick" />
         </FieldRow>
-        <HonkRow v-if="state.helper !== 'booh'" />
+        <HonkRow v-if="(state.helper ?? 'goose') === 'goose'" />
         <FieldRow :label="t().night" :hint="t().nightHint">
           <TimeRangePicker v-if="state.night" :minute-step="15" :text="theirs().timePicker" :model-value="state.nightHours" @update:model-value="$event?.every(Boolean) && change({ nightHours: $event })" />
           <Switch name="night" />

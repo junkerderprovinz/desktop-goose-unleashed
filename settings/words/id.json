@@ -20,6 +20,7 @@
   "helper": "Siapa yang mengganggumu?",
   "gooseSub": "Seekor angsa. Berisik, basah, dan yakin dirinya benar.",
   "boohSub": "Sesosok hantu. Sudah mati berabad-abad, tetap ceria.",
+  "raccoonSub": "Seekor rakun. Cuci tangan sebelum beraksi, dan sesudahnya juga.",
   "name": "Nama",
   "nameHint": "Panggil sesukamu. Dua-duanya tetap tidak menoleh.",
   "mode": "Boleh senakal apa?",
@@ -51,6 +52,20 @@
       "Memburu kursormu dan membengkak tiga kali lipat. Simpan kerjaanmu dulu."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Kalem",
+      "Duduk di pojok sambil melipat tangan, cuma bicara soal janji dan hal berguna. Kamu yang minta membosankan."
+    ],
+    "normal": [
+      "Normal",
+      "Mengorek-ngorek, menggondol barang, dan menyelesaikan kerjaan. Biasanya urut begitu."
+    ],
+    "steroids": [
+      "Doping",
+      "Merampok kursormu dan apa saja yang tidak dipaku. Simpan kerjaanmu dulu."
+    ]
+  },
   "pranks": "Keisengan yang boleh",
   "rate": "Seberapa sering",
   "rateHint": "Melarang semuanya cuma bisa di mode kalem.",
@@ -80,6 +95,10 @@
       "Mematuk desktop",
       "Siapa tahu ada remah di bawah ikon itu."
     ],
+    "peckRaccoon": [
+      "Cuci tangan",
+      "Di desktopmu, sampai bersih. Tadinya kena apa, dia tak mau bilang."
+    ],
     "twirl": [
       "Piruet",
       "Dia sudah latihan empat ratus tahun."
@@ -108,6 +127,10 @@
       "Ambil lemparan",
       "Kamu melempar, dia yang putuskan mau lari atau tidak."
     ],
+    "fetchRaccoon": [
+      "Ambil lemparan",
+      "Kamu melempar, dia yang putuskan mau dikembalikan atau tidak."
+    ],
     "feather": [
       "Merontokkan bulu",
       "Boleh kamu simpan. Dia punya cadangan."
@@ -115,6 +138,10 @@
     "nap": [
       "Tidur saat tugas",
       "Sampai terbangun dan tidak lihat apa-apa."
+    ],
+    "napRaccoon": [
+      "Tidur saat tugas",
+      "Meringkuk, ekornya jadi selimut."
     ],
     "goslings": [
       "Bawa keluarga",
@@ -145,6 +172,10 @@
       "Asisten satunya mampir dan punya pendapat."
     ],
     "ball": [
+      "Main bola",
+      "Muncul bola, dan dia tendang ke seluruh layar."
+    ],
+    "ballRaccoon": [
       "Main bola",
       "Muncul bola, dan dia tendang ke seluruh layar."
     ],
@@ -204,6 +235,10 @@
       "Grafiti",
       "ANGSA PERNAH DI SINI, huruf setinggi semeter. Lama-lama pudar."
     ],
+    "graffitiRaccoon": [
+      "Grafiti",
+      "TAK ADA YANG PERNAH DI SINI, huruf setinggi semeter. Lama-lama pudar."
+    ],
     "tantrum": [
       "Ngambek",
       "Merah, mengembang, dan mendesis sampai layar bergetar."
@@ -227,16 +262,66 @@
     "party": [
       "Pesta rahasia",
       "Saat lampu mati dia joget polka. Nyalakan, dia cuma sedang nongkrong."
+    ],
+    "tub": [
+      "Mencuci baju",
+      "Apa pun yang tergeletak masuk bak lalu ke jemuran. Gulali tidak kembali."
+    ],
+    "bin": [
+      "Nyemplung tempat sampah",
+      "Kepala duluan. Ketuk, dan dia melongok."
+    ],
+    "shells": [
+      "Tebak gelas",
+      "Tiga gelas, satu kacang, dan seekor rakun yang jangan dipercaya."
+    ],
+    "climb": [
+      "Memanjat jendelamu",
+      "Dia duduk di atas dan ikut terbawa kalau jendelanya kamu geser."
+    ],
+    "glass": [
+      "Melukis di kaca",
+      "Pakai jari, semuanya sekaligus."
+    ],
+    "torch": [
+      "Menyorot pakai senter",
+      "Layar menggelap dan dia mengecek apa yang layak diangkut. Satu klik menyalakan lampu."
+    ],
+    "safe": [
+      "Membobol brankas",
+      "Dia menyimak, memutar, klik. Isinya beda setiap kali."
+    ],
+    "heist": [
+      "Perampokan besar",
+      "Lima rakun menggotong gambar jendelamu. Lady Honk mengejar, lengkap berseragam."
+    ],
+    "avalanche": [
+      "Longsor sampah",
+      "Segunung sampah runtuh dan dia berselancar di atas tutup. Sesudahnya semua ditiup pergi."
+    ],
+    "foam": [
+      "Hari cuci akbar",
+      "Seluruh layar penuh busa. Dia lap sampai bening, satu lajur demi satu lajur."
+    ],
+    "pots": [
+      "Konser panci",
+      "Solo drum di semua isi dapur."
+    ],
+    "coffee": [
+      "Lima cangkir kopi",
+      "Lari naik dinding dan melintasi langit-langit, lebih cepat dari mata. Lalu dia tidur."
     ]
   },
   "show": "Tunjukkan",
   "ownMemes": {
     "goose": "Meme untuk angsa",
-    "booh": "Meme untuk Sir Booh"
+    "booh": "Meme untuk Sir Booh",
+    "raccoon": "Meme untuk rakun"
   },
   "ownMemesHint": {
     "goose": "Cuma dia yang membawanya. Tetap di komputer ini.",
-    "booh": "Cuma dia yang membawanya. Tetap di komputer ini."
+    "booh": "Cuma dia yang membawanya. Tetap di komputer ini.",
+    "raccoon": "Cuma dia yang membawanya. Tetap di komputer ini."
   },
   "addMemes": "Tambah gambar",
   "badMeme": "Gambar itu tidak bisa dibuka",

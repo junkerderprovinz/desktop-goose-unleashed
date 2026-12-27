@@ -18,6 +18,8 @@ mod mind;
 mod motion;
 mod news;
 mod pranks;
+mod puppet;
+mod raccoon;
 mod reminders;
 mod script;
 mod settings;

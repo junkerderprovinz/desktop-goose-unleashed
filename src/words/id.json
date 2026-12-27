@@ -40,6 +40,13 @@
     "Buuuu!",
     "Buu, kayaknya."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Cit-cit!",
+    "Trrril!",
+    "Krrrk."
+  ],
   "pickTitle": "Siapa yang membantumu?",
   "pickHint": "Bisa diganti nanti di pengaturan, lewat klik kanan.",
   "demo": "Agen demo: tidak ada yang benar-benar terjadi di sini",
@@ -139,6 +146,38 @@
       "Jam dua belas sampai satu malam."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Aku bukan pencuri",
+      "Aku kolektor."
+    ],
+    [
+      "raccoonWash",
+      "Kejahatan itu tidak untung",
+      "Tetap cuci tangan."
+    ],
+    [
+      "raccoonCaught",
+      "Tadi terbuka",
+      "Jendelanya. Kulkasnya juga."
+    ],
+    [
+      "raccoonLoot",
+      "Siapa nemu, dia punya",
+      "Lain kali dikunci."
+    ],
+    [
+      "raccoonSleep",
+      "Kerja sif malam",
+      "Jangan dibangunkan sebelum magrib."
+    ],
+    [
+      "raccoonAngry",
+      "Siapa mengunci tempat sampah?",
+      "Kita sudah sepakat."
+    ]
+  ],
   "peeks": [
     "Masih di situ?",
     "Psst. Punya roti?",
@@ -158,6 +197,16 @@
     "Sudah tengah malam?",
     "Dingin, ya. Itu aku.",
     "Kamu kelihatan kesepian."
+  ],
+  "peeksRaccoon": [
+    "Sudah aman?",
+    "Kamu tidak lihat aku.",
+    "Itu mau dihabiskan?",
+    "Cuma mengecek gembok.",
+    "Ikon mana yang paling mahal?",
+    "Psst. Tempat sampahnya sudah penuh?",
+    "Rumah bagus. Sayang keamanannya.",
+    "Lanjutkan. Aku tak pernah ke sini."
   ],
   "feathers": [
     "Nanti tumbuh lagi.",
@@ -318,6 +367,12 @@
     "Reuni keluarga 1702",
     "Malu, tapi hadir"
   ],
+  "photosRaccoon": [
+    "Tersangka langganan",
+    "Dicari. Dicari sekali.",
+    "Bukan aku.",
+    "Sebelum dicuci"
+  ],
   "dialogs": [
     [
       "Angsa ini mau rotimu. Setuju?",
@@ -366,6 +421,27 @@
       "Aku ambil rantaiku dulu."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Boleh kubongkar tempat sampahmu?",
+      "Silakan",
+      "Jangan",
+      "Yang kamu buang bagus-bagus."
+    ],
+    [
+      "Kursor ini punyamu?",
+      "Ya",
+      "Tidak",
+      "Biar kusimpan baik-baik."
+    ],
+    [
+      "Ada yang memakan remahmu. Lapor?",
+      "Ikhlaskan",
+      "Lapor",
+      "Bijak sekali. Eeerp.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Buu!",
     "Aku pernah di sini",
@@ -400,6 +476,7 @@
     "Tak ada yang tanya kamu."
   ],
   "tag": "ANGSA PERNAH DI SINI",
+  "tagRaccoon": "TAK ADA YANG PERNAH DI SINI",
   "tags": [
     "Seni.",
     "Pakai tanda tangan lagi.",
@@ -427,10 +504,16 @@
     "Jangan lihat aku begitu."
   ],
   "ransom": "1 ROTI ATAU KURSORMU TAK AKAN KAMU LIHAT LAGI",
+  "ransomRaccoon": "1 TEMPAT SAMPAH TERBUKA ATAU KURSORMU TAK AKAN KAMU LIHAT LAGI",
   "hostages": [
     "Senang berbisnis denganmu.",
     "Ya sudah. Ambil.",
     "Rotinya sudah termasuk."
+  ],
+  "hostagesRaccoon": [
+    "Senang berbisnis denganmu.",
+    "Ya sudah. Simpan saja.",
+    "Tempat sampahnya sudah termasuk."
   ],
   "poltergeists": [
     "Sudah dirapikan.",
@@ -505,6 +588,28 @@
       "Sebentar lagi ada."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Ngak.",
+      "Aku punya alibi.",
+      "Tak ada yang tanya."
+    ],
+    [
+      "Punya roti?",
+      "Sudah tidak.",
+      "Itu rotiku!"
+    ],
+    [
+      "Kenapa pakai topeng?",
+      "Topeng apa?",
+      "Lupakan."
+    ],
+    [
+      "Telurku hilang satu.",
+      "Dan aku sudah sarapan.",
+      "NGAK!"
+    ]
+  ],
   "notes": [
     "Menurut legenda, angsa menyelamatkan Roma dengan berteriak. Sama-sama.",
     "Angsa kepala belang terbang melintasi Himalaya. Aku sampai tempat sampah saja.",
@@ -543,12 +648,26 @@
     "Aku marah sejak 1702!",
     "Kursormu milikku, manusia fana!"
   ],
+  "threatsRaccoon": [
+    "Ini perampokan!",
+    "Kursormu ikut aku!",
+    "Serahkan remahnya dan tak ada yang terluka!",
+    "Aku tahu di mana tempat sampahmu!",
+    "Angkat tangan! Cakar juga boleh!"
+  ],
   "punchlines": [
     "Lupakan. Punya roti?",
     "Ini cuma pisau mentega.",
     "Kamu harus lihat kursor yang satunya.",
     "Kena kamu. Giliranmu.",
     "Itu terhitung olahraga."
+  ],
+  "punchlinesRaccoon": [
+    "Cuma latihan.",
+    "Ambil saja kembaliannya.",
+    "Kamu harus lihat kursor yang satunya.",
+    "Itu terhitung olahraga.",
+    "Kita tak pernah bertemu."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Suara aktif",
@@ -571,10 +690,20 @@
     "Air. Ke dalam kamu, bukan ke keyboard.",
     "Aku sudah delapan gelas hari ini. Kamu?"
   ],
+  "waterLinesRaccoon": [
+    "Air. Aku dorong, kamu minum.",
+    "Segar dari keran. Aku cuma cuci satu tangan di situ.",
+    "Minum ini. Kopi tidak dihitung."
+  ],
   "breakLines": [
     "Berdiri. Megal-megol sebentar.",
     "Sembilan puluh menit di kursi itu. Aku saja lebih banyak gerak.",
     "Lihat ke jendela. Siapa tahu ada angsa."
+  ],
+  "breakLinesRaccoon": [
+    "Berdiri. Tempat sampah tak akan mendatangimu.",
+    "Sembilan puluh menit di kursi itu. Sudah bisa kurampok dua kali.",
+    "Lihat ke luar jendela. Di situ kantorku."
   ],
   "demoEvent": "dokter gigi",
   "coming": "Segera datang",
@@ -591,6 +720,126 @@
   "justDone": "Beres.",
   "leftIt": "Oke. Kubiarkan saja.",
   "thatBrain": "otak itu",
+  "tubs": [
+    "Bersih. Jangan tanya tadinya apa.",
+    "Sekarang cocok dengan apa saja.",
+    "Aku cuma mencuci yang bukan punyaku."
+  ],
+  "candies": [
+    "Tadi masih di sini.",
+    "Dimakan air.",
+    "Sudah kupegang. Pakai dua tangan."
+  ],
+  "bins": [
+    "Ada orang.",
+    "Permisi, aku lagi belanja.",
+    "Ini kamu buang? Ini?"
+  ],
+  "shells": [
+    "Kacangnya di mana?",
+    "Pilih gelas. Gelas mana saja.",
+    "Perhatikan tanganku. Jangan dekat-dekat amat."
+  ],
+  "shellsWon": [
+    "Ya sudah. Ambil kacangnya.",
+    "Hoki pemula.",
+    "Kamu pernah main ini, ya."
+  ],
+  "shellsLost": [
+    "Nyaris. Tapi bohong.",
+    "Bandar menang.",
+    "Yang itu tak pernah ada yang tebak."
+  ],
+  "shellsSlow": [
+    "Kelamaan. Kacangnya punyaku lagi.",
+    "Kuanggap tidak mau.",
+    "Tidur? Kacangnya kuambil, ya."
+  ],
+  "shellsCheat": [
+    "Kacang? Kacang apa?",
+    "Entahlah. Ada sesuatu di belakang telingaku?",
+    "Mungkin menggelinding."
+  ],
+  "hushes": [
+    "Sst. Aku lagi menyimak.",
+    "Jangan sekarang.",
+    "Diam. Dia mau mengaku."
+  ],
+  "safes": [
+    "Kombinasinya 1234.",
+    "Susah payah cuma dapat ini.",
+    "Ini sih sama saja terbuka."
+  ],
+  "safesGoose": [
+    "Ini tidak ada di rencana.",
+    "Siapa yang mengunci angsa?",
+    "Dia sudah lihat mukaku."
+  ],
+  "climbs": [
+    "Pemandangannya bagus. Itu kotak masukmu?",
+    "Dari sini kulkasnya kelihatan.",
+    "Kursi terbaik di rumah."
+  ],
+  "paws": [
+    "Sidik jari? Bukan punyaku.",
+    "Ini seni modern.",
+    "Sudah coba kulap. Sumpah."
+  ],
+  "torches": [
+    "Aku tinggal di sini.",
+    "Saya petugas listrik.",
+    "Sudah gelap waktu aku datang."
+  ],
+  "heists": [
+    "Pelan-pelan. Hitungan ketiga.",
+    "Masuk, keluar. Dua menit.",
+    "Jangan ada yang bersin."
+  ],
+  "heistsOver": [
+    "Aku di sini dari tadi.",
+    "Berempat? Tidak kenal.",
+    "Jendela? Jendela yang mana?"
+  ],
+  "avalanches": [
+    "Itu baru tumpukan kecil.",
+    "Padahal sudah kupilah semua.",
+    "Gratis ongkir."
+  ],
+  "avalanchesOver": [
+    "Bersih. Sama-sama.",
+    "Sekarang punya tetangga.",
+    "Aku beres-beres setahun sekali. Ya yang tadi."
+  ],
+  "foams": [
+    "Sedikit sabun tak pernah melukai siapa pun.",
+    "Di botolnya tertulis satu tetes.",
+    "Hari mandi."
+  ],
+  "foamsOver": [
+    "Layarnya sudah kelihatan lagi.",
+    "Ongkosnya sepuluh kacang.",
+    "Ada satu yang terlewat. Biarkan saja."
+  ],
+  "pots": [
+    "Satu, dua, satu dua tiga empat!",
+    "Lagu ini untuk para tetangga.",
+    "Lagu ini kutulis di dapur."
+  ],
+  "potsOver": [
+    "Terima kasih, kalian terlalu sunyi.",
+    "Makan malam akan telat.",
+    "Terima panggilan kondangan juga."
+  ],
+  "coffees": [
+    "AKU BISA DENGAR WARNA",
+    "SEMUANYA BAIK-BAIK SAJA",
+    "KENAPA CUMA AKU YANG LARI"
+  ],
+  "coffeesOver": [
+    "Aku ketinggalan apa?",
+    "Kapok. Masih ada?",
+    "Aku mimpi larinya kencang."
+  ],
   "problem": {
     "noBrain": "Aku belum punya otak. Ada satu di pengaturan.",
     "ended": "Agennya berhenti sebelum selesai.",

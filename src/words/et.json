@@ -40,6 +40,13 @@
     "Bööö!",
     "No böö siis."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Kädi-kädi!",
+    "Trrrr!",
+    "Krrrk."
+  ],
   "pickTitle": "Kes sind aitama hakkab?",
   "pickHint": "Hiljem saad seadetes vahetada, paremklõpsuga.",
   "demo": "Demoagent: päriselt ei juhtu siin midagi",
@@ -139,6 +146,38 @@
       "Keskööst üheni."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Ma ei ole varas",
+      "Ma olen kollektsionäär."
+    ],
+    [
+      "raccoonWash",
+      "Kuritegu ei tasu ära",
+      "Käed pese ikka puhtaks."
+    ],
+    [
+      "raccoonCaught",
+      "Lahti oli",
+      "Aken. Ja külmkapp."
+    ],
+    [
+      "raccoonLoot",
+      "Leidja õigus",
+      "Järgmine kord pane lukku."
+    ],
+    [
+      "raccoonSleep",
+      "Öövahetuses",
+      "Palun enne hämarat mitte äratada."
+    ],
+    [
+      "raccoonAngry",
+      "Kes prügikasti lukku pani?",
+      "Meil oli kokkulepe."
+    ]
+  ],
   "peeks": [
     "Oled veel siin?",
     "Psst. Saia on?",
@@ -158,6 +197,16 @@
     "Kas juba on kesköö?",
     "Külm on. See olen mina.",
     "Paistsid üksik."
+  ],
+  "peeksRaccoon": [
+    "Kas õhk on puhas?",
+    "Sa ei näinud mind.",
+    "Kas sa sööd selle ära?",
+    "Kontrollin ainult lukke.",
+    "Milline neist ikoonidest kõige rohkem maksab?",
+    "Psst. Kas prügikast on juba täis?",
+    "Kena koht. Valve on kahjuks nigel.",
+    "Jätka rahulikult. Mind pole siin olnudki."
   ],
   "feathers": [
     "Kasvab tagasi.",
@@ -318,6 +367,12 @@
     "Suguvõsa kokkutulek 1702",
     "Häbelik, aga kohal"
   ],
+  "photosRaccoon": [
+    "Tavaline kahtlusalune",
+    "Tagaotsitav. Väga taga otsitav.",
+    "Mina see polnud.",
+    "Enne pesu"
+  ],
   "dialogs": [
     [
       "Hani tahaks su saia. Nõus?",
@@ -366,6 +421,27 @@
       "Toon ainult ketid."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Tohib su prügikastis sobrada?",
+      "Lase käia",
+      "Pigem mitte",
+      "Sa viskad kõige paremad asjad ära."
+    ],
+    [
+      "Kas see kursor on sinu oma?",
+      "Jah",
+      "Ei",
+      "Ma hoian seda sinu eest."
+    ],
+    [
+      "Keegi on su purud ära söönud. Teatad?",
+      "Las olla",
+      "Teatan",
+      "Väga tark. Krooks.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Böö!",
     "Ma käisin siin",
@@ -400,6 +476,7 @@
     "Keegi ei küsinud sinult."
   ],
   "tag": "HANI KÄIS SIIN",
+  "tagRaccoon": "SIIN POLE KEEGI KÄINUD",
   "tags": [
     "Kunst.",
     "Allkirjaga ja puha.",
@@ -427,10 +504,16 @@
     "Ära vaata mind nii."
   ],
   "ransom": "1 SAI VÕI SA EI NÄE OMA KURSORIT ENAM KUNAGI",
+  "ransomRaccoon": "1 AVATUD PRÜGIKAST VÕI SA EI NÄE OMA KURSORIT ENAM KUNAGI",
   "hostages": [
     "Meeldiv teiega äri ajada.",
     "Olgu. Pea endale.",
     "Sai käis hinna sisse."
+  ],
+  "hostagesRaccoon": [
+    "Meeldiv teiega äri ajada.",
+    "Olgu. Pea endale.",
+    "Prügikast käis hinna sisse."
   ],
   "poltergeists": [
     "Koristatud.",
@@ -505,6 +588,28 @@
       "See hakkab kohe muutuma."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Gaa.",
+      "Mul on alibi.",
+      "Keegi ei küsinud."
+    ],
+    [
+      "Saia on?",
+      "Enam mitte.",
+      "See oli minu sai!"
+    ],
+    [
+      "Miks sul mask on?",
+      "Mis mask?",
+      "Pole tähtis."
+    ],
+    [
+      "Mul on üks muna kadunud.",
+      "Ja mina olen hommikust söönud.",
+      "GAA!"
+    ]
+  ],
   "notes": [
     "Haned olevat kisaga Rooma päästnud. Võta heaks.",
     "Vöötpea-haned lendavad üle Himaalaja. Mina jõuan prügikastini.",
@@ -543,12 +648,26 @@
     "Olen vihane olnud aastast 1702!",
     "Su kursor on minu, surelik!"
   ],
+  "threatsRaccoon": [
+    "See on rööv!",
+    "Su kursor tuleb minuga!",
+    "Puru siia ja keegi ei saa viga!",
+    "Ma tean, kus su prügikast elab!",
+    "Käed üles! Käpad käivad ka!"
+  ],
   "punchlines": [
     "Ah, unusta. Saia on?",
     "See on võinuga.",
     "Sa peaksid teist kursorit nägema.",
     "Said! Sinu kord.",
     "See läheb trennina kirja."
+  ],
+  "punchlinesRaccoon": [
+    "Ainult harjutan.",
+    "Tagasi pole vaja.",
+    "Sa peaksid teist kursorit nägema.",
+    "See läheb trennina kirja.",
+    "Me pole kunagi kohtunud."
   ],
   "bigBoo": "BÖÖÖÖÖ!",
   "soundOn": "Heli sisse",
@@ -571,10 +690,20 @@
     "Vett. Sisse, mitte klaviatuurile.",
     "Mul on täna juba kaheksa joodud. Sul?"
   ],
+  "waterLinesRaccoon": [
+    "Vesi. Mina lükkan, sina jood.",
+    "Otse kraanist. Pesin seal ainult ühte kätt.",
+    "Joo ära. Kohv ei loe."
+  ],
   "breakLines": [
     "Tõuse püsti. Taaruta natuke.",
     "Poolteist tundi toolil. Isegi mina liigun rohkem.",
     "Vaata aknast välja. Seal võib olla hanesid."
+  ],
+  "breakLinesRaccoon": [
+    "Püsti. Prügikastid ise sinu juurde ei tule.",
+    "Poolteist tundi toolil. Oleksin sind kaks korda paljaks teinud.",
+    "Vaata aknast välja. Seal ma töötan."
   ],
   "demoEvent": "hambaarst",
   "coming": "Olen teel",
@@ -591,6 +720,126 @@
   "justDone": "Valmis.",
   "leftIt": "Hästi. Siis jätan sinnapaika.",
   "thatBrain": "see aju",
+  "tubs": [
+    "Puhas. Ära küsi, mis see enne oli.",
+    "Nüüd sobib see kõigega.",
+    "Pesen ainult võõraid asju."
+  ],
+  "candies": [
+    "Just siin ta oli.",
+    "Vesi sõi ära.",
+    "Mul oli see käes. Mõlemas."
+  ],
+  "bins": [
+    "Kinni.",
+    "Vabandust? Ma teen sisseoste.",
+    "Selle viskasid ära? Selle?"
+  ],
+  "shells": [
+    "Kus on pähkel?",
+    "Vali tops. Ükskõik milline.",
+    "Jälgi mu käsi. Mitte nii täpselt."
+  ],
+  "shellsWon": [
+    "Olgu. Pea pähkel endale.",
+    "Algaja õnn.",
+    "Sa pole seda esimest korda teinud."
+  ],
+  "shellsLost": [
+    "Napilt mööda. Tegelikult mitte.",
+    "Maja võidab.",
+    "Seda ei arva keegi kunagi ära."
+  ],
+  "shellsSlow": [
+    "Liiga aeglane. Pähkel on jälle minu.",
+    "Võtan seda eitava vastusena.",
+    "Magad? Siis võtan pähkli mina."
+  ],
+  "shellsCheat": [
+    "Pähkel? Mis pähkel?",
+    "Pole aimugi. Äkki on mul kõrva taga midagi?",
+    "Küllap veeres minema."
+  ],
+  "hushes": [
+    "Tss. Ma kuulan.",
+    "Mitte praegu.",
+    "Vaikust. Kohe hakkab rääkima."
+  ],
+  "safes": [
+    "Kood oli 1234.",
+    "Kogu see vaev selle pärast.",
+    "Praktiliselt oli lahti."
+  ],
+  "safesGoose": [
+    "Seda polnud plaanis.",
+    "Kes paneb hane luku taha?",
+    "Ta nägi mu nägu."
+  ],
+  "climbs": [
+    "Ilus vaade. Kas see on su postkast?",
+    "Siit paistab külmkapp kätte.",
+    "Maja parim koht."
+  ],
+  "paws": [
+    "Sõrmejäljed? Pole minu.",
+    "See on moodne kunst.",
+    "Üritasin maha pühkida. Ausõna."
+  ],
+  "torches": [
+    "Ma elan siin.",
+    "Olen elektrifirmast.",
+    "Kui ma tulin, oli juba pime."
+  ],
+  "heists": [
+    "Nüüd vaikselt. Kolme peale.",
+    "Sisse ja välja. Kaks minutit.",
+    "Keegi ei aevasta."
+  ],
+  "heistsOver": [
+    "Ma olin kogu aeg siin.",
+    "Neli tükki? Pole elus näinud.",
+    "Aken? Mis aken?"
+  ],
+  "avalanches": [
+    "See oli väike hunnik.",
+    "Mul oli kõik sorteeritud.",
+    "Tasuta kojuvedu."
+  ],
+  "avalanchesOver": [
+    "Puhas. Pole tänu väärt.",
+    "Ja nüüd on see naabri oma.",
+    "Koristan kord aastas. See oli nüüd ära."
+  ],
+  "foams": [
+    "Natuke seepi pole kellelegi halba teinud.",
+    "Pudelil oli kirjas: üks tilk.",
+    "Saunapäev."
+  ],
+  "foamsOver": [
+    "Ekraan on jälle näha.",
+    "Teeb kümme pähklit.",
+    "Üks plekk jäi. Sinna ta jääbki."
+  ],
+  "pots": [
+    "Üks, kaks, üks kaks kolm neli!",
+    "See lugu läheb naabritele.",
+    "Selle loo kirjutasin köögis."
+  ],
+  "potsOver": [
+    "Aitäh, te olite liiga vaiksed.",
+    "Õhtusöök hilineb.",
+    "Mängin ka pulmades."
+  ],
+  "coffees": [
+    "MA KUULEN VÄRVE",
+    "KÕIK ON KORRAS",
+    "MIKS KEEGI TEINE EI JOOKSE"
+  ],
+  "coffeesOver": [
+    "Kas jäin millestki ilma?",
+    "Mitte kunagi enam. Kas veel on?",
+    "Nägin und, et olen kiire."
+  ],
   "problem": {
     "noBrain": "Mul pole veel aju. Seadetest leiad ühe.",
     "ended": "Agent lõpetas enne, kui valmis sai.",

@@ -20,6 +20,7 @@
   "helper": "Kdo tě má otravovat?",
   "gooseSub": "Husa. Hlučná, mokrá a přesvědčená, že má pravdu.",
   "boohSub": "Duch. Staletí mrtvý, a přesto ve skvělé náladě.",
+  "raccoonSub": "Mýval. Myje si ruce před každým zločinem. A po něm taky.",
   "name": "Jméno",
   "nameHint": "Říkej jim, jak chceš. Stejně na to neslyší ani jeden.",
   "mode": "Jak zlé to má být?",
@@ -51,6 +52,20 @@
       "Loví kurzor a nafoukne se na trojnásobek. Nejdřív si ulož práci."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Klid",
+      "Sedí v koutě se složenýma rukama a ozve se jen kvůli termínům a užitečným věcem. Nuda na přání."
+    ],
+    "normal": [
+      "Normál",
+      "Přehrabuje se, odnáší věci a dělá práci. Obvykle v tomhle pořadí."
+    ],
+    "steroids": [
+      "Na steroidech",
+      "Oloupí tě o kurzor a o všechno, co není přibité. Nejdřív si ulož práci."
+    ]
+  },
   "pranks": "Povolené blbosti",
   "rate": "Jak často",
   "rateHint": "Úplně zakázat jdou jen v klidném režimu.",
@@ -80,6 +95,10 @@
       "Klovat do plochy",
       "Pod tou ikonou může být drobek."
     ],
+    "peckRaccoon": [
+      "Mýt si ruce",
+      "Na tvé ploše, důkladně. Co na nich bylo, neprozradí."
+    ],
     "twirl": [
       "Dělat piruety",
       "Trénuje je už čtyři sta let."
@@ -108,6 +127,10 @@
       "Aportovat",
       "Ty hodíš, ona se rozhodne, jestli poběží."
     ],
+    "fetchRaccoon": [
+      "Nosit věci",
+      "Ty hodíš, on rozhodne, jestli to ještě uvidíš."
+    ],
     "feather": [
       "Trousit peří",
       "Můžeš si ho nechat. Má ho dost."
@@ -115,6 +138,10 @@
     "nap": [
       "Spát ve službě",
       "Dokud se neprobere a nic neviděla."
+    ],
+    "napRaccoon": [
+      "Spát v práci",
+      "Stočený do klubíčka, s ocasem místo deky."
     ],
     "goslings": [
       "Přivést rodinu",
@@ -147,6 +174,10 @@
     "ball": [
       "Hrát fotbal",
       "Objeví se míč a ona ho kope po celé obrazovce."
+    ],
+    "ballRaccoon": [
+      "Hrát fotbal",
+      "Objeví se míč a on ho kope po celé obrazovce."
     ],
     "eggball": [
       "Vaječný fotbal",
@@ -204,6 +235,10 @@
       "Graffiti",
       "HUSA TU BYLA, metrovými písmeny. Časem vybledne."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "NIKDO TU NEBYL, metrovými písmeny. Časem vybledne."
+    ],
     "tantrum": [
       "Záchvat vzteku",
       "Rudá, načepýřená a syčí, až se třese obrazovka."
@@ -227,16 +262,66 @@
     "party": [
       "Tajný mejdan",
       "Potmě tančí polku. Rozsvítíš a on jen tak visí."
+    ],
+    "tub": [
+      "Vyprat prádlo",
+      "Co se válí kolem, jde do necek a na šňůru. Cukrová vata se nevrací."
+    ],
+    "bin": [
+      "Potápět se v koši",
+      "Po hlavě. Zaklepej a vykoukne."
+    ],
+    "shells": [
+      "Hrát skořápky",
+      "Tři kelímky, jeden oříšek a mýval, kterému není co věřit."
+    ],
+    "climb": [
+      "Lézt na tvoje okno",
+      "Sedí nahoře a veze se, když s oknem hneš."
+    ],
+    "glass": [
+      "Malovat na sklo",
+      "Prstem. A všemi naráz."
+    ],
+    "torch": [
+      "Svítit si baterkou",
+      "Setmí se a on omrkne, co stojí za sebrání. Kliknutím rozsvítíš."
+    ],
+    "safe": [
+      "Vykrást trezor",
+      "Poslouchá, točí, cvakne to. Uvnitř je pokaždé něco jiného."
+    ],
+    "heist": [
+      "Velká loupež",
+      "Pět mývalů odnáší obrázek tvého okna. Lady Honk je jim v patách, v uniformě."
+    ],
+    "avalanche": [
+      "Spustit lavinu odpadků",
+      "Sesype se hora haraburdí a on po ní surfuje na víku. Potom všechno odfoukne."
+    ],
+    "foam": [
+      "Velké prádlo",
+      "Celá obrazovka se zaplní pěnou. On ji zase setře, pruh po pruhu."
+    ],
+    "pots": [
+      "Koncert na hrnce",
+      "Bubenické sólo na všechno, co dá kuchyně."
+    ],
+    "coffee": [
+      "Pět káv",
+      "Po stěnách a přes strop, rychleji než stačíš koukat. Pak usne."
     ]
   },
   "show": "Ukaž",
   "ownMemes": {
     "goose": "Memes pro husu",
-    "booh": "Memes pro Sir Booh"
+    "booh": "Memes pro Sir Booh",
+    "raccoon": "Memes pro mývala"
   },
   "ownMemesHint": {
     "goose": "Nosí je jen ona. Zůstávají v tomhle počítači.",
-    "booh": "Nosí je jen on. Zůstávají v tomhle počítači."
+    "booh": "Nosí je jen on. Zůstávají v tomhle počítači.",
+    "raccoon": "Nosí je jen on. Zůstávají v tomhle počítači."
   },
   "addMemes": "Přidat obrázky",
   "badMeme": "Tenhle obrázek nejde otevřít",

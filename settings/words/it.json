@@ -20,6 +20,7 @@
   "helper": "Chi ti deve scocciare?",
   "gooseSub": "Un’oca. Rumorosa, bagnata e convinta di aver ragione.",
   "boohSub": "Un fantasma. Morto da secoli, eppure di ottimo umore.",
+  "raccoonSub": "Un procione. Si lava le mani prima di ogni crimine, e anche dopo.",
   "name": "Nome",
   "nameHint": "Chiamali come vuoi. Tanto non ascolta nessuno dei due.",
   "mode": "Quanto può degenerare?",
@@ -51,6 +52,20 @@
       "Dà la caccia al puntatore e diventa tre volte più grande. Prima salva."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Tranquillo",
+      "Sta nel suo angolo a mani giunte e parla solo per appuntamenti e cose utili. Volevi la noia."
+    ],
+    "normal": [
+      "Normale",
+      "Rovista, porta via roba e sbriga il lavoro. Di solito in quest’ordine."
+    ],
+    "steroids": [
+      "Sotto steroidi",
+      "Ti rapina il puntatore e tutto ciò che non è inchiodato. Prima salva."
+    ]
+  },
   "pranks": "Scemenze permesse",
   "rate": "Quanto spesso",
   "rateHint": "Vietare tutto si può solo in modalità tranquilla.",
@@ -80,6 +95,10 @@
       "Beccare il desktop",
       "Sotto quell’icona potrebbe esserci una briciola."
     ],
+    "peckRaccoon": [
+      "Lavarsi le mani",
+      "Sul tuo desktop, a fondo. Cosa ci fosse sopra non lo dice."
+    ],
     "twirl": [
       "Piroette",
       "Si allena da quattrocento anni."
@@ -108,6 +127,10 @@
       "Riportare cose",
       "Tu lanci, lei decide se correre."
     ],
+    "fetchRaccoon": [
+      "Riportare cose",
+      "Tu lanci, lui decide se te lo ridà."
+    ],
     "feather": [
       "Perdere piume",
       "Puoi tenerle. Ne ha di scorta."
@@ -115,6 +138,10 @@
     "nap": [
       "Dormire in servizio",
       "Finché si sveglia e non ha visto niente."
+    ],
+    "napRaccoon": [
+      "Dormire in servizio",
+      "Acciambellato, con la coda per coperta."
     ],
     "goslings": [
       "Portare la famiglia",
@@ -147,6 +174,10 @@
     "ball": [
       "Giocare a calcio",
       "Spunta un pallone e lei lo calcia per tutto lo schermo."
+    ],
+    "ballRaccoon": [
+      "Giocare a calcio",
+      "Spunta un pallone e lui lo calcia per tutto lo schermo."
     ],
     "eggball": [
       "Calcio con l’uovo",
@@ -204,6 +235,10 @@
       "Graffiti",
       "L’OCA È STATA QUI, a lettere alte un metro. Poi sbiadisce."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "QUI NON C’È STATO NESSUNO, a lettere alte un metro. Poi sbiadisce."
+    ],
     "tantrum": [
       "Scenata",
       "Rossa, gonfia e sibilante finché lo schermo trema."
@@ -227,16 +262,66 @@
     "party": [
       "Festa segreta",
       "A luce spenta balla la polka. Accendi, e stava solo lì."
+    ],
+    "tub": [
+      "Fare il bucato",
+      "Quello che trova in giro finisce nella tinozza e poi steso. Lo zucchero filato non torna."
+    ],
+    "bin": [
+      "Tuffarsi nel cestino",
+      "Di testa. Bussa e si affaccia."
+    ],
+    "shells": [
+      "Fare il gioco delle tre campanelle",
+      "Tre bicchieri, una noce e un procione di cui non fidarsi."
+    ],
+    "climb": [
+      "Arrampicarsi sulla finestra",
+      "Si siede lassù e si fa portare in giro quando la sposti."
+    ],
+    "glass": [
+      "Pitturare sul vetro",
+      "Con le dita, e con tutte insieme."
+    ],
+    "torch": [
+      "Curiosare con la torcia",
+      "Si fa buio e controlla cosa vale la pena prendere. Un clic riaccende la luce."
+    ],
+    "safe": [
+      "Scassinare una cassaforte",
+      "Ascolta, gira, fa clic. Dentro c’è ogni volta qualcosa di diverso."
+    ],
+    "heist": [
+      "Il grande colpo",
+      "Cinque procioni si portano via una foto della tua finestra. Lady Honk li insegue, in divisa."
+    ],
+    "avalanche": [
+      "Valanga di rifiuti",
+      "Ne viene giù una montagna e lui ci fa surf su un coperchio. Poi soffia via tutto."
+    ],
+    "foam": [
+      "Grande giorno di bucato",
+      "Lo schermo si riempie di schiuma. Lui lo ripulisce, striscia per striscia."
+    ],
+    "pots": [
+      "Concerto di pentole",
+      "Un assolo di batteria su tutto quello che offre la cucina."
+    ],
+    "coffee": [
+      "Cinque caffè",
+      "Su per i muri e sul soffitto, più veloce dei tuoi occhi. Poi dorme."
     ]
   },
   "show": "Mostra",
   "ownMemes": {
     "goose": "Meme per l’oca",
-    "booh": "Meme per Sir Booh"
+    "booh": "Meme per Sir Booh",
+    "raccoon": "Meme per il procione"
   },
   "ownMemesHint": {
     "goose": "Li porta solo lei. Restano su questo computer.",
-    "booh": "Li porta solo lui. Restano su questo computer."
+    "booh": "Li porta solo lui. Restano su questo computer.",
+    "raccoon": "Li porta solo lui. Restano su questo computer."
   },
   "addMemes": "Aggiungi immagini",
   "badMeme": "Quell’immagine non si apre",

@@ -20,7 +20,7 @@
 .tile[aria-checked="true"] .glim-choice-sub { color: inherit; }
 
 .pose { width: 92px; height: 100px; background-size: 736px 1000px; }
-.ghost-art { height: 100px; }
+.ghost-art, .raccoon-art { height: 100px; }
 .ghost-art.big { height: 104px; rotate: -8deg; }
 
 .foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-8); }

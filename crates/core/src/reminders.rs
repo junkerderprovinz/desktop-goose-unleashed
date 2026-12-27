@@ -8,10 +8,10 @@ use crate::figure::Act;
 use crate::mind::held;
 use crate::news::Item;
 use crate::script::next_frame;
-use crate::settings::{Settings, minutes_of};
+use crate::settings::{Helper, Settings, minutes_of};
 use crate::shell::{Effect, Event, Moment};
 use crate::world::{Play, World};
-use crate::{bubble::Bubble, pranks::scraps};
+use crate::{bubble::Bubble, pranks::loot, pranks::scraps};
 
 const MINUTE: f64 = 60_000.;
 const DAY: f64 = 24. * 60. * MINUTE;
@@ -189,6 +189,7 @@ pub(crate) fn look(play: &Play) {
         Some(Due::Digest) => bring_plan(play),
         Some(Due::Home) => send_home(play),
         Some(Due::Breaks) => play.say("breakLines", 5000.),
+        Some(Due::Water) if play.with(|w| w.who == Some(Helper::Raccoon)) => loot::offer_water(play),
         Some(Due::Water) => play.say("waterLines", 5000.),
         Some(Due::News(item)) => bring_news(play, item),
         None => {}

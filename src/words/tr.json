@@ -40,6 +40,13 @@
     "Bööö!",
     "Böö, herhalde."
   ],
+  "chitters": [
+    "Çrrr!",
+    "Çrrr?",
+    "Çik-çik!",
+    "Trrril!",
+    "Çrrrk."
+  ],
   "pickTitle": "Sana kim yardım etsin?",
   "pickHint": "Sonra ayarlardan değiştirebilirsin, sağ tıkla.",
   "demo": "Demo ajan: burada gerçekte hiçbir şey olmuyor",
@@ -139,6 +146,38 @@
       "Gece on ikiden bire."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Ben hırsız değilim",
+      "Koleksiyoncuyum."
+    ],
+    [
+      "raccoonWash",
+      "Suç kazandırmaz",
+      "Sen yine de ellerini yıka."
+    ],
+    [
+      "raccoonCaught",
+      "Açıktı",
+      "Pencere. Bir de buzdolabı."
+    ],
+    [
+      "raccoonLoot",
+      "Bulan alır",
+      "Bir dahakine kilitle."
+    ],
+    [
+      "raccoonSleep",
+      "Gece vardiyası",
+      "Hava kararmadan uyandırmayın."
+    ],
+    [
+      "raccoonAngry",
+      "Çöp kutusunu kim kilitledi?",
+      "Anlaşmamız vardı."
+    ]
+  ],
   "peeks": [
     "Hâlâ orada mısın?",
     "Pişt. Ekmek var mı?",
@@ -158,6 +197,16 @@
     "Gece yarısı oldu mu?",
     "Burası serin. Benden.",
     "Yalnız görünüyordun."
+  ],
+  "peeksRaccoon": [
+    "Ortalık sakin mi?",
+    "Beni görmedin.",
+    "Onu bitirecek misin?",
+    "Sadece kilitleri kontrol ediyorum.",
+    "Bu simgelerden hangisi en pahalı?",
+    "Pişt. Çöp kutusu doldu mu?",
+    "Güzel ev. Güvenliğe yazık.",
+    "Sen devam et. Ben hiç gelmedim."
   ],
   "feathers": [
     "Yenisi çıkar.",
@@ -318,6 +367,12 @@
     "Aile buluşması 1702",
     "Utangaç ama orada"
   ],
+  "photosRaccoon": [
+    "Her zamanki şüpheli",
+    "Aranıyor. Hem de nasıl.",
+    "Ben yapmadım.",
+    "Yıkamadan önce"
+  ],
   "dialogs": [
     [
       "Kaz ekmeğini istiyor. Kabul mü?",
@@ -366,6 +421,27 @@
       "Gidip zincirlerimi getireyim."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Çöp kutunu karıştırabilir miyim?",
+      "Buyur",
+      "Karıştırma",
+      "En güzel şeyleri atıyorsun."
+    ],
+    [
+      "Bu imleç senin mi?",
+      "Evet",
+      "Hayır",
+      "Senin için saklarım."
+    ],
+    [
+      "Biri kırıntılarını yemiş. Şikâyet edilsin mi?",
+      "Boş ver",
+      "Şikâyet et",
+      "Çok akıllıca. Gurk.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Böö!",
     "Buradaydım",
@@ -400,6 +476,7 @@
     "Sana soran olmadı."
   ],
   "tag": "KAZ BURADAYDI",
+  "tagRaccoon": "BURADA KİMSE YOKTU",
   "tags": [
     "Sanat.",
     "İmzalı hem de.",
@@ -427,10 +504,16 @@
     "Bana öyle bakma."
   ],
   "ransom": "1 EKMEK YOKSA İMLECİNİ BİR DAHA ASLA GÖREMEZSİN",
+  "ransomRaccoon": "1 AÇIK ÇÖP KUTUSU YOKSA İMLECİNİ BİR DAHA ASLA GÖREMEZSİN",
   "hostages": [
     "Seninle iş yapmak güzel.",
     "İyi. Sende kalsın.",
     "Ekmek zaten dahildi."
+  ],
+  "hostagesRaccoon": [
+    "Seninle iş yapmak güzel.",
+    "İyi. Sende kalsın.",
+    "Çöp kutusu zaten dahildi."
   ],
   "poltergeists": [
     "Toparladım.",
@@ -505,6 +588,28 @@
       "Bu değişmek üzere."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Gak.",
+      "Şahidim var.",
+      "Soran olmadı."
+    ],
+    [
+      "Ekmek var mı?",
+      "Artık yok.",
+      "O benim ekmeğimdi!"
+    ],
+    [
+      "Maske niye?",
+      "Ne maskesi?",
+      "Boş ver."
+    ],
+    [
+      "Yumurtam kayıp.",
+      "Ben de kahvaltımı yaptım.",
+      "GAK!"
+    ]
+  ],
   "notes": [
     "Efsaneye göre kazlar çığlık atarak Roma’yı kurtarmış. Rica ederim.",
     "Hint kazları Himalayaların üstünden uçar. Ben çöp kutusuna kadar gidebiliyorum.",
@@ -543,12 +648,26 @@
     "1702’den beri sinirliyim!",
     "İmlecin benim, fani!"
   ],
+  "threatsRaccoon": [
+    "Bu bir soygun!",
+    "İmlecin benimle geliyor!",
+    "Kırıntıları ver, kimsenin canı yanmasın!",
+    "Çöp kutunun yerini biliyorum!",
+    "Eller yukarı! Patiler de olur!"
+  ],
   "punchlines": [
     "Boş ver. Ekmek var mı?",
     "Tereyağı bıçağı o.",
     "Sen bir de öbür imleci gör.",
     "Kandırdım. Sıra sende.",
     "Bu spor sayılır."
+  ],
+  "punchlinesRaccoon": [
+    "Sadece alıştırma.",
+    "Üstü kalsın.",
+    "Sen öbür imleci bir de gör.",
+    "Bu da spor sayılır.",
+    "Hiç tanışmadık."
   ],
   "bigBoo": "BÖÖÖÖÖÖ!",
   "soundOn": "Ses açık",
@@ -571,10 +690,20 @@
     "Su. İçine, klavyeye değil.",
     "Ben bugün sekiz bardak içtim. Ya sen?"
   ],
+  "waterLinesRaccoon": [
+    "Su. Ben iterim, sen içersin.",
+    "Musluktan taze. İçinde sadece tek elimi yıkadım.",
+    "Şunu iç. Kahve sayılmaz."
+  ],
   "breakLines": [
     "Kalk. Biraz paytak paytak yürü.",
     "Doksan dakikadır o sandalyedesin. Ben bile daha çok kımıldıyorum.",
     "Pencereden bak. Belki kaz vardır."
+  ],
+  "breakLinesRaccoon": [
+    "Kalk. Çöp kutuları ayağına gelmez.",
+    "Doksan dakikadır o sandalyedesin. Seni iki kere soyardım.",
+    "Pencereden dışarı bak. Benim iş yerim orası."
   ],
   "demoEvent": "dişçi",
   "coming": "Yoldayım",
@@ -591,6 +720,126 @@
   "justDone": "Bitti.",
   "leftIt": "Peki. Bırakıyorum o zaman.",
   "thatBrain": "o beyin",
+  "tubs": [
+    "Tertemiz. Eskiden ne olduğunu sorma.",
+    "Artık her şeyle uyumlu.",
+    "Sadece bana ait olmayanı yıkarım."
+  ],
+  "candies": [
+    "Az önce buradaydı.",
+    "Su yedi onu.",
+    "Elimdeydi. İki elimde birden."
+  ],
+  "bins": [
+    "Dolu.",
+    "Müsaade eder misin? Alışverişteyim.",
+    "Bunu mu attın? Bunu?"
+  ],
+  "shells": [
+    "Ceviz nerede?",
+    "Bir bardak seç. Hangisi olursa.",
+    "Ellerimi izle. O kadar yakından değil."
+  ],
+  "shellsWon": [
+    "İyi. Ceviz sende kalsın.",
+    "Acemi şansı.",
+    "Sen bunu daha önce yapmışsın."
+  ],
+  "shellsLost": [
+    "Az kalsın. Yani, hayır.",
+    "Kasa kazanır.",
+    "Onu kimse bilemez."
+  ],
+  "shellsSlow": [
+    "Çok yavaş. Ceviz yine benim.",
+    "Bunu hayır sayıyorum.",
+    "Uyudun mu? Cevizi alıyorum o zaman."
+  ],
+  "shellsCheat": [
+    "Ceviz mi? Ne cevizi?",
+    "Bilmem. Kulağımın arkasında bir şey mi var?",
+    "Yuvarlanmıştır."
+  ],
+  "hushes": [
+    "Şşt. Dinliyorum.",
+    "Şimdi olmaz.",
+    "Sus. Birazdan öttürecek."
+  ],
+  "safes": [
+    "Şifre 1234’müş.",
+    "Bunca emek bunun için.",
+    "Zaten açık sayılırdı."
+  ],
+  "safesGoose": [
+    "Bu planda yoktu.",
+    "Kim kasaya kaz kilitler?",
+    "Yüzümü gördü."
+  ],
+  "climbs": [
+    "Manzara güzel. O senin gelen kutun mu?",
+    "Buradan buzdolabı görünüyor.",
+    "Evin en iyi koltuğu."
+  ],
+  "paws": [
+    "Parmak izi mi? Benim değil.",
+    "Bu modern sanat.",
+    "Silmeye çalıştım. Cidden."
+  ],
+  "torches": [
+    "Ben burada oturuyorum.",
+    "Elektrik idaresinden geliyorum.",
+    "Geldiğimde zaten karanlıktı."
+  ],
+  "heists": [
+    "Sessiz. Üç deyince.",
+    "Gir çık. İki dakika.",
+    "Kimse hapşırmasın."
+  ],
+  "heistsOver": [
+    "Başından beri buradaydım.",
+    "Dört kişi mi? Hayatımda görmedim.",
+    "Pencere mi? Ne penceresi?"
+  ],
+  "avalanches": [
+    "Bu küçük yığındı.",
+    "Hepsini ayırmıştım.",
+    "Kargo bedava."
+  ],
+  "avalanchesOver": [
+    "Temiz. Rica ederim.",
+    "Artık komşunun.",
+    "Yılda bir toplarım. O da buydu."
+  ],
+  "foams": [
+    "Azıcık sabundan kimse ölmez.",
+    "Şişede bir damla yazıyordu.",
+    "Banyo günü."
+  ],
+  "foamsOver": [
+    "Ekran yine görünüyor.",
+    "Borcun on ceviz.",
+    "Bir leke kalmış. Kalacak."
+  ],
+  "pots": [
+    "Bir, iki, bir iki üç dört!",
+    "Bu parça komşulara gelsin.",
+    "Bunu mutfakta besteledim."
+  ],
+  "potsOver": [
+    "Sağ olun, çok sessizdiniz.",
+    "Yemek gecikecek.",
+    "Düğünlere de gelirim."
+  ],
+  "coffees": [
+    "RENKLERİ DUYABİLİYORUM",
+    "HER ŞEY YOLUNDA",
+    "NEDEN BAŞKA KİMSE KOŞMUYOR"
+  ],
+  "coffeesOver": [
+    "Bir şey kaçırdım mı?",
+    "Bir daha asla. Kaldı mı?",
+    "Rüyamda hızlıydım."
+  ],
   "problem": {
     "noBrain": "Henüz beynim yok. Ayarlarda bir tane bulursun.",
     "ended": "Ajan işi bitirmeden durdu.",

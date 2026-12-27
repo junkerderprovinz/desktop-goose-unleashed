@@ -15,7 +15,7 @@ use crate::settings::Brain;
 const PATIENCE: Duration = Duration::from_secs(300);
 
 /// What the pictures show, by the names the page knows them by.
-const PICTURES: [(&str, &str); 16] = [
+const PICTURES: [(&str, &str); 22] = [
     ("honk", "the goose screams with her beak wide open"),
     ("idle", "the goose stands there and stares at you"),
     ("blink", "the goose has her eyes closed and looks innocent"),
@@ -32,6 +32,12 @@ const PICTURES: [(&str, &str); 16] = [
     ("ghostIdle", "the ghost floats there"),
     ("ghostBrain", "the ghost has an idea"),
     ("ghostTools", "the ghost carries tools"),
+    ("raccoon", "the raccoon stands there with folded hands"),
+    ("raccoonWash", "the raccoon bends down and washes his hands"),
+    ("raccoonCaught", "the raccoon has been caught and holds his hands up"),
+    ("raccoonLoot", "the raccoon grins and lifts something over his head"),
+    ("raccoonSleep", "the raccoon sleeps, curled up"),
+    ("raccoonAngry", "the raccoon is angry and shows his fists"),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, PartialEq)]

@@ -17,6 +17,10 @@ impl Words {
         self.at(path).is_string()
     }
 
+    pub fn has(&self, path: &str) -> bool {
+        !self.at(path).is_null()
+    }
+
     /// The text at a path like `problem.noBrain`, with `{name}` filled in from `vars`.
     pub fn text(&self, path: &str, vars: &[(&str, &str)]) -> String {
         let mut text = self.at(path).as_str().unwrap_or_default().to_owned();

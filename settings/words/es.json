@@ -20,6 +20,7 @@
   "helper": "¿Quién va a darte la lata?",
   "gooseSub": "Una oca. Ruidosa, mojada y convencida de que tiene razón.",
   "boohSub": "Un fantasma. Muerto desde hace siglos y aun así de un humor estupendo.",
+  "raccoonSub": "Un mapache. Se lava las manos antes de cada delito, y después.",
   "name": "Nombre",
   "nameHint": "Llámalos como quieras. Ninguno de los dos hace caso.",
   "mode": "¿Hasta dónde puede llegar?",
@@ -51,6 +52,20 @@
       "Caza tu puntero y crece hasta el triple. Guarda antes."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Tranquilo",
+      "Se sienta en un rincón con las manos juntas y solo habla por citas y cosas útiles. Querías aburrimiento."
+    ],
+    "normal": [
+      "Normal",
+      "Revuelve, se lleva cosas y saca el trabajo. Casi siempre en ese orden."
+    ],
+    "steroids": [
+      "Con esteroides",
+      "Te roba el puntero y todo lo que no esté atornillado. Guarda antes."
+    ]
+  },
   "pranks": "Trastadas permitidas",
   "rate": "Con qué frecuencia",
   "rateHint": "Prohibirlo todo solo se puede en modo tranquilo.",
@@ -80,6 +95,10 @@
       "Picotear el escritorio",
       "Puede que haya una miga bajo ese icono."
     ],
+    "peckRaccoon": [
+      "Lavarse las manos",
+      "En tu escritorio, a conciencia. No dirá qué tenía en ellas."
+    ],
     "twirl": [
       "Piruetas",
       "Lleva cuatrocientos años ensayando."
@@ -108,6 +127,10 @@
       "Ir a por cosas",
       "Tú lanzas, ella decide si corre."
     ],
+    "fetchRaccoon": [
+      "Ir a por cosas",
+      "Tú lanzas, él decide si lo recuperas."
+    ],
     "feather": [
       "Soltar plumas",
       "Quédatelas. Tiene de sobra."
@@ -115,6 +138,10 @@
     "nap": [
       "Dormir en el trabajo",
       "Hasta que se despierta y no ha visto nada."
+    ],
+    "napRaccoon": [
+      "Dormir en el trabajo",
+      "Hecho un ovillo, con la cola de manta."
     ],
     "goslings": [
       "Traer a la familia",
@@ -147,6 +174,10 @@
     "ball": [
       "Jugar al fútbol",
       "Aparece un balón y ella lo patea por toda la pantalla."
+    ],
+    "ballRaccoon": [
+      "Jugar al fútbol",
+      "Aparece un balón y él lo patea por toda la pantalla."
     ],
     "eggball": [
       "Fútbol con huevo",
@@ -204,6 +235,10 @@
       "Grafiti",
       "LA OCA ESTUVO AQUÍ, en letras de un metro. Se borra solo."
     ],
+    "graffitiRaccoon": [
+      "Grafiti",
+      "AQUÍ NO ESTUVO NADIE, en letras de un metro. Se desvanece."
+    ],
     "tantrum": [
       "Berrinche",
       "Roja, hinchada y bufando hasta que tiembla la pantalla."
@@ -227,16 +262,66 @@
     "party": [
       "Fiesta secreta",
       "Con la luz apagada baila polca. Enciéndela y solo andaba por ahí."
+    ],
+    "tub": [
+      "Hacer la colada",
+      "Lo que haya por ahí acaba en el barreño y luego tendido. El algodón de azúcar no vuelve."
+    ],
+    "bin": [
+      "Zambullirse en la papelera",
+      "De cabeza. Llama con los nudillos y se asoma."
+    ],
+    "shells": [
+      "Jugar al trile",
+      "Tres vasos, una nuez y un mapache del que no deberías fiarte."
+    ],
+    "climb": [
+      "Trepar a tu ventana",
+      "Se sienta arriba y viaja contigo cuando la mueves."
+    ],
+    "glass": [
+      "Pintar en el cristal",
+      "Con los dedos, y con todos a la vez."
+    ],
+    "torch": [
+      "Mirar con linterna",
+      "Se hace de noche y busca qué vale la pena llevarse. Un clic enciende la luz."
+    ],
+    "safe": [
+      "Reventar una caja fuerte",
+      "Escucha, gira, hace clic. Lo que hay dentro cambia cada vez."
+    ],
+    "heist": [
+      "El gran golpe",
+      "Cinco mapaches se llevan una foto de tu ventana. Lady Honk los persigue, de uniforme."
+    ],
+    "avalanche": [
+      "Avalancha de basura",
+      "Cae una montaña y él la surfea sobre una tapa. Después lo barre todo a soplidos."
+    ],
+    "foam": [
+      "Gran día de colada",
+      "La pantalla entera se llena de espuma. Él la va limpiando, franja a franja."
+    ],
+    "pots": [
+      "Concierto de cacerolas",
+      "Un solo de batería con todo lo que haya en la cocina."
+    ],
+    "coffee": [
+      "Cinco cafés",
+      "Sube por las paredes y cruza el techo, más rápido de lo que puedes mirar. Luego se duerme."
     ]
   },
   "show": "A ver",
   "ownMemes": {
     "goose": "Memes para la oca",
-    "booh": "Memes para Sir Booh"
+    "booh": "Memes para Sir Booh",
+    "raccoon": "Memes para el mapache"
   },
   "ownMemesHint": {
     "goose": "Solo los trae ella. No salen de este equipo.",
-    "booh": "Solo los trae él. No salen de este equipo."
+    "booh": "Solo los trae él. No salen de este equipo.",
+    "raccoon": "Solo los trae él. No salen de este ordenador."
   },
   "addMemes": "Añadir imágenes",
   "badMeme": "Esa imagen no se abre",

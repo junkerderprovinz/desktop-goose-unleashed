@@ -2,7 +2,9 @@
 
 use kurbo::{Affine, Point, Rect, Vec2};
 
+use super::loot;
 use crate::canvas::{Canvas, Group, Picture};
+use crate::raccoon::Stance;
 use crate::settings::Helper;
 use crate::world::World;
 
@@ -52,7 +54,7 @@ fn ghost_head(pose: &str) -> [f64; 3] {
 
 /// Every hat as it is drawn: its size, the part of it that marks the crown of the head, and its own tilt.
 #[rustfmt::skip]
-const HATS: [(&str, [f64; 2], [f64; 2], f64); 36] = [
+const HATS: [(&str, [f64; 2], [f64; 2], f64); 37] = [
     ("booh-back-pickelhaube", [46.2, 62.5], [0.387, 0.437], -25.),
     ("booh-back-pumpkin", [54.0, 47.3], [0.407, 0.656], -25.),
     ("booh-back-santa", [62.9, 40.3], [0.554, 0.473], -25.),
@@ -86,6 +88,7 @@ const HATS: [(&str, [f64; 2], [f64; 2], f64); 36] = [
     ("goose-knock-tophat", [43.1, 34.3], [0.409, 0.212], -21.),
     ("goose-party", [21.0, 25.3], [0.625, 0.658], -1.),
     ("goose-pickelhaube", [42.2, 38.5], [0.383, 0.431], -1.),
+    ("goose-police", [48.0, 27.7], [0.430, 0.780], -1.),
     ("goose-pumpkin", [51.7, 52.7], [0.428, 0.235], -1.),
     ("goose-santa", [53.0, 27.5], [0.640, 0.530], -4.),
     ("goose-tophat", [35.5, 23.9], [0.399, 0.499], -1.),
@@ -98,6 +101,45 @@ const STANDING: [(&str, [f64; 2]); 6] = [
     ("pumpkin", [0.479, 0.108]),
     ("santa", [0.420, 0.340]),
     ("tophat", [0.455, 0.280]),
+];
+
+type Fit = (&'static str, [f64; 4]);
+
+/// Which picture he wears from the side, from ahead and from behind, and where on his head: the
+/// place, the tilt in degrees and how much larger than on her.
+const ON_RACCOON: [(&str, [Fit; 3]); 6] = [
+    (
+        "crown",
+        [
+            ("goose-crown", [24.5, 10., 2., 1.12]),
+            ("goose-front-crown", [28.5, 2.5, 21., 1.25]),
+            ("goose-back-crown", [26.5, 6., 22., 1.25]),
+        ],
+    ),
+    (
+        "party",
+        [("goose-party", [26., 10., 8., 1.25]), ("goose-front-party", [28.5, 1.5, 21., 1.35]), ("goose-back-party", [26., 4., 22., 1.35])],
+    ),
+    (
+        "pickelhaube",
+        [
+            ("goose-pickelhaube", [24., 11., -3., 1.12]),
+            ("goose-front-pickelhaube", [28.5, 3., 21., 1.25]),
+            ("goose-back-pickelhaube", [25.5, 6., 22., 1.25]),
+        ],
+    ),
+    (
+        "pumpkin",
+        [("booh-fly-pumpkin", [23., 9.5, 16., 0.92]), ("booh-pumpkin", [28.5, 5., 35., 1.]), ("booh-back-pumpkin", [28.5, 8., 25., 1.])],
+    ),
+    (
+        "santa",
+        [("goose-santa", [25., 11., 2., 1.]), ("goose-front-santa", [28., 5., 28., 1.]), ("goose-back-santa", [28.5, 9., 28., 1.05])],
+    ),
+    (
+        "tophat",
+        [("goose-tophat", [25., 10., 2., 1.15]), ("goose-front-tophat", [28.5, 3., 21., 1.5]), ("goose-back-tophat", [25.5, 6., 22., 1.5])],
+    ),
 ];
 
 // These look different from ahead and from behind.
@@ -116,8 +158,8 @@ fn hat(w: &World) -> &str {
             _ => {}
         }
     }
-    let key = if w.is_goose() { "goose" } else { "booh" };
-    w.settings.hats.get(key).map_or("none", String::as_str)
+    let who = w.who.unwrap_or(Helper::Goose);
+    w.settings.hats.get(who.id()).map_or("none", String::as_str)
 }
 
 fn worn(w: &World) -> Option<&str> {
@@ -164,9 +206,9 @@ pub(crate) fn on_her(w: &World, c: &mut dyn Canvas) {
     put_on(&format!("goose-{view}{hat}"), head, g.front && !knocking, mirrored, g.furious, c);
 }
 
-/// A helmet for somebody who only looks like her.
-pub(crate) fn helmet(col: u32, row: u32, c: &mut dyn Canvas) {
-    put_on("goose-pickelhaube", HEADS[row as usize][col as usize], false, false, 0., c);
+/// A hat for somebody who only looks like her.
+pub(crate) fn on_double(hat: &str, col: u32, row: u32, c: &mut dyn Canvas) {
+    put_on(hat, HEADS[row as usize][col as usize], false, false, 0., c);
 }
 
 pub(crate) fn on_him(w: &World, c: &mut dyn Canvas) {
@@ -179,6 +221,26 @@ pub(crate) fn on_him(w: &World, c: &mut dyn Canvas) {
         _ => "",
     };
     put_on(&format!("booh-{view}{hat}"), ghost_head(pose), false, false, 0., c);
+}
+
+/// Draws on the picture of his head.
+pub(crate) fn on_raccoon(w: &World, stance: Stance, c: &mut dyn Canvas) {
+    let sideways = matches!(stance, Stance::Fours | Stance::Upright);
+    if let Some(name) = w.errand.as_ref().and_then(|e| e.topped) {
+        return loot::on_his_head(name, sideways, c);
+    }
+    let Some(hat) = worn(w) else { return };
+    let ahead = !sideways && stance != Stance::Away;
+    let view = match stance {
+        _ if sideways => 0,
+        Stance::Away => 2,
+        _ => 1,
+    };
+    let Some((_, views)) = ON_RACCOON.iter().find(|(name, _)| *name == hat) else { return };
+    let (file, [x, y, tilt, size]) = views[view];
+    c.begin(Group::Move(Affine::translate((x, y)) * Affine::scale(size)));
+    put_on(file, [0., 0., tilt], ahead && file.starts_with("goose"), false, 0., c);
+    c.end();
 }
 
 #[cfg(test)]

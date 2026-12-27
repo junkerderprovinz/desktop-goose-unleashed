@@ -49,6 +49,8 @@ impl Picture {
 pub enum Tint {
     #[default]
     None,
+    /// A little darker, for what lies on the far side.
+    Shaded,
     Muddy,
     Furious,
     Black,

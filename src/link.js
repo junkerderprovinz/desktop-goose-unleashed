@@ -1,5 +1,5 @@
 // Links a window to the program behind it, which keeps the settings, the honks and the memes in files of its own.
-import { MEMES_DUE, ownHonks, ownMemes } from './store.js';
+import { HELPERS, MEMES_DUE, ownHonks, ownMemes } from './store.js';
 
 const invoke = (...args) => window.__TAURI__.core.invoke(...args);
 
@@ -71,7 +71,10 @@ async function png(file) {
 const packed = async (files, pack) => (await Promise.allSettled(files.map(pack))).flatMap((done) => done.value ?? []);
 
 export const honks = () => packed(ownHonks(), honk);
-export const memes = async () => ({ goose: await packed(await ownMemes('goose'), png), booh: await packed(await ownMemes('booh'), png) });
+export async function memes() {
+  const piles = HELPERS.map(async (helper) => [helper, await packed(await ownMemes(helper), png)]);
+  return Object.fromEntries(await Promise.all(piles));
+}
 
 const KEY = 'goose-settings';
 const channel = new BroadcastChannel('goose');

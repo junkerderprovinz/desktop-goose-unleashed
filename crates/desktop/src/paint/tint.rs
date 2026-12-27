@@ -31,6 +31,7 @@ fn turn_hue(degrees: f32) -> Matrix {
 pub fn apply(tint: Tint, pixels: &mut [[u8; 4]]) {
     let steps = match tint {
         Tint::None => return,
+        Tint::Shaded => vec![Brightness(0.8)],
         Tint::Muddy => vec![Brightness(0.42), Mix(saturate(0.6))],
         Tint::Furious => vec![Brightness(0.6), Mix(SEPIA), Mix(saturate(15.)), Mix(turn_hue(-43.)), Contrast(1.15)],
         Tint::Black => vec![Brightness(0.04)],

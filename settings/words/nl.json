@@ -20,6 +20,7 @@
   "helper": "Wie mag je lastigvallen?",
   "gooseSub": "Een gans. Luid, nat en overtuigd van haar gelijk.",
   "boohSub": "Een spook. Al eeuwen dood en toch in een opperbest humeur.",
+  "raccoonSub": "Een wasbeer. Wast zijn handen voor elk misdrijf, en erna.",
   "name": "Naam",
   "nameHint": "Noem ze zoals je wilt. Luisteren doen ze toch niet.",
   "mode": "Hoe erg mag het worden?",
@@ -51,6 +52,20 @@
       "Jaagt op je muispijl en wordt drie keer zo groot. Sla eerst je werk op."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Rustig",
+      "Zit in de hoek met gevouwen handen en meldt zich alleen bij afspraken en nuttige dingen. Je wilde het saai."
+    ],
+    "normal": [
+      "Normaal",
+      "Rommelt wat rond, sleept spullen weg en doet klusjes. Meestal in die volgorde."
+    ],
+    "steroids": [
+      "Aan de steroïden",
+      "Berooft je van je muispijl en alles wat niet vastgespijkerd zit. Sla eerst je werk op."
+    ]
+  },
   "pranks": "Toegestane onzin",
   "rate": "Hoe vaak",
   "rateHint": "Alles verbieden kan alleen in de rustige stand.",
@@ -80,6 +95,10 @@
       "Op het bureaublad pikken",
       "Onder dat pictogram kan een kruimel liggen."
     ],
+    "peckRaccoon": [
+      "Handen wassen",
+      "Op je bureaublad, grondig. Wat eraan zat, zegt hij niet."
+    ],
     "twirl": [
       "Pirouettes draaien",
       "Hij oefent al vierhonderd jaar."
@@ -108,6 +127,10 @@
       "Stok apporteren",
       "Jij gooit, zij beslist of ze gaat."
     ],
+    "fetchRaccoon": [
+      "Spullen apporteren",
+      "Jij gooit, hij beslist of je het terugkrijgt."
+    ],
     "feather": [
       "Veren verliezen",
       "Hou ze gerust. Ze heeft er genoeg."
@@ -115,6 +138,10 @@
     "nap": [
       "Slapen onder werktijd",
       "Tot ze wakker schrikt en niks gezien heeft."
+    ],
+    "napRaccoon": [
+      "Slapen onder werktijd",
+      "Opgerold, met zijn staart als deken."
     ],
     "goslings": [
       "Kroost meebrengen",
@@ -147,6 +174,10 @@
     "ball": [
       "Voetballen",
       "Er verschijnt een bal en ze trapt hem over je hele scherm."
+    ],
+    "ballRaccoon": [
+      "Voetballen",
+      "Er verschijnt een bal en hij trapt hem over je hele scherm."
     ],
     "eggball": [
       "Eivoetbal",
@@ -204,6 +235,10 @@
       "Graffiti",
       "GANS WAS HIER, in letters van een meter hoog. Het vervaagt."
     ],
+    "graffitiRaccoon": [
+      "Graffiti",
+      "HIER WAS NIEMAND, in letters van een meter hoog. Het vervaagt."
+    ],
     "tantrum": [
       "Driftbui",
       "Rood, opgeblazen en blazend tot het scherm trilt."
@@ -227,16 +262,66 @@
     "party": [
       "Stiekem feestje",
       "Met het licht uit danst hij de polka. Doe het aan en hij hing alleen maar wat rond."
+    ],
+    "tub": [
+      "De was doen",
+      "Wat rondslingert, gaat de tobbe in en aan de waslijn. Suikerspin komt niet terug."
+    ],
+    "bin": [
+      "In de prullenbak duiken",
+      "Kop eerst. Klop erop en hij kijkt naar buiten."
+    ],
+    "shells": [
+      "Balletje-balletje spelen",
+      "Drie bekertjes, één noot en een wasbeer die je niet moet vertrouwen."
+    ],
+    "climb": [
+      "Op je venster klimmen",
+      "Hij zit bovenop en rijdt mee als je het verschuift."
+    ],
+    "glass": [
+      "Op de ruit verven",
+      "Met zijn vingers, en met allemaal tegelijk."
+    ],
+    "torch": [
+      "Rondkijken met een zaklamp",
+      "Het wordt donker en hij kijkt wat de moeite van het meenemen waard is. Een klik doet het licht aan."
+    ],
+    "safe": [
+      "Een kluis kraken",
+      "Hij luistert, hij draait, het klikt. Er zit elke keer iets anders in."
+    ],
+    "heist": [
+      "De grote kraak",
+      "Vijf wasberen sjouwen een foto van je venster weg. Lady Honk zit ze op de hielen, in uniform."
+    ],
+    "avalanche": [
+      "Vuillawine",
+      "Een hele berg komt naar beneden en hij surft op een deksel. Daarna blaast hij alles weg."
+    ],
+    "foam": [
+      "Grote wasdag",
+      "Het hele scherm loopt vol schuim. Hij veegt het weer helder, baan voor baan."
+    ],
+    "pots": [
+      "Pannenconcert",
+      "Een drumsolo op alles wat de keuken te bieden heeft."
+    ],
+    "coffee": [
+      "Vijf koppen koffie",
+      "Tegen de muren op en over het plafond, sneller dan je kunt kijken. Daarna slaapt hij."
     ]
   },
   "show": "Doe eens voor",
   "ownMemes": {
     "goose": "Memes voor de gans",
-    "booh": "Memes voor Sir Booh"
+    "booh": "Memes voor Sir Booh",
+    "raccoon": "Memes voor de wasbeer"
   },
   "ownMemesHint": {
     "goose": "Alleen zij komt ermee. Ze blijven op deze computer.",
-    "booh": "Alleen hij komt ermee. Ze blijven op deze computer."
+    "booh": "Alleen hij komt ermee. Ze blijven op deze computer.",
+    "raccoon": "Alleen hij komt ermee. Ze blijven op deze computer."
   },
   "addMemes": "Plaatjes toevoegen",
   "badMeme": "Dat plaatje gaat niet open",

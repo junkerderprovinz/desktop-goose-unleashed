@@ -40,6 +40,13 @@
     "Buuuu!",
     "Buu, tira."
   ],
+  "chitters": [
+    "Txrrr!",
+    "Txrrr?",
+    "Txik-txik!",
+    "Trrril!",
+    "Txrrrk."
+  ],
   "pickTitle": "Nork lagunduko dizu?",
   "pickHint": "Gero alda dezakezu ezarpenetan, eskuineko klikarekin.",
   "demo": "Demo agentea: hemen ez da ezer benetan gertatzen",
@@ -139,6 +146,38 @@
       "Gauerditik ordubatera."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Ez naiz lapurra",
+      "Bildumagilea naiz."
+    ],
+    [
+      "raccoonWash",
+      "Krimenak ez du merezi",
+      "Hala ere, garbitu eskuak."
+    ],
+    [
+      "raccoonCaught",
+      "Zabalik zegoen",
+      "Leihoa. Eta hozkailua."
+    ],
+    [
+      "raccoonLoot",
+      "Aurkitzen duenarentzat",
+      "Hurrengoan itxi giltzaz."
+    ],
+    [
+      "raccoonSleep",
+      "Gaueko txanda",
+      "Ez esnatu ilundu arte."
+    ],
+    [
+      "raccoonAngry",
+      "Nork itxi du zakarrontzia?",
+      "Akordio bat genuen."
+    ]
+  ],
   "peeks": [
     "Hor jarraitzen duzu?",
     "Aizu. Ogirik bai?",
@@ -158,6 +197,16 @@
     "Gauerdia da jada?",
     "Hotz dago. Ni naiz.",
     "Bakarrik ikusi zaitut."
+  ],
+  "peeksRaccoon": [
+    "Inor ez dago begira?",
+    "Ez nauzu ikusi.",
+    "Hori bukatu behar duzu?",
+    "Sarrailak begiratzen ari naiz.",
+    "Ikono hauetatik zein da garestiena?",
+    "Aizu. Bete da zakarrontzia?",
+    "Etxe polita. Segurtasuna, pena.",
+    "Jarraitu lasai. Ni ez naiz hemen egon."
   ],
   "feathers": [
     "Berriz haziko da.",
@@ -318,6 +367,12 @@
     "Familia bilera 1702",
     "Lotsati, baina hemen"
   ],
+  "photosRaccoon": [
+    "Betiko susmagarria",
+    "Bila gabiltza. Gogotik.",
+    "Ni ez naiz izan.",
+    "Garbitu aurretik"
+  ],
   "dialogs": [
     [
       "Antzarak zure ogia nahi du. Ados?",
@@ -366,6 +421,27 @@
       "Kateak ekarriko ditut."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Zure zakarrontzia miatu dezaket?",
+      "Aurrera",
+      "Hobe ez",
+      "Gauzarik onenak botatzen dituzu."
+    ],
+    [
+      "Erakusle hau zurea da?",
+      "Bai",
+      "Ez",
+      "Nik gordeko dizut."
+    ],
+    [
+      "Norbaitek zure papurrak jan ditu. Salatu?",
+      "Utzi hor",
+      "Salatu",
+      "Oso zuhurra. Burp.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Buu!",
     "Hemen izan naiz",
@@ -400,6 +476,7 @@
     "Inork ez dizu galdetu."
   ],
   "tag": "ANTZARA HEMEN IZAN DA",
+  "tagRaccoon": "HEMEN EZ DA INOR IZAN",
   "tags": [
     "Artea.",
     "Sinatuta eta guzti.",
@@ -427,10 +504,16 @@
     "Ez begiratu horrela."
   ],
   "ransom": "OGI 1 EDO EZ DUZU ERAKUSLEA SEKULA BERRIZ IKUSIKO",
+  "ransomRaccoon": "ZAKARRONTZI 1 ZABALIK EDO EZ DUZU ERAKUSLEA SEKULA BERRIZ IKUSIKO",
   "hostages": [
     "Plazera zurekin tratuak egitea.",
     "Tira. Geratu horrekin.",
     "Ogia ulertzen zen."
+  ],
+  "hostagesRaccoon": [
+    "Plazera zurekin tratuak egitea.",
+    "Tira. Geratu horrekin.",
+    "Zakarrontzia ulertzen zen."
   ],
   "poltergeists": [
     "Txukunduta.",
@@ -505,6 +588,28 @@
       "Hori aldatzear dago."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Kua.",
+      "Koartada daukat.",
+      "Inork ez du galdetu."
+    ],
+    [
+      "Ogirik bai?",
+      "Jada ez.",
+      "Nire ogia zen!"
+    ],
+    [
+      "Zertarako maskara?",
+      "Zer maskara?",
+      "Utzi, utzi."
+    ],
+    [
+      "Arrautza bat galdu dut.",
+      "Eta nik gosaldu dut.",
+      "KUA!"
+    ]
+  ],
   "notes": [
     "Kondairak dio antzarek oihuka salbatu zutela Erroma. Ez horregatik.",
     "Indiako antzarak Himalaiaren gainetik doaz. Ni zakarrontziraino iristen naiz.",
@@ -543,12 +648,26 @@
     "1702tik haserre nago!",
     "Zure erakuslea nirea da, hilkor!"
   ],
+  "threatsRaccoon": [
+    "Hau lapurreta bat da!",
+    "Zure erakuslea nirekin dator!",
+    "Eman papurrak eta inori ez zaio ezer gertatuko!",
+    "Badakit non duzun zakarrontzia!",
+    "Eskuak gora! Hankak ere balio du!"
+  ],
   "punchlines": [
     "Utzi. Ogirik bai?",
     "Gurin labana da.",
     "Ikusi beharko zenuke beste kurtsorea.",
     "Harrapatu zaitut. Zure txanda.",
     "Hori ariketatzat hartzen da."
+  ],
+  "punchlinesRaccoon": [
+    "Entseatzen ari nintzen.",
+    "Gorde itzulia.",
+    "Beste kurtsorea ikusi beharko zenuke.",
+    "Hori kirol gisa zenbatzen da.",
+    "Ez dugu elkar ezagutzen."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Soinua bai",
@@ -571,10 +690,20 @@
     "Ura. Zure barrura, ez teklatura.",
     "Nik zortzi edan ditut gaur. Eta zuk?"
   ],
+  "waterLinesRaccoon": [
+    "Ura. Nik bultzatu, zuk edan.",
+    "Txorrotatik atera berria. Esku bakarra garbitu dut bertan.",
+    "Edan hau. Kafeak ez du balio."
+  ],
   "breakLines": [
     "Altxa. Ibili pixka bat kulunka.",
     "Laurogeita hamar minutu aulki horretan. Ni ere gehiago mugitzen naiz.",
     "Begiratu leihotik. Agian antzarak daude."
+  ],
+  "breakLinesRaccoon": [
+    "Altxa. Zakarrontziak ez dira zuregana etorriko.",
+    "Laurogeita hamar minutu aulki horretan. Bi aldiz lapurtu ahal nizun.",
+    "Begiratu leihotik. Hor egiten dut lan."
   ],
   "demoEvent": "dentista",
   "coming": "Bidean naiz",
@@ -591,6 +720,126 @@
   "justDone": "Eginda.",
   "leftIt": "Ondo. Utzi egingo dut.",
   "thatBrain": "garun hori",
+  "tubs": [
+    "Garbi. Ez galdetu lehen zer zen.",
+    "Orain denarekin doa.",
+    "Nirea ez dena bakarrik garbitzen dut."
+  ],
+  "candies": [
+    "Hementxe zegoen.",
+    "Urak jan du.",
+    "Eskuetan nuen. Bietan."
+  ],
+  "bins": [
+    "Okupatuta.",
+    "Barkatu? Erosketak egiten ari naiz.",
+    "Hau bota duzu? Hau?"
+  ],
+  "shells": [
+    "Non dago intxaurra?",
+    "Aukeratu edalontzi bat. Edozein.",
+    "Begiratu eskuei. Ez hain gertutik."
+  ],
+  "shellsWon": [
+    "Tira. Gorde intxaurra.",
+    "Hasiberriaren zortea.",
+    "Hau lehenago ere egin duzu."
+  ],
+  "shellsLost": [
+    "Ia-ia. Tira, ez.",
+    "Etxeak irabazten du.",
+    "Hori ez du inork asmatzen."
+  ],
+  "shellsSlow": [
+    "Motelegi. Intxaurra berriz nirea da.",
+    "Ezetz ulertuko dut.",
+    "Lo? Orduan intxaurra niretzat."
+  ],
+  "shellsCheat": [
+    "Intxaurra? Zer intxaur?",
+    "Ideiarik ez. Belarri atzean zerbait dut?",
+    "Biraka joango zen."
+  ],
+  "hushes": [
+    "Isst. Entzuten ari naiz.",
+    "Orain ez.",
+    "Ixo. Hitz egitear dago."
+  ],
+  "safes": [
+    "Konbinazioa 1234 zen.",
+    "Lan guzti hau honetarako.",
+    "Ia zabalik zegoen."
+  ],
+  "safesGoose": [
+    "Hau ez zegoen planean.",
+    "Nork giltzapetzen du antzara bat?",
+    "Aurpegia ikusi dit."
+  ],
+  "climbs": [
+    "Bista ederra. Hori zure sarrera ontzia da?",
+    "Hemendik hozkailua ikusten dut.",
+    "Etxeko eserlekurik onena."
+  ],
+  "paws": [
+    "Hatz markak? Nireak ez.",
+    "Arte modernoa da.",
+    "Garbitzen saiatu naiz. Benetan."
+  ],
+  "torches": [
+    "Hemen bizi naiz.",
+    "Argindar etxetik nator.",
+    "Ilun zegoen iritsi naizenean."
+  ],
+  "heists": [
+    "Orain isilik. Hirura.",
+    "Sartu eta atera. Bi minutu.",
+    "Inork ez doministikurik egin."
+  ],
+  "heistsOver": [
+    "Denbora guztian hemen egon naiz.",
+    "Lau? Ez ditut inoiz ikusi.",
+    "Leiho bat? Zer leiho?"
+  ],
+  "avalanches": [
+    "Hori pila txikia zen.",
+    "Dena sailkatuta nuen.",
+    "Etxerako banaketa doan."
+  ],
+  "avalanchesOver": [
+    "Garbi. Ez horregatik.",
+    "Eta orain bizilagunarena da.",
+    "Urtean behin txukuntzen dut. Hori izan da."
+  ],
+  "foams": [
+    "Xaboi pixka batek ez dio inori kalterik egin.",
+    "Botilak tanta bat zioen.",
+    "Bainu eguna."
+  ],
+  "foamsOver": [
+    "Berriz ikusten duzu pantaila.",
+    "Hamar intxaur izango dira.",
+    "Orban bat ahaztu zait. Hor geratuko da."
+  ],
+  "pots": [
+    "Bat, bi, bat bi hiru lau!",
+    "Hau bizilagunentzat da.",
+    "Hau sukaldean konposatu nuen."
+  ],
+  "potsOver": [
+    "Eskerrik asko, isilegi zeundeten.",
+    "Afaria berandu dator.",
+    "Ezkontzetan ere jotzen dut."
+  ],
+  "coffees": [
+    "KOLOREAK ENTZUTEN DITUT",
+    "DENA PRIMERAN DOA",
+    "ZERGATIK EZ DA BESTE INOR KORRIKA ARI"
+  ],
+  "coffeesOver": [
+    "Zerbait galdu dut?",
+    "Sekula gehiago. Geratzen da?",
+    "Azkarra nintzela amestu dut."
+  ],
   "problem": {
     "noBrain": "Oraindik ez dut garunik. Ezarpenetan bat aurkituko duzu.",
     "ended": "Agentea amaitu baino lehen gelditu da.",

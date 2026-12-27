@@ -20,6 +20,7 @@
   "helper": "Kurš tevi kaitinās?",
   "gooseSub": "Zoss. Skaļa, slapja un pārliecināta, ka viņai taisnība.",
   "boohSub": "Spoks. Gadsimtiem miris, bet vienalga lieliskā noskaņojumā.",
+  "raccoonSub": "Jenots. Mazgā ķepas pirms katra nozieguma un arī pēc.",
   "name": "Vārds",
   "nameHint": "Sauc viņus, kā gribi. Neviens no abiem tāpat neklausās.",
   "mode": "Cik traki drīkst būt?",
@@ -51,6 +52,20 @@
       "Medī tavu kursoru un uzblīst trīskārt. Vispirms saglabā darbu."
     ]
   },
+  "modesRaccoon": {
+    "quiet": [
+      "Kluss",
+      "Sēž stūrī ar saliktām ķepām un ierunājas tikai par tikšanām un noderīgām lietām. Tu gribēji garlaicīgi."
+    ],
+    "normal": [
+      "Parasts",
+      "Rakņājas, stiepj mantas projām un padara darbus. Parasti tādā secībā."
+    ],
+    "steroids": [
+      "Uz steroīdiem",
+      "Aplaupa tavu kursoru un visu, kas nav pienaglots. Vispirms saglabā darbu."
+    ]
+  },
   "pranks": "Atļautās blēņas",
   "rate": "Cik bieži",
   "rateHint": "Pavisam aizliegt var tikai klusajā režīmā.",
@@ -80,6 +95,10 @@
       "Knābāt darbvirsmu",
       "Zem tās ikonas varētu būt drupača."
     ],
+    "peckRaccoon": [
+      "Mazgāt ķepas",
+      "Uz tavas darbvirsmas, rūpīgi. Kas uz tām bija, viņš nesaka."
+    ],
     "twirl": [
       "Piruetes",
       "Viņš trenējas jau četrsimt gadus."
@@ -108,6 +127,10 @@
       "Nest kociņu",
       "Tu met, viņa izlemj, vai skriet."
     ],
+    "fetchRaccoon": [
+      "Nest mantas",
+      "Tu met, viņš izlemj, vai dabūsi atpakaļ."
+    ],
     "feather": [
       "Mētāt spalvas",
       "Vari paturēt. Viņai ir vēl."
@@ -115,6 +138,10 @@
     "nap": [
       "Gulēt darbā",
       "Līdz viņa pamostas un neko nav redzējusi."
+    ],
+    "napRaccoon": [
+      "Gulēt darbā",
+      "Saritinājies, ar asti segas vietā."
     ],
     "goslings": [
       "Atvest ģimeni",
@@ -147,6 +174,10 @@
     "ball": [
       "Spēlēt futbolu",
       "Uzrodas bumba, un viņa to spārda pa visu ekrānu."
+    ],
+    "ballRaccoon": [
+      "Spēlēt futbolu",
+      "Uzrodas bumba, un viņš to spārda pa visu ekrānu."
     ],
     "eggball": [
       "Olu futbols",
@@ -204,6 +235,10 @@
       "Grafiti",
       "ŠEIT BIJA ZOSS, metru augstiem burtiem. Vēlāk izbalē."
     ],
+    "graffitiRaccoon": [
+      "Grafiti",
+      "TE NEVIENS NEBIJA, metru augstiem burtiem. Vēlāk izbalē."
+    ],
     "tantrum": [
       "Dusmu lēkme",
       "Sarkana, sapūtusies un šņāc, līdz ekrāns trīc."
@@ -227,16 +262,66 @@
     "party": [
       "Slepena ballīte",
       "Gaisma izslēgta, un viņš dejo polku. Ieslēdz, un viņš tikai tāpat karājās."
+    ],
+    "tub": [
+      "Mazgāt veļu",
+      "Kas mētājas, nonāk baļļā un uz auklas. Cukurvate atpakaļ nenāk."
+    ],
+    "bin": [
+      "Nirt miskastē",
+      "Ar galvu pa priekšu. Pieklauvē, un viņš palūrēs ārā."
+    ],
+    "shells": [
+      "Spēlēt uzpirksteņus",
+      "Trīs krūzītes, viens rieksts un jenots, kuram nevajag uzticēties."
+    ],
+    "climb": [
+      "Uzrāpties uz loga",
+      "Sēž augšā un brauc līdzi, kad logu pabīdi."
+    ],
+    "glass": [
+      "Gleznot uz stikla",
+      "Ar pirkstiem, turklāt ar visiem reizē."
+    ],
+    "torch": [
+      "Apskatīties ar lukturīti",
+      "Satumst, un viņš pēta, ko ir vērts paņemt. Klikšķis ieslēdz gaismu."
+    ],
+    "safe": [
+      "Uzlauzt seifu",
+      "Klausās, griež, noklikšķ. Iekšā katru reizi kas cits."
+    ],
+    "heist": [
+      "Lielais laupījums",
+      "Pieci jenoti aiznes tava loga attēlu. Lady Honk formas tērpā min viņiem uz papēžiem."
+    ],
+    "avalanche": [
+      "Atkritumu lavīna",
+      "Nogāžas vesels kalns, un viņš sērfo uz vāka. Pēc tam visu aizpūš."
+    ],
+    "foam": [
+      "Lielā mazgāšanas diena",
+      "Viss ekrāns piepildās ar putām. Viņš to noslauka tīru, joslu pa joslai."
+    ],
+    "pots": [
+      "Katlu koncerts",
+      "Bungu solo uz visa, kas virtuvē atrodams."
+    ],
+    "coffee": [
+      "Piecas kafijas",
+      "Augšā pa sienām un pāri griestiem, ātrāk, nekā var redzēt. Tad guļ."
     ]
   },
   "show": "Parādi",
   "ownMemes": {
     "goose": "Mēmi zosij",
-    "booh": "Mēmi Sir Booh"
+    "booh": "Mēmi Sir Booh",
+    "raccoon": "Mēmi jenotam"
   },
   "ownMemesHint": {
     "goose": "Tos nes tikai viņa. Tie paliek šajā datorā.",
-    "booh": "Tos nes tikai viņš. Tie paliek šajā datorā."
+    "booh": "Tos nes tikai viņš. Tie paliek šajā datorā.",
+    "raccoon": "Tos nes tikai viņš. Tie paliek šajā datorā."
   },
   "addMemes": "Pievienot attēlus",
   "badMeme": "Šo attēlu nevar atvērt",

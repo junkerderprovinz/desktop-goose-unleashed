@@ -40,6 +40,13 @@
     "Buuu!",
     "Bu, om du insisterar."
   ],
+  "chitters": [
+    "Krrr!",
+    "Krrr?",
+    "Tjick-tjick!",
+    "Trrrill!",
+    "Krrrk."
+  ],
   "pickTitle": "Vem ska hjälpa dig?",
   "pickHint": "Du kan byta senare i inställningarna, med högerklick.",
   "demo": "Demoagent: inget händer på riktigt här",
@@ -139,6 +146,38 @@
       "Mellan tolv och ett på natten."
     ]
   ],
+  "memesRaccoon": [
+    [
+      "raccoon",
+      "Jag är ingen tjuv",
+      "Jag är samlare."
+    ],
+    [
+      "raccoonWash",
+      "Brott lönar sig inte",
+      "Tvätta händerna ändå."
+    ],
+    [
+      "raccoonCaught",
+      "Det stod öppet",
+      "Fönstret. Och kylen."
+    ],
+    [
+      "raccoonLoot",
+      "Den som hittar får behålla",
+      "Lås nästa gång."
+    ],
+    [
+      "raccoonSleep",
+      "Jobbar natt",
+      "Väck inte före skymningen."
+    ],
+    [
+      "raccoonAngry",
+      "Vem låste soporna?",
+      "Vi hade en överenskommelse."
+    ]
+  ],
   "peeks": [
     "Är du kvar?",
     "Psst. Har du bröd?",
@@ -158,6 +197,16 @@
     "Är det midnatt än?",
     "Kyligt här. Det är jag.",
     "Du såg så ensam ut."
+  ],
+  "peeksRaccoon": [
+    "Är kusten klar?",
+    "Du har inte sett mig.",
+    "Ska du äta upp det där?",
+    "Jag kollar bara låsen.",
+    "Vilken ikon är värd mest?",
+    "Psst. Är papperskorgen full än?",
+    "Fint ställe. Synd på säkerheten.",
+    "Fortsätt du. Jag var aldrig här."
   ],
   "feathers": [
     "Den växer ut igen.",
@@ -318,6 +367,12 @@
     "Släktträff 1702",
     "Blyg, men med"
   ],
+  "photosRaccoon": [
+    "Den vanliga misstänkta",
+    "Efterlyst. Mycket efterlyst.",
+    "Det var inte jag.",
+    "Före tvätten"
+  ],
   "dialogs": [
     [
       "Gåsen vill ha ditt bröd. Går det bra?",
@@ -366,6 +421,27 @@
       "Jag tar med mina kedjor."
     ]
   ],
+  "dialogsRaccoon": [
+    [
+      "Får jag gå igenom din papperskorg?",
+      "Varsågod",
+      "Helst inte",
+      "Ni slänger de finaste sakerna."
+    ],
+    [
+      "Är det här din pekare?",
+      "Ja",
+      "Nej",
+      "Jag tar väl hand om den åt dig."
+    ],
+    [
+      "Någon har ätit upp dina smulor. Anmäla?",
+      "Låt det vara",
+      "Anmäl",
+      "Mycket klokt. Rap.",
+      "bread"
+    ]
+  ],
   "fogs": [
     "Bu!",
     "Jag var här",
@@ -400,6 +476,7 @@
     "Ingen frågade dig."
   ],
   "tag": "GÅSEN VAR HÄR",
+  "tagRaccoon": "INGEN HAR VARIT HÄR",
   "tags": [
     "Konst.",
     "Signerad och allt.",
@@ -427,10 +504,16 @@
     "Titta inte så på mig."
   ],
   "ransom": "1 BRÖD ANNARS SER DU ALDRIG DIN MUSPEKARE IGEN",
+  "ransomRaccoon": "1 ÖPPEN SOPTUNNA ANNARS SER DU ALDRIG DIN MUSPEKARE IGEN",
   "hostages": [
     "Trevligt att göra affärer.",
     "Okej. Behåll den.",
     "Brödet var underförstått."
+  ],
+  "hostagesRaccoon": [
+    "Trevligt att göra affärer.",
+    "Okej. Behåll den.",
+    "Soporna var underförstådda."
   ],
   "poltergeists": [
     "Städat.",
@@ -505,6 +588,28 @@
       "Det blir det ändring på."
     ]
   ],
+  "visitsRaccoon": [
+    [
+      "Honk.",
+      "Jag har alibi.",
+      "Ingen frågade."
+    ],
+    [
+      "Har du bröd?",
+      "Inte längre.",
+      "Det var mitt bröd!"
+    ],
+    [
+      "Varför masken?",
+      "Vilken mask?",
+      "Strunt i det."
+    ],
+    [
+      "Jag har tappat bort ett ägg.",
+      "Och jag har ätit frukost.",
+      "HONK!"
+    ]
+  ],
   "notes": [
     "Enligt sägnen räddade gäss Rom genom att skrika. Varsågod.",
     "Stripgäss flyger över Himalaya. Jag tar mig till papperskorgen.",
@@ -542,12 +647,26 @@
     "Jag har varit arg sedan 1702!",
     "Din muspekare är min, dödlige!"
   ],
+  "threatsRaccoon": [
+    "Det här är ett rån!",
+    "Din pekare följer med mig!",
+    "Fram med smulorna så blir ingen skadad!",
+    "Jag vet var din soptunna bor!",
+    "Upp med händerna! Tassar går också bra!"
+  ],
   "punchlines": [
     "Strunt i det. Har du bröd?",
     "Det är en smörkniv.",
     "Du skulle se den andra pekaren.",
     "Kull. Din tur.",
     "Det räknas som motion."
+  ],
+  "punchlinesRaccoon": [
+    "Jag övar bara.",
+    "Behåll växeln.",
+    "Du skulle se den andra pekaren.",
+    "Det räknas som motion.",
+    "Vi har aldrig träffats."
   ],
   "bigBoo": "BUUUUUU!",
   "soundOn": "Ljud på",
@@ -570,10 +689,20 @@
     "Vatten. I dig, inte i tangentbordet.",
     "Jag har druckit åtta i dag. Du då?"
   ],
+  "waterLinesRaccoon": [
+    "Vatten. Jag knuffar, du dricker.",
+    "Direkt ur kranen. Jag har bara tvättat ena handen i det.",
+    "Drick det här. Kaffe räknas inte."
+  ],
   "breakLines": [
     "Res på dig. Vagga omkring lite.",
     "Nittio minuter på den stolen. Till och med jag rör mig mer.",
     "Titta ut genom fönstret. Det kan finnas gäss."
+  ],
+  "breakLinesRaccoon": [
+    "Upp med dig. Soporna kommer inte till dig.",
+    "Nittio minuter på den stolen. Jag hade hunnit råna dig två gånger.",
+    "Titta ut genom fönstret. Det är där jag jobbar."
   ],
   "demoEvent": "tandläkaren",
   "coming": "På väg",
@@ -590,6 +719,126 @@
   "justDone": "Klart.",
   "leftIt": "Visst. Då låter jag det vara.",
   "thatBrain": "den hjärnan",
+  "tubs": [
+    "Rent. Fråga inte vad det var förut.",
+    "Nu passar den till allt.",
+    "Jag tvättar bara det som inte är mitt."
+  ],
+  "candies": [
+    "Den var ju här.",
+    "Vattnet åt upp den.",
+    "Jag hade den i händerna. Båda två."
+  ],
+  "bins": [
+    "Upptaget.",
+    "Ursäkta? Jag handlar.",
+    "Har du slängt det här? Det här?"
+  ],
+  "shells": [
+    "Var är nöten?",
+    "Välj en mugg. Vilken som helst.",
+    "Titta på händerna. Inte så noga."
+  ],
+  "shellsWon": [
+    "Okej. Behåll nöten.",
+    "Nybörjartur.",
+    "Du har gjort det här förr."
+  ],
+  "shellsLost": [
+    "Så nära. Eller inte.",
+    "Huset vinner.",
+    "Den klarar ingen."
+  ],
+  "shellsSlow": [
+    "För långsamt. Då är nöten min igen.",
+    "Det tolkar jag som ett nej.",
+    "Sover du? Då tar jag nöten."
+  ],
+  "shellsCheat": [
+    "Nöt? Vilken nöt?",
+    "Ingen aning. Sitter det något bakom mitt öra?",
+    "Den måste ha rullat iväg."
+  ],
+  "hushes": [
+    "Schh. Jag lyssnar.",
+    "Inte nu.",
+    "Tyst. Det ska just säga något."
+  ],
+  "safes": [
+    "Koden var 1234.",
+    "Allt det slitet för det här.",
+    "Det stod ju nästan öppet."
+  ],
+  "safesGoose": [
+    "Det ingick inte i planen.",
+    "Vem låser in en gås?",
+    "Hon har sett mitt ansikte."
+  ],
+  "climbs": [
+    "Fin utsikt. Är det där din inkorg?",
+    "Jag ser kylen härifrån.",
+    "Husets bästa plats."
+  ],
+  "paws": [
+    "Fingeravtryck? Inte mina.",
+    "Det är modern konst.",
+    "Jag försökte torka bort det. Ärligt."
+  ],
+  "torches": [
+    "Jag bor här.",
+    "Jag kommer från elbolaget.",
+    "Det var mörkt när jag kom."
+  ],
+  "heists": [
+    "Tyst nu. På tre.",
+    "In och ut. Två minuter.",
+    "Ingen nyser."
+  ],
+  "heistsOver": [
+    "Jag har varit här hela tiden.",
+    "Fyra stycken? Aldrig sett dem.",
+    "Ett fönster? Vilket fönster?"
+  ],
+  "avalanches": [
+    "Det var den lilla högen.",
+    "Jag hade allt sorterat.",
+    "Fri leverans."
+  ],
+  "avalanchesOver": [
+    "Rent. Varsågod.",
+    "Nu är det grannens.",
+    "Jag städar en gång om året. Det var den."
+  ],
+  "foams": [
+    "Lite tvål har ingen dött av.",
+    "Det stod en droppe på flaskan.",
+    "Baddags."
+  ],
+  "foamsOver": [
+    "Nu ser du skärmen igen.",
+    "Det blir tio nötter.",
+    "Jag missade en fläck. Den får vara."
+  ],
+  "pots": [
+    "Ett, två, ett två tre fyra!",
+    "Den här går ut till grannarna.",
+    "Den här skrev jag i köket."
+  ],
+  "potsOver": [
+    "Tack, ni har varit alldeles för tysta.",
+    "Maten blir försenad.",
+    "Jag spelar på bröllop också."
+  ],
+  "coffees": [
+    "JAG KAN HÖRA FÄRGER",
+    "ALLT ÄR HELT LUGNT",
+    "VARFÖR SPRINGER INGEN ANNAN"
+  ],
+  "coffeesOver": [
+    "Har jag missat något?",
+    "Aldrig mer. Finns det mer?",
+    "Jag drömde att jag var snabb."
+  ],
   "problem": {
     "noBrain": "Jag har ingen hjärna än. Det ligger en i inställningarna.",
     "ended": "Agenten slutade innan den var klar.",
