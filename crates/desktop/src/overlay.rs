@@ -380,8 +380,10 @@ impl Overlay {
         self.input(Input::Release(at));
     }
 
+    /// The processes whose windows she takes no notice of. The settings are a window like any other to her.
     fn ours(&self) -> Vec<u32> {
-        self.panes.values().map(|pane| pane.pid).chain([std::process::id()]).collect()
+        let panes = self.panes.iter().filter(|(kind, _)| **kind != Kind::Settings);
+        panes.map(|(_, pane)| pane.pid).chain([std::process::id()]).collect()
     }
 
     fn carry_out(&mut self, effect: Effect) {
