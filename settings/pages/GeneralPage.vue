@@ -6,8 +6,9 @@ import Switch from '../parts/Switch.vue';
 import Tiles from '../parts/Tiles.vue';
 import { state } from '../state.js';
 import { t } from '../text.js';
-import { desktop } from '../updates.js';
+import { desktop, useUpdates } from '../updates.js';
 
+const { about } = useUpdates();
 const POSE = { quiet: 'blink', normal: 'carry', steroids: 'knife' };
 
 const modes = computed(() => {
@@ -37,7 +38,7 @@ const name = computed({
   <Card v-if="desktop" :title="t().start">
     <FieldRowGroup>
       <FieldRow :label="t().autostart" :hint="t().autostartHint"><Switch name="autostart" /></FieldRow>
-      <FieldRow :label="t().fullscreen" :hint="t().fullscreenHint"><Switch name="fullscreen" /></FieldRow>
+      <FieldRow v-if="about.can.fullScreen" :label="t().fullscreen" :hint="about.wayland ? `${t().fullscreenHint} ${t().fullscreenWayland}` : t().fullscreenHint"><Switch name="fullscreen" /></FieldRow>
     </FieldRowGroup>
   </Card>
 </template>

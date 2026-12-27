@@ -15,6 +15,14 @@ function keepBrains(brains) {
   const thinking = added ?? brains.find((b) => b.id === brain) ?? brains[0];
   change({ brains, brain: thinking?.id });
 }
+// Only on Windows KnightSight can show the whole desk, elsewhere somebody shares one window.
+const { userAgent } = navigator;
+function sightHint() {
+  if (userAgent.includes('Windows')) return t().sightHint;
+  const needs = userAgent.includes('Linux') ? ` ${t().toolWindow.needs.replace('{name}', 'GTK 4, python3-gi')}` : '';
+  return t().sightShared + needs;
+}
+
 const greet = async (brain) => (await agent.greet(brain)) || t().someoneHome;
 const knock = async (tool) => t().toolsFound.replace('{n}', (await agent.knock(tool)).length);
 </script>
@@ -45,7 +53,7 @@ const knock = async (tool) => t().toolsFound.replace('{n}', (await agent.knock(t
     @change="change({ tools: $event })"
   >
     <template v-if="!onServer" #default>
-      <ConnectionRow :name="KNIGHTSIGHT.label" :mark="KNIGHTSIGHT.mark" :status="t().sightHint" :text="{}">
+      <ConnectionRow :name="KNIGHTSIGHT.label" :mark="KNIGHTSIGHT.mark" :status="sightHint()" :text="{}">
         <template #control><Switch name="sight" :label="KNIGHTSIGHT.label" hide-label /></template>
       </ConnectionRow>
     </template>

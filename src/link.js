@@ -1,5 +1,5 @@
 // Links a window to the program behind it, which keeps the settings, the honks and the memes in files of its own.
-import { ownHonks, ownMemes } from './store.js';
+import { MEMES_DUE, ownHonks, ownMemes } from './store.js';
 
 const invoke = (...args) => window.__TAURI__.core.invoke(...args);
 
@@ -73,14 +73,38 @@ export const memes = async () => ({ goose: await packed(await ownMemes('goose'),
 const KEY = 'goose-settings';
 const channel = new BroadcastChannel('goose');
 
+let trouble = '';
+async function save() {
+  const unsaved = await invoke('changed', { settings: JSON.parse(localStorage.getItem(KEY)) }).then(() => '', String);
+  if (unsaved !== trouble) channel.postMessage({ unsaved });
+  trouble = unsaved;
+}
+
+async function sendHonks() {
+  const unheard = await invoke('honks', { files: await honks() });
+  if (unheard?.length) channel.postMessage({ unheard });
+}
+
+// Large pictures take a while, and the window may be closed before they are through.
+async function sendMemes() {
+  const due = localStorage.getItem(MEMES_DUE);
+  await invoke('memes', await memes());
+  if (localStorage.getItem(MEMES_DUE) === due) localStorage.removeItem(MEMES_DUE);
+}
+
+// Whoever tries out a sound wants to hear the one picked just before, so nothing overtakes the files.
+let sent = Promise.resolve();
+const inTurn = (work) => (sent = sent.then(work).catch(console.warn));
+
 // Only the settings have news for the program. The other windows hear them on the same channel.
 if (location.pathname.startsWith('/settings/')) {
-  channel.onmessage = async ({ data }) => {
-    if (data === 'changed') invoke('changed', { settings: JSON.parse(localStorage.getItem(KEY)) });
-    else if (data === 'honks') invoke('honks', { files: await honks() });
-    else if (data === 'memes') invoke('memes', await memes());
-    else invoke('poke', { what: data });
+  channel.onmessage = ({ data }) => {
+    if (data === 'changed') save();
+    else if (data === 'honks') inTurn(sendHonks);
+    else if (data === 'memes') inTurn(sendMemes);
+    else inTurn(() => invoke('poke', { what: data }));
   };
+  if (localStorage.getItem(MEMES_DUE)) inTurn(sendMemes);
 }
 
 window.__TAURI__.event.listen('settings', ({ payload }) => {

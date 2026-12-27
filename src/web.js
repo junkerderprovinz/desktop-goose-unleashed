@@ -105,17 +105,31 @@ const deeds = {
   },
   // One after the other, or an old answer could come in last.
   agenda(from, to) {
-    const read = () => (demo ? null : wish({ wish: 'agenda', calendars: settings.calendars, from, to }));
+    const read = async () => {
+      const { calendars } = settings;
+      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to });
+      if (got) noteTroubles(calendars, got.troubles);
+      return got;
+    };
     agendaRead = agendaRead.then(read).catch(() => null).then((got) => goose.agenda(JSON.stringify(got?.events ?? []), got?.troubles.length === 0));
   },
   feeds(feeds) {
     if (demo) return;
     const found = wish({ wish: 'news', feeds });
-    found.then((got) => goose.feeds(JSON.stringify(got.feeds))).catch(() => {});
+    found.then((got) => {
+      goose.feeds(JSON.stringify(got.feeds));
+      noteTroubles(feeds, got.troubles);
+    }).catch(() => {});
   },
   reply(feed, to, note) {
     const sent = demo ? Promise.resolve() : wish({ wish: 'reply', feed, to, note });
     sent.then(() => goose.replied(true), () => goose.replied(false));
+  },
+  ideas(like) {
+    if (demo) return;
+    const { brains, brain, folder } = settings;
+    const found = wish({ wish: 'ideas', brain: brains.find((b) => b.id === brain), folder, like });
+    found.then((ideas) => goose.ideas(JSON.stringify(ideas))).catch(() => {});
   },
   openLink: (url) => open(url, '_blank', 'noopener'),
   keep: (key, value) => localStorage.setItem(key, value),
@@ -129,13 +143,23 @@ const deeds = {
   stopTask: () => task?.stop(),
 };
 
+// Which calendars and feeds could not be read the last time. Not every feed is asked each time.
+let unread = [];
+let showTroubles = () => {};
+function noteTroubles(asked, found) {
+  unread = [...unread.filter(({ id }) => !asked.some((one) => one.id === id)), ...found];
+  showTroubles(unread);
+}
+
 async function openSettings() {
   if (document.querySelector('.window.settings')) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = 'settings/main.css';
   document.head.prepend(css);
-  const { mount } = await import('./settings/settings.js');
+  const { mount, troubles } = await import('./settings/settings.js');
+  showTroubles = (found) => (troubles.value = found);
+  showTroubles(unread);
   const el = document.createElement('div');
   el.className = 'window settings';
   el.innerHTML = '<div class="bar"><span></span><button>×</button></div><div id="settings"></div>';

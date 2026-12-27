@@ -9,6 +9,8 @@ import { direction, language, onChange, settings, showTheme, spoken } from '../s
 import Settings from './Settings.vue';
 import { learn } from './text.js';
 
+export { troubles } from './troubles.js';
+
 function showLook() {
   showTheme();
   applyOled(settings.oled);

@@ -33,7 +33,7 @@ function pick(doneSound) {
         </FieldRow>
         <HonkRow v-if="state.helper !== 'booh'" />
         <FieldRow :label="t().night" :hint="t().nightHint">
-          <TimeRangePicker v-if="state.night" :minute-step="15" :text="theirs().timePicker" :model-value="state.nightHours" @update:model-value="change({ nightHours: $event })" />
+          <TimeRangePicker v-if="state.night" :minute-step="15" :text="theirs().timePicker" :model-value="state.nightHours" @update:model-value="$event?.every(Boolean) && change({ nightHours: $event })" />
           <Switch name="night" />
         </FieldRow>
       </template>

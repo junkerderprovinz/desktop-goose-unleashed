@@ -3,8 +3,9 @@ let lastPage = 'general';
 </script>
 
 <script setup>
-import { computed, ref } from 'vue';
-import { SettingsNav } from '@glimstone/vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
+import { Notice, SettingsNav } from '@glimstone/vue';
+import { onPoke } from '../src/store.js';
 import { GLYPHS } from './glyphs.js';
 import AppPage from './pages/AppPage.vue';
 import BrainPage from './pages/BrainPage.vue';
@@ -36,10 +37,14 @@ const groups = Object.entries(GROUPS).map(([id, pages]) => ({
   title: t().groups[id],
   items: Object.entries(pages).map(([p, glyph]) => ({ id: p, label: t().pages[p], glyph: GLYPHS[glyph] })),
 }));
+
+const unsaved = ref('');
+onBeforeUnmount(onPoke((news) => (unsaved.value = news.unsaved ?? unsaved.value)));
 </script>
 
 <template>
   <SettingsNav v-model="page" :label="t().title" :groups="groups">
+    <Notice v-if="unsaved" tone="fail">{{ t().unsaved.replace('{reason}', unsaved) }}</Notice>
     <div class="pages"><component :is="PAGES[page]" v-if="page" /></div>
   </SettingsNav>
 </template>

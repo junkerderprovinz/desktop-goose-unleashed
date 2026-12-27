@@ -5,7 +5,7 @@ import { DOCKER_SVG } from '@glimstone/core/appMarks';
 import { t } from '../text.js';
 import Build from './Build.vue';
 
-const RUN = 'docker run -d --name desktop-goose-unleashed -p 5173:5173 -v /path/to/appdata:/config -e GOOSE_PASSWORD=change-me junkerderprovinz/desktop-goose-unleashed:latest';
+const RUN = 'docker run -d --name desktop-goose-unleashed -p 5173:5173 -v /path/to/appdata:/config -e GOOSE_PASSWORD=change-me -e GOOSE_SITES=https://dash.example.com junkerderprovinz/desktop-goose-unleashed:latest';
 
 const copied = ref(false);
 async function copy() {

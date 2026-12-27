@@ -8,10 +8,14 @@ import PrankRow from '../parts/PrankRow.vue';
 import Switch from '../parts/Switch.vue';
 import { state } from '../state.js';
 import { t } from '../text.js';
+import { useUpdates } from '../updates.js';
 
 const helper = computed(() => state.value.helper ?? 'goose');
 // Sir Booh spins where the goose pecks.
 const words = (id) => (id === 'peck' && helper.value === 'booh' ? 'twirl' : id);
+const { about } = useUpdates();
+const NEEDS = { windows: 'windows', tilt: 'screen' };
+const possible = (id) => about.value.can[NEEDS[id]] ?? true;
 const wear = (hat) => change({ hats: { ...state.value.hats, [helper.value]: hat } });
 </script>
 
@@ -26,14 +30,15 @@ const wear = (hat) => change({ hats: { ...state.value.hats, [helper.value]: hat 
         <Choice :of="t().rates" :model-value="state.rate" @update:model-value="change({ rate: $event })" />
       </FieldRow>
       <PrankRow id="chase" />
-      <PrankRow v-for="id in PRANKS_OF[helper].filter((id) => id !== 'meme')" :id="id" :key="id" :text="words(id)" />
+      <PrankRow v-for="id in PRANKS_OF[helper].filter((id) => id !== 'meme' && possible(id))" :id="id" :key="id" :text="words(id)" />
       <PrankRow id="meme" />
       <MemeRow :helper="helper" />
+      <FieldRow v-if="state.brains.length" :label="t().ideas" :hint="t().ideasHint"><Switch name="ideas" /></FieldRow>
     </FieldRowGroup>
   </Card>
   <Card :title="t().wildPranks">
     <FieldRowGroup>
-      <PrankRow v-for="id in WILD_OF[helper]" :id="id" :key="id" />
+      <PrankRow v-for="id in WILD_OF[helper].filter(possible)" :id="id" :key="id" />
     </FieldRowGroup>
   </Card>
   <Card :title="t().extras">

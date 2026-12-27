@@ -54,6 +54,7 @@ const defaults = {
   specialDays: true,
   steps: true,
   sleepy: true,
+  ideas: false,
   // The width and the height of the speech bubble, once somebody pulled at it.
   bubble: [],
 };
@@ -105,7 +106,10 @@ export function onChange(fn) {
 }
 
 export const poke = (what) => channel.postMessage(what);
-export const onPoke = (fn) => pokes.add(fn);
+export function onPoke(fn) {
+  pokes.add(fn);
+  return () => pokes.delete(fn);
+}
 
 const HONKS = 'goose-honks';
 export const ownHonks = () => JSON.parse(localStorage.getItem(HONKS)) ?? [];
@@ -133,7 +137,15 @@ function shelf(helper, mode, work) {
 }
 
 export const ownMemes = (helper) => shelf(helper, 'readonly', (s) => s.getAll());
-const restack = (helper, work) => shelf(helper, 'readwrite', work).then(() => poke('memes'));
+
+/** Set from a change of the pictures until the program has them. */
+export const MEMES_DUE = 'goose-memes-due';
+
+async function restack(helper, work) {
+  await shelf(helper, 'readwrite', work);
+  localStorage.setItem(MEMES_DUE, Date.now());
+  poke('memes');
+}
 export const addMemes = (helper, files) => restack(helper, (s) => files.forEach((f) => s.add(f)));
 export const clearMemes = (helper) => restack(helper, (s) => s.clear());
 
@@ -149,6 +161,7 @@ export function showTheme() {
   const root = document.documentElement;
   if (settings.theme === 'system') delete root.dataset.theme;
   else root.dataset.theme = settings.theme;
+  root.toggleAttribute('data-oled', settings.oled);
   const accent = settings.accent.startsWith('#') ? settings.accent : ACCENT;
   root.style.setProperty('--tint', accent);
   root.style.setProperty('--tint-ink', inkOn(accent));

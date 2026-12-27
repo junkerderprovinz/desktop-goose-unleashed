@@ -54,7 +54,7 @@ async function countEntries(feed) {
       </FieldRow>
       <FieldRow :label="t().stubborn" :hint="t().stubbornHint"><Switch name="stubborn" /></FieldRow>
       <FieldRow :label="t().digest" :hint="t().digestHint">
-        <TimePicker v-if="state.digest" :minute-step="15" :text="theirs().timePicker" :model-value="state.digestAt" @update:model-value="change({ digestAt: $event })" />
+        <TimePicker v-if="state.digest" :minute-step="15" :text="theirs().timePicker" :model-value="state.digestAt" @update:model-value="$event && change({ digestAt: $event })" />
         <Switch name="digest" />
       </FieldRow>
     </FieldRowGroup>
@@ -67,7 +67,7 @@ async function countEntries(feed) {
       <FieldRow :label="t().water" :hint="t().waterHint"><Switch name="water" /></FieldRow>
       <FieldRow :label="t().breaks" :hint="t().breaksHint"><Switch name="breaks" /></FieldRow>
       <FieldRow :label="t().home" :hint="t().homeHint">
-        <TimePicker v-if="state.home" :minute-step="15" :text="theirs().timePicker" :model-value="state.homeAt" @update:model-value="change({ homeAt: $event })" />
+        <TimePicker v-if="state.home" :minute-step="15" :text="theirs().timePicker" :model-value="state.homeAt" @update:model-value="$event && change({ homeAt: $event })" />
         <Switch name="home" />
       </FieldRow>
     </FieldRowGroup>

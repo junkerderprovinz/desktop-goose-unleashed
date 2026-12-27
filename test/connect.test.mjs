@@ -22,15 +22,22 @@ const answers = { keep: () => ({ result: null }), models: () => ({ result: [] })
 const ears = {};
 let asked = [];
 let reported = [];
+const about = { able: false, auto: false, stand: { kind: 'unchecked' }, can: { windows: true, fullScreen: true, screen: true }, wayland: false };
 page.__TAURI__ = {
   core: {
     async invoke(name, what) {
       if (name === 'troubles') return reported;
+      if (name === 'update_stand') return about;
       asked.push(what);
       return answers[what.wish](what);
     },
   },
-  event: { listen: async (name, ear) => (ears[name] = ear) },
+  event: {
+    async listen(name, ear) {
+      ears[name] = ear;
+      return () => {};
+    },
+  },
 };
 
 const claude = { id: 1, client: 'claude-code', command: 'claude' };

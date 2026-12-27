@@ -47,6 +47,22 @@ test('Enter sends and Shift with Enter starts a new line', async () => {
   assert.deepEqual(acts, [{ act: 'send', text: 'clean the pond' }]);
 });
 
+test('Enter that only ends a word of Japanese does not send yet', async () => {
+  const { acts, find } = await panel(ask);
+  const enter = (more) => {
+    const e = new page.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    Object.entries(more).forEach(([name, value]) => Object.defineProperty(e, name, { value }));
+    find('textarea').dispatchEvent(e);
+  };
+  find('textarea').value = '池';
+  enter({ isComposing: true });
+  // WebKit has ended the word by the time it reports the key.
+  enter({ keyCode: 229 });
+  assert.deepEqual(acts, []);
+  enter({ keyCode: 13 });
+  assert.deepEqual(acts, [{ act: 'send', text: '池' }]);
+});
+
 test('an empty wish is not sent', async () => {
   const { acts, find, press } = await panel(ask);
   find('textarea').value = '  \n';
@@ -82,6 +98,17 @@ test('the log tells how each step went', async () => {
   assert.equal(find('.state.work').textContent, 'On it');
   press('Stop');
   assert.deepEqual(acts, [{ act: 'stop' }]);
+});
+
+test('dots hop from the moment a task is sent until something else moves or the answer is there', async () => {
+  const { find, show } = await panel(ask);
+  assert.equal(find('.dots'), null);
+  const hops = async (view) => (await show({ view: { ...work, ...view } }), Boolean(find('.dots')));
+  assert.equal(await hops({}), true);
+  assert.equal(await hops({ log: [step({ status: 'run' })] }), false);
+  assert.equal(await hops({ log: [step()] }), true);
+  assert.equal(await hops({ confirm: { label: 'Writing a.txt' } }), false);
+  assert.equal(await hops({ phase: 'done', result: 'All done' }), false);
 });
 
 test('a question waits for one of three answers', async () => {
@@ -165,7 +192,7 @@ test('a note goes along and stays in the field when it does not arrive', async (
   find('textarea').dispatchEvent(new page.Event('input'));
   await show({ view: { phase: 'letter', letter } });
   press('Send');
-  assert.deepEqual(acts, [{ act: 'read', note: 'Thanks' }]);
+  assert.deepEqual(acts.at(-1), { act: 'read', note: 'Thanks' });
   await show({ view: { phase: 'letter', letter: { ...letter, state: 'sending' } } });
   assert.equal(find('.note button').disabled, true);
   await show({ view: { phase: 'letter', letter: { ...letter, state: 'failed' } } });
@@ -206,4 +233,17 @@ test('a double click lets the bubble pick its own size again', async () => {
   const { acts, find } = await open(mountPanel, { view: ask, grip: [1, 1] });
   find('.corner').dispatchEvent(new page.Event('dblclick', { bubbles: true }));
   assert.deepEqual(acts, [{ act: 'resize', size: [] }]);
+});
+
+test('she hears when somebody starts an answer to a letter and when it is wiped out again', async () => {
+  const { acts, find } = await panel({ phase: 'letter', letter });
+  const type = async (text) => {
+    find('textarea').value = text;
+    find('textarea').dispatchEvent(new page.Event('input', { bubbles: true }));
+    await nextTick();
+  };
+  await type('T');
+  await type('Th');
+  await type('');
+  assert.deepEqual(acts, [{ act: 'writes', on: true }, { act: 'writes', on: false }]);
 });

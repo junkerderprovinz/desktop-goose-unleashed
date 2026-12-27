@@ -21,6 +21,12 @@ const heading = computed(() => {
   return { look: 'work', text: t('working') };
 });
 
+// A running step and an open question move or wait on their own, everything else would look asleep.
+const thinking = computed(() => {
+  const { phase, confirm, log } = props.view;
+  return phase === 'work' && !confirm && !log.some((entry) => entry.status === 'run');
+});
+
 function send(e) {
   const text = new FormData(e.target).get('q').trim();
   if (text) say('send', { text });
@@ -28,7 +34,8 @@ function send(e) {
 const unlock = (e) => say('password', { text: new FormData(e.target).get('password') });
 
 function sendOnEnter(e) {
-  if (e.shiftKey) return;
+  // While a word of Japanese or Chinese is being picked, Enter belongs to it. WebKit only tells by the 229.
+  if (e.shiftKey || e.isComposing || e.keyCode === 229) return;
   e.preventDefault();
   e.target.form.requestSubmit();
 }
@@ -50,6 +57,7 @@ watch([() => JSON.stringify(props.view), talk], ([, el]) => {
 
 const note = ref('');
 watch(() => props.view.phase, () => (note.value = ''));
+watch(() => note.value !== '', (on) => props.view.phase === 'letter' && say('writes', { on }));
 const paragraphs = computed(() =>
   props.view.letter.text.split(/\n\s*\n/).map((text) => {
     const heading = text.startsWith('# ');
@@ -115,6 +123,7 @@ const paragraphs = computed(() =>
           </ol>
         </template>
       </div>
+      <p v-if="thinking" class="dots" aria-hidden="true"><i></i><i></i><i></i></p>
       <div v-if="view.confirm" class="confirm">
         <strong>{{ t('confirmTitle') }}</strong>
         <p>{{ view.confirm.label }}</p>

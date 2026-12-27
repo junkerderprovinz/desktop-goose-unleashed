@@ -29,8 +29,10 @@ async function look(tell) {
   }
 }
 
+// What this computer lets her do comes with it.
+const about = ref({ able: false, auto: false, stand: { kind: 'unchecked' }, can: { windows: true, fullScreen: true, screen: true }, wayland: false });
+
 export function useUpdates() {
-  const about = ref({ able: false, auto: false, stand: { kind: 'unchecked' } });
   const tell = (stand) => (about.value.stand = stand);
   if (desktop) {
     let deaf;
