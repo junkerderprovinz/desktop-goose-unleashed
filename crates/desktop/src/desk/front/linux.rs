@@ -135,12 +135,25 @@ pub fn stand_apart(window: u32) {
 /// Only these boxes of a window take clicks. That holds without knowing where the pointer is, which Wayland
 /// tells late or not at all.
 pub fn take(window: u32, boxes: &[Rect]) {
+    cut(window, SK::INPUT, boxes);
+}
+
+/// A window exists only on these boxes. The next frame comes over another connection, so this waits until the
+/// server is done.
+pub fn shape(window: u32, boxes: &[Rect]) {
+    cut(window, SK::BOUNDING, boxes);
+    if let Some(d) = display() {
+        let _ = d.link.sync();
+    }
+}
+
+fn cut(window: u32, kind: SK, boxes: &[Rect]) {
     let Some(d) = display() else { return };
     let boxes: Vec<Rectangle> = boxes
         .iter()
         .map(|area| area.expand())
         .map(|area| Rectangle { x: area.x0 as i16, y: area.y0 as i16, width: area.width() as u16, height: area.height() as u16 })
         .collect();
-    let _ = d.link.shape_rectangles(SO::SET, SK::INPUT, ClipOrdering::UNSORTED, window, 0, 0, &boxes);
+    let _ = d.link.shape_rectangles(SO::SET, kind, ClipOrdering::UNSORTED, window, 0, 0, &boxes);
     let _ = d.link.flush();
 }

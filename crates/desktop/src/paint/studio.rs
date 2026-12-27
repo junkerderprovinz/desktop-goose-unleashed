@@ -274,7 +274,14 @@ mod tests {
             self.device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
             let bytes = buffer.slice(..).get_mapped_range();
             let pixels = bytes.chunks(row as usize).flat_map(|line| &line[..width as usize * 4]).copied().collect();
-            Shot { width, pixels }
+            let shot = Shot { width, pixels };
+            let tiles = sketch.tiles(scale, Size::new(f64::from(width), f64::from(height))).boxes();
+            let missed = (0..height).flat_map(|y| (0..width).map(move |x| (x, y))).find(|&(x, y)| {
+                let middle = Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5);
+                shot.at(x, y)[3] > 0 && !tiles.iter().any(|tile| tile.contains(middle))
+            });
+            assert_eq!(missed, None, "a pixel beside the tiles of the sketch");
+            shot
         }
     }
 

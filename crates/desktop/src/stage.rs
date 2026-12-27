@@ -10,7 +10,7 @@ use winit::window::{CursorIcon, Window, WindowLevel};
 
 use crate::desk::{cover, pointer};
 use crate::files::Files;
-use crate::paint::{Glass, Letters, Sketch, Studio};
+use crate::paint::{Glass, Letters, Sketch, Studio, Tiles};
 
 /// Nothing has changed for so long that nobody will notice if the next change comes a moment later.
 const STILL: Duration = Duration::from_millis(500);
@@ -28,7 +28,8 @@ pub struct Stage {
     screen: Rect,
     scale: f64,
     beat: Duration,
-    shown: Sketch,
+    /// Nothing while nobody knows what is on the window.
+    shown: Option<Sketch>,
     next: Sketch,
     changed: Instant,
     /// The boxes that take clicks, in pixels.
@@ -36,6 +37,13 @@ pub struct Stage {
     /// Nothing while she has the pointer.
     cursor: Option<Cursor>,
     aside: bool,
+    /// What the last frame is drawn on.
+    drawn: Tiles,
+    /// The parts of the screen that the window exists on.
+    open: Tiles,
+    /// The parts of it that were needed since it was last trimmed.
+    needed: Tiles,
+    trimmed: Instant,
 }
 
 impl Stage {
@@ -74,14 +82,19 @@ impl Stage {
             screen: Rect::ZERO,
             scale: 1.,
             beat: DOZE,
-            shown: Sketch::default(),
+            shown: None,
             next: Sketch::default(),
             changed: Instant::now(),
             taken: vec![],
             cursor: Some(Cursor::Arrow),
             aside: false,
+            drawn: Tiles::default(),
+            open: Tiles::default(),
+            needed: Tiles::default(),
+            trimmed: Instant::now(),
         };
         stage.measure(&monitor);
+        stage.open.cover(stage.screen.size().to_rect(), stage.screen.size());
         Ok(stage)
     }
 
@@ -89,7 +102,7 @@ impl Stage {
         let (at, size) = (monitor.position(), monitor.size());
         self.screen = Rect::from_origin_size((f64::from(at.x), f64::from(at.y)), (f64::from(size.width), f64::from(size.height)));
         self.scale = monitor.scale_factor();
-        self.beat = Duration::from_secs_f64(1000. / f64::from(monitor.refresh_rate_millihertz().unwrap_or(60_000)));
+        self.beat = beat(monitor.refresh_rate_millihertz().unwrap_or(60_000));
     }
 
     /// Follows the screen when it gets another size. Returns whether it did.
@@ -120,7 +133,7 @@ impl Stage {
 
     /// Whatever is on the window does not count any more.
     pub fn stain(&mut self) {
-        self.shown.clear();
+        self.shown = None;
         self.changed = Instant::now();
     }
 
@@ -166,7 +179,38 @@ impl Stage {
         if self.taken != boxes {
             cover::take(&self.window, &boxes);
             self.taken = boxes;
+            self.widen();
         }
+    }
+
+    /// Lets the window exist where something is drawn or takes clicks. A window manager blends all of a window
+    /// with every frame, and for a whole screen that keeps the graphics card busy.
+    fn widen(&mut self) {
+        if !cfg!(target_os = "linux") {
+            return;
+        }
+        let mut needed = self.drawn.clone();
+        self.taken.iter().for_each(|area| needed.cover(*area, self.screen.size()));
+        self.needed.add(&needed);
+        let before = self.open.clone();
+        self.open.add(&needed);
+        if self.open != before {
+            cover::shape(&self.window, &self.open.boxes());
+        }
+    }
+
+    /// Gives back what nothing was drawn on for a while. By then the last frame there is gone from the screen.
+    fn trim(&mut self) {
+        if !cfg!(target_os = "linux") || self.trimmed.elapsed() < STILL {
+            return;
+        }
+        self.trimmed = Instant::now();
+        let needed = std::mem::take(&mut self.needed);
+        if self.open != needed {
+            cover::shape(&self.window, &needed.boxes());
+            self.open = needed;
+        }
+        self.widen();
     }
 
     pub fn show_cursor(&mut self, cursor: Option<Cursor>) {
@@ -196,11 +240,16 @@ impl Stage {
         if !self.aside {
             goose.draw(&mut self.next);
         }
-        if self.next == self.shown {
+        self.trim();
+        if self.shown.as_ref() == Some(&self.next) {
             return;
         }
+        if cfg!(target_os = "linux") {
+            self.drawn = self.next.tiles(self.scale, self.screen.size());
+            self.widen();
+        }
         if self.glass.as_mut().is_some_and(|glass| glass.show(&self.next, self.scale)) {
-            std::mem::swap(&mut self.next, &mut self.shown);
+            self.next = self.shown.replace(std::mem::take(&mut self.next)).unwrap_or_default();
             self.changed = Instant::now();
         }
     }
@@ -219,4 +268,23 @@ impl Stage {
 
 fn monitor(events: &ActiveEventLoop) -> Option<MonitorHandle> {
     events.primary_monitor().or_else(|| events.available_monitors().next())
+}
+
+/// How long she shows one frame on a screen that refreshes this many times in a thousand seconds. More than
+/// 50 to 100 frames a second would cost much power for little.
+fn beat(refreshes: u32) -> Duration {
+    let repeats = (refreshes / 50_000).max(1);
+    Duration::from_secs_f64(1000. * f64::from(repeats) / f64::from(refreshes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fast_screen_shows_each_frame_several_times() {
+        let rates = [30_000, 59_940, 75_000, 90_000, 120_000, 144_000, 165_000, 240_000, 360_000];
+        let frames = rates.map(|rate| (1. / beat(rate).as_secs_f64()).round());
+        assert_eq!(frames, [30., 60., 75., 90., 60., 72., 55., 60., 51.]);
+    }
 }

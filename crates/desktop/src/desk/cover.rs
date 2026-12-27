@@ -39,6 +39,15 @@ pub fn take(window: &Window, boxes: &[Rect]) {
     super::front::take(u64::from(window.id()) as u32, boxes);
 }
 
+/// The window exists only on these boxes.
+#[cfg(target_os = "linux")]
+pub fn shape(window: &Window, boxes: &[Rect]) {
+    super::front::shape(u64::from(window.id()) as u32, boxes);
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn shape(_: &Window, _: &[Rect]) {}
+
 /// Windows takes one of this size for a full-screen app and keeps a taskbar that hides itself below every other
 /// window, unless this mark says otherwise. It reads the mark when a window appears.
 #[cfg(windows)]
