@@ -74,10 +74,12 @@ impl Host {
 
     /// The key typed in, or else the one kept, or else nothing.
     pub(crate) async fn key(&self, id: &Id, typed: &str) -> Result<String, Problem> {
-        if !typed.is_empty() {
+        let id = id.to_string();
+        // A connection that was never saved has no id, and the key ring of macOS refuses to look for that.
+        if !typed.is_empty() || id.is_empty() {
             return Ok(typed.into());
         }
-        Ok(self.secret(id.to_string()).await?.unwrap_or_default())
+        Ok(self.secret(id).await?.unwrap_or_default())
     }
 
     pub(crate) async fn secret(&self, id: String) -> Result<Option<String>, Problem> {

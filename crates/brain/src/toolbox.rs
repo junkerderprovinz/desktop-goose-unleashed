@@ -43,12 +43,12 @@ fn mail(tool: &Tool, key: String) -> Env {
 
 /// Turns a tool of the settings into the server behind it, with its keys.
 pub async fn unfold(tool: &Tool, host: &Host) -> Result<Server, Problem> {
-    let key = host.key(&tool.id, &tool.key).await?;
+    let key = || host.key(&tool.id, &tool.key);
     let way = match tool.client.as_str() {
-        "mail" => program("uvx mcp-email-server@latest stdio", mail(tool, key)),
+        "mail" => program("uvx mcp-email-server@latest stdio", mail(tool, key().await?)),
         "browser" => program("npx -y @playwright/mcp@latest", Env::new()),
-        "github" => Way::Address { address: "https://api.githubcopilot.com/mcp/".into(), key },
-        _ if tool.command.is_empty() => Way::Address { address: tool.address.clone(), key },
+        "github" => Way::Address { address: "https://api.githubcopilot.com/mcp/".into(), key: key().await? },
+        _ if tool.command.is_empty() => Way::Address { address: tool.address.clone(), key: key().await? },
         _ => program(&tool.command, asked(tool, host).await?),
     };
     let name = if tool.name.is_empty() { &tool.client } else { &tool.name };

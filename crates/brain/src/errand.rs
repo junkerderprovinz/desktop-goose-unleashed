@@ -35,7 +35,7 @@ const BOOH: &str = "You are a small, polite ghost. Be kind and keep it short.";
 
 /// Everything a brain needs for a task.
 pub struct Errand {
-    /// With its key.
+    /// With its key, if it is a model.
     pub brain: Brain,
     pub agent: Agent,
     pub ask: Leash,
@@ -71,7 +71,9 @@ impl Errand {
             tools.push(server);
         }
         let mut brain = task.brain;
-        brain.key = host.key(&brain.id, &brain.key).await?;
+        if matches!(agent.protocol, Protocol::Chat) {
+            brain.key = host.key(&brain.id, &brain.key).await?;
+        }
         Ok(Errand { brain, agent, ask: task.ask, tools, prompt: task.prompt, place, host })
     }
 

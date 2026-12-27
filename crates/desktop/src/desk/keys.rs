@@ -28,6 +28,27 @@ pub fn keep(id: &str, value: &str) -> io::Result<()> {
 
 /// Tells a key ring that somebody left locked from one that is not there.
 fn failure(e: Error) -> io::Error {
-    let kind = if matches!(e, Error::NoStorageAccess(_)) { io::ErrorKind::PermissionDenied } else { io::ErrorKind::Other };
-    io::Error::new(kind, e)
+    let locked = match &e {
+        // This is how a service without a default collection answers, which has nothing to unlock.
+        #[cfg(target_os = "linux")]
+        Error::NoStorageAccess(why) if matches!(why.downcast_ref(), Some(dbus_secret_service::Error::NoResult)) => false,
+        Error::NoStorageAccess(_) => true,
+        _ => false,
+    };
+    io::Error::new(if locked { io::ErrorKind::PermissionDenied } else { io::ErrorKind::Other }, e)
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use dbus_secret_service::Error as Service;
+
+    use super::*;
+
+    #[test]
+    fn only_a_key_ring_somebody_can_unlock_counts_as_locked() {
+        let kind = |why: Service| failure(Error::NoStorageAccess(Box::new(why))).kind();
+        assert_eq!(kind(Service::Locked), io::ErrorKind::PermissionDenied);
+        assert_eq!(kind(Service::Prompt), io::ErrorKind::PermissionDenied);
+        assert_eq!(kind(Service::NoResult), io::ErrorKind::Other);
+    }
 }
