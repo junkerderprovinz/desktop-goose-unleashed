@@ -13,6 +13,7 @@ use std::time::{Duration, Instant, SystemTime};
 use goose_core::kurbo::{Point, Rect, Size};
 use serde_json::Value;
 
+use crate::desk::update;
 pub use wire::{Ask, Kind, Order, Place};
 
 /// A window put away comes back faster than a new one, but it costs memory until then.
@@ -189,9 +190,8 @@ impl Program {
 
     fn file(&self) -> PathBuf {
         // Once an update has taken the place of the running program, the windows still have to match it.
-        let mut old = self.path.clone().into_os_string();
-        old.push(".old");
-        if mark(Path::new(&old)).is_ok_and(|mark| mark == self.mark) { old.into() } else { self.path.clone() }
+        let old = update::stepped_aside(&self.path);
+        if mark(&old).is_ok_and(|mark| mark == self.mark) { old } else { self.path.clone() }
     }
 }
 
@@ -245,6 +245,23 @@ mod tests {
         fs::rename(&path, &old).unwrap();
         fs::write(&path, "the third").unwrap();
         assert_eq!(program.file(), old);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn an_app_that_stepped_aside_still_opens_its_own_windows() {
+        let dir = std::env::temp_dir().join(format!("goose-app-{}", std::process::id()));
+        let (app, old) = (dir.join("Goose.app"), dir.join("Goose.app.old"));
+        let inside = Path::new("Contents/MacOS/goose");
+        let write = |text| {
+            fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
+            fs::write(app.join(inside), text).unwrap();
+        };
+        write("first");
+        let program = Program::at(app.join(inside)).unwrap();
+        fs::rename(&app, &old).unwrap();
+        write("the second");
+        assert_eq!(program.file(), old.join(inside));
         fs::remove_dir_all(dir).unwrap();
     }
 

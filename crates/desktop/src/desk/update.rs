@@ -65,13 +65,18 @@ fn arch() -> &'static str {
     if cfg!(target_arch = "aarch64") { "arm64" } else { "amd64" }
 }
 
+/// The .app around a program on a Mac.
+fn bundle(exe: &Path) -> Option<&Path> {
+    exe.ancestors().nth(3).filter(|p| p.extension().is_some_and(|e| e == "app"))
+}
+
 /// The file on a release that replaces this copy, and the file or .app it replaces.
 fn target() -> Option<(String, PathBuf)> {
     let exe = std::env::current_exe().ok()?;
     let (name, path) = if cfg!(windows) {
         (format!("windows-{}-portable.exe", arch()), exe)
     } else if cfg!(target_os = "macos") {
-        ("macos-universal.zip".into(), exe.ancestors().nth(3).filter(|p| p.extension().is_some_and(|e| e == "app"))?.into())
+        ("macos-universal.zip".into(), bundle(&exe)?.into())
     } else {
         // The AppImage runs from a read-only mount of the file it names here.
         (format!("linux-{}.AppImage", arch()), std::env::var_os("APPIMAGE")?.into())
@@ -161,6 +166,14 @@ fn swap(path: &Path, fresh: &Path) -> io::Result<()> {
         rename(path, &old)?;
     }
     rename(fresh, path).inspect_err(|_| drop(fs::rename(&old, path)))
+}
+
+/// Where a program is after [`swap`] has put another in its place.
+pub fn stepped_aside(exe: &Path) -> PathBuf {
+    match bundle(exe) {
+        Some(app) => beside(app, ".old").join(exe.strip_prefix(app).unwrap()),
+        None => beside(exe, ".old"),
+    }
 }
 
 /// A virus scanner holds a program it has just seen written, and until it lets go nobody can move it.
