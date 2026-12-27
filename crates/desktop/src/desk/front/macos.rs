@@ -16,4 +16,12 @@ pub fn full_screen(_: u64, _: Rect) -> bool {
     false
 }
 
+pub fn shown() -> Vec<u64> {
+    Vec::new()
+}
+
+pub fn is_game(_: u64) -> bool {
+    false
+}
+
 pub fn shift(_: u64, _: i32) {}

@@ -51,6 +51,7 @@ keyring = { version = "3", features = ["windows-native"] }
 wgpu = { version = "29.0.4", default-features = false, features = ["std", "wgsl", "dx12"] }
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
+    "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
     "Win32_System_RemoteDesktop",
     "Win32_System_Threading",

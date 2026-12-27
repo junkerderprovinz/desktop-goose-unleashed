@@ -490,7 +490,15 @@ impl Overlay {
                     tell(News::Screenshot(screen::copy(place)));
                 });
             }
-            Effect::StepAside(aside) => stage.step_aside(aside),
+            Effect::StepAside(aside) => {
+                stage.step_aside(aside);
+                if aside {
+                    self.hide(Kind::Panel);
+                    self.hide(Kind::Menu);
+                } else {
+                    self.show_panel();
+                }
+            }
             Effect::Agenda { from, to } => {
                 let calendars = self.store.saved()["calendars"].take();
                 let wish = json!({ "wish": "agenda", "calendars": calendars, "from": from as i64, "to": to as i64 });
@@ -619,7 +627,7 @@ impl Overlay {
     }
 
     fn show_panel(&mut self) {
-        let Some(view) = &self.view else { return };
+        let Some(view) = self.view.as_ref().filter(|_| !self.stage.as_ref().is_some_and(Stage::is_aside)) else { return };
         let props = json!({ "view": view, "outline": self.outline, "grip": [self.grip.x, self.grip.y] });
         let unasked = view["phase"] == "letter";
         if let Some(pane) = self.pane(Kind::Panel) {

@@ -229,6 +229,10 @@ impl Stage {
         }
     }
 
+    pub fn is_aside(&self) -> bool {
+        self.aside
+    }
+
     pub fn step_aside(&mut self, aside: bool) {
         self.aside = aside;
         cover::step_aside(&self.window, aside);

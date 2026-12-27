@@ -9,11 +9,12 @@ use x11rb::protocol::xproto::{Atom, AtomEnum, ClientMessageEvent, ClipOrdering, 
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 
-use super::covers;
+use super::{comes_from_a_game_store, covers};
 
 x11rb::atom_manager! {
     Atoms: AtomsCookie {
         _NET_ACTIVE_WINDOW,
+        _NET_CLIENT_LIST,
         _NET_FRAME_EXTENTS,
         _NET_MOVERESIZE_WINDOW,
         _NET_WM_PID,
@@ -53,13 +54,14 @@ fn display() -> Option<&'static Display> {
 
 impl Display {
     fn values(&self, window: Window, name: Atom) -> Vec<u32> {
-        let reply = self.link.get_property(false, window, name, AtomEnum::ANY, 0, 64).ok().and_then(|c| c.reply().ok());
+        let reply = self.link.get_property(false, window, name, AtomEnum::ANY, 0, 1024).ok().and_then(|c| c.reply().ok());
         reply.and_then(|r| r.value32().map(Iterator::collect)).unwrap_or_default()
     }
 
-    fn is_named_like_ours(&self, window: Window) -> bool {
+    /// Both names of a window, each with a zero behind it.
+    fn names(&self, window: Window) -> Vec<u8> {
         let class = self.link.get_property(false, window, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 64).ok().and_then(|c| c.reply().ok());
-        class.is_some_and(|class| is_our_name(&class.value))
+        class.map(|class| class.value).unwrap_or_default()
     }
 
     /// Asks the window manager as a pager would, whose wishes it follows.
@@ -70,9 +72,14 @@ impl Display {
     }
 }
 
-/// A window has two names, each with a zero behind it, and GTK writes one of them with a capital letter.
+/// GTK writes one of the names with a capital letter.
 fn is_our_name(class: &[u8]) -> bool {
     class.split(|byte| *byte == 0).any(|name| name.eq_ignore_ascii_case(b"desktop-goose-unleashed"))
+}
+
+/// Windows games run inside Wine, where only the name of the window tells the game.
+fn is_game_name(class: &[u8]) -> bool {
+    class.split(|byte| *byte == 0).any(|name| name.starts_with(b"steam_app_") || name == b"gamescope")
 }
 
 pub fn front(ours: &[u32]) -> Option<u64> {
@@ -81,7 +88,7 @@ pub fn front(ours: &[u32]) -> Option<u64> {
     let kinds = d.values(window, d.atoms._NET_WM_WINDOW_TYPE);
     let shell = kinds.contains(&d.atoms._NET_WM_WINDOW_TYPE_DESKTOP) || kinds.contains(&d.atoms._NET_WM_WINDOW_TYPE_DOCK);
     // Every Flatpak counts its processes from one, so the number alone could be that of a stranger.
-    let ours = d.values(window, d.atoms._NET_WM_PID).iter().any(|owner| ours.contains(owner)) && d.is_named_like_ours(window);
+    let ours = d.values(window, d.atoms._NET_WM_PID).iter().any(|owner| ours.contains(owner)) && is_our_name(&d.names(window));
     (window != 0 && !shell && !ours).then_some(window.into())
 }
 
@@ -103,6 +110,20 @@ pub fn maximized(id: u64) -> bool {
             .iter()
             .any(|s| state.contains(s))
     })
+}
+
+pub fn shown() -> Vec<u64> {
+    let Some(d) = display() else { return Vec::new() };
+    let windows = d.values(d.root, d.atoms._NET_CLIENT_LIST).into_iter();
+    windows.filter(|window| !d.values(*window, d.atoms._NET_WM_STATE).contains(&d.atoms._NET_WM_STATE_HIDDEN)).map(u64::from).collect()
+}
+
+pub fn is_game(id: u64) -> bool {
+    let Some(d) = display() else { return false };
+    let window = id as Window;
+    let program =
+        |owner: &u32| std::fs::read_link(format!("/proc/{owner}/exe")).is_ok_and(|path| comes_from_a_game_store(&path.to_string_lossy()));
+    is_game_name(&d.names(window)) || d.values(window, d.atoms._NET_WM_PID).first().is_some_and(program)
 }
 
 pub fn full_screen(id: u64, screen: Rect) -> bool {
@@ -189,5 +210,11 @@ mod tests {
         assert!(is_our_name(b"desktop-goose-unleashed\0Desktop-goose-unleashed\0"));
         assert!(!is_our_name(b"Navigator\0firefox\0"));
         assert!(!is_our_name(b""));
+    }
+
+    #[test]
+    fn a_windows_game_is_known_by_its_window() {
+        assert!(is_game_name(b"steam_app_1091500\0steam_app_1091500\0"));
+        assert!(!is_game_name(b"steam\0steam\0"));
     }
 }
