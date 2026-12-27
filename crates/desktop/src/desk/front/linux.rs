@@ -56,6 +56,23 @@ impl Display {
         let reply = self.link.get_property(false, window, name, AtomEnum::ANY, 0, 64).ok().and_then(|c| c.reply().ok());
         reply.and_then(|r| r.value32().map(Iterator::collect)).unwrap_or_default()
     }
+
+    fn is_named_like_ours(&self, window: Window) -> bool {
+        let class = self.link.get_property(false, window, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 64).ok().and_then(|c| c.reply().ok());
+        class.is_some_and(|class| is_our_name(&class.value))
+    }
+
+    /// Asks the window manager as a pager would, whose wishes it follows.
+    fn request(&self, event: ClientMessageEvent) {
+        let mask = EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY;
+        let _ = self.link.send_event(false, self.root, mask, event);
+        let _ = self.link.flush();
+    }
+}
+
+/// A window has two names, each with a zero behind it, and GTK writes one of them with a capital letter.
+fn is_our_name(class: &[u8]) -> bool {
+    class.split(|byte| *byte == 0).any(|name| name.eq_ignore_ascii_case(b"desktop-goose-unleashed"))
 }
 
 pub fn front(ours: &[u32]) -> Option<u64> {
@@ -63,7 +80,8 @@ pub fn front(ours: &[u32]) -> Option<u64> {
     let window = *d.values(d.root, d.atoms._NET_ACTIVE_WINDOW).first()?;
     let kinds = d.values(window, d.atoms._NET_WM_WINDOW_TYPE);
     let shell = kinds.contains(&d.atoms._NET_WM_WINDOW_TYPE_DESKTOP) || kinds.contains(&d.atoms._NET_WM_WINDOW_TYPE_DOCK);
-    let ours = d.values(window, d.atoms._NET_WM_PID).iter().any(|owner| ours.contains(owner));
+    // Every Flatpak counts its processes from one, so the number alone could be that of a stranger.
+    let ours = d.values(window, d.atoms._NET_WM_PID).iter().any(|owner| ours.contains(owner)) && d.is_named_like_ours(window);
     (window != 0 && !shell && !ours).then_some(window.into())
 }
 
@@ -160,4 +178,16 @@ fn cut(window: u32, kind: SK, boxes: &[Rect]) {
         .collect();
     let _ = d.link.shape_rectangles(SO::SET, kind, ClipOrdering::UNSORTED, window, 0, 0, &boxes);
     let _ = d.link.flush();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn our_windows_are_known_by_either_name() {
+        assert!(is_our_name(b"desktop-goose-unleashed\0Desktop-goose-unleashed\0"));
+        assert!(!is_our_name(b"Navigator\0firefox\0"));
+        assert!(!is_our_name(b""));
+    }
 }
