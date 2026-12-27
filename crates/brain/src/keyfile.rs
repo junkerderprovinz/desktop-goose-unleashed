@@ -2,8 +2,9 @@ use std::io::{self, Write};
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 
-use goose_brain::Secrets;
 use serde_json::{Map, Value};
+
+use crate::host::Secrets;
 
 /// The keys of the connections, in a file only this user can read.
 pub struct KeyFile {

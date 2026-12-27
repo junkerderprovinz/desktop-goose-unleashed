@@ -1,7 +1,6 @@
 //! Serves the page with the demo agent, or with a real one when started with --agent.
 
 mod agent;
-mod keys;
 mod pages;
 
 use std::error::Error;
@@ -14,11 +13,10 @@ use axum::extract::{FromRequestParts, Request, State};
 use axum::http::StatusCode;
 use axum::http::header::{HOST, ORIGIN, UPGRADE};
 use axum::response::{IntoResponse, Response};
-use goose_brain::Host;
+use goose_brain::{Host, KeyFile};
 use tokio::net::TcpListener;
 use url::{Position, Url};
 
-use crate::keys::KeyFile;
 use crate::pages::Pages;
 
 const LARGEST_MESSAGE: usize = 100 << 20;

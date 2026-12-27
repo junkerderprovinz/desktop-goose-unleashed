@@ -1,9 +1,9 @@
 //! The brain that runs in this program.
 
-use std::io;
+use std::io::{self, ErrorKind};
 use std::sync::Arc;
 
-use goose_brain::{Event, Host, Job, Problem, Secrets, grant, work};
+use goose_brain::{Event, Host, Job, KeyFile, Problem, Secrets, grant, work};
 use goose_core::{Brain as News, Helper, Settings};
 use serde_json::{Value, json};
 use tokio::runtime::Runtime;
@@ -12,6 +12,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::task::AbortHandle;
 
 use crate::desk::{keys, sight};
+use crate::store;
 
 /// Hears the news of a running task.
 pub type Ear = Arc<dyn Fn(News) + Send + Sync>;
@@ -67,18 +68,49 @@ struct KeyRing;
 
 impl Secrets for KeyRing {
     fn get(&self, id: &str) -> io::Result<Option<String>> {
-        keys::get(id).map_err(io::Error::other)
+        keys::get(id)
     }
 
     fn keep(&self, id: &str, value: &str) -> io::Result<()> {
-        keys::keep(id, value).map_err(io::Error::other)
+        keys::keep(id, value)
+    }
+}
+
+/// Not every desktop on Linux has a key ring, and without one a file only this user can read takes its place.
+struct Spare<R> {
+    ring: R,
+    file: KeyFile,
+}
+
+impl<R: Secrets> Secrets for Spare<R> {
+    fn get(&self, id: &str) -> io::Result<Option<String>> {
+        match self.ring.get(id) {
+            Ok(None) => self.file.get(id),
+            Err(e) if e.kind() != ErrorKind::PermissionDenied => self.file.get(id),
+            other => other,
+        }
+    }
+
+    fn keep(&self, id: &str, value: &str) -> io::Result<()> {
+        match self.ring.keep(id, value) {
+            // The file must not hold on to an old key.
+            Ok(()) if self.file.get(id)?.is_some() => self.file.keep(id, ""),
+            Err(e) if e.kind() != ErrorKind::PermissionDenied => self.file.keep(id, value),
+            other => other,
+        }
+    }
+}
+
+fn desk() -> Host {
+    match store::home() {
+        Some(folder) if cfg!(target_os = "linux") => Host::desk(Spare { ring: KeyRing, file: KeyFile::new(folder) }),
+        _ => Host::desk(KeyRing),
     }
 }
 
 // Finding out where the programs of the user are takes a moment, so nobody waits for it at the start.
 async fn at_home(host: &OnceCell<Host>) -> &Host {
-    host.get_or_init(async || tokio::task::spawn_blocking(|| sight::offer(Host::desk(KeyRing))).await.expect("looking around never panics"))
-        .await
+    host.get_or_init(async || tokio::task::spawn_blocking(|| sight::offer(desk())).await.expect("looking around never panics")).await
 }
 
 async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ear: &Ear) {
@@ -114,6 +146,10 @@ pub fn task(prompt: &str, settings: &Settings) -> Value {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
+    use std::io::ErrorKind::{Other, PermissionDenied};
+    use std::sync::{Mutex, MutexGuard};
+
     use super::*;
 
     #[test]
@@ -127,6 +163,64 @@ mod tests {
         let task = task("Tidy up", &serde_json::from_value(settings).unwrap());
         assert_eq!((&task["prompt"], &task["name"], &task["brain"]["client"]), (&json!("Tidy up"), &json!("Sir Booh"), &json!("codex")));
         assert_eq!((&task["ask"], &task["tools"], &task["sight"]), (&json!("always"), &json!([]), &json!(true)));
+    }
+
+    #[derive(Default)]
+    struct Ring {
+        keys: Mutex<HashMap<String, String>>,
+        gone: Mutex<Option<io::ErrorKind>>,
+    }
+
+    impl Ring {
+        fn open(&self) -> io::Result<MutexGuard<'_, HashMap<String, String>>> {
+            match *self.gone.lock().unwrap() {
+                Some(kind) => Err(kind.into()),
+                None => Ok(self.keys.lock().unwrap()),
+            }
+        }
+    }
+
+    impl Secrets for Ring {
+        fn get(&self, id: &str) -> io::Result<Option<String>> {
+            Ok(self.open()?.get(id).cloned())
+        }
+
+        fn keep(&self, id: &str, value: &str) -> io::Result<()> {
+            self.open()?.insert(id.into(), value.into());
+            Ok(())
+        }
+    }
+
+    fn without_ring(name: &str) -> Spare<Ring> {
+        let folder = std::env::temp_dir().join(format!("goose-keys-{name}-{}", std::process::id()));
+        Spare { ring: Ring { gone: Some(Other).into(), ..Ring::default() }, file: KeyFile::new(folder) }
+    }
+
+    #[test]
+    fn without_a_key_ring_the_keys_lie_in_a_file() {
+        let safe = without_ring("file");
+        assert_eq!(safe.get("1").unwrap(), None);
+        safe.keep("1", "secret").unwrap();
+        assert_eq!(safe.get("1").unwrap().as_deref(), Some("secret"));
+        safe.keep("1", "").unwrap();
+        assert_eq!(safe.get("1").unwrap(), None);
+    }
+
+    #[test]
+    fn a_key_from_the_file_moves_to_the_ring_with_the_next_change() {
+        let safe = without_ring("ring");
+        safe.keep("1", "old").unwrap();
+        *safe.ring.gone.lock().unwrap() = None;
+        assert_eq!(safe.get("1").unwrap().as_deref(), Some("old"));
+        safe.keep("1", "new").unwrap();
+        assert_eq!((safe.get("1").unwrap().as_deref(), safe.file.get("1").unwrap()), (Some("new"), None));
+    }
+
+    #[test]
+    fn a_locked_key_ring_lets_nothing_into_the_file() {
+        let safe = Spare { ring: Ring { gone: Some(PermissionDenied).into(), ..Ring::default() }, ..without_ring("locked") };
+        assert!(safe.keep("1", "secret").is_err() && safe.get("1").is_err());
+        assert_eq!(safe.file.get("1").unwrap(), None);
     }
 
     #[test]

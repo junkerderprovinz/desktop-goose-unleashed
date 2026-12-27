@@ -33,7 +33,7 @@ You need Node and Rust.
 - `acp.rs` speaks the [Agent Client Protocol](https://agentclientprotocol.com) with all other command line agents. The protocol leaves it to the agent when to ask, so the catalog names the strictest mode of each one, and she refuses an agent that will not enter it.
 - `chat.rs` gives models behind an OpenAI-compatible API four tools (list, read, write, run) and whatever is in the toolbox.
 
-Keys go into the keyring of the system, on a server into `goose-keys.json`. Files land in `goose-work` in your home folder, on a server in the folder it was started from.
+Keys go into the keyring of the system. A server keeps them in `goose-keys.json`, a file only its user can read, and so does a Linux desktop without a keyring. Files land in `goose-work` in your home folder, on a server in the folder it was started from.
 
 ## How she gets into the browser
 
