@@ -16,7 +16,7 @@ const modes = computed(() => {
   const words = { booh: t().modesBooh, raccoon: t().modesRaccoon }[helper] ?? t().modes;
   return Object.entries(words).map(([id, [title, sub]]) => ({ id, title, sub, helper, pose: POSE[id] }));
 });
-const helpers = computed(() => HELPERS.map((id) => ({ id, title: state.value.names[id] || NAMES[id], sub: t()[`${id}Sub`], helper: id, pose: 'idle' })));
+const helpers = computed(() => HELPERS.map((id) => ({ id, title: state.value.names[id] || NAMES[id], sub: t()[`${id}Sub`], helper: id, pose: id === 'raccoon' ? 'front' : 'idle' })));
 
 const named = computed(() => state.value.helper ?? 'goose');
 const name = computed({

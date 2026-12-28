@@ -1,4 +1,4 @@
-use crate::settings::minutes_of;
+use crate::settings::{Helper, minutes_of};
 use crate::shell::Cue;
 use crate::world::World;
 
@@ -78,6 +78,12 @@ impl World {
         }
         self.loops.insert(name, level);
         self.effects.push(crate::Effect::Sound(Cue::Loop { name, level, ease }));
+    }
+
+    pub(crate) fn snore(&mut self, level: f64, ease: f64) {
+        let his = self.who == Some(Helper::Raccoon);
+        self.hum("snore", if his { 0. } else { level }, ease);
+        self.hum("snore-raccoon", if his { level } else { 0. }, ease);
     }
 
     pub(crate) fn mouth(&self) -> Option<Mouth> {

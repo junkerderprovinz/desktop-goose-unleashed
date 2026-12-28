@@ -6,13 +6,16 @@ use std::rc::Rc;
 use kurbo::{Affine, Circle, Point, Rect, Shape, Size, Stroke, Vec2};
 use peniko::{Color, Gradient};
 
+use super::loot::{hold_still, upright};
 use super::scraps;
 use crate::art::{ARROW, EGG, WHITE, card, path, rgb};
 use crate::canvas::{Align, Canvas, Face, Font, Group, Ink, Picture, Tint};
 use crate::figure::{Act, WHOLE};
 use crate::mind::held;
 use crate::motion::{along, ease_in, ease_in_out, ease_out, mix, part};
+use crate::raccoon::{Pose, open};
 use crate::script::next_frame;
+use crate::settings::Helper;
 use crate::shell::Cue;
 use crate::stage::{Depth, Id, Kind, Node};
 use crate::world::{Drag, Play, World};
@@ -119,11 +122,24 @@ async fn kick_about(play: &Play, toy: &Roller, kicks: u32) -> bool {
         play.with(|w| {
             w.g.target = None;
             w.g.dir = dir;
+        });
+        let his = play.with(|w| w.who == Some(Helper::Raccoon));
+        if his {
+            // He draws back before he kicks.
+            hold_still(play, Pose { lean: 8., ..upright("grin", [open(34., 86.), open(86., 66.)]) });
+            play.wait(330.).await;
+            hold_still(play, Pose::kicking("shout", [open(84., 60.), open(26., 74.)]));
+            play.wait(80.).await;
+        }
+        play.with(|w| {
             w.act(Act::Honk, Some(350.));
             toy.speed.set(Vec2::new(dir * w.between(480., 780.), w.between(-180., 180.)));
             w.cue(Cue::Thump { level: 1. });
         });
         play.wait(450.).await;
+        if his {
+            play.errand(|e| e.posture = None);
+        }
     }
     play.with(|w| w.stage.get(toy.id).is_some())
 }

@@ -12,7 +12,7 @@ const pick = (helper) => emit('act', { act: 'pick', helper });
   <div class="tiles">
     <button @click="pick('goose')"><span class="art"><span class="sprite"></span></span>{{ view.names.goose }}</button>
     <button @click="pick('booh')"><span class="art"><img src="booh/idle.webp" alt="" /></span>{{ view.names.booh }}</button>
-    <button @click="pick('raccoon')"><span class="art"><img src="raccoon/idle.webp" alt="" /></span>{{ view.names.raccoon }}</button>
+    <button @click="pick('raccoon')"><span class="art"><img src="raccoon/front.webp" alt="" /></span>{{ view.names.raccoon }}</button>
   </div>
   <p>{{ t('pickHint') }}</p>
 </template>

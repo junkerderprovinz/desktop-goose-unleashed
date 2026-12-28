@@ -7,16 +7,17 @@ use kurbo::{Affine, BezPath, Point, Rect, Shape, Size, Vec2};
 use peniko::Gradient;
 
 use super::hats;
-use super::loot::{bubble, hold_still, on_his_feet, paint, size_of, thing, toss, upright};
+use super::loot::{bubble, hold_still, in_his_hand, on_his_feet, paint, size_of, thing, toss, upright};
 use super::nonsense::{snores, walk_along};
+use super::paws::{HANDLE, Light};
 use super::toys::floor;
 use super::wild::{Sway, over, sheet};
 use crate::art::rgb;
 use crate::canvas::{Canvas, Group, Picture, Tint};
-use crate::figure::{Act, STRIDE, WHOLE, draw_sprite};
+use crate::figure::{Act, STRIDE, WHOLE, draw_sprite, draw_upper_beak, grip_in};
 use crate::mind::held;
 use crate::motion::{beat, ease_in, ease_in_out, ease_out, mix, part, to_and_fro, wave};
-use crate::raccoon::{self, FEET, Pose, Stance, TROT, fist, open};
+use crate::raccoon::{self, FEET, Pose, Stance, TROT, Tool, fist, open};
 use crate::script::next_frame;
 use crate::shell::Cue;
 use crate::stage::{Depth, Kind, Node};
@@ -24,7 +25,7 @@ use crate::world::{Play, World};
 
 const GANG: usize = 5;
 /// How high over their feet they carry something on their heads and hands.
-const SHOULDERS: f64 = 106.;
+const SHOULDERS: f64 = 96.;
 
 /// What they carry off: a part of the screen, or a painting where nobody may look at the screen.
 #[derive(Clone, Copy)]
@@ -89,41 +90,72 @@ impl Heist {
         if self.lifted > 0. {
             self.loot.draw(self.carried(), c);
         }
-        for i in (0..GANG).filter(|i| *i != GANG / 2) {
-            let sneaks = self.lifted == 0.;
-            let mut pose = gang_pose(w.now + 370. * i as f64, sneaks);
+        let member = |i: usize, c: &mut dyn Canvas, draw: &dyn Fn(&Pose, &mut dyn Canvas)| {
+            let mut pose = gang_pose(w.now + 370. * i as f64, i, self.lifted);
             pose.steps = self.moving.then_some(self.walked / 80. + i as f64 * 0.27);
             c.begin(Group::Move(Affine::translate((self.member(i) - FEET.x, self.ground - FEET.y))));
-            raccoon::facing(self.dir, c, |c| {
-                if sneaks {
-                    match i {
-                        0 => paint("sack", Rect::from_origin_size((8., 58.), size_of("sack")), c),
-                        1 => paint("rope", Rect::from_origin_size((58., 74.), size_of("rope")), c),
-                        _ => {}
-                    }
+            raccoon::facing(self.dir, c, |c| draw(&pose, c));
+            c.end();
+        };
+        // They leave their tools where they are once they have their hands full.
+        let tools = 1. - part(self.lifted, 0.3) as f32;
+        let tool = |c: &mut dyn Canvas, draw: &dyn Fn(&mut dyn Canvas)| {
+            if tools > 0. {
+                c.begin(Group::Fade(tools.into()));
+                draw(c);
+                c.end();
+            }
+        };
+        for i in (0..GANG).filter(|i| *i != GANG / 2) {
+            member(i, c, &|pose, c| {
+                if i == 0 {
+                    tool(c, &|c| paint("sack", Rect::from_origin_size(SACK - Vec2::new(33., 19.), size_of("sack")), c));
                 }
-                raccoon::draw(&pose, &mut |_| {}, c);
+                raccoon::draw(pose, &mut |_| {}, c);
+                if i == 1 {
+                    tool(c, &|c| paint("rope", Rect::from_origin_size(ROPE - Vec2::new(38., 6.), size_of("rope")), c));
+                    raccoon::draw_near_arm(pose, c);
+                }
             });
-            c.end();
         }
-        if self.lifted == 0. {
-            // Two of them have the ladder between them.
-            let middle = Point::new((self.member(3) + self.member(4)) / 2., self.ground - 58.);
+        // The two in front have the ladder between them, seen from a little above.
+        let rail = self.ground - FEET.y + LADDER.y;
+        let middle = Point::new((self.member(3) + self.member(4)) / 2. + self.dir * (LADDER.x - FEET.x), rail);
+        tool(c, &|c| {
             let size = size_of("ladder");
-            c.begin(Group::Move(Affine::translate(middle.to_vec2()) * Affine::rotate(std::f64::consts::FRAC_PI_2)));
-            paint("ladder", Rect::from_center_size(Point::ZERO, size), c);
+            let lying = Affine::scale_non_uniform(1., 0.55) * Affine::rotate(std::f64::consts::FRAC_PI_2);
+            c.begin(Group::Move(Affine::translate(middle.to_vec2()) * lying));
+            paint("ladder", Rect::from_center_size(Point::new(size.width / 2. - 4., 0.), size), c);
             c.end();
+        });
+        for i in [3, 4] {
+            member(i, c, &|pose, c| raccoon::draw_near_arm(pose, c));
         }
     }
 }
 
-fn gang_pose(now: f64, sneaks: bool) -> Pose {
+/// Where the hand in front holds the neck of the sack, the coil of rope over his shoulder and the upper rail of the ladder.
+const SACK: Point = Point::new(16., 67.);
+const ROPE: Point = Point::new(58., 60.);
+const LADDER: Point = Point::new(68., 97.);
+
+/// The one at this place in the gang, with a tool in his hand or, once it is lifted, with the loot over his head.
+fn gang_pose(now: f64, i: usize, lifted: f64) -> Pose {
     let face = if now % 3700. < 140. { "blink" } else { "grin" };
-    if sneaks {
-        let far = 3. * wave(now / 700.);
-        return Pose { lean: 9., ..upright(face, [open(84., 72. + far), open(90., 66. - far)]) };
-    }
-    upright(face, [open(74., 36.), open(80., 35.)])
+    let far = 3. * wave(now / 700.);
+    let near = match i {
+        0 => fist(SACK.x, SACK.y),
+        1 => fist(ROPE.x, ROPE.y),
+        3 | 4 => fist(LADDER.x, LADDER.y),
+        _ => open(84., 72. + far),
+    };
+    let up = ease_in_out(part(lifted, 0.35));
+    let raised = [fist(26., 41.), fist(80., 41.)];
+    let hand = |tool: raccoon::Hand, raised: raccoon::Hand| raccoon::Hand {
+        at: tool.at.lerp(raised.at, up),
+        grip: if up < 0.5 { tool.grip } else { raised.grip },
+    };
+    Pose { lean: 9. * (1. - up), ..upright(face, [hand(near, raised[0]), hand(open(90., 66. - far), raised[1])]) }
 }
 
 /// Five of them carry off a picture of the window in front, with the law close behind.
@@ -165,7 +197,7 @@ pub(crate) fn heist(play: &Play) {
                 let x = w.spot(FEET).x;
                 gang.walked += (x - gang.x).abs();
                 gang.x = x;
-                let mut pose = gang_pose(w.now, gang.lifted == 0.);
+                let mut pose = gang_pose(w.now, GANG / 2, gang.lifted);
                 pose.nod = 0.;
                 w.errand.as_mut().unwrap().posture = Some(pose);
             }
@@ -227,20 +259,15 @@ fn police(w: &mut World, dir: f64, ground: f64) {
         c.begin(Group::Move(Affine::translate((feet, ground)) * Affine::scale_non_uniform(dir, 1.) * Affine::translate((-69., -150.))));
         draw_sprite(col, 1, 1., c);
         hats::on_double("goose-police", col, 1, c);
-        // It hangs around her neck.
-        let lens = Point::new(148., 92.);
-        let turn = 0.14 * wave(w.now / 900.);
-        let mut beam = BezPath::new();
-        beam.move_to(lens);
-        for side in [-0.2, 0.2] {
-            beam.line_to(lens + Vec2::from_angle(turn + side) * 460.);
-        }
-        beam.close_path();
-        let light = Gradient::new_radial(lens, 460.).with_stops([(0., rgb(0xfff0b0).with_alpha(0.6)), (1., rgb(0xfff0b0).with_alpha(0.))]);
-        c.fill(&beam, &light.into());
-        c.begin(Group::Move(Affine::translate(lens.to_vec2()) * Affine::rotate(turn)));
-        paint("torch", Rect::from_origin_size((-50., -12.), size_of("torch")), c);
+        let held = grip_in(col, 1);
+        let turn = 0.05 + 0.12 * wave(w.now / 900.);
+        let light = Light::new(held, turn, 1., 460.);
+        light.draw(rgb(0xffeeb0), 0.6, c);
+        c.begin(Group::Move(Affine::translate(held.to_vec2()) * Affine::rotate(turn) * Affine::translate(-HANDLE.to_vec2())));
+        paint("torch", size_of("torch").to_rect(), c);
         c.end();
+        light.draw_glass(c);
+        draw_upper_beak(col, 1, c);
         c.end();
     };
     let mut node = Node::new(Kind::Prop, Size::ZERO, look);
@@ -623,59 +650,101 @@ fn paint_squeegee(c: &mut dyn Canvas) {
     paint("squeegee", Rect::new(-33., -48., 33., 7.), c);
 }
 
-/// What he hits, in his frame, and with which hand.
+/// What he hits, in his frame.
 #[derive(Clone, Copy)]
 struct Hit {
+    /// Where his stick lands, and where his hand is then.
     at: Point,
+    palm: Point,
     clip: &'static str,
     level: f64,
 }
 
-const DRUM: Hit = Hit { at: Point::new(66., 78.), clip: "drum", level: 1. };
-const SAUCEPAN: Hit = Hit { at: Point::new(98., 66.), clip: "clang-1", level: 0.6 };
-const PAN: Hit = Hit { at: Point::new(92., 98.), clip: "clang-3", level: 0.6 };
-const CYMBAL: Hit = Hit { at: Point::new(26., 58.), clip: "clang-4", level: 0.8 };
+const fn target(at: [f64; 2], palm: [f64; 2], clip: &'static str, level: f64) -> Hit {
+    Hit { at: Point::new(at[0], at[1]), palm: Point::new(palm[0], palm[1]), clip, level }
+}
+
+const DRUM: Hit = target([114., 86.], [79., 73.], "drum", 1.);
+const CYMBAL: Hit = target([123., 34.], [90., 53.], "clang-4", 0.8);
+const SAUCEPAN: Hit = target([135., 56.], [97., 64.], "clang-1", 0.6);
+const PAN: Hit = target([134., 98.], [97., 83.], "clang-3", 0.6);
+const KIT: [Hit; 4] = [DRUM, SAUCEPAN, PAN, CYMBAL];
 const BEAT_MS: f64 = 165.;
-/// Two hands over sixteen beats.
+/// The hand in front has the drum, the one behind his snout everything higher up.
 #[rustfmt::skip]
 const SOLO: [[Option<Hit>; 2]; 16] = [
-    [Some(DRUM), None], [None, Some(SAUCEPAN)], [None, Some(SAUCEPAN)], [Some(DRUM), Some(PAN)],
-    [Some(CYMBAL), None], [None, Some(SAUCEPAN)], [Some(DRUM), Some(PAN)], [None, Some(SAUCEPAN)],
-    [Some(DRUM), None], [Some(DRUM), Some(SAUCEPAN)], [None, Some(PAN)], [Some(DRUM), Some(SAUCEPAN)],
-    [Some(CYMBAL), Some(PAN)], [Some(DRUM), Some(SAUCEPAN)], [Some(DRUM), Some(PAN)], [Some(DRUM), Some(SAUCEPAN)],
+    [Some(DRUM), None], [None, Some(SAUCEPAN)], [Some(DRUM), None], [None, Some(PAN)],
+    [Some(DRUM), Some(CYMBAL)], [None, Some(SAUCEPAN)], [Some(DRUM), Some(PAN)], [Some(DRUM), None],
+    [Some(DRUM), Some(CYMBAL)], [None, Some(SAUCEPAN)], [Some(DRUM), Some(PAN)], [None, Some(SAUCEPAN)],
+    [Some(DRUM), Some(CYMBAL)], [Some(DRUM), None], [Some(DRUM), Some(PAN)], [Some(DRUM), Some(SAUCEPAN)],
 ];
+const STICKS: [&str; 2] = ["spoon", "ladle"];
+const STICK: f64 = 46.;
+
+/// One hand and its stick at some point of the solo, counted in beats: on to the next thing in a bow, and down on the beat.
+fn stroke(side: usize, at: f64) -> (Point, Tool) {
+    let hit = |beat: i64| SOLO[beat.rem_euclid(SOLO.len() as i64) as usize][side].map(|hit| (beat as f64, hit));
+    let now = at.floor() as i64;
+    let (last, from) = (0..).find_map(|i| hit(now - i)).unwrap();
+    let (next, to) = (1..).find_map(|i| hit(now + i)).unwrap();
+    let k = part(at - last, next - last);
+    let over = ease_in_out(k);
+    let up = (next - last).min(2.) / 2. * (4. * k * (1. - k)).powf(0.8);
+    let palm = from.palm.lerp(to.palm, over) - Vec2::new(2., 9.) * up;
+    let way = |hit: Hit| (hit.at - hit.palm).atan2();
+    (palm, Tool { name: STICKS[side], turn: mix(way(from), way(to), over) - 1.1 * up, long: STICK })
+}
+
+fn drumming(at: f64, face: &'static str) -> Pose {
+    let [near, far] = [0, 1].map(|side| stroke(side, at));
+    Pose {
+        nod: 9. * wave(at / 4.),
+        lean: 3. * wave(at / 8.),
+        tail: 14. * wave(at / 4.),
+        tools: [Some(near.1), Some(far.1)],
+        ..upright(face, [fist(near.0.x, near.0.y), fist(far.0.x, far.0.y)])
+    }
+}
 
 /// Pots, lids and a washtub make a drum kit.
 pub(crate) fn pots(play: &Play) {
     play.perform(|play| async move {
-        let spot = play.with(|w| Point::new(held(w.g.at.x, 90., w.size.width - 240.), held(w.g.at.y, 60., floor(w) - w.height())));
+        let spot = play.with(|w| Point::new(held(w.g.at.x, 60., w.size.width - 260.), held(w.g.at.y, 60., floor(w) - w.height())));
         play.walk_to(spot).await;
-        let hit = Rc::new(RefCell::new([f64::MIN; 4]));
+        let hit = Rc::new(RefCell::new([f64::MIN; KIT.len()]));
         let last = hit.clone();
-        let (kit, stand) = play.with(|w| {
+        let kit = play.with(|w| {
             w.g.dir = 1.;
             w.take_of("clang", 4, 0.7);
             let feet = w.spot(FEET);
-            let shaking =
-                move |i: usize, w: &World| 5. * wave((w.now - last.borrow()[i]) / 90.) * (1. - part(w.now - last.borrow()[i], 260.));
-            let seen = Rc::new(shaking);
-            let front = seen.clone();
-            let kit = Node::new(Kind::Prop, Size::ZERO, move |_, w, c| draw_kit(feet, &|i| front(i, w), c));
-            let stand = Node::new(Kind::Prop, Size::ZERO, move |_, w, c| draw_cymbal(feet, seen(3, w), c));
-            (w.stage.put(kit, Depth::Before, w.now), w.stage.put(stand, Depth::Behind, w.now))
+            let shaking = move |i: usize, w: &World| {
+                let age = w.now - last.borrow()[i];
+                5. * wave(age / 90.) * (1. - part(age, 260.))
+            };
+            let kit = Node::new(Kind::Prop, Size::ZERO, move |_, w, c| draw_kit(feet, &|i| shaking(i, w), c));
+            w.stage.put(kit, Depth::Behind, w.now)
         });
-        let sticks = play.put(Node::new(Kind::Prop, Size::ZERO, draw_sticks), Depth::Before);
         let _packed = play.at_the_end(move |play| {
             play.with(|w| {
                 w.sway = None;
-                w.stage.remove(sticks);
-                for id in [kit, stand] {
-                    w.stage.fade(id, w.now + 1200., 700.);
-                }
+                w.stage.fade(kit, w.now + 1200., 700.);
             });
         });
+        let ready = |play: &Play, face, hands: [raccoon::Hand; 2], turns: [f64; 2]| {
+            let tools = [0, 1].map(|i| Some(Tool { name: STICKS[i], turn: turns[i], long: STICK }));
+            hold_still(play, Pose { tools, ..upright(face, hands) });
+        };
+        ready(&play, "grin", [fist(82., 72.), fist(94., 68.)], [-0.9, -0.6]);
         play.wait(500.).await;
         play.say("pots", 1600.);
+        // Two clicks of the sticks give the beat.
+        for _ in 0..2 {
+            ready(&play, "grin", [fist(82., 70.), fist(90., 68.)], [-1., -1.7]);
+            play.sound("tap");
+            play.wait(BEAT_MS).await;
+            ready(&play, "grin", [fist(80., 72.), fist(96., 70.)], [-0.7, -1.2]);
+            play.wait(BEAT_MS).await;
+        }
         let start = play.now();
         let mut done = 0;
         let beats = 64;
@@ -685,7 +754,7 @@ pub(crate) fn pots(play: &Play) {
                 while done < beats && done as f64 <= at {
                     for thing in SOLO[done % SOLO.len()].into_iter().flatten() {
                         w.sound_at(thing.clip, thing.level);
-                        let i = [DRUM, SAUCEPAN, PAN, CYMBAL].iter().position(|h| h.clip == thing.clip).unwrap();
+                        let i = KIT.iter().position(|h| h.clip == thing.clip).unwrap();
                         hit.borrow_mut()[i] = w.now;
                     }
                     if done % 4 == 0 && !w.calm {
@@ -695,17 +764,9 @@ pub(crate) fn pots(play: &Play) {
                     }
                     done += 1;
                 }
-                let next = SOLO[done % SOLO.len()];
-                let k = at.fract();
-                let hands = [0, 1].map(|i| {
-                    let rest = [Point::new(62., 58.), Point::new(94., 48.)][i];
-                    let goal = next[i].map_or(rest, |hit| hit.at);
-                    // Up, and down on the beat.
-                    fist(mix(rest.x, goal.x, k), mix(goal.y - 24., goal.y - 8., k * k * k))
-                });
                 let face = if beat(w.now, 660.) { "shout" } else { "grin" };
-                let pose = Pose { nod: 9. * wave(at / 4.), lean: 3. * wave(at / 8.), tail: 14. * wave(at / 4.), ..upright(face, hands) };
-                w.errand.as_mut().unwrap().posture = Some(pose);
+                // His arms follow a little late.
+                w.errand.as_mut().unwrap().posture = Some(drumming(at + 20. / BEAT_MS, face));
             });
             next_frame().await;
         }
@@ -713,11 +774,18 @@ pub(crate) fn pots(play: &Play) {
             w.sway = None;
             w.sound_at("clang-4", 1.);
             w.sound_at("drum", 1.);
-            *hit.borrow_mut() = [w.now; 4];
-            w.errand.as_mut().unwrap().posture = Some(upright("grin", [fist(84., 38.), fist(60., 36.)]));
+            *hit.borrow_mut() = [w.now; KIT.len()];
         });
-        play.wait(1100.).await;
-        play.remove(sticks);
+        ready(&play, "shout", [fist(60., 38.), fist(88., 46.)], [-2., -1.]);
+        play.wait(900.).await;
+        // Who needs sticks after a solo like that.
+        play.with(|w| w.sound("whoosh"));
+        for (i, speed) in [(0, Vec2::new(-260., -520.)), (1, Vec2::new(330., -480.))] {
+            let (from, ground) = play.with(|w| (w.spot([Point::new(60., 24.), Point::new(94., 30.)][i]), w.spot(FEET).y + 6.));
+            toss(&play, STICKS[i], from, speed, ground);
+        }
+        hold_still(&play, upright("grin", [open(60., 36.), open(90., 42.)]));
+        play.wait(700.).await;
         // A bow for the audience.
         hold_still(&play, Pose::stooped("grin", [open(60., 104.), open(80., 100.)]));
         play.wait(1100.).await;
@@ -728,40 +796,26 @@ pub(crate) fn pots(play: &Play) {
 }
 
 fn draw_kit(feet: Point, shake: &dyn Fn(usize) -> f64, c: &mut dyn Canvas) {
-    let put = |name: &str, x: f64, bottom: f64, k: f64, turn: f64, upside_down: bool, c: &mut dyn Canvas| {
+    let put = |name: &str, x: f64, bottom: f64, k: f64, turn: f64, c: &mut dyn Canvas| {
         let size = size_of(name) * k;
-        let middle = feet + Vec2::new(x - FEET.x, -bottom - size.height / 2.);
-        let way = if upside_down { Affine::FLIP_Y } else { Affine::IDENTITY };
-        c.begin(Group::Move(Affine::translate(middle.to_vec2()) * Affine::rotate(turn.to_radians()) * way));
+        let middle = feet + Vec2::new(x - FEET.x, bottom - FEET.y - size.height / 2.);
+        c.begin(Group::Move(Affine::translate(middle.to_vec2()) * Affine::rotate(turn.to_radians())));
         paint(name, Rect::from_center_size(Point::ZERO, size), c);
         c.end();
     };
-    put("carton", 118., -4., 0.95, 0., false, c);
-    put("saucepan", 120., 60., 0.9, shake(1), false, c);
-    put("bin", 64., -8., 0.52, 0.4 * shake(0), false, c);
-    put("carton-open", 98., -12., 0.5, 0., false, c);
-    put("pan", 100., 14., 0.62, 78. + shake(2), false, c);
-}
-
-fn draw_cymbal(feet: Point, turn: f64, c: &mut dyn Canvas) {
-    let at = feet + Vec2::new(22. - FEET.x, 0.);
     let pole = size_of("pole");
-    paint("pole", Rect::new(at.x - pole.width / 2., at.y - 76., at.x + pole.width / 2., at.y), c);
+    let stand = feet + Vec2::new(128. - FEET.x, 2.);
+    paint("pole", Rect::new(stand.x - pole.width / 2., stand.y - 98., stand.x + pole.width / 2., stand.y), c);
+    let lid = Point::new(stand.x + 2., stand.y - 101.);
     c.begin(Group::Move(
-        Affine::translate((at.x, at.y - 78.)) * Affine::rotate((2. * turn - 6.).to_radians()) * Affine::scale_non_uniform(0.62, 0.5),
+        Affine::translate(lid.to_vec2()) * Affine::rotate((2. * shake(3) - 5.).to_radians()) * Affine::scale_non_uniform(0.6, 0.42),
     ));
     paint("lid", Rect::from_center_size(Point::ZERO, size_of("lid")), c);
     c.end();
-}
-
-fn draw_sticks(_: &Node, w: &World, c: &mut dyn Canvas) {
-    for (i, name) in [(1, "ladle"), (0, "spoon")] {
-        let size = size_of(name) * 0.8;
-        let at = w.spot(w.g.puppet.hand(i));
-        c.begin(Group::Move(Affine::translate(at.to_vec2()) * Affine::rotate(if i == 0 { 1.9 } else { 1.7 })));
-        paint(name, Rect::from_origin_size((-size.width / 2., -size.height * 0.86), size), c);
-        c.end();
-    }
+    put("carton", 166., 138., 0.95, 0., c);
+    put("saucepan", 166., 77., 0.9, shake(1), c);
+    put("pan", 148., 126., 0.62, 78. + shake(2), c);
+    put("bin", 114., 142., 0.52, 0.4 * shake(0), c);
 }
 
 const CUPS: usize = 5;
@@ -804,6 +858,7 @@ pub(crate) fn coffee(play: &Play) {
         play.walk_to(low).await;
         let _back = on_his_feet(&play);
         let ground = low.y + FEET.y;
+        let hand = in_his_hand(&play);
         let cups = play.with(|w| {
             w.g.dir = 1.;
             let size = size_of("coffee");
@@ -815,7 +870,12 @@ pub(crate) fn coffee(play: &Play) {
         });
         let left = Rc::new(RefCell::new(cups));
         let rest = left.clone();
-        let _gone = play.at_the_end(move |play| play.with(|w| rest.borrow().iter().for_each(|cup| w.stage.remove(*cup))));
+        let _gone = play.at_the_end(move |play| {
+            play.with(|w| {
+                w.stage.remove(hand);
+                rest.borrow().iter().for_each(|cup| w.stage.remove(*cup));
+            });
+        });
         for i in 0..CUPS {
             let Some(&cup) = left.borrow().first() else { break };
             let tremble = i as f64 * 0.7;
@@ -881,13 +941,13 @@ pub(crate) fn coffee(play: &Play) {
         let snoring = play.with(|w| {
             w.cue(Cue::Thump { level: 0.8 });
             w.act(Act::Sleep, None);
-            w.hum("snore", 0.7, 0.3);
+            w.snore(0.7, 0.3);
             let node = snores(w).placed(w.across(88.), w.g.at.y + 62.);
             w.stage.put(node, Depth::Top, w.now)
         });
         let _awake = play.at_the_end(move |play| {
             play.with(|w| {
-                w.hum("snore", 0., 0.08);
+                w.snore(0., 0.08);
                 w.stage.remove(snoring);
                 if w.g.act == Act::Sleep {
                     w.act(Act::Idle, None);
@@ -948,4 +1008,21 @@ async fn rush(play: &Play, ground: f64) {
         }
     })
     .await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_stick_lands_on_the_beat() {
+        for (beat, hits) in SOLO.iter().enumerate() {
+            for (side, hit) in hits.iter().enumerate() {
+                let Some(hit) = hit else { continue };
+                let (palm, stick) = stroke(side, beat as f64);
+                let end = palm + Vec2::from_angle(stick.turn) * stick.long * Tool::AHEAD;
+                assert!(end.distance(hit.at) < 3., "{} on beat {beat}: {end:?}", hit.clip);
+            }
+        }
+    }
 }

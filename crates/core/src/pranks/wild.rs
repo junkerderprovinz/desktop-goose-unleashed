@@ -1,6 +1,6 @@
 //! What only happens on steroids.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::f64::consts::TAU;
 use std::rc::Rc;
 
@@ -8,13 +8,16 @@ use kurbo::{Affine, BezPath, Cap, Circle, Ellipse, Join, Point, Rect, RoundedRec
 use peniko::{Color, Gradient};
 use unicode_segmentation::UnicodeSegmentation;
 
+use super::loot::{hold_still, upright};
 use super::{hats, nonsense};
 use crate::art::{Bit, Drawing, WHITE, rgb, round};
 use crate::canvas::{Align, Block, Canvas, Face, Font, Group, Ink, Picture, Tint};
 use crate::figure::{Act, STRIDE, WHOLE, draw_sprite};
 use crate::mind::held;
-use crate::motion::{along, bezier, ease, ease_in, ease_in_out, ease_out, mix, part, to_and_fro};
+use crate::motion::{along, bezier, ease, ease_in, ease_in_out, ease_out, mix, part, to_and_fro, wave};
+use crate::raccoon::{FEET, Pose, REACH_LOW, Stance, fist, open};
 use crate::script::next_frame;
+use crate::settings::Helper;
 use crate::shell::{Cue, Effect};
 use crate::stage::{Depth, Id, Kind, Node};
 use crate::words::letters;
@@ -461,6 +464,10 @@ struct Wall {
     /// Droplets beside the letters, from faint to strong.
     mist: [BezPath; 4],
     drips: Vec<Drip>,
+    /// Where the paint lands right now.
+    aim: Option<Point>,
+    /// Whether he holds the can, who walks the way the letters run.
+    his: bool,
 }
 
 struct Drip {
@@ -495,11 +502,14 @@ fn frames(w: &World, line: &Block, at: Point) -> Vec<Rect> {
 impl Wall {
     fn new(w: &mut World) -> Self {
         let tag = w.text("tag");
-        let size = (w.size.width * 0.8 / (tag.encode_utf16().count() as f64 * 0.55)).min(170.);
+        // He paints with his arm, which does not reach as far as her neck.
+        let his = w.who == Some(Helper::Raccoon);
+        let most = if his { 130. } else { 170. };
+        let size = (w.size.width * 0.8 / (tag.encode_utf16().count() as f64 * 0.55)).min(most);
         let stand = w.between(w.size.height * 0.3, w.size.height * 0.55);
         let words = w.block(tag, Font::new(Face::Spray, size, 400, TALL), f64::from(u16::MAX), Align::Start);
         let at = Point::new((w.size.width - words.size.width) / 2., stand - ABOVE * size);
-        Self { words, at, nozzle: size * 0.11, painted: vec![], mist: Default::default(), drips: vec![] }
+        Self { words, at, nozzle: size * 0.11, painted: vec![], mist: Default::default(), drips: vec![], aim: None, his }
     }
 
     /// Where she stands to hold the can to this place.
@@ -508,17 +518,33 @@ impl Wall {
         Point::new(x - size * 0.3 - w.width() * 0.75, self.at.y + (ABOVE - 0.5) * size)
     }
 
-    /// The can covers a letter in strokes up and down, from the left to the right. This sprays from one part of that way to another.
+    /// Where he stands so that the paint lands at this place when he stretches his arm out.
+    fn at_arms_length(&self, w: &World, x: f64) -> Point {
+        let size = self.words.font.size;
+        Point::new(x - w.ahead(SHOULDER + Vec2::new(JET, 0.), self.way()), self.at.y + (ABOVE - 0.36) * size + 12. - SHOULDER.y)
+    }
+
+    /// The side the letters run to.
+    fn way(&self) -> f64 {
+        if leftward(&self.words.text) { -1. } else { 1. }
+    }
+
+    /// The can covers a letter in strokes up and down, one beside the other. This sprays from one part of that way to another.
     fn spray(&mut self, w: &mut World, lanes: f64, from: f64, to: f64) {
         let (frame, puffs) = self.painted.last_mut().expect("a letter to paint");
         let nozzle = self.nozzle;
+        let from_the_right = self.his && leftward(&self.words.text);
         let mut u = from;
         while u <= to {
             let lane = (u * lanes).floor().min(lanes - 1.);
             let along = (u * lanes).fract();
             let up = if lane % 2. == 1. { 1. - along } else { along };
-            let at = frame.origin() + Vec2::new((lane + 0.5) / lanes * frame.width(), up * frame.height());
+            let across = (lane + 0.5) / lanes;
+            let across = if from_the_right { 1. - across } else { across };
+            let at = frame.origin() + Vec2::new(across * frame.width(), up * frame.height());
             let at = at + Vec2::new(w.between(-2., 2.), w.between(-2., 2.));
+            // Nobody wastes paint below the letters.
+            self.aim = Some(Point::new(at.x, at.y.min(self.at.y + (ABOVE + 0.06) * self.words.font.size)));
             puffs.push(Circle::new(at, nozzle * w.between(0.8, 1.2)));
             if w.chance(0.8) {
                 let aside = Vec2::new(w.between(-1.6, 1.6), w.between(-1.6, 1.6)) * nozzle;
@@ -527,6 +553,14 @@ impl Wall {
                 self.mist[strength].extend(droplet.path_elements(0.1));
             }
             u += 0.012;
+        }
+    }
+
+    /// Too much paint in one spot runs down the wall.
+    fn drip(&mut self, w: &mut World, frame: &Rect) {
+        if w.chance(0.35) {
+            let top = Point::new(frame.x0 + w.between(0.2, 0.8) * frame.width(), frame.y0 + frame.height() * 0.7);
+            self.drips.push(Drip { top, length: w.between(18., 50.), born: w.now });
         }
     }
 
@@ -579,6 +613,9 @@ impl Wall {
 
 /// Spray paint, one big letter after the other, from a can she holds in her beak.
 pub(crate) fn graffiti(play: &Play) {
+    if play.with(|w| w.who == Some(Helper::Raccoon)) {
+        return play.perform(by_hand);
+    }
     play.perform(|play| async move {
         let (wall, frames, sprayed, can) = play.with(|w| {
             let wall = Wall::new(w);
@@ -626,12 +663,7 @@ pub(crate) fn graffiti(play: &Play) {
             }
             play.with(|w| {
                 w.hum("spray", 0., 0.05);
-                // Too much paint in one spot runs down the wall.
-                if w.chance(0.35) {
-                    let top = Point::new(frame.x0 + w.between(0.2, 0.8) * frame.width(), frame.y0 + frame.height() * 0.7);
-                    let drip = Drip { top, length: w.between(18., 50.), born: w.now };
-                    wall.borrow_mut().drips.push(drip);
-                }
+                wall.borrow_mut().drip(w, &frame);
             });
             while !play.with(|w| w.g.arrived) {
                 next_frame().await;
@@ -643,6 +675,158 @@ pub(crate) fn graffiti(play: &Play) {
         play.say("tags", 2400.);
         play.wait(2400.).await;
     });
+}
+
+/// Where his arm begins, from the corner of his frame, how long it is, and how far from there the paint lands.
+const SHOULDER: Point = Point::new(47., 76.);
+const ARM: f64 = 42.;
+const JET: f64 = 100.;
+/// How long one stroke up or down takes him.
+const STROKE_MS: f64 = 230.;
+/// Where he holds the can, and where the paint comes out of it.
+const IN_HIS_FIST: Vec2 = Vec2::new(7., 19.);
+const NOZZLE: Point = Point::new(16.5, 5.);
+
+/// He follows every stroke with his whole arm, shakes the can when it runs low, and steps back to admire the result.
+async fn by_hand(play: Play) {
+    let (wall, frames, sprayed, can) = play.with(|w| {
+        let wall = Wall::new(w);
+        let frames = frames(w, &wall.words, wall.at);
+        let wall = Rc::new(RefCell::new(wall));
+        let (look, spray) = (wall.clone(), wall.clone());
+        let node = sheet(w, move |_, w, c| look.borrow().draw(w.now, c));
+        let sprayed = w.stage.put(node, Depth::Behind, w.now);
+        let can = Node::new(Kind::Prop, Size::ZERO, move |_, w, c| draw_can(w, spray.borrow().aim, spray.borrow().nozzle, c));
+        (wall, frames, sprayed, w.stage.put(can, Depth::Before, w.now))
+    });
+    let way = wall.borrow().way();
+    let _dry = play.at_the_end(move |play| {
+        play.with(|w| {
+            w.hum("spray", 0., 0.05);
+            w.stage.remove(can);
+            w.stage.fade(sprayed, w.now + 9000., 3000.);
+        });
+    });
+    let edges = |frame: &Rect| if way > 0. { (frame.x0, frame.x1) } else { (frame.x1, frame.x0) };
+    let first = play.with(|w| wall.borrow().at_arms_length(w, edges(&frames[0]).0));
+    hold_still(&play, upright("grin", [fist(84., 66.), open(78., 87.)]));
+    play.walk_to(first).await;
+    play.with(|w| w.g.dir = way);
+    rattle(&play).await;
+    for (i, frame) in frames.iter().enumerate() {
+        if i > 0 && i == frames.len() / 2 {
+            rattle(&play).await;
+        }
+        let (from, to) = edges(frame);
+        let (lanes, ms) = play.with(|w| {
+            let mut wall = wall.borrow_mut();
+            wall.painted.push((*frame, vec![]));
+            let lanes = (frame.width() / (wall.nozzle * 1.3)).ceil().max(2.);
+            let ms = lanes * STROKE_MS;
+            // He shuffles along with the paint.
+            w.g.target = Some(wall.at_arms_length(w, to));
+            w.g.arrived = false;
+            w.errand.as_mut().unwrap().pace = Some((to - from).abs() / ms * 1000.);
+            w.hum("spray", 0.6, 0.03);
+            (lanes, ms)
+        });
+        let last = Cell::new(0.);
+        over(&play, ms, |w, age| {
+            let k = part(age, ms);
+            let mut wall = wall.borrow_mut();
+            wall.spray(w, lanes, last.replace(k), k);
+            let pose = wall.aim.map(|aim| painting(w, aim));
+            w.errand.as_mut().unwrap().posture = pose;
+        })
+        .await;
+        play.with(|w| {
+            let mut wall = wall.borrow_mut();
+            wall.aim = None;
+            w.hum("spray", 0., 0.05);
+            wall.drip(w, frame);
+        });
+        while !play.with(|w| w.g.arrived) {
+            next_frame().await;
+        }
+        play.wait(120.).await;
+    }
+    // The can goes to the floor.
+    hold_still(&play, Pose::stooped("grin", [fist(REACH_LOW.x, REACH_LOW.y), open(80., 104.)]));
+    play.wait(420.).await;
+    let back = play.with(|w| {
+        w.stage.remove(can);
+        let at = w.spot(w.g.puppet.grip()) - IN_HIS_FIST;
+        let empty = Node::new(Kind::Can, CAN.view, |node, _, c| CAN.paint(node.size.to_rect(), c)).placed(at.x, at.y);
+        let empty = w.stage.put(empty, Depth::Behind, w.now);
+        w.vanish_later(empty, 20_000.);
+        let errand = w.errand.as_mut().unwrap();
+        (errand.posture, errand.pace) = (None, None);
+        let wall = wall.borrow();
+        let low = wall.at.y + ABOVE * wall.words.font.size + 24.;
+        Point::new(w.size.width / 2. - FEET.x, low.min(w.floor() - w.height()))
+    });
+    play.walk_to(back).await;
+    over(&play, 1900., |w, age| {
+        // First to one side, then to the other, the way one looks at art.
+        let nod = along(&[(0., 0.), (0.25, -11.), (0.5, -11.), (0.75, 11.), (1., 11.)], part(age, 1900.), ease_in_out);
+        w.errand.as_mut().unwrap().posture = Some(Pose { nod, tail: 10. * wave(age / 900.), ..Pose::new(Stance::Away, "calm") });
+    })
+    .await;
+    hold_still(&play, Pose::new(Stance::Toward, "grin"));
+    play.with(World::honk);
+    play.say("tags", 2400.);
+    play.wait(2400.).await;
+}
+
+/// The ball inside the can has to run.
+async fn rattle(play: &Play) {
+    play.sound("rattle");
+    over(play, 640., |w, age| {
+        let up = 16. * wave(age / 172.);
+        let hands = [fist(82., 58. + up), open(78., 87.)];
+        w.errand.as_mut().unwrap().posture = Some(Pose { nod: -0.3 * up, ..upright("grin", hands) });
+    })
+    .await;
+}
+
+/// His arm points at the place where the paint lands, and his eyes follow.
+fn painting(w: &World, aim: Point) -> Pose {
+    let to = aim - w.spot(SHOULDER);
+    let to = Vec2::new(to.x * w.g.dir, to.y);
+    // Any higher and the can would hide his snout.
+    let palm = SHOULDER + Vec2::from_angle(to.atan2().max(-0.35)) * ARM;
+    Pose { nod: 0.4 * to.atan2().to_degrees(), lean: -3., ..upright("grin", [fist(palm.x, palm.y), open(78., 87.)]) }
+}
+
+/// The can in his fist, tilted with his arm, and the paint on its way to the wall.
+fn draw_can(w: &World, aim: Option<Point>, wide: f64, c: &mut dyn Canvas) {
+    let grip = w.g.puppet.grip();
+    let tilt = 0.5 * (grip - SHOULDER).atan2().clamp(-1., 1.);
+    let place = Affine::translate(w.spot(grip).to_vec2())
+        * Affine::scale_non_uniform(w.g.dir, 1.)
+        * Affine::rotate(tilt)
+        * Affine::translate(-IN_HIS_FIST);
+    if let Some(aim) = aim {
+        let from = place * NOZZLE;
+        let to = aim - from;
+        let across = Vec2::new(-to.y, to.x).normalize();
+        let paint = |alpha: f32| SPRAY.with_alpha(alpha);
+        for (share, alpha) in [(1., 0.16), (0.6, 0.24), (0.3, 0.3)] {
+            let end = across * wide * share * (1. + 0.12 * wave(w.now / 47.));
+            let mut jet = BezPath::new();
+            jet.move_to(from - across * 1.2);
+            jet.line_to(aim - end);
+            jet.quad_to(aim + to.normalize() * wide * 0.7 * share, aim + end);
+            jet.line_to(from + across * 1.2);
+            jet.close_path();
+            let thin = Gradient::new_linear(from, aim).with_stops([(0., paint(alpha * 2.)), (1., paint(alpha))]);
+            c.fill(&jet, &thin.into());
+        }
+    }
+    c.begin(Group::Move(place));
+    CAN.paint(CAN.view.to_rect(), c);
+    c.end();
+    w.draw_near_arm(c);
 }
 
 impl World {
@@ -1326,6 +1510,27 @@ mod tests {
         assert_as_usual(&goose);
         wait(&mut goose, 20_100.);
         assert_eq!((count(&goose, Kind::Prop), count(&goose, Kind::Can)), (0, 0));
+    }
+
+    #[test]
+    fn he_follows_the_paint_with_his_arm_and_puts_the_can_down() {
+        let mut goose = begin("raccoon", "graffiti");
+        let (mut low, mut high) = (f64::MIN, f64::MAX);
+        until(&mut goose, |goose, _| {
+            draw(goose);
+            goose.play.with(|w| {
+                if w.loops.get("spray") == Some(&0.6) {
+                    let hand = w.g.puppet.grip();
+                    (low, high) = (low.max(hand.y), high.min(hand.y));
+                }
+                w.errand.is_none()
+            })
+        });
+        assert!(low - high > 24., "his hand stays between {high} and {low}");
+        assert_eq!((count(&goose, Kind::Prop), count(&goose, Kind::Can)), (1, 1));
+        assert_as_usual(&goose);
+        wait(&mut goose, 20_100.);
+        assert_eq!(count(&goose, Kind::Can), 0);
     }
 
     #[test]

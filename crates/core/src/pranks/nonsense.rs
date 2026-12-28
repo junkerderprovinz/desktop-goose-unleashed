@@ -90,13 +90,13 @@ pub(crate) fn nap(play: &Play) {
     play.perform(|play| async move {
         let snores = play.with(|w| {
             w.act(Act::Sleep, None);
-            w.hum("snore", 0.7, 0.3);
+            w.snore(0.7, 0.3);
             let node = snores(w).placed(w.across(88.), w.g.at.y + 62.);
             w.stage.put(node, Depth::Top, w.now)
         });
         let _awake = play.at_the_end(move |play| {
             play.with(|w| {
-                w.hum("snore", 0., 0.08);
+                w.snore(0., 0.08);
                 w.stage.remove(snores);
                 if w.g.act == Act::Sleep {
                     w.act(Act::Idle, None);
@@ -1042,6 +1042,18 @@ pub(crate) mod tests {
                 assert_eq!(act(&goose), Act::Honk);
             }
             assert_eq!((snore(&goose), count(&goose, Kind::Prop)), (Some(0.), 0));
+        }
+    }
+
+    #[test]
+    fn everybody_snores_in_their_own_way() {
+        for (helper, loud, silent) in [("goose", "snore", "snore-raccoon"), ("raccoon", "snore-raccoon", "snore")] {
+            let mut goose = start(helper, "nap");
+            pass(&mut goose, 3000.);
+            let level = |goose: &Goose, name: &str| goose.play.with(|w| w.loops.get(name).copied().unwrap_or(0.));
+            assert_eq!((level(&goose, loud), level(&goose, silent)), (0.7, 0.), "{helper}");
+            finish(&mut goose);
+            assert_eq!((level(&goose, loud), level(&goose, silent)), (0., 0.), "{helper}");
         }
     }
 

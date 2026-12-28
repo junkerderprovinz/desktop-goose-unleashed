@@ -283,18 +283,6 @@ impl World {
         Point::new(self.g.at.x + self.ahead(at, self.g.dir), self.g.at.y + at.y)
     }
 
-    fn beak_now(&self) -> (Beak, Vec2) {
-        let g = &self.g;
-        match (g.row, g.col) {
-            (2, pose::PECK_DOWN) => (DOWN, Vec2::ZERO),
-            (2, pose::PECK_GROUND) => (DOWN, Vec2::new(0., TO_THE_GROUND)),
-            _ => {
-                let [x, y] = NOD[if g.row == 1 { g.col as usize } else { 0 }];
-                (UP, Vec2::new(x, y))
-            }
-        }
-    }
-
     /// Where she holds things: between the halves of her beak, or in his hand.
     pub(crate) fn beak(&self) -> Point {
         let g = &self.g;
@@ -303,7 +291,7 @@ impl World {
             Some(Helper::Raccoon) => return self.spot(g.puppet.grip()),
             _ => {}
         }
-        let (([x, y], _), nod) = self.beak_now();
+        let (([x, y], _), nod) = beak_in(g.col, g.row);
         Point::new(self.across(x + nod.x), g.at.y + y + nod.y)
     }
 
@@ -619,21 +607,12 @@ impl World {
             Some(Helper::Raccoon) => return self.draw_near_arm(c),
             _ => return,
         }
-        let ((_, upper), nod) = self.beak_now();
-        let mut clip = BezPath::new();
-        for (i, [x, y]) in upper.iter().enumerate() {
-            let at = Point::new(*x, *y) + nod;
-            if i == 0 { clip.move_to(at) } else { clip.line_to(at) }
-        }
-        clip.close_path();
         let feet = Vec2::new(138. * 0.42, 150.);
         let g = &self.g;
         c.begin(Group::Move(
             Affine::translate(g.at.to_vec2() + feet) * Affine::scale_non_uniform(g.dir * g.size, g.size) * Affine::translate(-feet),
         ));
-        c.begin(Group::Clip(clip));
-        c.picture(&Picture::of("goose"), cell(g.col, g.row), Rect::new(0., 0., 138., 150.), Tint::None);
-        c.end();
+        draw_upper_beak(g.col, g.row, c);
         c.end();
     }
 
@@ -726,6 +705,37 @@ pub(crate) fn art_left(who: Helper, x: f64, dir: f64) -> f64 {
 pub(crate) fn draw_sprite(col: u32, row: u32, dir: f64, c: &mut dyn Canvas) {
     let feet = Vec2::new(138. * 0.42, 0.);
     c.begin(Group::Move(Affine::translate(feet) * Affine::scale_non_uniform(dir, 1.) * Affine::translate(-feet)));
+    c.picture(&Picture::of("goose"), cell(col, row), Rect::new(0., 0., 138., 150.), Tint::None);
+    c.end();
+}
+
+fn beak_in(col: u32, row: u32) -> (Beak, Vec2) {
+    match (row, col) {
+        (2, pose::PECK_DOWN) => (DOWN, Vec2::ZERO),
+        (2, pose::PECK_GROUND) => (DOWN, Vec2::new(0., TO_THE_GROUND)),
+        _ => {
+            let [x, y] = NOD[if row == 1 { col as usize } else { 0 }];
+            (UP, Vec2::new(x, y))
+        }
+    }
+}
+
+/// Where she holds something in one of her pictures.
+pub(crate) fn grip_in(col: u32, row: u32) -> Point {
+    let (([x, y], _), nod) = beak_in(col, row);
+    Point::new(x, y) + nod
+}
+
+/// The upper half of her beak, which goes over whatever is between the two.
+pub(crate) fn draw_upper_beak(col: u32, row: u32, c: &mut dyn Canvas) {
+    let ((_, upper), nod) = beak_in(col, row);
+    let mut clip = BezPath::new();
+    for (i, [x, y]) in upper.iter().enumerate() {
+        let at = Point::new(*x, *y) + nod;
+        if i == 0 { clip.move_to(at) } else { clip.line_to(at) }
+    }
+    clip.close_path();
+    c.begin(Group::Clip(clip));
     c.picture(&Picture::of("goose"), cell(col, row), Rect::new(0., 0., 138., 150.), Tint::None);
     c.end();
 }

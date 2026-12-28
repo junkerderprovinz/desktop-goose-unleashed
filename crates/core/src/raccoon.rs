@@ -1,6 +1,8 @@
 //! The raccoon. His bodies are painted in one piece with their legs, head, tail and arms are laid on them.
 //! He walks on all fours and stands up for whatever needs hands.
 
+use std::f64::consts::FRAC_PI_2;
+
 use kurbo::{Affine, BezPath, Circle, Point, Rect, Shape, Size, Stroke, Vec2};
 
 use crate::art::{SHADE, rgb};
@@ -11,7 +13,6 @@ use crate::motion::{beat, ease_in_out, mix, part as share, to_and_fro, wave};
 use crate::pranks::hats;
 use crate::pranks::loot::{paint, size_of};
 use crate::puppet::{Bent, Limb, Part};
-use crate::stage::Kind;
 use crate::world::World;
 
 pub(crate) const FRAME: Size = Size::new(112., 136.);
@@ -26,7 +27,7 @@ const SHOVE: f64 = 41.;
 pub(crate) const REACH: Point = Point::new(88., 74.);
 pub(crate) const REACH_LOW: Point = Point::new(86., 111.);
 /// Where his palms are when he pushes against something.
-pub(crate) const PUSH: Point = Point::new(92., 74.);
+pub(crate) const PUSH: Point = Point::new(101., 76.);
 
 const fn part(picture: &'static str, size: [f64; 2], root: [f64; 2], tip: [f64; 2]) -> Part {
     Part { picture, size: Size::new(size[0], size[1]), root: Point::new(root[0], root[1]), tip: Point::new(tip[0], tip[1]) }
@@ -93,6 +94,9 @@ const DANGLE: Body = body("raccoon/dangle", [45.6, 92.9], (30.3, 79.), (-0.9, -7
 const SIT: Body = on_paws("raccoon/sit", [73.3, 68.], (33.9, 67.3), (31.8, -43.5), (-28.8, -10.), 16.);
 const EDGE: Body = body("raccoon/edge-1", [52.6, 83.2], (20.8, 58.3), (4.3, -54.4), [(0., -41.8), (10.5, -41.8)], (-15.4, -9.7), 16.);
 const ON_ALL_FOURS: Body = on_paws("raccoon/fours", [78.7, 65.4], (37.8, 63.5), (38.8, -38.5), (-33.2, -48.3), 10.);
+
+/// On one leg, with the other foot at the ball.
+const KICK: Body = body("raccoon/edge-2", [70.7, 81.6], (28., 81.), (-2.2, -77.2), [(-6.5, -64.6), (4., -64.6)], (-21.9, -32.5), 52.);
 
 /// Sitting on an edge he kicks with one leg.
 const KICKS: [Body; 4] = [
@@ -163,6 +167,7 @@ pub(crate) enum Bend {
     Stooped,
     /// With his weight against something.
     Braced,
+    Kicking,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -202,6 +207,28 @@ pub(crate) const fn push(x: f64, y: f64) -> Hand {
     hand(Grip::Push, x, y)
 }
 
+/// Something with a handle, held near its lower end.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Tool {
+    pub name: &'static str,
+    /// Which way it points from his hand, in radians.
+    pub turn: f64,
+    pub long: f64,
+}
+
+impl Tool {
+    /// How much of it is ahead of his hand.
+    pub const AHEAD: f64 = 0.84;
+
+    fn draw(&self, at: Point, c: &mut dyn Canvas) {
+        let size = size_of(self.name);
+        let size = size * (self.long / size.height);
+        c.begin(Group::Move(Affine::translate(at.to_vec2()) * Affine::rotate(self.turn + FRAC_PI_2)));
+        paint(self.name, Rect::from_origin_size((-size.width / 2., -size.height * Self::AHEAD), size), c);
+        c.end();
+    }
+}
+
 /// How he holds himself at one moment. Angles are in degrees.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Pose {
@@ -214,6 +241,8 @@ pub(crate) struct Pose {
     pub nod: f64,
     /// The hand in front of him and the one behind.
     pub hands: [Hand; 2],
+    /// What each of them holds.
+    pub tools: [Option<Tool>; 2],
     /// How many cycles of steps he has walked, unless he stands.
     pub steps: Option<f64>,
     pub tail: f64,
@@ -232,6 +261,7 @@ const fn still(face: &'static str) -> Pose {
         lean: 0.,
         nod: 0.,
         hands: [open(74., 90.), open(78., 87.)],
+        tools: [None; 2],
         steps: None,
         tail: 0.,
         dangling: false,
@@ -250,6 +280,10 @@ impl Pose {
 
     pub fn braced(face: &'static str, hands: [Hand; 2]) -> Self {
         Self { bend: Bend::Braced, bent: 1., hands, ..still(face) }
+    }
+
+    pub fn kicking(face: &'static str, hands: [Hand; 2]) -> Self {
+        Self { bend: Bend::Kicking, bent: 1., hands, lean: -9., ..still(face) }
     }
 
     fn sideways(&self) -> bool {
@@ -278,6 +312,7 @@ impl Pose {
                 return match self.bend {
                     Bend::Stooped if self.bent < 0.5 => (&STAND, over(0.34)),
                     Bend::Stooped => (&STOOP, over(0.34)),
+                    Bend::Kicking if self.bent >= 0.5 => (&KICK, lean),
                     Bend::Braced if self.bent >= 0.5 => (&SHOVES[steps.map_or(1, |steps| frame(steps, SHOVES.len()))], over(0.25)),
                     _ => (steps.map_or(&STAND, |steps| &STEPS[frame(steps, STEPS.len())]), over(0.25)),
                 };
@@ -339,7 +374,8 @@ impl Default for Puppet {
 impl Puppet {
     fn settle(&mut self, goal: Pose, dt: f64) {
         let was = self.0;
-        let k = 1. - (-dt / 60.).exp();
+        // A beat waits for nobody.
+        let k = 1. - (-dt / if goal.tools[0].is_some() { 20. } else { 60. }).exp();
         let near = |a: f64, b: f64| mix(a, b, k);
         let toward = |a: f64, b: f64, ms: f64| a + (b - a).clamp(-dt / ms, dt / ms);
         let hand = |i: usize| Hand { at: was.hands[i].at.lerp(goal.hands[i].at, k), grip: goal.hands[i].grip };
@@ -359,10 +395,6 @@ impl Puppet {
             rise: toward(was.rise, goal.rise, 260.),
             ..goal
         };
-    }
-
-    pub fn hand(&self, i: usize) -> Point {
-        self.0.hands[i].at
     }
 
     /// Where he holds things, or his nose while he has no hand free.
@@ -385,6 +417,13 @@ pub(crate) fn draw(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dy
         Stance::Curled => CURLED.draw(FEET, 0., Tint::None, c),
         Stance::Fours | Stance::Upright => sideways(pose, hat, c),
         _ => front(pose, hat, c),
+    }
+}
+
+/// His arm in front once more, over whatever he holds.
+pub(crate) fn draw_near_arm(pose: &Pose, c: &mut dyn Canvas) {
+    if pose.stands() {
+        Sideways::of(pose).draw_near_arm(pose, c);
     }
 }
 
@@ -432,6 +471,9 @@ impl Sideways {
 
     fn draw_near_arm(&self, pose: &Pose, c: &mut dyn Canvas) {
         let (limb, bent) = self.near_arm(pose);
+        if let Some(tool) = pose.tools[0] {
+            tool.draw(bent.tip, c);
+        }
         limb.draw(self.at(self.body.shoulders[0]), &bent, Tint::None, c);
     }
 }
@@ -443,6 +485,9 @@ fn sideways(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dyn Canva
     if pose.stands() {
         let shoulder = him.at(body.shoulders[1]);
         let (limb, bent) = arm(shoulder, pose.hands[1]);
+        if let Some(tool) = pose.tools[1] {
+            tool.draw(bent.tip, c);
+        }
         limb.draw(shoulder, &bent, Tint::Shaded, c);
     }
     c.begin(Group::Move(him.place * Affine::translate(-body.ground.to_vec2())));
@@ -566,9 +611,8 @@ impl World {
             if e.pointer {
                 return Pose { hands: [fist(86., 60.), fist(91., 57.)], face: "grin", steps: steps(STEP), ..standing };
             }
-            if let Some(held) = e.held {
-                let sprays = self.stage.get(held).is_some_and(|n| n.kind == Kind::Can);
-                let hands = if sprays { [fist(84., 50.), standing.hands[1]] } else { [fist(84., 78.), fist(89., 75.)] };
+            if e.held.is_some() {
+                let hands = [fist(84., 78.), fist(89., 75.)];
                 return Pose { hands, lean: if e.backwards { -8. } else { 0. }, face: "grin", steps: steps(STEP), ..standing };
             }
             if e.waiting && !walks {
@@ -605,7 +649,9 @@ impl World {
         match g.act {
             Act::Honk if self.has_letter() && self.now - g.since < BOW_MS => Some(Gear::Letter),
             Act::Idle if self.works() => Some(if self.now % 20_000. < 13_000. { Gear::Typewriter } else { Gear::Magnifier }),
-            Act::Idle if !self.open && (NUTS_AT..NUTS_AT + NUTS_MS).contains(&(self.now % ROUND_MS)) => Some(Gear::Nuts),
+            Act::Idle if !self.open && g.puppet.0.bent == 0. && (NUTS_AT..NUTS_AT + NUTS_MS).contains(&(self.now % ROUND_MS)) => {
+                Some(Gear::Nuts)
+            }
             _ => None,
         }
     }
@@ -689,7 +735,7 @@ impl World {
         }
         self.g.puppet.settle(goal, dt);
         if was.is_some() && half(&goal).is_some_and(|step| Some(step) != was) {
-            self.take_of("step", 4, 0.3);
+            self.take_of("paw", 4, 0.35);
         }
     }
 
@@ -728,19 +774,16 @@ impl World {
         // He takes nothing up before he is on his feet.
         if let Some(gear) = self.gear().filter(|_| pose.rise > 0.95) {
             self.draw_gear(gear, c);
-            Sideways::of(pose).draw_near_arm(pose, c);
+            draw_near_arm(pose, c);
         }
         c.end();
     }
 
     /// The arm in front of him once more, over whatever he holds.
     pub(crate) fn draw_near_arm(&self, c: &mut dyn Canvas) {
-        let pose = &self.g.puppet.0;
-        if pose.stands() {
-            c.begin(Group::Move(Affine::translate(self.g.at.to_vec2()) * self.raccoon_place()));
-            Sideways::of(pose).draw_near_arm(pose, c);
-            c.end();
-        }
+        c.begin(Group::Move(Affine::translate(self.g.at.to_vec2()) * self.raccoon_place()));
+        draw_near_arm(&self.g.puppet.0, c);
+        c.end();
     }
 }
 
@@ -755,6 +798,7 @@ mod tests {
     use crate::canvas::{Block, Ink};
     use crate::goose::tests::{click, goose, letter, middle, until};
     use crate::shell::PanelAct;
+    use crate::stage::Kind;
     use crate::{Goose, Input};
 
     #[derive(Default)]

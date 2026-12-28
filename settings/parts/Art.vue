@@ -8,7 +8,7 @@ const assets = new URL('..', import.meta.url).href;
 // Column and row in the sprite sheet of the overlay.
 const POSES = { idle: [0, 2], blink: [1, 2], honk: [2, 2], carry: [0, 1], knife: [2, 3] };
 
-const POSED = { idle: 'idle', blink: 'blink', carry: 'loot', knife: 'angry' };
+const POSED = { front: 'front', idle: 'idle', blink: 'blink', carry: 'loot', knife: 'angry' };
 const raccoon = computed(() => `${assets}raccoon/${POSED[props.pose]}.webp`);
 const ghost = computed(() => `${assets}booh/${['idle', 'blink'].includes(props.pose) ? 'idle' : 'wave'}.webp`);
 const sprite = computed(() => {

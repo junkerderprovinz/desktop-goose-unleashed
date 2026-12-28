@@ -13,7 +13,7 @@ use crate::canvas::{Canvas, Group, Picture, Tint};
 use crate::figure::{Act, STRIDE, WHOLE, draw_sprite, pose};
 use crate::mind::held;
 use crate::motion::{ease_in, ease_out, mix, part, to_and_fro, wave};
-use crate::raccoon::{FEET, Pose, Stance, finger, fist, open, push};
+use crate::raccoon::{FEET, PUSH, Pose, Stance, finger, fist, open, push};
 use crate::script::next_frame;
 use crate::shell::Cue;
 use crate::stage::{Depth, Id, Kind, Node};
@@ -137,7 +137,8 @@ pub(super) fn toss(play: &Play, name: &'static str, from: Point, speed: Vec2, gr
 
 /// Goes off the screen and comes back pushing something heavy, up to where he has room for it.
 async fn push_in(play: &Play, name: &'static str, y: f64) -> Id {
-    const NEAR: f64 = 92.;
+    // His hands are on it, his snout is not.
+    const NEAR: f64 = PUSH.x + 2.;
     let side = play.with(|w| w.near_side());
     let (away, size) = play.with(|w| (Point::new(w.beyond(side).x - side * -40., y), size_of(name)));
     play.walk_to(away).await;
@@ -148,7 +149,7 @@ async fn push_in(play: &Play, name: &'static str, y: f64) -> Id {
         let node = Node::new(Kind::Prop, size, move |node, _, c| paint(name, node.size.to_rect(), c)).placed(at.x, at.y);
         w.stage.put(node, Depth::Before, w.now)
     });
-    hold_still(play, Pose::braced("grin", [push(92., 74.), push(92., 64.)]));
+    hold_still(play, Pose::braced("grin", [push(PUSH.x, PUSH.y), push(PUSH.x, PUSH.y - 10.)]));
     play.errand(|e| e.pace = Some(120.));
     let goal = play.with(|w| {
         let way = w.size.width * w.between(0.2, 0.4);
@@ -332,7 +333,7 @@ pub(crate) fn tub(play: &Play) {
                 let pin = w.stage.put(thing("peg").placed(at.x, at.y), Depth::Before, w.now);
                 wet.borrow_mut().last_mut().unwrap().1 = Some((pin, peg));
             });
-            hold_still(&play, upright("calm", CARRYING));
+            play.errand(|e| e.posture = None);
             play.walk_to(home).await;
             play.with(|w| w.g.dir = dir);
         }
@@ -871,7 +872,7 @@ pub(crate) fn safe(play: &Play) {
                 let at = mix(from, goal, crate::motion::ease_in_out(part(age, ms)));
                 turn.set(at);
                 let rim = Vec2::from_angle((at / 3.).to_radians()) * 7.;
-                let hands = [finger(LISTENS.x + rim.x * w.g.dir, LISTENS.y + rim.y), push(96., 50.)];
+                let hands = [finger(LISTENS.x + rim.x * w.g.dir, LISTENS.y + rim.y), push(98., 98.)];
                 w.errand.as_mut().unwrap().posture = Some(Pose { lean: 7., nod: 14., ..upright("blink", hands) });
                 if (at - ticks.get()).abs() > 22. {
                     ticks.set(at);
@@ -906,10 +907,19 @@ pub(crate) fn safe(play: &Play) {
     });
 }
 
+/// Draws his arm in front again over everything put down before him from here on, so it does not float before his hand.
+pub(super) fn in_his_hand(play: &Play) -> Id {
+    play.put(Node::new(Kind::Prop, Size::ZERO, |_, w, c| w.draw_near_arm(c)), Depth::Before)
+}
+
 async fn cookie(play: &Play, inside: Point) {
     let size = size_of("cookie");
+    let hand = in_his_hand(play);
     let id = play.put(thing("cookie").placed(inside.x - size.width / 2., inside.y - size.height / 2.), Depth::Before);
-    let _eaten = play.at_the_end(move |play| play.remove(id));
+    let _eaten = play.at_the_end(move |play| {
+        play.remove(id);
+        play.remove(hand);
+    });
     play.wait(700.).await;
     let from = play.with(|w| w.stage.get(id).map_or(inside, |n| n.at));
     hold_still(play, upright("grin", [fist(84., 58.), fist(80., 62.)]));

@@ -62,7 +62,7 @@ async fn haul(play: &Play, up_to: f64) {
         let now = w.now - start;
         w.errand.as_mut().unwrap().posture = Some(climbing(now));
         if (age % PULL_MS) < w.dt * 1000. {
-            w.take_of("step", 4, 0.5);
+            w.take_of("paw", 4, 0.5);
         }
     })
     .await;
@@ -399,8 +399,66 @@ async fn in_colour(play: &Play) {
 
 const DARK: Color = rgb(0x04050c);
 const FAR: f64 = 720.;
-/// Half of the angle the light spreads over.
-const SPREAD: f64 = 0.24;
+/// Where a torch is held, from the corner of its picture, and where its glass is from there.
+pub(super) const HANDLE: Point = Point::new(14., 13.);
+const GLASS: Point = Point::new(42.5, -1.);
+/// Half of the height of the glass.
+const WIDE: f64 = 10.;
+
+/// The light of a torch, as wide as the glass where it begins.
+pub(super) struct Light {
+    glass: Point,
+    ahead: Vec2,
+    far: f64,
+}
+
+impl Light {
+    /// `held` is where the torch is held. It points to the side of `dir`, turned downwards by `turn`.
+    pub fn new(held: Point, turn: f64, dir: f64, far: f64) -> Self {
+        let way = Affine::scale_non_uniform(dir, 1.) * Affine::rotate(turn);
+        Self { glass: held + (way * GLASS).to_vec2(), ahead: (way * Point::new(1., 0.)).to_vec2(), far }
+    }
+
+    /// Its edges start at the rim of the glass and part by twice the angle.
+    fn cone(&self, spread: f64) -> BezPath {
+        let across = Vec2::new(-self.ahead.y, self.ahead.x) * WIDE;
+        let from = self.glass - self.ahead * (WIDE / spread.tan());
+        let reach = self.far + WIDE / spread.sin();
+        let turn = self.ahead.atan2();
+        let mut cone = BezPath::new();
+        cone.move_to(self.glass - across);
+        cone.line_to(from + Vec2::from_angle(turn - spread) * reach);
+        cone.extend(Arc::new(from, (reach, reach), turn - spread, 2. * spread, 0.).append_iter(0.5));
+        cone.line_to(self.glass + across);
+        cone.close_path();
+        cone
+    }
+
+    /// Several beams in each other leave no hard edge.
+    pub fn draw(&self, color: Color, strength: f32, c: &mut dyn Canvas) {
+        const BEAMS: u32 = 9;
+        let alpha = 1. - (1. - strength).powf(1. / BEAMS as f32);
+        for i in 0..BEAMS {
+            let spread = 0.27 - 0.01 * f64::from(i);
+            // Of different reach, or the steps in their brightness would add up to rings.
+            let far = self.far as f32 * (1. - 0.035 * i as f32);
+            let glow = Gradient::new_radial(self.glass, far).with_stops([
+                (0., color.with_alpha(alpha)),
+                (0.55, color.with_alpha(alpha * 0.7)),
+                (1., color.with_alpha(0.)),
+            ]);
+            c.fill(&self.cone(spread), &glow.into());
+        }
+    }
+
+    pub fn draw_glass(&self, c: &mut dyn Canvas) {
+        let glass = |more: f64| Ellipse::new(self.glass, (3.5 + more, WIDE + more), self.ahead.atan2()).to_path(0.1);
+        for (more, alpha) in [(7., 0.12), (4., 0.2), (1.5, 0.35)] {
+            c.fill(&glass(more), &rgb(0xffeeb8).with_alpha(alpha).into());
+        }
+        c.fill(&glass(0.), &rgb(0xfffbe8).into());
+    }
+}
 
 /// Two eyes in the dark, then a beam that goes looking for something worth having. A click puts the light back on.
 pub(crate) fn torch(play: &Play) {
@@ -410,7 +468,7 @@ pub(crate) fn torch(play: &Play) {
         let (click, beam) = (caught.clone(), light.clone());
         let (torch, dark) = play.with(|w| {
             let mut torch = thing("torch");
-            torch.pivot = Point::new(14., 13.);
+            torch.pivot = HANDLE;
             torch.alpha = 0.;
             let torch = w.stage.put(torch, Depth::Before, w.now);
             w.take(torch);
@@ -491,31 +549,34 @@ fn darkness(node: &Node, w: &World, light: Option<f64>, c: &mut dyn Canvas) {
         }
         return c.end();
     };
-    let turn = if w.g.dir > 0. { angle } else { PI - angle };
-    let lens = w.beak() + Vec2::from_angle(turn) * 43.;
-    let from = lens - Vec2::from_angle(turn) * 30.;
-    let mut beam = BezPath::new();
-    beam.move_to(from);
-    beam.line_to(from + Vec2::from_angle(turn - SPREAD) * FAR);
-    beam.extend(Arc::new(from, (FAR, FAR), turn - SPREAD, 2. * SPREAD, 0.).append_iter(0.5));
-    beam.close_path();
-    let glow = |alpha: f32| {
-        Gradient::new_radial(from, FAR as f32).with_stops([
-            (0., Color::BLACK.with_alpha(alpha)),
-            (0.55, Color::BLACK.with_alpha(alpha * 0.85)),
-            (1., Color::BLACK.with_alpha(0.)),
-        ])
-    };
+    let light = Light::new(w.beak(), angle, w.g.dir, FAR);
     c.begin(Group::Erase);
-    c.fill(&beam, &glow(0.96).into());
+    light.draw(Color::BLACK, 0.97, c);
     // What spills around him.
     let around = Circle::new(w.beak() - Vec2::new(w.g.dir * 20., 0.), 110.);
     let spill =
         Gradient::new_radial(around.center, 110.).with_stops([(0., Color::BLACK.with_alpha(0.55)), (1., Color::BLACK.with_alpha(0.))]);
     c.fill(&around.to_path(0.1), &spill.into());
     c.end();
-    let warm =
-        Gradient::new_radial(from, FAR as f32).with_stops([(0., rgb(0xffe9a8).with_alpha(0.38)), (1., rgb(0xffe9a8).with_alpha(0.))]);
-    c.fill(&beam, &warm.into());
+    light.draw(rgb(0xffe9a8), 0.38, c);
+    light.draw_glass(c);
     c.end();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_light_leaves_a_torch_through_its_glass() {
+        for (turn, dir) in [(0., 1.), (0.4, 1.), (-0.4, -1.)] {
+            let light = Light::new(Point::new(300., 200.), turn, dir, FAR);
+            assert!((light.glass.x - 300.) * dir > 35.);
+            let corners =
+                light.cone(0.2).elements().iter().filter_map(|part| part.end_point()).map(|at| at - light.glass).collect::<Vec<_>>();
+            let rim = [corners[0], corners[corners.len() - 1]];
+            assert!(rim.iter().all(|at| (at.hypot() - WIDE).abs() < 1e-6), "{rim:?}");
+            assert!(corners.iter().all(|at| at.dot(light.ahead) > -1e-6), "{corners:?}");
+        }
+    }
 }
