@@ -22,7 +22,7 @@
   "boohSub": "Ein Geist. Seit Jahrhunderten tot, trotzdem in bester Laune.",
   "raccoonSub": "Ein Waschbär. Wäscht sich vor jeder Tat die Hände und danach gleich noch mal.",
   "name": "Name",
-  "nameHint": "Nenn sie, wie du magst. Hören tun sie beide nicht darauf.",
+  "nameHint": "Nenn sie, wie du magst. Hören tut sowieso keiner darauf.",
   "mode": "Wie schlimm darf es werden?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Testen",
   "edit": "Bearbeiten",
   "remove": "Entfernen",
-  "reallyRemove": "Wirklich entfernen?",
   "save": "Speichern",
   "someoneHome": "Jemand ist zu Hause.",
   "toolsFound": "Bringt {n} Werkzeuge mit.",

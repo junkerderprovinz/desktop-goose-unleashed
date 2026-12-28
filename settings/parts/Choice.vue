@@ -11,5 +11,5 @@ const items = computed(() => Object.entries(props.of).map(([id, label]) => ({ id
 </script>
 
 <template>
-  <Selector v-model="chosen" inline activation="manual" :items="items" />
+  <Selector v-model="chosen" activation="manual" :items="items" />
 </template>

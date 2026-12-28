@@ -22,7 +22,7 @@
   "boohSub": "Một con ma. Chết mấy trăm năm mà vẫn yêu đời.",
   "raccoonSub": "Một con gấu mèo. Rửa tay trước mỗi phi vụ, xong lại rửa.",
   "name": "Tên",
-  "nameHint": "Muốn gọi gì thì gọi. Đằng nào cả hai cũng chẳng nghe.",
+  "nameHint": "Muốn gọi gì thì gọi. Đằng nào cũng chẳng ai nghe.",
   "mode": "Quậy tới mức nào?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Thử",
   "edit": "Sửa",
   "remove": "Gỡ",
-  "reallyRemove": "Gỡ thật à?",
   "save": "Lưu",
   "someoneHome": "Có người ở nhà.",
   "toolsFound": "Mang theo {n} công cụ.",

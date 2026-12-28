@@ -22,7 +22,7 @@
   "boohSub": "Bir hayalet. Asırlardır ölü, yine de keyfi yerinde.",
   "raccoonSub": "Bir rakun. Her suçtan önce ellerini yıkar, sonra da.",
   "name": "Ad",
-  "nameHint": "İstediğin adı ver. İkisi de dönüp bakmaz zaten.",
+  "nameHint": "İstediğin adı ver. Hiçbiri dönüp bakmaz zaten.",
   "mode": "Ne kadar azıtsın?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Dene",
   "edit": "Düzenle",
   "remove": "Kaldır",
-  "reallyRemove": "Cidden kaldırılsın mı?",
   "save": "Kaydet",
   "someoneHome": "Evde birileri var.",
   "toolsFound": "Yanında {n} alet getiriyor.",

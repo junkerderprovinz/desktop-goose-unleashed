@@ -22,7 +22,7 @@
   "boohSub": "Um fantasma. Morto há séculos e mesmo assim de ótimo humor.",
   "raccoonSub": "Um guaxinim. Lava as mãos antes de cada crime, e depois.",
   "name": "Nome",
-  "nameHint": "Chama-lhes o que quiseres. Nenhum dos dois liga.",
+  "nameHint": "Chama-lhes o que quiseres. Nenhum deles liga.",
   "mode": "Até onde pode ir?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Testar",
   "edit": "Editar",
   "remove": "Remover",
-  "reallyRemove": "Remover mesmo?",
   "save": "Guardar",
   "someoneHome": "Há alguém em casa.",
   "toolsFound": "Ferramentas que traz: {n}",

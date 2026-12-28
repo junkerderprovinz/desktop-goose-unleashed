@@ -22,7 +22,7 @@
   "boohSub": "Spoks. Gadsimtiem miris, bet vienalga lieliskā noskaņojumā.",
   "raccoonSub": "Jenots. Mazgā ķepas pirms katra nozieguma un arī pēc.",
   "name": "Vārds",
-  "nameHint": "Sauc viņus, kā gribi. Neviens no abiem tāpat neklausās.",
+  "nameHint": "Sauc viņus, kā gribi. Neviens no viņiem tāpat neklausās.",
   "mode": "Cik traki drīkst būt?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Pārbaudīt",
   "edit": "Labot",
   "remove": "Noņemt",
-  "reallyRemove": "Tiešām noņemt?",
   "save": "Saglabāt",
   "someoneHome": "Kāds ir mājās.",
   "toolsFound": "Nāk ar instrumentiem: {n}.",

@@ -22,7 +22,7 @@
   "boohSub": "Duh. Že stoletja mrtev, a vseeno odlično razpoložen.",
   "raccoonSub": "Rakun. Roke si umije pred vsakim zločinom. In po njem tudi.",
   "name": "Ime",
-  "nameHint": "Kliči ju, kakor hočeš. Tako ali tako ne uboga nobeden.",
+  "nameHint": "Kliči jih, kakor hočeš. Tako ali tako ne uboga nobeden.",
   "mode": "Kako hudo naj bo?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Preizkusi",
   "edit": "Uredi",
   "remove": "Odstrani",
-  "reallyRemove": "Res odstranim?",
   "save": "Shrani",
   "someoneHome": "Nekdo je doma.",
   "toolsFound": "Število prinesenih orodij: {n}",

@@ -22,7 +22,7 @@
   "boohSub": "Sesosok hantu. Sudah mati berabad-abad, tetap ceria.",
   "raccoonSub": "Seekor rakun. Cuci tangan sebelum beraksi, dan sesudahnya juga.",
   "name": "Nama",
-  "nameHint": "Panggil sesukamu. Dua-duanya tetap tidak menoleh.",
+  "nameHint": "Panggil sesukamu. Semuanya tetap tidak menoleh.",
   "mode": "Boleh senakal apa?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Tes",
   "edit": "Ubah",
   "remove": "Hapus",
-  "reallyRemove": "Yakin hapus?",
   "save": "Simpan",
   "someoneHome": "Ada orang di rumah.",
   "toolsFound": "Membawa {n} alat.",

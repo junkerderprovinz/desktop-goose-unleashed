@@ -22,7 +22,7 @@
   "boohSub": "Draugur. Dauður öldum saman en samt í fínu skapi.",
   "raccoonSub": "Þvottabjörn. Þvær sér um hendurnar fyrir hvern glæp, og eftir.",
   "name": "Nafn",
-  "nameHint": "Kallaðu þau það sem þú vilt. Hvorugt hlustar hvort eð er.",
+  "nameHint": "Kallaðu þau það sem þú vilt. Ekkert þeirra hlustar hvort eð er.",
   "mode": "Hversu slæmt má það verða?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Prófa",
   "edit": "Breyta",
   "remove": "Fjarlægja",
-  "reallyRemove": "Fjarlægja í alvöru?",
   "save": "Vista",
   "someoneHome": "Það er einhver heima.",
   "toolsFound": "Verkfæri sem fylgja: {n}",

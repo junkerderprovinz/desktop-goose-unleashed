@@ -22,7 +22,7 @@
   "boohSub": "Vaim. Sajandeid surnud, aga ikka heas tujus.",
   "raccoonSub": "Pesukaru. Peseb käsi enne iga kuritegu ja pärast ka.",
   "name": "Nimi",
-  "nameHint": "Kutsu neid kuidas tahad. Kumbki ei kuula nagunii.",
+  "nameHint": "Kutsu neid kuidas tahad. Keegi neist ei kuula nagunii.",
   "mode": "Kui hulluks võib minna?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Proovi",
   "edit": "Muuda",
   "remove": "Eemalda",
-  "reallyRemove": "Kas tõesti eemaldada?",
   "save": "Salvesta",
   "someoneHome": "Keegi on kodus.",
   "toolsFound": "Toob kaasa tööriistu: {n}.",

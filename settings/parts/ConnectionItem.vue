@@ -1,6 +1,5 @@
 <script setup>
-import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
-import { confirmPress, watchArmed } from '@glimstone/core';
+import { computed, shallowRef, watch } from 'vue';
 import { Badge, ConnectionRow } from '@glimstone/vue';
 import { labelOf, sorry } from '../kinds.js';
 import { t, theirs } from '../text.js';
@@ -35,22 +34,10 @@ async function run() {
 // Every change of the settings makes new objects, so only what is in them counts.
 watch(() => JSON.stringify(props.item), () => (tested.value = null));
 watch(() => JSON.stringify(trouble.value), (news) => news && (tested.value = null));
-
-const row = useTemplateRef('row');
-const asked = ref(false);
-watch(asked, (on, _, onCleanup) => {
-  if (on) onCleanup(watchArmed(row.value.$el.querySelector('[data-connection="remove"]'), () => (asked.value = false)));
-});
-function remove() {
-  const press = confirmPress(asked.value);
-  asked.value = press.armed;
-  if (press.fire) emit('remove');
-}
 </script>
 
 <template>
   <ConnectionRow
-    ref="row"
     :name="item.name || label"
     :mark="kind.mark"
     :status="status"
@@ -58,10 +45,11 @@ function remove() {
     :state-text="theirs().connectionRow"
     :actions="use && !active ? [{ id: 'use', label: t().use, labelKey: 'Compute', onClick: use }] : []"
     :test="outcome"
-    :text="{ test: t().test, edit: t().edit, remove: asked ? t().reallyRemove : t().remove }"
+    :text="{ test: t().test, edit: t().edit, remove: t().remove }"
+    :remove-ask="{ text: theirs().confirmButton }"
     @test="run"
     @edit="emit('edit')"
-    @remove="remove"
+    @remove="emit('remove')"
   >
     <template v-if="active" #badges><Badge tone="accent" size="small">{{ t().thinking }}</Badge></template>
   </ConnectionRow>

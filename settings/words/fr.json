@@ -22,7 +22,7 @@
   "boohSub": "Un fantôme. Mort depuis des siècles, et pourtant d’excellente humeur.",
   "raccoonSub": "Un raton laveur. Se lave les mains avant chaque crime, et après.",
   "name": "Nom",
-  "nameHint": "Appelle-les comme tu veux. Aucun des deux n’écoute, de toute façon.",
+  "nameHint": "Appelle-les comme tu veux. Aucun n’écoute, de toute façon.",
   "mode": "Jusqu’où ça peut aller ?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Tester",
   "edit": "Modifier",
   "remove": "Retirer",
-  "reallyRemove": "Vraiment retirer ?",
   "save": "Enregistrer",
   "someoneHome": "Il y a quelqu’un.",
   "toolsFound": "Outils apportés : {n}",

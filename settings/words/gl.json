@@ -22,7 +22,7 @@
   "boohSub": "Unha pantasma. Morta hai séculos e cun humor estupendo.",
   "raccoonSub": "Un mapache. Lava as mans antes de cada delito, e despois tamén.",
   "name": "Nome",
-  "nameHint": "Chámalles como queiras. Ningún dos dous vai facer caso.",
+  "nameHint": "Chámalles como queiras. Ningún vai facer caso.",
   "mode": "Ata onde pode chegar?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Probar",
   "edit": "Editar",
   "remove": "Quitar",
-  "reallyRemove": "Quitar de verdade?",
   "save": "Gardar",
   "someoneHome": "Hai alguén na casa.",
   "toolsFound": "Trae {n} ferramentas.",

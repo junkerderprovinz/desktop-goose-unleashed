@@ -358,7 +358,6 @@
   "test": "Testaa",
   "edit": "Muokkaa",
   "remove": "Poista",
-  "reallyRemove": "Poistetaanko varmasti?",
   "save": "Tallenna",
   "someoneHome": "Joku on kotona.",
   "toolsFound": "Tuo mukanaan {n} työkalua.",

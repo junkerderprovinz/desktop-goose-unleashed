@@ -50,7 +50,7 @@ async function countEntries(feed) {
   <Card :title="t().remind">
     <FieldRowGroup>
       <FieldRow :label="t().lead">
-        <Selector inline activation="manual" :items="LEADS" :model-value="state.lead" @update:model-value="change({ lead: $event })" />
+        <Selector activation="manual" :items="LEADS" :model-value="state.lead" @update:model-value="change({ lead: $event })" />
       </FieldRow>
       <FieldRow :label="t().stubborn" :hint="t().stubbornHint"><Switch name="stubborn" /></FieldRow>
       <FieldRow :label="t().digest" :hint="t().digestHint">

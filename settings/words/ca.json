@@ -22,7 +22,7 @@
   "boohSub": "Un fantasma. Mort fa segles i d’un humor esplèndid.",
   "raccoonSub": "Un os rentador. Es renta les mans abans de cada delicte, i després també.",
   "name": "Nom",
-  "nameHint": "Posa’ls el nom que vulguis. Total, cap dels dos no en fa cas.",
+  "nameHint": "Posa’ls el nom que vulguis. Total, cap d’ells no en fa cas.",
   "mode": "Fins on pot arribar?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Prova",
   "edit": "Edita",
   "remove": "Treu",
-  "reallyRemove": "Segur que el trec?",
   "save": "Desa",
   "someoneHome": "Hi ha algú a casa.",
   "toolsFound": "Porta {n} eines.",

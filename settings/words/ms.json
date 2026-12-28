@@ -22,7 +22,7 @@
   "boohSub": "Seekor hantu. Dah mati berabad-abad, tapi mood tetap ceria.",
   "raccoonSub": "Seekor rakun. Basuh tangan sebelum setiap jenayah, dan selepasnya juga.",
   "name": "Nama",
-  "nameHint": "Panggil apa saja. Dua-dua tak dengar pun.",
+  "nameHint": "Panggil apa saja. Semuanya tak dengar pun.",
   "mode": "Seteruk mana boleh jadi?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Uji",
   "edit": "Sunting",
   "remove": "Buang",
-  "reallyRemove": "Betul nak buang?",
   "save": "Simpan",
   "someoneHome": "Ada orang di rumah.",
   "toolsFound": "Bawa {n} alat.",

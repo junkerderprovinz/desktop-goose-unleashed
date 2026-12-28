@@ -22,7 +22,7 @@
   "boohSub": "A ghost. Dead for centuries, in a splendid mood anyway.",
   "raccoonSub": "A raccoon. Washes his hands before every crime, and after.",
   "name": "Name",
-  "nameHint": "Call them what you like. Neither of them listens to it anyway.",
+  "nameHint": "Call them what you like. None of them listens to it anyway.",
   "mode": "How bad should it get?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Test",
   "edit": "Edit",
   "remove": "Remove",
-  "reallyRemove": "Really remove?",
   "save": "Save",
   "someoneHome": "Somebody is home.",
   "toolsFound": "Brings {n} tools.",

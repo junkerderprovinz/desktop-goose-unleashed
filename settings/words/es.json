@@ -22,7 +22,7 @@
   "boohSub": "Un fantasma. Muerto desde hace siglos y aun así de un humor estupendo.",
   "raccoonSub": "Un mapache. Se lava las manos antes de cada delito, y después.",
   "name": "Nombre",
-  "nameHint": "Llámalos como quieras. Ninguno de los dos hace caso.",
+  "nameHint": "Llámalos como quieras. Ninguno hace caso.",
   "mode": "¿Hasta dónde puede llegar?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Probar",
   "edit": "Editar",
   "remove": "Quitar",
-  "reallyRemove": "¿Quitar de verdad?",
   "save": "Guardar",
   "someoneHome": "Hay alguien en casa.",
   "toolsFound": "Herramientas que trae: {n}",

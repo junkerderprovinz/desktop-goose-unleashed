@@ -358,7 +358,6 @@
   "test": "Próba",
   "edit": "Szerkesztés",
   "remove": "Eltávolítás",
-  "reallyRemove": "Tényleg eltávolítod?",
   "save": "Mentés",
   "someoneHome": "Van otthon valaki.",
   "toolsFound": "Ennyi szerszámot hoz: {n}.",

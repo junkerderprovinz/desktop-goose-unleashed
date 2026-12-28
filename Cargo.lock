@@ -2180,7 +2180,7 @@ dependencies = [
 
 [[package]]
 name = "goose-brain"
-version = "1.0.6"
+version = "1.1.0"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -2206,7 +2206,7 @@ dependencies = [
 
 [[package]]
 name = "goose-core"
-version = "1.0.6"
+version = "1.1.0"
 dependencies = [
  "fastrand",
  "kurbo",
@@ -2218,7 +2218,7 @@ dependencies = [
 
 [[package]]
 name = "goose-desktop"
-version = "1.0.6"
+version = "1.1.0"
 dependencies = [
  "auto-launch",
  "base64 0.23.1",
@@ -2265,7 +2265,7 @@ dependencies = [
 
 [[package]]
 name = "goose-server"
-version = "1.0.6"
+version = "1.1.0"
 dependencies = [
  "axum",
  "futures-util",
@@ -2284,7 +2284,7 @@ dependencies = [
 
 [[package]]
 name = "goose-sight"
-version = "1.0.6"
+version = "1.1.0"
 dependencies = [
  "knightsight-desk",
  "knightsight-protocol",
@@ -2294,7 +2294,7 @@ dependencies = [
 
 [[package]]
 name = "goose-web"
-version = "1.0.6"
+version = "1.1.0"
 dependencies = [
  "goose-core",
  "js-sys",

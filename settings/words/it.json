@@ -22,7 +22,7 @@
   "boohSub": "Un fantasma. Morto da secoli, eppure di ottimo umore.",
   "raccoonSub": "Un procione. Si lava le mani prima di ogni crimine, e anche dopo.",
   "name": "Nome",
-  "nameHint": "Chiamali come vuoi. Tanto non ascolta nessuno dei due.",
+  "nameHint": "Chiamali come vuoi. Tanto non ascolta nessuno.",
   "mode": "Quanto può degenerare?",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "Prova",
   "edit": "Modifica",
   "remove": "Rimuovi",
-  "reallyRemove": "Rimuovere davvero?",
   "save": "Salva",
   "someoneHome": "C’è qualcuno in casa.",
   "toolsFound": "Attrezzi in dote: {n}",

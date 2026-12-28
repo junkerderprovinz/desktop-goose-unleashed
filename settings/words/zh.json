@@ -22,7 +22,7 @@
   "boohSub": "一个鬼。死了几百年，心情照样好得很。",
   "raccoonSub": "一只浣熊。作案前洗手，作案后也洗。",
   "name": "名字",
-  "nameHint": "爱叫什么叫什么。反正他俩都不听。",
+  "nameHint": "爱叫什么叫什么。反正谁都不听。",
   "mode": "要闹到什么程度？",
   "modes": {
     "quiet": [
@@ -358,7 +358,6 @@
   "test": "测试",
   "edit": "编辑",
   "remove": "删除",
-  "reallyRemove": "真的删除？",
   "save": "保存",
   "someoneHome": "有人在家。",
   "toolsFound": "带来了{n}件工具。",
