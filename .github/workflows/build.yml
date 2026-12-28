@@ -293,7 +293,7 @@ jobs:
     # The GNOME SDK and flatpak-builder, in the image Flathub keeps for this.
     # bubblewrap needs the privileges a default container lacks.
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51@sha256:054452fe719c80961f921376e429917d9134e5068c3e011a0204a7a6f153cc3c
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51@sha256:8c678fb0cb0ac114e1101874010cb44e1f4f137389dd1bd1956104b38c065100
       options: --privileged
     env:
       ID: io.github.junkerderprovinz.desktop_goose_unleashed
