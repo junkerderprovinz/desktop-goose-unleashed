@@ -45,11 +45,13 @@ globalThis.indexedDB = {
 
 localStorage.setItem('goose-settings', '{}');
 localStorage.setItem('goose-memes-due', '1');
-const pause = () => new Promise((done) => setTimeout(done, 20));
+const arrives = async (list, count) => {
+  for (let tries = 0; list.length < count && tries < 200; tries++) await new Promise((done) => setTimeout(done, 10));
+};
 await import('../src/link.js?settings');
 
 test('pictures the program never got are sent once more when the settings open', async () => {
-  await pause();
+  await arrives(asked, 1);
   assert.deepEqual(asked.splice(0), ['memes']);
   assert.equal(localStorage.getItem('goose-memes-due'), null);
 });
@@ -58,7 +60,7 @@ test('pictures added while others are on their way stay due', async () => {
   localStorage.setItem('goose-memes-due', '2');
   answers.memes = () => localStorage.setItem('goose-memes-due', '3');
   link.onmessage({ data: 'memes' });
-  await pause();
+  await arrives(asked, 1);
   assert.equal(localStorage.getItem('goose-memes-due'), '3');
   asked.length = 0;
 });
@@ -70,7 +72,7 @@ test('a sound that has to be converted first arrives before the wish to hear it'
   localStorage.setItem('goose-honks', JSON.stringify(['data:audio/ogg;base64,b2dn']));
   link.onmessage({ data: 'honks' });
   link.onmessage({ data: 'honk' });
-  await pause();
+  await arrives(asked, 2);
   assert.deepEqual(asked.splice(0), ['honks', 'poke']);
 });
 
@@ -78,7 +80,7 @@ test('the page hears which honks nobody can play', async () => {
   answers.honks = () => [1];
   heard.length = 0;
   link.onmessage({ data: 'honks' });
-  await pause();
+  await arrives(heard, 1);
   assert.deepEqual(heard, [{ unheard: [1] }]);
 });
 
@@ -86,11 +88,11 @@ test('the page hears that the settings could not be saved, and that they can be 
   heard.length = 0;
   answers.changed = new Error('The disk is full');
   link.onmessage({ data: 'changed' });
-  await pause();
+  await arrives(heard, 1);
   assert.deepEqual(heard, [{ unsaved: 'The disk is full' }]);
   answers.changed = null;
   link.onmessage({ data: 'changed' });
   link.onmessage({ data: 'changed' });
-  await pause();
+  await arrives(heard, 2);
   assert.deepEqual(heard, [{ unsaved: 'The disk is full' }, { unsaved: '' }]);
 });
