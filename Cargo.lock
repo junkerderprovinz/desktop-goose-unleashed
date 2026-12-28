@@ -2253,7 +2253,7 @@ name = "goose-sight"
 version = "1.0.5"
 dependencies = [
  "knightsight-desk",
- "knightsight-protocol",
+ "knightsight-protocol 1.2.0",
  "serde_json",
  "windows-sys 0.61.2",
 ]
@@ -3188,9 +3188,18 @@ source = "git+https://github.com/junkerderprovinz/knightsight?rev=56033f8a30308b
 dependencies = [
  "base64 0.22.1",
  "image",
- "knightsight-protocol",
+ "knightsight-protocol 2.0.0-dev",
  "serde_json",
  "windows",
+]
+
+[[package]]
+name = "knightsight-protocol"
+version = "1.2.0"
+source = "git+https://github.com/junkerderprovinz/knightsight?rev=9e089a542f1a5adfca30d6bcda6d0e3e4cdebd17#9e089a542f1a5adfca30d6bcda6d0e3e4cdebd17"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
