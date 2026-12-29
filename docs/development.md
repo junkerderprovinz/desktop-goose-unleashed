@@ -129,7 +129,7 @@ The logos in `settings/marks.json` come from [LobeHub Icons](https://github.com/
 
 ## Sounds
 
-The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/speaker.js` and `crates/desktop/src/sound/noise.rs`, and `snore`, `slide`, `done-chime`, `clang-1` to `clang-4`, `crash`, `drum` and `slurp` are generated the same way. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
+The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/desktop-goose) by samperson, who sampled them from [Untitled Goose Game](https://goose.game/) by House House. They are not covered by the licence of this repository. Small noises such as splashes and kicks are synthesized in `src/speaker.js` and `crates/desktop/src/sound/noise.rs`, and `snore`, `snore-raccoon`, `cups`, `brushes`, `done-chime`, `clang-1` to `clang-4`, `crash`, `drum` and `slurp` are generated the same way. `paw-1` to `paw-4`, `drag-bin`, `drag-safe`, `drag-window`, `drag-paper`, `glass`, `cage`, `lid`, `tilt` and `rattle` are built from the CC0 packs [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [RPG Audio](https://kenney.nl/assets/rpg-audio) by Kenney. `march` is the main theme of Preußens Gloria by J. G. Piefke (1871), played by the Heeresmusikkorps Koblenz at Ehrenbreitstein Fortress in 2011, cut from a [video by Holger Weinandt](https://commons.wikimedia.org/wiki/File:Video_Heeresmusikkorps_Preu%C3%9Fentag_Festung_Ehrenbreitstein_Koblenz_2011.webm) under [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). `polka` is the Tiroler Polka in the remix by Kloß mit Soß, used with permission and not covered by the licence of this repository. The other files in `src/sounds/` are cut from CC0 recordings on Freesound, and Sir Booh's are pitched to one voice:
 
 | File | Sound |
 | --- | --- |
@@ -149,7 +149,6 @@ The goose's honks are the ones from [Desktop Goose](https://samperson.itch.io/de
 | `done-drop` | [792927](https://freesound.org/s/792927/) |
 | `done-bowl` | [841989](https://freesound.org/s/841989/) |
 | `done-tada` | [397355](https://freesound.org/s/397355/) |
-| `scrape` | [467472](https://freesound.org/s/467472/) |
 | `crayon` | [377124](https://freesound.org/s/377124/) |
 | `knock`, `tap` | [630495](https://freesound.org/s/630495/) |
 | `crack` | [575211](https://freesound.org/s/575211/), [168712](https://freesound.org/s/168712/), [576448](https://freesound.org/s/576448/) |

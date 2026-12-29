@@ -538,7 +538,7 @@ pub(crate) fn cage(play: &Play) {
         let bars = play.with(|w| {
             let at = Point::new(w.art_left() + w.width() * 0.45 - 100., w.g.at.y + 145. - 273.);
             w.g.target = None;
-            w.sound_at("scrape", 0.6);
+            w.sound("cage");
             // Her feet stand on the floor of the cage, so that and the back bars go behind her.
             [("props/cage-back", Depth::Behind), ("props/cage-front", Depth::Top)].map(|(name, depth)| {
                 let free = free.clone();

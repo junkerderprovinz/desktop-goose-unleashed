@@ -186,6 +186,20 @@ mod tests {
     }
 
     #[test]
+    fn what_is_dragged_along_turns_without_a_click() {
+        let files = crate::files::on_disk();
+        for name in ["drag-bin", "drag-safe", "drag-window", "drag-paper", "brushes"] {
+            let clip = Clip::read(files(&format!("sounds/{name}.mp3")).unwrap()).unwrap();
+            let start = (PADDING * clip.rate) as usize;
+            let end = clip.frames.len() - start;
+            let power = |from: usize, minus: Option<usize>| -> f32 {
+                (0..1000).map(|i| (clip.frames[from + i][0] - minus.map_or(0., |m| clip.frames[m + i][0])).powi(2)).sum()
+            };
+            assert!(power(end, Some(start)) < 0.05 * power(start, None), "{name}");
+        }
+    }
+
+    #[test]
     fn the_band_says_how_far_it_is_and_fades_out() {
         let mut mixer = Mixer::new(RATE, 0.5);
         mixer.strike_up(hum(5.), 1.5);

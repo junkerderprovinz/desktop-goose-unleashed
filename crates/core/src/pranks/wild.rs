@@ -418,7 +418,7 @@ pub(crate) fn tilt(play: &Play) {
             let corner = Point::new(if side < 0. { 0. } else { w.size.width }, w.size.height);
             let angle = -side * w.between(3., 6.);
             w.sway = Some(Sway::Tilt { corner, from: 0., to: angle, since: w.now });
-            w.sound_at("scrape", 0.7);
+            w.sound("tilt");
             (corner, angle)
         });
         play.wait(1400.).await;
@@ -778,11 +778,12 @@ async fn by_hand(play: Play) {
     play.wait(2400.).await;
 }
 
-/// The ball inside the can has to run.
+/// The ball inside the can has to run, so he shakes it twice.
 async fn rattle(play: &Play) {
     play.sound("rattle");
-    over(play, 640., |w, age| {
-        let up = 16. * wave(age / 172.);
+    over(play, 700., |w, age| {
+        let shakes = age % 360. < 260.;
+        let up = if shakes { 16. * wave(age % 360. / 130.) } else { 0. };
         let hands = [fist(82., 58. + up), open(78., 87.)];
         w.errand.as_mut().unwrap().posture = Some(Pose { nod: -0.3 * up, ..upright("grin", hands) });
     })

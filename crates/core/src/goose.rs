@@ -472,9 +472,11 @@ impl World {
             self.hold(id);
         }
         let errand = self.errand.as_ref();
-        let drags = errand.is_some_and(|e| (e.backwards && e.held.is_some()) || e.shoving);
+        let drags = errand.and_then(|e| e.drags).filter(|_| self.g.act == Act::Walk);
         let robs = errand.is_some_and(|e| e.pointer);
-        self.hum("slide", if drags && self.g.act == Act::Walk { 0.8 } else { 0. }, 0.08);
+        for name in crate::sound::DRAGS {
+            self.hum(name, if drags == Some(name) { 1. } else { 0. }, 0.08);
+        }
         if self.real_pointer && robs {
             self.effects.push(Effect::SetPointer(self.beak()));
         }

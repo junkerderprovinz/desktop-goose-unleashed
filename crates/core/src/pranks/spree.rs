@@ -384,7 +384,7 @@ pub(crate) fn avalanche(play: &Play) {
         // On the lid, down the whole slope.
         play.with(|w| {
             w.g.dir = -high;
-            w.sound("scrape");
+            w.sound("lid");
         });
         let size = size_of("lid");
         let lid = play.with(|w| {
@@ -570,10 +570,9 @@ async fn skate(play: &Play) {
         w.stage.put(Node::new(Kind::Prop, Size::ZERO, look), Depth::Before, w.now)
     });
     let _off = play.at_the_end(move |play| play.remove(brushes));
-    play.with(|w| w.errand.as_mut().unwrap().pace = Some(620.));
+    play.errand(|e| (e.pace, e.drags) = (Some(620.), Some("brushes")));
     let first = play.with(|w| -w.near_side());
-    for (i, side) in [first, -first, first].into_iter().enumerate() {
-        play.sound(if i == 1 { "slide" } else { "squeak" });
+    for side in [first, -first, first] {
         let goal = play.with(|w| {
             let x = if side > 0. { w.size.width - w.width() - 20. } else { 20. };
             Point::new(x, w.between(120., floor(w) - w.height()))
@@ -591,6 +590,7 @@ async fn skate(play: &Play) {
         })
         .await;
     }
+    play.errand(|e| e.drags = None);
 }
 
 async fn wipe(play: &Play, suds: &Rc<RefCell<Suds>>) {

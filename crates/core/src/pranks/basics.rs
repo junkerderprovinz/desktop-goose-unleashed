@@ -402,8 +402,8 @@ pub(crate) fn push_window(play: &Play) {
         };
         play.walk_to(start).await;
         play.with(|w| {
-            w.sound("scrape");
-            w.errand.as_mut().unwrap().shoving = true;
+            let errand = w.errand.as_mut().unwrap();
+            (errand.shoving, errand.drags) = (true, Some("drag-window"));
             w.g.target = Some(w.g.at + Vec2::new(dir * 190., 0.));
             w.g.arrived = false;
         });
@@ -412,7 +412,8 @@ pub(crate) fn push_window(play: &Play) {
             play.with(|w| w.effects.push(Effect::MoveWindow { id: window.id, x: x0 + w.g.at.x - start.x }));
         }
         play.with(|w| {
-            w.errand.as_mut().unwrap().shoving = false;
+            let errand = w.errand.as_mut().unwrap();
+            (errand.shoving, errand.drags) = (false, None);
             w.honk();
         });
     });

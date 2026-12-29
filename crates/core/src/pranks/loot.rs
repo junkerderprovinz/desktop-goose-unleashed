@@ -136,7 +136,7 @@ pub(super) fn toss(play: &Play, name: &'static str, from: Point, speed: Vec2, gr
 }
 
 /// Goes off the screen and comes back pushing something heavy, up to where he has room for it.
-async fn push_in(play: &Play, name: &'static str, y: f64) -> Id {
+async fn push_in(play: &Play, name: &'static str, drags: &'static str, y: f64) -> Id {
     // His hands are on it, his snout is not.
     const NEAR: f64 = PUSH.x + 2.;
     let side = play.with(|w| w.near_side());
@@ -144,13 +144,12 @@ async fn push_in(play: &Play, name: &'static str, y: f64) -> Id {
     play.walk_to(away).await;
     let id = play.with(|w| {
         w.g.dir = -side;
-        w.sound("scrape");
         let at = w.in_front_of_him(size, NEAR);
         let node = Node::new(Kind::Prop, size, move |node, _, c| paint(name, node.size.to_rect(), c)).placed(at.x, at.y);
         w.stage.put(node, Depth::Before, w.now)
     });
     hold_still(play, Pose::braced("grin", [push(PUSH.x, PUSH.y), push(PUSH.x, PUSH.y - 10.)]));
-    play.errand(|e| e.pace = Some(120.));
+    play.errand(|e| (e.pace, e.drags) = (Some(120.), Some(drags)));
     let goal = play.with(|w| {
         let way = w.size.width * w.between(0.2, 0.4);
         Point::new(if side < 0. { way } else { w.size.width - w.width() - way }, y)
@@ -169,7 +168,7 @@ async fn push_in(play: &Play, name: &'static str, y: f64) -> Id {
             node.turn = 0.;
         }
         let errand = w.errand.as_mut().unwrap();
-        (errand.posture, errand.pace) = (None, None);
+        (errand.posture, errand.pace, errand.drags) = (None, None, None);
     });
     id
 }
@@ -497,7 +496,7 @@ pub(crate) fn bin(play: &Play) {
     play.perform(|play| async move {
         let y = play.with(|w| held(w.g.at.y, 180., floor(w) - w.height()));
         let size = size_of("bin");
-        let bin = push_in(&play, "bin", y).await;
+        let bin = push_in(&play, "bin", "drag-bin", y).await;
         let (middle, rim, back) = play.with(|w| {
             let at = w.stage.get(bin).map_or(Point::ZERO, |n| n.at);
             let back = Node::new(Kind::Prop, size, |node, _, c| paint("bin", node.size.to_rect(), c)).placed(at.x, at.y);
@@ -667,7 +666,7 @@ pub(crate) fn offer_water(play: &Play) {
         let reach = |far: f64| Pose::stooped("grin", [push(84. + far, 114.), push(86. + far, 108.)]);
         play.errand(|e| e.posture = Some(reach(-6.)));
         play.wait(500.).await;
-        play.sound("slide");
+        play.sound("glass");
         let from = play.node(glass, |node| node.at.x);
         over(&play, 700., |w, age| {
             let far = 18. * ease_out(part(age, 700.));
@@ -808,7 +807,7 @@ async fn lift(play: &Play, cup: Id, ms: f64) {
 async fn swap(play: &Play, game: &Game, places: &mut [usize; CUPS], left: usize, ms: f64) {
     let cup = |place: usize| places.iter().position(|p| *p == place).unwrap();
     let (a, b) = (cup(left), cup(left + 1));
-    play.with(|w| w.sound_at("slide", 0.25));
+    play.with(|w| w.sound("cups"));
     let middle = left as f64 + 0.5;
     over(play, ms, |w, age| {
         // Half a turn, one cup in front and one behind.
@@ -836,7 +835,7 @@ const LISTENS: Point = Point::new(86., 76.);
 pub(crate) fn safe(play: &Play) {
     play.perform(|play| async move {
         let y = play.with(|w| held(w.g.at.y, 90., floor(w) - w.height()));
-        let id = push_in(&play, "safe", y).await;
+        let id = push_in(&play, "safe", "drag-safe", y).await;
         let turn = Rc::new(Cell::new(0.));
         let dial = turn.clone();
         let _gone = play.at_the_end(move |play| play.with(|w| w.stage.fade(id, w.now + 4000., 1000.)));
@@ -1015,7 +1014,8 @@ mod tests {
     use crate::goose::tests::{click, until};
     use crate::pranks::{of, wild_of};
     use crate::settings::Helper;
-    use crate::shell::WindowInFront;
+    use crate::shell::{Cue, WindowInFront};
+    use crate::sound::DRAGS;
     use crate::{Effect, Goose, Input};
 
     fn assert_as_usual(goose: &Goose, prank: &str) {
@@ -1142,6 +1142,65 @@ mod tests {
         click_on(&mut goose, 0);
         pass(&mut goose, 500.);
         assert!(waiting(&goose).is_empty());
+    }
+
+    /// Plays a prank with a window in front and returns what sounded once and what was dragged along.
+    fn heard(goose: &mut Goose) -> (Vec<String>, Vec<&'static str>) {
+        let (mut clips, mut drags) = (vec![], vec![]);
+        let (mut at, mut still) = (Point::ZERO, 0);
+        for _ in 0..7500 {
+            for effect in goose.step(16.) {
+                match effect {
+                    Effect::AskFront => {
+                        goose.input(Input::Front(Some(WindowInFront { id: 7, place: Rect::new(700., 400., 1300., 800.) })));
+                    }
+                    Effect::AskScreenshot => goose.input(Input::Screenshot(false)),
+                    Effect::Sound(Cue::Clip { name, .. }) => clips.push(name),
+                    Effect::Sound(Cue::Loop { name, level, .. }) if level > 0. && DRAGS.contains(&name) => drags.push(name),
+                    _ => {}
+                }
+            }
+            let (now, over) = goose.play.with(|w| (w.g.at, w.errand.is_none()));
+            still = if now == at { still + 1 } else { 0 };
+            at = now;
+            let goes_on = goose.play.with(|w| DRAGS.iter().any(|name| w.loops.get(name).is_some_and(|level| *level > 0.)));
+            assert!(!goes_on || still < 3, "{drags:?} while nothing moves");
+            if over {
+                break;
+            }
+        }
+        drags.dedup();
+        (clips, drags)
+    }
+
+    #[test]
+    fn whatever_is_dragged_sounds_like_what_it_is() {
+        for (helper, prank, drag) in [
+            ("raccoon", "bin", "drag-bin"),
+            ("raccoon", "safe", "drag-safe"),
+            ("raccoon", "windows", "drag-window"),
+            ("goose", "windows", "drag-window"),
+            ("booh", "windows", "drag-window"),
+            ("goose", "note", "drag-paper"),
+            ("raccoon", "meme", "drag-paper"),
+            ("raccoon", "foam", "brushes"),
+        ] {
+            assert_eq!(heard(&mut start(helper, prank)).1, [drag], "{helper}: {prank}");
+        }
+    }
+
+    #[test]
+    fn everything_that_moves_once_has_a_sound_of_its_own() {
+        for (prank, clip) in [("shells", "cups"), ("avalanche", "lid"), ("tilt", "tilt"), ("graffiti", "rattle")] {
+            let (clips, drags) = heard(&mut start("raccoon", prank));
+            assert!(clips.iter().any(|name| name == clip) && drags.is_empty(), "{prank}: {clips:?} {drags:?}");
+        }
+        for (toy, clip) in [(offer_water as fn(&Play), "glass"), (super::super::toys::cage, "cage")] {
+            let mut goose = obedient("raccoon", "normal");
+            toy(&goose.play);
+            let (clips, drags) = heard(&mut goose);
+            assert!(clips.iter().any(|name| name == clip) && drags.is_empty(), "{clips:?} {drags:?}");
+        }
     }
 
     #[test]

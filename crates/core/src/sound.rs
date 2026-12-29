@@ -23,6 +23,9 @@ fn mouth_of(name: &str) -> Option<(Mouth, f64)> {
     })
 }
 
+/// What goes on for as long as somebody pulls or pushes the thing.
+pub(crate) const DRAGS: [&str; 5] = ["drag-bin", "drag-safe", "drag-window", "drag-paper", "brushes"];
+
 impl World {
     pub(crate) fn audible(&self) -> bool {
         self.settings.sound && !self.aside && (self.now < self.tried || !self.night())

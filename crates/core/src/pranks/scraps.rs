@@ -67,7 +67,8 @@ fn way_in(w: &mut World, id: Id, side: f64) -> Point {
     let level = |y: f64| held(y, above + 12., low);
     let further = w.between(0., w.size.width / 4.);
     let sway = w.between(-40., 40.);
-    w.errand.as_mut().unwrap().backwards = true;
+    let errand = w.errand.as_mut().unwrap();
+    (errand.backwards, errand.drags) = (true, Some("drag-paper"));
     w.g.at.y = level(w.g.at.y);
     let x = if side < 0. {
         (size.width + 20. + further).min(w.size.width - w.width())
@@ -355,8 +356,7 @@ impl World {
     /// Lays a thing down where it is, as far on the screen as it takes to reach it.
     pub(crate) fn put_down(&mut self, id: Id) {
         if let Some(errand) = &mut self.errand {
-            errand.held = None;
-            errand.backwards = false;
+            (errand.held, errand.backwards, errand.drags) = (None, false, None);
         }
         let turn = self.between(-4., 4.);
         self.stage.shift(id, Depth::Behind);

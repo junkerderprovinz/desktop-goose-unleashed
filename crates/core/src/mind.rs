@@ -27,6 +27,8 @@ pub(crate) struct Errand {
     pub pointer: bool,
     /// Pushing a window along.
     pub shoving: bool,
+    /// The loop that sounds like the thing dragged along, one of [`crate::sound::DRAGS`].
+    pub drags: Option<&'static str>,
     /// Standing there until somebody answers.
     pub waiting: bool,
     pub chasing: bool,

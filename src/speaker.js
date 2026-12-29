@@ -5,10 +5,11 @@ export const DONE = ['kalimba', 'wood', 'drop', 'bowl', 'chime', 'tada'];
 
 const CLIPS = [
   'honk-1', 'honk-2', 'honk-3', 'honk-4', 'step-1', 'step-2', 'step-3', 'step-4', 'ask', 'egg', 'gust', 'hiss', 'horn', 'knife', 'mud', 'paper', 'peck', 'wind', 'wings',
-  'cackle', 'crack', 'crayon', 'flock', 'knock', 'spray', 'moan', 'scrape', 'snap', 'squeak', 'whoosh', 'giggle', 'fail', 'snore', 'slide', 'duck', 'typing', 'inhale', 'tap',
+  'cackle', 'crack', 'crayon', 'flock', 'knock', 'spray', 'moan', 'snap', 'squeak', 'whoosh', 'giggle', 'fail', 'snore', 'duck', 'typing', 'inhale', 'tap',
   'boo-1', 'boo-2', 'boo-3', 'boo-4', 'bigboo', 'hoo-1', 'hoo-2', 'hoo-3',
   'chitter-1', 'chitter-2', 'chitter-3', 'chitter-4', 'chirp-1', 'chirp-2', 'chirp-3', 'wash', 'clang-1', 'clang-2', 'clang-3', 'clang-4', 'crash', 'drum', 'slurp',
   'paw-1', 'paw-2', 'paw-3', 'paw-4', 'snore-raccoon', 'rattle',
+  'drag-bin', 'drag-safe', 'drag-window', 'drag-paper', 'brushes', 'glass', 'cups', 'cage', 'lid', 'tilt',
   ...DONE.map((name) => `done-${name}`),
 ];
 const TUNES = ['march', 'polka'];
