@@ -151,6 +151,7 @@ test('a question waits for one of three answers', async () => {
   assert.equal(find('.state.wait').textContent, 'Waiting for you');
   assert.equal(find('.path').textContent, '/tmp/a.txt');
   assert.equal(find('pre').textContent, 'milk');
+  assert.deepEqual([...find('.confirm').querySelectorAll('button')].map((b) => b.textContent.trim()), ['Better not', 'Yes to all', 'Yes, go ahead']);
   ['Yes, go ahead', 'Better not', 'Yes to all'].forEach(press);
   assert.deepEqual(acts, [{ act: 'allow' }, { act: 'deny' }, { act: 'trust' }]);
 });

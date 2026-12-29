@@ -170,10 +170,10 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <p>{{ view.confirm.label }}</p>
         <p v-if="view.confirm.path" class="path">{{ view.confirm.path }}</p>
         <pre v-if="view.confirm.detail">{{ view.confirm.detail }}</pre>
-        <div class="row">
-          <Act glyph="Confirm" :text="t('allow')" class="primary" @click="say('allow')" />
+        <div class="row end">
           <Act glyph="Reject" :text="t('deny')" @click="say('deny')" />
           <Act glyph="StopAsking" :text="t('allowAll')" @click="say('trust')" />
+          <Act glyph="Confirm" :text="t('allow')" class="primary" @click="say('allow')" />
         </div>
       </div>
       <p v-if="view.phase === 'done'" :class="['said', 'result', { err: view.failed }]">{{ view.result }}</p>
