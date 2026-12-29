@@ -20,7 +20,7 @@
 <p align="center">
 <b>You know Desktop Goose? This one is smarter. And naughtier. Much, much naughtier.</b><br>
 <br>
-She steals your mouse pointer, marches a goose army across your windows and lays an egg right where you were about to click. If geese aren't your thing, Sir Booh haunts the place instead. He has been dead for centuries and is in a splendid mood about it.<br>
+She steals your mouse pointer, marches a goose army across your windows and lays an egg right where you were about to click. If geese aren't your thing, Sir Booh haunts the place instead. He has been dead for centuries and is in a splendid mood about it. Or take in Lord Loot, a raccoon who washes his hands, cracks a safe and walks off with your pointer.<br>
 <br>
 And now she works for you. The goose is your AI assistant: click her, type what you need done, and she takes care of it, whether that's tidying a folder, finding out why your computer is so slow or writing that script you keep putting off. She lives on your desktop or on your server. Sometimes she throws a tantrum first.
 </p>
@@ -140,13 +140,13 @@ The dashboard, the files and the notes in these pictures are made up. The goose 
 
 <p><a id="4-what-it-does" href="#4-what-it-does"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/4-what-it-does-dark.svg"><img src=".github/assets/sections/4-what-it-does.svg" alt="4. What it does" width="100%"></picture></a></p>
 
-- **Forty kinds of nonsense.** She brings memes, takes naps, marches her goslings past your windows and asks you questions whose No button runs away. Sir Booh turns off the lights and writes on fogged glass. Every prank has its own switch and a button to try it.
+- **More than fifty kinds of nonsense.** She brings memes, takes naps, marches her goslings past your windows and asks you questions whose No button runs away. Sir Booh turns off the lights and writes on fogged glass. Lord Loot dives into his bin, plays the shell game with you and sprays graffiti. Every prank has its own switch and a button to try it. If you like, her brain writes fresh notes and memes once a day.
 - **Three moods.** Quiet stays in the corner and only speaks up when it's useful. Normal wanders about. On steroids there is a knife, a goose army with a drum, and a crack across your screen. Save your work first.
-- **Actual work.** Click your helper and type a task into the speech bubble. You see every step while she works, and you'll hear what she thinks of it. If you have a lot to say, pull the bubble larger.
+- **Actual work.** Click your helper and type a task into the speech bubble, with up to four pictures if you like. You see every step while she works, and you'll hear what she thinks of it. Write back below her answer, and she still knows what you two were talking about. If you have a lot to say, pull the bubble larger. The clock at the top opens your history.
 - **Beside the clock.** Lost her on your third monitor? Click her icon in the tray to give her a task, or right-click it for toys, memes and the settings.
 - **Computer trouble.** Disk full, fan howling, a service that won't start? Ask her. On Windows, macOS and Linux she looks into it, tells you what's wrong and waits for your yes before she fixes anything.
 - **She asks first.** Before she changes a file or runs a command, she waits for your yes. You can also say yes to the whole task, or take her off the leash in the settings. A few brains can't ask. She tells you which ones before you connect them.
-- **Bring your own brain.** Claude Code, Codex, Gemini, Copilot, OpenClaw and others in your terminal, a cloud model with your key, or a local one through Ollama or LM Studio. Connect several and switch.
+- **Bring your own brain.** Claude Code, Codex, Gemini, Copilot, OpenClaw and others in your terminal, a cloud model with your key, a local one through Ollama or LM Studio, or your own [Miniassistant](https://github.com/ich777/miniassistant). Connect several and switch.
 - **Eyes on your windows.** [KnightSight](https://github.com/junkerderprovinz/knightsight) is built in, so she can look at a window on your computer, click in it and type. Windows needs nothing else for that. On macOS and Linux she opens KnightSight, where you pick the window and click **Start sharing**. The switch is in her toolbox.
 - **A toolbox.** Give her your email, a browser or GitHub. For anything else, search the MCP directory from her settings or add your own MCP server.
 - **Appointments.** She reads your calendar and shouts before a meeting. Ignore her and she comes back every five minutes. She'll nag you about water and breaks too, if you let her.
@@ -159,7 +159,7 @@ The dashboard, the files and the notes in these pictures are made up. The goose 
 <p><a id="5-getting-started" href="#5-getting-started"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/5-getting-started-dark.svg"><img src=".github/assets/sections/5-getting-started.svg" alt="5. Getting started" width="100%"></picture></a></p>
 
 1. Download her for your system and start her.
-2. Pick the goose or Sir Booh.
+2. Pick the goose, Sir Booh or Lord Loot.
 3. Right-click your helper, open **Settings** and pick her brain under **Brain**.
 4. Click your helper and type a task.
 
