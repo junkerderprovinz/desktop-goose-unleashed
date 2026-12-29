@@ -13,6 +13,15 @@
         "junkerderprovinz/desktop-goose-unleashed"
       ],
       "enabled": false
+    },
+    {
+      "description": "vello_hybrid passes its types on to these three, so they move together with it and not alone",
+      "matchPackageNames": [
+        "glifo",
+        "vello_common",
+        "wgpu"
+      ],
+      "enabled": false
     }
   ]
 }

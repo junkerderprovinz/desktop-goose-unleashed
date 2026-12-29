@@ -658,8 +658,6 @@
     "coffee": "Makse toimub Buy Me a Coffee kaudu. Kontot pole vaja.",
     "crypto": {
       "title": "Anneta krüptoga",
-      "appeal": "Viska oma rüütlile valuutat. See aitab päriselt ja hoiab sepikoja tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.",
-      "intro": "Vali valuuta ja võrk, seejärel skanni kood või kopeeri aadress.",
       "networks": "Võrgud"
     },
     "untagged": "Destination tagi ega memot pole vaja."

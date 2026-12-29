@@ -658,8 +658,6 @@
     "coffee": "Le paiement passe par Buy Me a Coffee. Aucun compte n’est nécessaire.",
     "crypto": {
       "title": "Faire un don en crypto",
-      "appeal": "Lance une devise à ton chevalier. Ça aide vraiment et ça garde le feu de la forge allumé. Tout ce que je construis est gratuit et sans publicité.",
-      "intro": "Choisis une monnaie et un réseau, puis scanne le code ou copie l’adresse.",
       "networks": "Réseaux"
     },
     "untagged": "Pas besoin de Destination Tag ni de mémo."

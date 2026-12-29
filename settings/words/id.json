@@ -658,8 +658,6 @@
     "coffee": "Pembayaran dilakukan melalui Buy Me a Coffee. Kamu tidak perlu akun.",
     "crypto": {
       "title": "Donasi dengan kripto",
-      "appeal": "Lemparkan mata uang untuk ksatriamu. Itu sangat membantu dan menjaga api di bengkel tempa tetap menyala. Semua yang kubuat gratis dan tanpa iklan.",
-      "intro": "Pilih mata uang kripto dan jaringan, lalu pindai kode atau salin alamatnya.",
       "networks": "Jaringan"
     },
     "untagged": "Tidak perlu destination tag maupun memo."

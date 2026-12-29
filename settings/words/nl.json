@@ -658,8 +658,6 @@
     "coffee": "De betaling loopt via Buy Me a Coffee. Je hebt geen account nodig.",
     "crypto": {
       "title": "Doneren met crypto",
-      "appeal": "Gooi een valuta naar je ridder. Het helpt echt en houdt het vuur in de smidse brandend. Alles wat ik bouw is gratis en toont geen advertenties.",
-      "intro": "Kies een valuta en een netwerk en scan dan de code of kopieer het adres.",
       "networks": "Netwerken"
     },
     "untagged": "Geen destination tag en geen memo nodig."

@@ -658,8 +658,6 @@
     "coffee": "Maksājums notiek caur Buy Me a Coffee. Konts nav vajadzīgs.",
     "crypto": {
       "title": "Ziedot ar kripto",
-      "appeal": "Iemet valūtu savam bruņiniekam. Tas tiešām palīdz un uztur uguni kalvē. Viss, ko es veidoju, ir bez maksas un bez reklāmām.",
-      "intro": "Izvēlies valūtu un tīklu, tad noskenē kodu vai nokopē adresi.",
       "networks": "Tīkli"
     },
     "untagged": "Destination tag un memo nav vajadzīgi."

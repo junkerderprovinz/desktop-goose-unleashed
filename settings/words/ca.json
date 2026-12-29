@@ -658,8 +658,6 @@
     "coffee": "El pagament es fa a través de Buy Me a Coffee. No et cal cap compte.",
     "crypto": {
       "title": "Donar amb cripto",
-      "appeal": "Llança una divisa al teu cavaller. Ajuda de debò i manté encès el foc de la farga. Tot el que construeixo és gratuït i no mostra anuncis.",
-      "intro": "Tria una criptomoneda i una xarxa, després escaneja el codi o copia l’adreça.",
       "networks": "Xarxes"
     },
     "untagged": "No cal Destination Tag ni memo."

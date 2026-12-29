@@ -658,8 +658,6 @@
     "coffee": "O pagamento faise a través de Buy Me a Coffee. Non precisas ningunha conta.",
     "crypto": {
       "title": "Doar con cripto",
-      "appeal": "Bótalle unha divisa ao teu cabaleiro. Axuda de verdade e mantén aceso o lume da forxa. Todo o que constrúo é gratuíto e non mostra anuncios.",
-      "intro": "Escolle unha criptomoeda e unha rede, despois escanea o código ou copia o enderezo.",
       "networks": "Redes"
     },
     "untagged": "Non fai falta destination tag nin memo."

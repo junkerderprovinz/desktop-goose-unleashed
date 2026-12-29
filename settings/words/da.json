@@ -658,8 +658,6 @@
     "coffee": "Betalingen går gennem Buy Me a Coffee. Du behøver ingen konto.",
     "crypto": {
       "title": "Doner med krypto",
-      "appeal": "Kast en valuta til din ridder. Det hjælper virkelig og holder ilden i smedjen brændende. Alt, hvad jeg bygger, er gratis og viser ingen reklamer.",
-      "intro": "Vælg en valuta og et netværk, og scan så koden eller kopiér adressen.",
       "networks": "Netværk"
     },
     "untagged": "Intet destination tag og intet memo nødvendigt."

@@ -658,8 +658,6 @@
     "coffee": "付款通过 Buy Me a Coffee 完成，无需账户。",
     "crypto": {
       "title": "用加密货币捐赠",
-      "appeal": "给你的骑士抛一点货币吧。这真的有帮助，能让锻炉里的火一直烧着。我做的一切都免费，也不显示广告。",
-      "intro": "先选择币种和网络，然后扫码或复制地址。",
       "networks": "网络"
     },
     "untagged": "无需 Destination Tag，也无需备注。"

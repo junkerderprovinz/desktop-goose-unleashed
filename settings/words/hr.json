@@ -658,8 +658,6 @@
     "coffee": "Plaćanje ide preko Buy Me a Coffee. Račun ti ne treba.",
     "crypto": {
       "title": "Doniraj kriptom",
-      "appeal": "Baci valutu svom vitezu. Stvarno pomaže i održava vatru u kovačnici. Sve što gradim je besplatno i nema reklama.",
-      "intro": "Odaberi valutu i mrežu, zatim skeniraj kod ili kopiraj adresu.",
       "networks": "Mreže"
     },
     "untagged": "Destination Tag i Memo nisu potrebni."

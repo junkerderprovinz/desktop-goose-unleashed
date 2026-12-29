@@ -658,8 +658,6 @@
     "coffee": "Platba probíhá přes Buy Me a Coffee. Účet nepotřebuješ.",
     "crypto": {
       "title": "Přispět kryptem",
-      "appeal": "Hoď svému rytíři měnu. Opravdu to pomáhá a udržuje oheň v kovárně. Všechno, co stavím, je zdarma a bez reklam.",
-      "intro": "Vyber měnu a síť, pak naskenuj kód nebo zkopíruj adresu.",
       "networks": "Sítě"
     },
     "untagged": "Destination Tag ani memo nejsou potřeba."

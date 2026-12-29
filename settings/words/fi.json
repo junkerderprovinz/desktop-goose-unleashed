@@ -658,8 +658,6 @@
     "coffee": "Maksu hoidetaan Buy Me a Coffeen kautta. Et tarvitse tiliä.",
     "crypto": {
       "title": "Lahjoita kryptolla",
-      "appeal": "Heitä ritarillesi valuuttaa. Se auttaa oikeasti ja pitää ahjon tulen palamassa. Kaikki, mitä teen, on ilmaista eikä näytä mainoksia.",
-      "intro": "Valitse valuutta ja verkko, skannaa sitten koodi tai kopioi osoite.",
       "networks": "Verkot"
     },
     "untagged": "Destination tagia tai memoa ei tarvita."

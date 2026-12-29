@@ -658,8 +658,6 @@
     "coffee": "Mokėjimas vyksta per Buy Me a Coffee. Paskyros nereikia.",
     "crypto": {
       "title": "Paremti kriptovaliuta",
-      "appeal": "Mesk valiutos savo riteriui. Tai tikrai padeda ir palaiko ugnį kalvėje. Viskas, ką kuriu, yra nemokama ir be reklamų.",
-      "intro": "Pasirink valiutą ir tinklą, tada nuskaityk kodą arba nukopijuok adresą.",
       "networks": "Tinklai"
     },
     "untagged": "Destination tag ir memo nereikia."

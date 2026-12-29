@@ -658,8 +658,6 @@
     "coffee": "Greiðslan fer í gegnum Buy Me a Coffee. Þú þarft engan aðgang.",
     "crypto": {
       "title": "Styrkja með rafmynt",
-      "appeal": "Kastaðu gjaldmiðli til riddarans þíns. Það hjálpar í alvöru og heldur eldinum logandi í smiðjunni. Allt sem ég smíða er ókeypis og sýnir engar auglýsingar.",
-      "intro": "Veldu gjaldmiðil og netkerfi, skannaðu svo kóðann eða afritaðu vistfangið.",
       "networks": "Netkerfi"
     },
     "untagged": "Ekki þarf destination tag eða memo."

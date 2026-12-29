@@ -658,8 +658,6 @@
     "coffee": "Plačilo poteka prek Buy Me a Coffee. Računa ne potrebuješ.",
     "crypto": {
       "title": "Podpri s kripto",
-      "appeal": "Vrzi valuto svojemu vitezu. Res pomaga in ohranja ogenj v kovačnici. Vse, kar gradim, je brezplačno in brez oglasov.",
-      "intro": "Izberi valuto in omrežje, nato skeniraj kodo ali kopiraj naslov.",
       "networks": "Omrežja"
     },
     "untagged": "Destination Tag in memo nista potrebna."

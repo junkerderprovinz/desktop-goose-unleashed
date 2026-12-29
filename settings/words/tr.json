@@ -658,8 +658,6 @@
     "coffee": "Ödeme Buy Me a Coffee üzerinden yapılır. Hesaba ihtiyacın yok.",
     "crypto": {
       "title": "Kripto ile bağış",
-      "appeal": "Şövalyene biraz kripto para at. Gerçekten işe yarıyor ve demirhanedeki ateşi yanık tutuyor. Yaptığım her şey ücretsiz ve reklam göstermiyor.",
-      "intro": "Bir kripto para ve ağ seç, sonra kodu tara veya adresi kopyala.",
       "networks": "Ağlar"
     },
     "untagged": "Destination tag ya da memo gerekmez."

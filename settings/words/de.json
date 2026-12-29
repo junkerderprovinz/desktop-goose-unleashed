@@ -658,8 +658,6 @@
     "coffee": "Die Zahlung läuft direkt bei Buy Me a Coffee. Ein Konto brauchst du nicht.",
     "crypto": {
       "title": "Mit Krypto spenden",
-      "appeal": "Wirf deinem Ritter eine Währung zu. Das hilft mir wirklich und hält das Feuer in der Schmiede am Brennen. Alles, was ich baue, kostet nichts und zeigt keine Werbung.",
-      "intro": "Wähle eine Währung und ein Netzwerk, dann scanne den Code oder kopiere die Adresse.",
       "networks": "Netzwerke"
     },
     "untagged": "Kein Destination Tag und kein Memo nötig."

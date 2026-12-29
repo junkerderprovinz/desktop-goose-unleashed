@@ -658,8 +658,6 @@
     "coffee": "Ordainketa Buy Me a Coffee bidez egiten da. Ez duzu konturik behar.",
     "crypto": {
       "title": "Eman kriptoarekin",
-      "appeal": "Bota dibisa bat zure zaldunari. Benetan laguntzen du eta burdinolako sua piztuta mantentzen du. Egiten dudan guztia doakoa da eta ez du iragarkirik erakusten.",
-      "intro": "Aukeratu kriptomoneta bat eta sare bat, gero eskaneatu kodea edo kopiatu helbidea.",
       "networks": "Sareak"
     },
     "untagged": "Ez da destination tag-ik ez memorik behar."

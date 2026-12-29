@@ -658,8 +658,6 @@
     "coffee": "The payment runs through Buy Me a Coffee. You do not need an account.",
     "crypto": {
       "title": "Donate with crypto",
-      "appeal": "Toss a currency to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads.",
-      "intro": "Pick a currency and a network, then scan the code or copy the address.",
       "networks": "Networks"
     },
     "untagged": "No destination tag and no memo needed."

@@ -658,8 +658,6 @@
     "coffee": "Plata se face prin Buy Me a Coffee. Nu ai nevoie de cont.",
     "crypto": {
       "title": "Donează în cripto",
-      "appeal": "Aruncă o valută cavalerului tău. Chiar ajută și ține focul aprins în fierărie. Tot ce construiesc e gratuit și nu afișează reclame.",
-      "intro": "Alege o criptomonedă și o rețea, apoi scanează codul sau copiază adresa.",
       "networks": "Rețele"
     },
     "untagged": "Nu e nevoie de destination tag sau memo."

@@ -658,8 +658,6 @@
     "coffee": "Thanh toán diễn ra qua Buy Me a Coffee. Bạn không cần tài khoản.",
     "crypto": {
       "title": "Ủng hộ bằng tiền mã hóa",
-      "appeal": "Hãy tung một ít tiền tệ cho hiệp sĩ của bạn. Điều đó thật sự giúp ích và giữ cho lửa trong lò rèn luôn cháy. Mọi thứ tôi làm đều miễn phí và không có quảng cáo.",
-      "intro": "Chọn một loại tiền và một mạng, rồi quét mã hoặc sao chép địa chỉ.",
       "networks": "Mạng"
     },
     "untagged": "Không cần destination tag hay memo."

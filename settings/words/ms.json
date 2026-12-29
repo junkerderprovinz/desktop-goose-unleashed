@@ -658,8 +658,6 @@
     "coffee": "Pembayaran dibuat melalui Buy Me a Coffee. Awak tidak memerlukan akaun.",
     "crypto": {
       "title": "Derma dengan kripto",
-      "appeal": "Lemparkan mata wang kepada kesateria awak. Ia benar-benar membantu dan memastikan api di bengkel tempa terus menyala. Semua yang saya bina adalah percuma dan tidak menunjukkan iklan.",
-      "intro": "Pilih mata wang dan rangkaian, kemudian imbas kod atau salin alamat.",
       "networks": "Rangkaian"
     },
     "untagged": "Tidak perlu destination tag atau memo."
