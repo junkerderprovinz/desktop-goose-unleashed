@@ -61,7 +61,7 @@ const defaults = {
   steps: true,
   sleepy: true,
   ideas: false,
-  // The width and the height of the speech bubble, once somebody pulled at it.
+  // The widest the speech bubble gets, once somebody pulled at it.
   bubble: [],
 };
 

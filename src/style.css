@@ -129,10 +129,11 @@ html, body {
 .panel a { color: inherit; text-underline-offset: 2px; }
 
 .talk {
+  --room-w: calc(var(--room-x, 100vw) - 16px);
   position: relative;
   box-sizing: border-box;
-  width: min(var(--wide, 360px), calc(var(--room-x, 100vw) - 16px));
-  max-height: min(720px, calc(var(--room-y, 100vh) - 16px));
+  width: min(var(--most, 360px), var(--room-w));
+  max-height: calc(var(--room-y, 100vh) - 16px);
   padding: 0 18px 13px;
   /* The white behind the header would cover half of the outline. */
   clip-path: inset(1.25px);
@@ -141,19 +142,21 @@ html, body {
   scrollbar-width: thin;
   scrollbar-color: #c9c4b8 transparent;
 }
-.talk:is(.work, .done) { width: min(var(--wide, 420px), calc(var(--room-x, 100vw) - 16px)); }
-.talk.letter { width: min(var(--wide, 460px), calc(var(--room-x, 100vw) - 16px)); }
-
-/* Pulled to a height of its own, which the field fills. */
-.talk.high {
-  display: flex;
-  flex-direction: column;
-  height: var(--high);
-  max-height: calc(var(--room-y, 100vh) - 16px);
+/* As wide as its longest line, within reason. Whoever pulled at the bubble has said what is too wide. */
+.talk:is(.work, .done, .letter) {
+  --least: 420px;
+  width: max-content;
+  min-width: min(var(--least), var(--most, 100vw), var(--room-w));
+  max-width: min(var(--most, 560px), var(--room-w));
 }
+.talk.letter { --least: 360px; }
+
+/* Pulled to a size of its own, which the field fills. */
+.talk.wide { width: min(var(--wide), var(--room-w)); min-width: 0; max-width: none; }
+.talk.high { display: flex; flex-direction: column; height: var(--high); }
 .talk.high > * { flex: none; }
 .talk.high.ask form { flex: 1 0 auto; }
-.talk.high textarea { align-self: stretch; }
+.talk.high textarea { align-self: stretch; max-height: none; }
 .talk.high > .row.end, .talk.high .note, .talk.high .reply { margin-top: auto; }
 
 .grip { position: absolute; touch-action: none; }
@@ -250,6 +253,16 @@ html, body {
   resize: none;
   outline: none;
 }
+
+/* Two lines to start with, and more as they fill up. What is typed makes the bubble taller but not wider. */
+.panel textarea {
+  box-sizing: border-box;
+  field-sizing: content;
+  min-height: calc(2lh + 16px);
+  max-height: 12lh;
+}
+.panel .reply textarea { min-height: calc(1lh + 16px); }
+.panel .note textarea { width: 0; min-width: 100%; }
 
 .panel :is(textarea, input):focus { border-color: var(--tint); }
 .panel form.over textarea { border: 1px dashed currentColor; }

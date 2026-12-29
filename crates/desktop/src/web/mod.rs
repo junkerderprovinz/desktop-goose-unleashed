@@ -18,6 +18,8 @@ pub use wire::{Ask, Kind, Order, Place};
 
 /// A window put away comes back faster than a new one, but it costs memory until then.
 const KEPT: Duration = Duration::from_secs(120);
+/// How long a window that comes by itself lets clicks through when it comes up right under the pointer.
+const SURPRISE: Duration = Duration::from_secs(2);
 /// Room for the shadow and the tail around what a page shows.
 pub const MARGIN: f64 = 40.;
 
@@ -42,7 +44,9 @@ pub struct Pane {
     /// A button is down in the window, which keeps every click until it is up.
     pub held: bool,
     /// Nobody called for the window, so whoever is typing elsewhere keeps the focus.
-    pub unasked: bool,
+    unasked: bool,
+    /// When the window came up by itself, until the pointer has left it.
+    surprise: Option<Instant>,
     since: Instant,
 }
 
@@ -61,7 +65,10 @@ impl Pane {
             let _ = child.wait();
             ear(Heard::Gone);
         });
-        pane.let_forward();
+        // The others wait until they have something to show.
+        if kind == Kind::Settings {
+            pane.let_forward();
+        }
         pane.tell(&Order::Open { title, settings });
         Ok(pane)
     }
@@ -78,6 +85,7 @@ impl Pane {
             through: false,
             held: false,
             unasked: false,
+            surprise: None,
             since: Instant::now(),
         }
     }
@@ -89,13 +97,15 @@ impl Pane {
         let _ = self.out.write_all(&line).and_then(|()| self.out.flush());
     }
 
-    /// Lets the page show this. It answers with the size that takes.
-    pub fn show(&mut self, props: Value) {
+    /// Lets the page show this. It answers with the size that takes. Whether it came unasked counts until the window
+    /// is put away.
+    pub fn show(&mut self, props: Value, unasked: bool) {
         if self.shown.as_ref() == Some(&props) {
             return;
         }
         if self.shown.is_none() {
             self.size = None;
+            self.unasked = unasked;
         }
         self.shown = Some(props);
         self.say();
@@ -129,8 +139,12 @@ impl Pane {
             return;
         }
         let focus = !self.unasked;
-        if self.place.replace(place).is_none() && focus {
-            self.let_forward();
+        if self.place.replace(place).is_none() {
+            if focus {
+                self.let_forward();
+            } else {
+                self.surprise = Some(Instant::now());
+            }
         }
         self.tell(&Order::Place { at: place, focus });
     }
@@ -138,7 +152,9 @@ impl Pane {
     /// The margin is not to be seen, so clicks there go to whatever lies below.
     pub fn follow(&mut self, pointer: Point) {
         let Some(spot) = self.spot else { return };
-        let through = !self.held && !spot.contains(pointer);
+        let inside = spot.contains(pointer);
+        self.surprise = self.surprise.filter(|since| inside && since.elapsed() < SURPRISE);
+        let through = !self.held && (!inside || self.surprise.is_some());
         if self.through != through {
             self.through = through;
             self.tell(&Order::LetThrough(through));
@@ -165,6 +181,7 @@ impl Pane {
         self.since = Instant::now();
         self.held = false;
         self.spot = None;
+        self.surprise = None;
         if self.place.take().is_some() {
             self.tell(&Order::Hide);
         }
@@ -276,11 +293,11 @@ mod tests {
     #[test]
     fn a_page_hears_what_to_show_once_it_listens() {
         let (mut pane, paper) = pane();
-        pane.show(json!({ "phase": "ask" }));
-        pane.show(json!({ "phase": "work" }));
+        pane.show(json!({ "phase": "ask" }), false);
+        pane.show(json!({ "phase": "work" }), false);
         assert_eq!(paper.read(), []);
         pane.ready();
-        pane.show(json!({ "phase": "work" }));
+        pane.show(json!({ "phase": "work" }), false);
         assert_eq!(paper.read(), [show(json!({ "phase": "work" }))]);
     }
 
@@ -288,7 +305,7 @@ mod tests {
     fn a_window_appears_when_its_size_is_known() {
         let (mut pane, paper) = pane();
         pane.ready();
-        pane.show(json!(1));
+        pane.show(json!(1), false);
         paper.read();
         let put = |pane: &mut Pane| pane.put(Point::new(100., 50.), Point::new(1920., 0.), 1.5);
         put(&mut pane);
@@ -307,17 +324,52 @@ mod tests {
     #[test]
     fn a_window_that_comes_by_itself_leaves_the_focus_where_it_is() {
         let (mut pane, paper) = pane();
-        pane.unasked = true;
-        pane.show(json!(1));
+        pane.show(json!(1), true);
+        pane.show(json!(2), false);
         pane.size = Some(Size::new(360., 200.));
         pane.put(Point::new(100., 50.), Point::ZERO, 1.);
         assert!(matches!(paper.read()[..], [Order::Place { focus: false, .. }]));
+        pane.hide();
+        paper.read();
+        pane.show(json!(1), false);
+        pane.size = Some(Size::new(360., 200.));
+        pane.put(Point::new(100., 50.), Point::ZERO, 1.);
+        assert!(matches!(paper.read()[..], [Order::Place { focus: true, .. }]));
+    }
+
+    #[test]
+    fn a_window_that_comes_up_under_the_pointer_takes_no_click_meant_for_another() {
+        let (inside, outside) = (Point::new(150., 100.), Point::new(150., 300.));
+        let up = |unasked| {
+            let (mut pane, paper) = pane();
+            pane.show(json!(1), unasked);
+            pane.size = Some(Size::new(360., 200.));
+            pane.put(Point::new(100., 50.), Point::ZERO, 1.);
+            paper.read();
+            (pane, paper)
+        };
+        let (mut pane, paper) = up(true);
+        pane.follow(inside);
+        assert_eq!(paper.read(), [Order::LetThrough(true)]);
+        pane.follow(outside);
+        pane.follow(inside);
+        assert_eq!(paper.read(), [Order::LetThrough(false)]);
+
+        let (mut pane, paper) = up(true);
+        pane.follow(inside);
+        pane.surprise = pane.surprise.map(|since| since - SURPRISE);
+        pane.follow(inside);
+        assert_eq!(paper.read(), [Order::LetThrough(true), Order::LetThrough(false)]);
+
+        let (mut pane, paper) = up(false);
+        pane.follow(inside);
+        assert_eq!(paper.read(), []);
     }
 
     #[test]
     fn clicks_beside_the_page_go_through_the_margin() {
         let (mut pane, paper) = pane();
-        pane.show(json!(1));
+        pane.show(json!(1), false);
         pane.size = Some(Size::new(360., 200.));
         pane.put(Point::new(100., 50.), Point::ZERO, 1.);
         paper.read();

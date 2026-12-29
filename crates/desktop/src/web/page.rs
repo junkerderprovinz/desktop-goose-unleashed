@@ -175,8 +175,16 @@ fn come_up(window: &WebviewWindow, focus: bool) -> tauri::Result<()> {
             }
         })?;
     }
+    // A window that cannot take the focus does not get it from Windows when it comes up.
+    #[cfg(windows)]
+    window.set_focusable(focus)?;
     window.show()?;
-    if focus { window.set_focus() } else { Ok(()) }
+    if focus {
+        return window.set_focus();
+    }
+    #[cfg(windows)]
+    window.set_focusable(true)?;
+    Ok(())
 }
 
 /// Nothing for `system`, which the window follows by itself.

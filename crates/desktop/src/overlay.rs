@@ -458,13 +458,14 @@ impl Overlay {
                 self.menu = at;
                 let view = json!({ "name": name, "acts": acts, "sound": self.store.settings().sound });
                 if let Some(pane) = self.pane(Kind::Menu) {
-                    pane.show(json!({ "view": view }));
+                    pane.show(json!({ "view": view }), false);
                 }
             }
             Effect::NoMenu => self.hide(Kind::Menu),
             Effect::Panel(Some(view)) => {
+                let unasked = view.phase == "letter";
                 self.view = Some(json!(view));
-                self.show_panel();
+                self.show_panel(unasked);
             }
             Effect::Panel(None) => {
                 self.view = None;
@@ -496,7 +497,7 @@ impl Overlay {
                     self.hide(Kind::Panel);
                     self.hide(Kind::Menu);
                 } else {
-                    self.show_panel();
+                    self.show_panel(true);
                 }
             }
             Effect::Agenda { from, to } => {
@@ -629,13 +630,11 @@ impl Overlay {
         }
     }
 
-    fn show_panel(&mut self) {
+    fn show_panel(&mut self, unasked: bool) {
         let Some(view) = self.view.as_ref().filter(|_| !self.stage.as_ref().is_some_and(Stage::is_aside)) else { return };
         let props = json!({ "view": view, "outline": self.outline, "grip": [self.grip.x, self.grip.y] });
-        let unasked = view["phase"] == "letter";
         if let Some(pane) = self.pane(Kind::Panel) {
-            pane.unasked = unasked;
-            pane.show(props);
+            pane.show(props, unasked);
         }
     }
 
@@ -648,7 +647,7 @@ impl Overlay {
         let names: HashMap<_, _> = Helper::ALL.iter().map(|helper| (helper.id(), settings.name(*helper))).collect();
         let view = json!({ "names": names });
         if let Some(pane) = self.pane(Kind::Picker) {
-            pane.show(json!({ "view": view }));
+            pane.show(json!({ "view": view }), false);
         }
     }
 
@@ -659,7 +658,7 @@ impl Overlay {
         {
             self.outline.clone_from(&seat.outline);
             self.grip = seat.grip;
-            self.show_panel();
+            self.show_panel(true);
         }
         let Some(stage) = &self.stage else { return };
         let (corner, scale, room) = (stage.screen().origin(), stage.scale(), stage.size());

@@ -357,6 +357,45 @@ const dropPicture = (frame, width, height) =>
     document.body.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
   }, [width, height]);
 
+everywhere('the bubble is as large as what it shows', async (browser) => {
+  const { ask, frame, set, page } = await open(browser, 'http://goose.test/', { saved: { ...settings, bubble: [716, 674] } });
+  await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+  const size = async (view) => {
+    await ask('panel', null);
+    await frame.locator('.talk').waitFor({ state: 'hidden' });
+    await ask('panel', view);
+    await frame.locator('.talk').waitFor();
+    return frame.locator('.talk').evaluate((el) => [el.offsetWidth, el.offsetHeight, el.scrollHeight - el.clientHeight]);
+  };
+  const letter = (text) => ({ ...question, phase: 'letter', letter: { from: 'Board', title: 'News', text, state: 'open' } });
+  const short = await size(letter('Done.'));
+  const longer = await size(letter('The backup ran through tonight, and every single file is where it belongs.'));
+  const long = await size(letter('The backup ran through tonight, and every single file is where it belongs. '.repeat(9)));
+  const endless = await size(letter('The backup ran through tonight.\n\n'.repeat(60)));
+  assert.equal(short[0], 360);
+  assert.ok(short[1] < 220, `${short}`);
+  assert.ok(longer[0] > 440 && longer[0] < 716 && longer[1] < 220, `${longer}`);
+  assert.equal(long[0], 716);
+  assert.ok(long[1] > longer[1] && long[2] === 0, `${long}`);
+  assert.equal(endless[1], 584);
+  await ask('panel', { ...question, phase: 'done', prompt: 'Tidy up', earlier: [], result: 'All tidy.' });
+  await frame.locator('.result').waitFor();
+  assert.equal(await frame.locator('.talk').evaluate((el) => el.offsetWidth), 420);
+  await page.close();
+});
+
+everywhere('the field grows with what is typed', async (browser, name) => {
+  const { ask, frame } = await open(browser, 'http://goose.test/');
+  await ask('panel', question);
+  const height = () => frame.locator('.talk').evaluate((el) => el.offsetHeight);
+  await frame.locator('.talk').waitFor();
+  const before = await height();
+  await frame.locator('.panel textarea').fill('one\ntwo\nthree\nfour\nfive');
+  const grows = await frame.evaluate(() => CSS.supports('field-sizing', 'content'));
+  if (name === 'chromium') assert.ok(grows);
+  assert.equal((await height()) > before, grows);
+});
+
 everywhere('a picture dropped beside the bubble goes along, scaled down for the brain and again for the panel', async (browser) => {
   const { page, frame, told, ask, set, errors } = await open(browser, 'http://goose.test/');
   await ask('panel', question);

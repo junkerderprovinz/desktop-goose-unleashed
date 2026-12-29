@@ -68,16 +68,25 @@ const unlock = (e) => say('password', { text: new FormData(e.target).get('passwo
 
 const vFocus = { mounted: (el) => el.focus() };
 
-const size = ref(settings.bubble);
+// What somebody pulled at keeps that size as long as it is there. After that only the width counts, as a limit.
+const size = ref([]);
+const most = ref(settings.bubble[0]);
 const look = computed(() => {
   const [wide, high] = size.value;
-  return { class: { high }, style: { '--wide': wide && `${wide}px`, '--high': high && `${high}px` } };
+  const px = (n) => n && `${n}px`;
+  return { class: { wide, high }, style: { '--most': px(most.value), '--wide': px(wide), '--high': px(high) } };
 });
+
+function keepSize() {
+  most.value = size.value.length ? (size.value[0] ?? most.value) : undefined;
+  say('resize', { size: most.value ? [most.value] : [] });
+}
 
 watch(() => props.view.phase, (_, before) => {
   note.value = '';
   // She may get done with a task in the middle of a sentence.
   if (talks() && ['work', 'done'].includes(before)) return;
+  size.value = [];
   draft.value = '';
   loot.clear();
 });
@@ -193,5 +202,5 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       </div>
     </template>
   </div>
-  <Grips v-model="size" :box="talk" :grip="grip" @done="say('resize', { size })" />
+  <Grips v-model="size" :box="talk" :grip="grip" @done="keepSize" />
 </template>

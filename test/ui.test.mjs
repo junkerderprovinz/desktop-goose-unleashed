@@ -275,11 +275,17 @@ test('a note goes along and stays in the field when it does not arrive', async (
   assert.equal(find('.note button').disabled, false);
 });
 
-/** Pulls at a grip of a bubble of 360 by 200. */
+/** happy-dom lays nothing out, so the bubble is 360 by 200 until it is pulled. */
+function layOut(box) {
+  const side = (name, own) => ({ get: () => parseInt(box.style.getPropertyValue(name), 10) || own });
+  Object.defineProperties(box, { offsetWidth: side('--wide', 360), offsetHeight: side('--high', 200) });
+}
+
+/** Pulls at a grip of the bubble. */
 async function pull(grip, selector, x, y) {
   const { acts, find } = await open(mountPanel, { view: ask, grip }, shelf());
   const box = find('.talk');
-  Object.defineProperties(box, { offsetWidth: { value: 360 }, offsetHeight: { value: 200 } });
+  layOut(box);
   const el = find(selector);
   el.setPointerCapture = () => {};
   const point = (type, screenX, screenY) => el.dispatchEvent(Object.assign(new page.Event(type, { bubbles: true }), { button: 0, screenX, screenY }));
@@ -294,7 +300,7 @@ async function pull(grip, selector, x, y) {
 test('the free corner pulls the bubble larger, whichever corner that is', async () => {
   const right = await pull([1, -1], '.corner', 40, -30);
   assert.deepEqual(right.size, ['400px', '230px']);
-  assert.deepEqual(right.acts.map(({ act }) => act), ['resize']);
+  assert.deepEqual(right.acts, [{ act: 'resize', size: [400] }]);
   assert.deepEqual((await pull([-1, 0.5], '.corner', -40, 30)).size, ['400px', '260px']);
 });
 
@@ -307,6 +313,30 @@ test('a double click lets the bubble pick its own size again', async () => {
   const { acts, find } = await open(mountPanel, { view: ask, grip: [1, 1] }, shelf());
   find('.corner').dispatchEvent(new page.Event('dblclick', { bubbles: true }));
   assert.deepEqual(acts, [{ act: 'resize', size: [] }]);
+});
+
+test('a bubble that was pulled keeps that size only until it shows something else', async () => {
+  const { acts, find, show } = await open(mountPanel, { view: ask, grip: [1, 1] }, shelf());
+  const box = find('.talk');
+  layOut(box);
+  const pull = async (selector) => {
+    const el = find(selector);
+    el.setPointerCapture = () => {};
+    for (const [type, to] of [['pointerdown', 0], ['pointermove', 90], ['pointerup', 90]]) {
+      el.dispatchEvent(Object.assign(new page.Event(type), { button: 0, screenX: to, screenY: to }));
+      await nextTick();
+    }
+  };
+  const size = () => ['--most', '--wide', '--high'].map((name) => box.style.getPropertyValue(name));
+  await pull('.corner');
+  assert.deepEqual(size(), ['450px', '450px', '290px']);
+  await show({ view: work, grip: [1, 1] });
+  assert.deepEqual(size(), ['450px', '', '']);
+  await pull('.grip.y');
+  assert.deepEqual(size(), ['450px', '', '290px']);
+  assert.deepEqual(acts.at(-1), { act: 'resize', size: [450] });
+  await show({ view: { ...work, phase: 'done', result: 'Tidy.' }, grip: [1, 1] });
+  assert.deepEqual(size(), ['450px', '', '290px']);
 });
 
 test('she hears when somebody starts an answer to a letter and when it is wiped out again', async () => {
