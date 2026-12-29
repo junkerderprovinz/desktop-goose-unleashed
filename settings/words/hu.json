@@ -654,8 +654,6 @@
     "cryptoButton": "Kripto"
   },
   "give": {
-    "appeal": "Dobj egy érmét a lovagodnak. Tényleg segít, és égve tartja a tüzet a kovácsműhelyben. Minden, amit építek, ingyenes, és nem mutat reklámot.",
-    "coffee": "A fizetés a Buy Me a Coffee-n keresztül történik. Nem kell hozzá fiók.",
     "crypto": {
       "title": "Támogatás kriptóval",
       "networks": "Hálózatok"

@@ -654,8 +654,6 @@
     "cryptoButton": "Kripto"
   },
   "give": {
-    "appeal": "Bota txanpon bat zure zaldunari. Benetan laguntzen du eta burdinolako sua piztuta mantentzen du. Egiten dudan guztia doakoa da eta ez du iragarkirik erakusten.",
-    "coffee": "Ordainketa Buy Me a Coffee bidez egiten da. Ez duzu konturik behar.",
     "crypto": {
       "title": "Eman kriptoarekin",
       "networks": "Sareak"

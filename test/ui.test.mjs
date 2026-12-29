@@ -124,6 +124,17 @@ test('the log tells how each step went', async () => {
   assert.deepEqual(acts, [{ act: 'stop' }]);
 });
 
+test('what can be done with an answer stands in one line with the button that sends, each with its glyph', async () => {
+  const { acts, el, press, show } = await panel({ ...work, phase: 'done', result: 'All tidy.' });
+  const line = () => [...el.querySelectorAll('form .row > button')].map((b) => [b.textContent, Boolean(b.querySelector('svg path'))]);
+  assert.deepEqual(line(), [['New task', true], ['Close', true], ['Send', true]]);
+  press('New task');
+  press('Close');
+  assert.deepEqual(acts, [{ act: 'new' }, { act: 'close' }]);
+  await show({ view: work });
+  assert.deepEqual(line(), [['Stop', true], ['Send', true]]);
+});
+
 test('dots hop from the moment a task is sent until something else moves or the answer is there', async () => {
   const { find, show } = await panel(ask);
   assert.equal(find('.dots'), null);

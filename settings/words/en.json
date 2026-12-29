@@ -654,8 +654,6 @@
     "cryptoButton": "Crypto"
   },
   "give": {
-    "appeal": "Toss a coin to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads.",
-    "coffee": "The payment runs through Buy Me a Coffee. You do not need an account.",
     "crypto": {
       "title": "Donate with crypto",
       "networks": "Networks"

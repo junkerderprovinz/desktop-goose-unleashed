@@ -654,8 +654,6 @@
     "cryptoButton": "Kripto"
   },
   "give": {
-    "appeal": "Lemparkan koin untuk ksatriamu. Itu sangat membantu dan menjaga api di bengkel tempa tetap menyala. Semua yang kubuat gratis dan tanpa iklan.",
-    "coffee": "Pembayaran dilakukan melalui Buy Me a Coffee. Kamu tidak perlu akun.",
     "crypto": {
       "title": "Donasi dengan kripto",
       "networks": "Jaringan"

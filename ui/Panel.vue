@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { t } from '../src/i18n.js';
 import { settings } from '../src/store.js';
+import Act from './Act.vue';
 import { sendOnEnter } from './enter.js';
 import Field from './Field.vue';
 import Grips from './Grips.vue';
@@ -120,7 +121,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
     <template v-else-if="view.phase === 'lock'">
       <form @submit.prevent="unlock">
         <input v-focus type="password" name="password" :aria-label="t('password')" />
-        <button class="primary" type="submit">{{ t('send') }}</button>
+        <Act glyph="SendTest" :text="t('send')" class="primary" type="submit" />
       </form>
       <p v-if="view.wrongPassword" class="said err">{{ t('wrongPassword') }}</p>
     </template>
@@ -139,7 +140,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <textarea v-model="note" rows="2" :aria-label="t('letter.note')" :placeholder="t('letter.note')" @keydown.enter="sendOnEnter"></textarea>
         <p v-if="view.letter.state === 'failed'" class="said err" role="alert">{{ t('letter.failed') }}</p>
         <div class="row end">
-          <button class="primary" type="submit" :disabled="view.letter.state === 'sending'">{{ t(note.trim() ? 'letter.send' : 'letter.read') }}</button>
+          <Act v-bind="note.trim() ? { glyph: 'SendTest', text: t('letter.send') } : { glyph: 'Confirm', text: t('letter.read') }" class="primary" type="submit" :disabled="view.letter.state === 'sending'" />
         </div>
       </form>
     </template>
@@ -170,9 +171,9 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <p v-if="view.confirm.path" class="path">{{ view.confirm.path }}</p>
         <pre v-if="view.confirm.detail">{{ view.confirm.detail }}</pre>
         <div class="row">
-          <button class="primary" @click="say('allow')">{{ t('allow') }}</button>
-          <button @click="say('deny')">{{ t('deny') }}</button>
-          <button @click="say('trust')">{{ t('allowAll') }}</button>
+          <Act glyph="Confirm" :text="t('allow')" class="primary" @click="say('allow')" />
+          <Act glyph="Reject" :text="t('deny')" @click="say('deny')" />
+          <Act glyph="StopAsking" :text="t('allowAll')" @click="say('trust')" />
         </div>
       </div>
       <p v-if="view.phase === 'done'" :class="['said', 'result', { err: view.failed }]">{{ view.result }}</p>
@@ -182,12 +183,13 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <Shots v-if="view.next.pictures.length" :pictures="view.next.pictures" />
       </section>
       <div class="reply">
-        <Field v-model="draft" hint :rows="1" :loot="loot" :label="t('writeBack')" :button="t('letter.send')" @send="send" />
-        <div v-if="view.phase === 'work'" class="row end"><button @click="say('stop')">{{ t('stop') }}</button></div>
-        <div v-else class="row end">
-          <button @click="say('new')">{{ t('newTask') }}</button>
-          <button @click="say('close')">{{ t('close') }}</button>
-        </div>
+        <Field v-model="draft" hint :rows="1" :loot="loot" :label="t('writeBack')" :button="t('letter.send')" @send="send">
+          <Act v-if="view.phase === 'work'" glyph="Stop" :text="t('stop')" type="button" @click="say('stop')" />
+          <template v-else>
+            <Act glyph="Add" :text="t('newTask')" :title="t('newTask')" type="button" @click="say('new')" />
+            <Act glyph="Close" :text="t('close')" :title="t('close')" type="button" @click="say('close')" />
+          </template>
+        </Field>
       </div>
     </template>
   </div>

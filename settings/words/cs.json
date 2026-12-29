@@ -654,8 +654,6 @@
     "cryptoButton": "Krypto"
   },
   "give": {
-    "appeal": "Hoď svému rytíři groš. Opravdu to pomáhá a udržuje oheň v kovárně. Všechno, co stavím, je zdarma a bez reklam.",
-    "coffee": "Platba probíhá přes Buy Me a Coffee. Účet nepotřebuješ.",
     "crypto": {
       "title": "Přispět kryptem",
       "networks": "Sítě"

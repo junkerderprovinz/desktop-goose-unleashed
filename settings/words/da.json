@@ -654,8 +654,6 @@
     "cryptoButton": "Krypto"
   },
   "give": {
-    "appeal": "Kast en mønt til din ridder. Det hjælper virkelig og holder ilden i smedjen brændende. Alt, hvad jeg bygger, er gratis og viser ingen reklamer.",
-    "coffee": "Betalingen går gennem Buy Me a Coffee. Du behøver ingen konto.",
     "crypto": {
       "title": "Doner med krypto",
       "networks": "Netværk"

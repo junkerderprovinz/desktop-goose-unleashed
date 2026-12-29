@@ -3,6 +3,7 @@ import { ref, useTemplateRef, watch } from 'vue';
 import { CONFIRM_ARMED_MS, confirmPress } from '@glimstone/core';
 import { t } from '../src/i18n.js';
 import { spoken } from '../src/store.js';
+import Act from './Act.vue';
 import Letter from './Letter.vue';
 import Shots from './Shots.vue';
 
@@ -20,7 +21,7 @@ const disarm = () => (asked.value = false);
 watch(asked, (on, _, onCleanup) => {
   if (!on) return;
   const timer = setTimeout(disarm, CONFIRM_ARMED_MS);
-  const press = (e) => e.composedPath().includes(eraser.value) || disarm();
+  const press = (e) => e.composedPath().includes(eraser.value.$el) || disarm();
   window.addEventListener('pointerdown', press, true);
   onCleanup(() => {
     clearTimeout(timer);
@@ -55,7 +56,7 @@ function keep(e) {
       </li>
     </ol>
     <div class="row end">
-      <button ref="eraser" type="button" :class="{ armed: asked }" @click="forget" @blur="disarm" @keydown.escape="keep">{{ t(asked ? 'history.really' : 'history.delete') }}</button>
+      <Act ref="eraser" glyph="Trash" :text="t(asked ? 'history.really' : 'history.delete')" type="button" :class="{ armed: asked }" @click="forget" @blur="disarm" @keydown.escape="keep" />
     </div>
   </template>
 </template>

@@ -654,8 +654,6 @@
     "cryptoButton": "Krypto"
   },
   "give": {
-    "appeal": "Rzuć monetę swojemu rycerzowi. To naprawdę pomaga i podtrzymuje ogień w kuźni. Wszystko, co tworzę, jest darmowe i nie wyświetla reklam.",
-    "coffee": "Płatność odbywa się przez Buy Me a Coffee. Nie potrzebujesz konta.",
     "crypto": {
       "title": "Wesprzyj kryptowalutą",
       "networks": "Sieci"

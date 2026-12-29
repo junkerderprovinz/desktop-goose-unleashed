@@ -654,8 +654,6 @@
     "cryptoButton": "Rafmynt"
   },
   "give": {
-    "appeal": "Kastaðu mynt til riddarans þíns. Það hjálpar í alvöru og heldur eldinum logandi í smiðjunni. Allt sem ég smíða er ókeypis og sýnir engar auglýsingar.",
-    "coffee": "Greiðslan fer í gegnum Buy Me a Coffee. Þú þarft engan aðgang.",
     "crypto": {
       "title": "Styrkja með rafmynt",
       "networks": "Netkerfi"

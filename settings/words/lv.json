@@ -654,8 +654,6 @@
     "cryptoButton": "Kripto"
   },
   "give": {
-    "appeal": "Iemet monētu savam bruņiniekam. Tas tiešām palīdz un uztur uguni kalvē. Viss, ko es veidoju, ir bez maksas un bez reklāmām.",
-    "coffee": "Maksājums notiek caur Buy Me a Coffee. Konts nav vajadzīgs.",
     "crypto": {
       "title": "Ziedot ar kripto",
       "networks": "Tīkli"

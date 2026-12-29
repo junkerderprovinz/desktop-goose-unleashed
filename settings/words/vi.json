@@ -654,8 +654,6 @@
     "cryptoButton": "Tiền mã hóa"
   },
   "give": {
-    "appeal": "Hãy tung một đồng xu cho hiệp sĩ của bạn. Điều đó thật sự giúp ích và giữ cho lửa trong lò rèn luôn cháy. Mọi thứ tôi làm đều miễn phí và không có quảng cáo.",
-    "coffee": "Thanh toán diễn ra qua Buy Me a Coffee. Bạn không cần tài khoản.",
     "crypto": {
       "title": "Ủng hộ bằng tiền mã hóa",
       "networks": "Mạng"

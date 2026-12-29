@@ -654,8 +654,6 @@
     "cryptoButton": "Kripto"
   },
   "give": {
-    "appeal": "Baci novčić svom vitezu. Stvarno pomaže i održava vatru u kovačnici. Sve što gradim je besplatno i nema reklama.",
-    "coffee": "Plaćanje ide preko Buy Me a Coffee. Račun ti ne treba.",
     "crypto": {
       "title": "Doniraj kriptom",
       "networks": "Mreže"

@@ -654,8 +654,6 @@
     "cryptoButton": "Kripto"
   },
   "give": {
-    "appeal": "Şövalyene bir sikke at. Gerçekten işe yarıyor ve demirhanedeki ateşi yanık tutuyor. Yaptığım her şey ücretsiz ve reklam göstermiyor.",
-    "coffee": "Ödeme Buy Me a Coffee üzerinden yapılır. Hesaba ihtiyacın yok.",
     "crypto": {
       "title": "Kripto ile bağış",
       "networks": "Ağlar"

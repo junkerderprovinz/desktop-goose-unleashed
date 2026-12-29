@@ -120,6 +120,9 @@ html, body {
   cursor: pointer;
 }
 .panel button.primary { background: var(--tint); color: var(--tint-ink); }
+.panel button.act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.panel .act svg { position: static; flex: none; width: 14px; height: 14px; }
+.panel .act path { fill: currentColor; stroke: none; }
 .panel button:hover { filter: brightness(0.94); }
 .panel button:disabled { opacity: 0.5; cursor: default; }
 .panel button:focus-visible, .panel a:focus-visible { outline: 2px solid #23211d; outline-offset: 2px; }
@@ -138,6 +141,7 @@ html, body {
   scrollbar-width: thin;
   scrollbar-color: #c9c4b8 transparent;
 }
+.talk:is(.work, .done) { width: min(var(--wide, 420px), calc(var(--room-x, 100vw) - 16px)); }
 .talk.letter { width: min(var(--wide, 460px), calc(var(--room-x, 100vw) - 16px)); }
 
 /* Pulled to a height of its own, which the field fills. */
@@ -220,6 +224,20 @@ html, body {
 }
 
 .panel form button { white-space: nowrap; }
+.panel form:not(.note, .stacked) .row { margin: 0; }
+
+/* Pulled small, the bubble has room for one word beside the other two glyphs. */
+.panel form.stacked { flex-direction: column; align-items: stretch; gap: 0; container-type: inline-size; }
+.panel :is(.stacked, .confirm) button { padding-inline: 11px; }
+@container (max-width: 365px) {
+  .stacked .act:not(.primary, :only-child, :nth-last-child(2):first-child) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 
 .panel :is(textarea, input) {
   flex: 1;
@@ -408,7 +426,7 @@ html, body {
 .panel .letter h2.said { margin: 16px 0 4px; font-size: 15px; }
 .panel .letter header + h2.said { margin-top: 0; }
 .panel form.note { flex-direction: column; align-items: stretch; gap: 0; margin-top: 4px; }
-.panel .note textarea { flex: none; }
+.panel :is(.note, .stacked) textarea { flex: none; }
 .panel .note .err { margin: 8px 0 0; }
 
 .confirm {

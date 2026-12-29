@@ -654,8 +654,6 @@
     "cryptoButton": "Cripto"
   },
   "give": {
-    "appeal": "Aruncă o monedă cavalerului tău. Chiar ajută și ține focul aprins în fierărie. Tot ce construiesc e gratuit și nu afișează reclame.",
-    "coffee": "Plata se face prin Buy Me a Coffee. Nu ai nevoie de cont.",
     "crypto": {
       "title": "Donează în cripto",
       "networks": "Rețele"

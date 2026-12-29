@@ -654,8 +654,6 @@
     "cryptoButton": "Cripto"
   },
   "give": {
-    "appeal": "Llança una moneda al teu cavaller. Ajuda de debò i manté encès el foc de la farga. Tot el que construeixo és gratuït i no mostra anuncis.",
-    "coffee": "El pagament es fa a través de Buy Me a Coffee. No et cal cap compte.",
     "crypto": {
       "title": "Donar amb cripto",
       "networks": "Xarxes"

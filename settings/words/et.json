@@ -654,8 +654,6 @@
     "cryptoButton": "Krüpto"
   },
   "give": {
-    "appeal": "Viska oma rüütlile münt. See aitab päriselt ja hoiab sepikoja tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.",
-    "coffee": "Makse toimub Buy Me a Coffee kaudu. Kontot pole vaja.",
     "crypto": {
       "title": "Anneta krüptoga",
       "networks": "Võrgud"

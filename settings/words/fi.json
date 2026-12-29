@@ -654,8 +654,6 @@
     "cryptoButton": "Krypto"
   },
   "give": {
-    "appeal": "Heitä ritarillesi kolikko. Se auttaa oikeasti ja pitää ahjon tulen palamassa. Kaikki, mitä teen, on ilmaista eikä näytä mainoksia.",
-    "coffee": "Maksu hoidetaan Buy Me a Coffeen kautta. Et tarvitse tiliä.",
     "crypto": {
       "title": "Lahjoita kryptolla",
       "networks": "Verkot"

@@ -654,8 +654,6 @@
     "cryptoButton": "Cripto"
   },
   "give": {
-    "appeal": "Getta una moneta al tuo cavaliere. Aiuta davvero e tiene acceso il fuoco della fucina. Tutto ciò che costruisco è gratuito e non mostra pubblicità.",
-    "coffee": "Il pagamento avviene tramite Buy Me a Coffee. Non serve un account.",
     "crypto": {
       "title": "Donare in cripto",
       "networks": "Reti"

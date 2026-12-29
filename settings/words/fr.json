@@ -654,8 +654,6 @@
     "cryptoButton": "Crypto"
   },
   "give": {
-    "appeal": "Lance une pièce à ton chevalier. Ça aide vraiment et ça garde le feu de la forge allumé. Tout ce que je construis est gratuit et sans publicité.",
-    "coffee": "Le paiement passe par Buy Me a Coffee. Aucun compte n’est nécessaire.",
     "crypto": {
       "title": "Faire un don en crypto",
       "networks": "Réseaux"

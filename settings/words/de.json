@@ -654,8 +654,6 @@
     "cryptoButton": "Krypto"
   },
   "give": {
-    "appeal": "Wirf deinem Ritter eine Münze zu. Das hilft mir wirklich und hält das Feuer in der Schmiede am Brennen. Alles, was ich baue, kostet nichts und zeigt keine Werbung.",
-    "coffee": "Die Zahlung läuft direkt bei Buy Me a Coffee. Ein Konto brauchst du nicht.",
     "crypto": {
       "title": "Mit Krypto spenden",
       "networks": "Netzwerke"

@@ -13,7 +13,7 @@ const NAME = 'Desktop Goose Unleashed';
 const { about: updates, state, check, install, restart, setAuto } = useUpdates();
 const giving = ref('');
 
-const { about, help, give } = t();
+const { about, help } = t();
 const { versionCard, componentsCard } = theirs();
 
 const version = computed(() => {
@@ -56,7 +56,7 @@ const aboutCard = {
   cryptoGlyph: GLYPHS.Bitcoin,
   onCrypto: () => (giving.value = 'crypto'),
 };
-const coffee = { title: 'Buy Me a Coffee', appeal: give.appeal, intro: give.coffee, closeLabel: t().window.close };
+const coffee = { title: 'Buy Me a Coffee', closeLabel: t().window.close };
 </script>
 
 <template>

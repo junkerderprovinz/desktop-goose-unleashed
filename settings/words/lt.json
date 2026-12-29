@@ -654,8 +654,6 @@
     "cryptoButton": "Kriptovaliuta"
   },
   "give": {
-    "appeal": "Mesk monetą savo riteriui. Tai tikrai padeda ir palaiko ugnį kalvėje. Viskas, ką kuriu, yra nemokama ir be reklamų.",
-    "coffee": "Mokėjimas vyksta per Buy Me a Coffee. Paskyros nereikia.",
     "crypto": {
       "title": "Paremti kriptovaliuta",
       "networks": "Tinklai"

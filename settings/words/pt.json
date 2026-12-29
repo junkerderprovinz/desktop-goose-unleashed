@@ -654,8 +654,6 @@
     "cryptoButton": "Cripto"
   },
   "give": {
-    "appeal": "Atira uma moeda ao teu cavaleiro. Ajuda mesmo e mantém aceso o fogo da forja. Tudo o que construo é gratuito e não mostra anúncios.",
-    "coffee": "O pagamento é feito através do Buy Me a Coffee. Não precisas de conta.",
     "crypto": {
       "title": "Doar com cripto",
       "networks": "Redes"

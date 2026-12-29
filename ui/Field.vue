@@ -1,6 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import { t } from '../src/i18n.js';
+import Act from './Act.vue';
 import Shots from './Shots.vue';
 import { sendOnEnter } from './enter.js';
 
@@ -33,9 +34,12 @@ function send(e) {
 
 <template>
   <Shots v-if="pictures.length" loose :pictures="pictures.map((picture) => picture.small)" @remove="takeOut" />
-  <form :class="{ over }" @submit.prevent="send">
+  <form :class="{ over, stacked: $slots.default }" @submit.prevent="send">
     <textarea ref="field" v-model="draft" v-focus name="q" :rows="rows" :aria-label="label" :placeholder="hint ? label : null" @keydown.enter="sendOnEnter"></textarea>
-    <button class="primary" type="submit" :disabled="packing > 0">{{ button }}</button>
+    <div class="row end">
+      <slot></slot>
+      <Act glyph="SendTest" :text="button" class="primary" type="submit" :disabled="packing > 0" />
+    </div>
   </form>
   <p v-if="mishap" class="said err" role="alert">{{ t(mishap) }}</p>
 </template>
