@@ -15,8 +15,8 @@ use std::collections::HashMap;
 
 use goose_core::kurbo::{Affine, Point, Rect, Size};
 use goose_core::{
-    Beat, Brain, Cursor, Effect, Event, Feed, Goose, Helper, Ideas, Input, Look, MenuAct, Moment, PanelAct, RACCOON_PARTS, Settings, Start,
-    WindowInFront,
+    Beat, Brain, Cursor, Effect, Event, Feed, Goose, Helper, Ideas, Input, Look, MenuAct, Moment, PanelAct, Settings, Start, WindowInFront,
+    raccoon_pictures,
 };
 use js_sys::{Array, Date};
 use serde::Deserialize;
@@ -255,7 +255,7 @@ impl Shell {
 /// A pose of the raccoon takes several pictures, and he would show up in pieces while they arrive.
 fn fetch_ahead(paper: &mut Paper, who: Option<Helper>) {
     if who == Some(Helper::Raccoon) {
-        RACCOON_PARTS.iter().for_each(|&name| paper.pictures.ask(name.into()));
+        raccoon_pictures().for_each(|name| paper.pictures.ask(name));
     }
 }
 

@@ -200,6 +200,14 @@ pub(crate) fn on_him(w: &World, c: &mut dyn Canvas) {
     put_on(&format!("booh-{view}{hat}"), ghost_head(pose), false, false, 0., c);
 }
 
+pub(crate) fn of_raccoon() -> impl Iterator<Item = String> {
+    ON_RACCOON.iter().flat_map(|(hat, _)| ["side", "front", "back", "curled"].map(|view| on_raccoon_from(view, hat)))
+}
+
+fn on_raccoon_from(view: &str, hat: &str) -> String {
+    format!("props/hats/raccoon-{view}-{hat}")
+}
+
 /// Draws on the picture of his head, or on all of him while he is rolled up.
 pub(crate) fn on_raccoon(w: &World, pose: &Pose, c: &mut dyn Canvas) {
     let sideways = matches!(pose.stance, Stance::Fours | Stance::Upright);
@@ -216,7 +224,7 @@ pub(crate) fn on_raccoon(w: &World, pose: &Pose, c: &mut dyn Canvas) {
     };
     let (shift, turn) = if sideways && pose.face == "sniff" { LIFTED } else { (Vec2::ZERO, 0.) };
     c.begin(Group::Move(Affine::translate(EAR + shift) * Affine::rotate(turn.to_radians()) * Affine::translate(-EAR)));
-    let picture = Picture::Ours(format!("props/hats/raccoon-{view}-{hat}").into());
+    let picture = Picture::Ours(on_raccoon_from(view, hat).into());
     c.picture(&picture, WHOLE, Rect::from_origin_size((x, y), (width, height)), Tint::None);
     c.end();
 }

@@ -1,6 +1,7 @@
 //! The raccoon. His bodies are painted in one piece with their legs, head, tail and arms are laid on them.
 //! He walks on all fours and stands up for whatever needs hands.
 
+use std::borrow::Cow;
 use std::f64::consts::FRAC_PI_2;
 
 use kurbo::{Affine, BezPath, Circle, Point, Rect, Shape, Size, Stroke, Vec2};
@@ -33,8 +34,8 @@ const fn part(picture: &'static str, size: [f64; 2], root: [f64; 2], tip: [f64; 
     Part { picture, size: Size::new(size[0], size[1]), root: Point::new(root[0], root[1]), tip: Point::new(tip[0], tip[1]) }
 }
 
-/// Everything he is put together from, for whoever has to fetch pictures before they can be drawn.
-pub const PARTS: [&str; 51] = [
+/// Everything he is put together from.
+const PARTS: [&str; 51] = [
     "raccoon/arm-fist",
     "raccoon/arm-open",
     "raccoon/arm-point",
@@ -464,6 +465,11 @@ fn head(view: &str, face: &str, part: Part, at: Point, turn: f64, hat: &mut dyn 
     c.picture(&picture, WHOLE, Rect::from_origin_size(Point::ZERO, part.size), Tint::None);
     hat(c);
     c.end();
+}
+
+/// The names of all pictures of him and his hats, for whoever has to fetch them before they can be drawn.
+pub fn raccoon_pictures() -> impl Iterator<Item = Cow<'static, str>> {
+    PARTS.into_iter().map(Cow::from).chain(hats::of_raccoon().map(Cow::from))
 }
 
 /// Draws him looking to the right. `hat` draws on the picture of his head, or on all of him while he is
@@ -996,6 +1002,7 @@ mod tests {
                 let worn: Vec<_> = names.0.iter().filter(|name| name.starts_with("props/hats/")).collect();
                 assert_eq!(worn, [&format!("props/hats/raccoon-{view}-{hat}")], "{stance:?}");
                 assert!(pictures.join(format!("{}.webp", worn[0])).exists(), "{worn:?}");
+                assert!(raccoon_pictures().any(|name| name == *worn[0]), "{worn:?}");
             }
         }
     }
