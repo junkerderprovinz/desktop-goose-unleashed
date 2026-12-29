@@ -3,8 +3,9 @@
 use kurbo::{Affine, Point, Rect, Vec2};
 
 use super::loot;
-use crate::canvas::{Canvas, Group, Picture};
-use crate::raccoon::Stance;
+use crate::canvas::{Canvas, Group, Picture, Tint};
+use crate::figure::WHOLE;
+use crate::raccoon::{Pose, Stance};
 use crate::settings::Helper;
 use crate::world::World;
 
@@ -103,44 +104,20 @@ const STANDING: [(&str, [f64; 2]); 6] = [
     ("tophat", [0.455, 0.280]),
 ];
 
-type Fit = (&'static str, [f64; 4]);
-
-/// Which picture he wears from the side, from ahead and from behind, and where on his head: the
-/// place, the tilt in degrees and how much larger than on her.
-const ON_RACCOON: [(&str, [Fit; 3]); 6] = [
-    (
-        "crown",
-        [
-            ("goose-crown", [24.5, 10., 2., 1.12]),
-            ("goose-front-crown", [28.5, 2.5, 21., 1.25]),
-            ("goose-back-crown", [26.5, 6., 22., 1.25]),
-        ],
-    ),
-    (
-        "party",
-        [("goose-party", [26., 10., 8., 1.25]), ("goose-front-party", [28.5, 1.5, 21., 1.35]), ("goose-back-party", [26., 4., 22., 1.35])],
-    ),
-    (
-        "pickelhaube",
-        [
-            ("goose-pickelhaube", [24., 11., -3., 1.12]),
-            ("goose-front-pickelhaube", [28.5, 3., 21., 1.25]),
-            ("goose-back-pickelhaube", [25.5, 6., 22., 1.25]),
-        ],
-    ),
-    (
-        "pumpkin",
-        [("booh-fly-pumpkin", [23., 9.5, 16., 0.92]), ("booh-pumpkin", [28.5, 5., 35., 1.]), ("booh-back-pumpkin", [28.5, 8., 25., 1.])],
-    ),
-    (
-        "santa",
-        [("goose-santa", [25., 11., 2., 1.]), ("goose-front-santa", [28., 5., 28., 1.]), ("goose-back-santa", [28.5, 9., 28., 1.05])],
-    ),
-    (
-        "tophat",
-        [("goose-tophat", [25., 10., 2., 1.15]), ("goose-front-tophat", [28.5, 3., 21., 1.5]), ("goose-back-tophat", [25.5, 6., 22., 1.5])],
-    ),
+/// Every hat as it is painted on the raccoon's own head, behind his near ear: its corner and its size
+/// on the picture of him from the side, from ahead, from behind and rolled up.
+#[rustfmt::skip]
+const ON_RACCOON: [(&str, [[f64; 4]; 4]); 6] = [
+    ("crown", [[-0.4, -10.3, 43.1, 28.8], [9.3, -8., 38.3, 21.1], [12.1, -7.1, 32.4, 22.], [57.1, -1.1, 23.9, 21.3]]),
+    ("party", [[3.8, -27., 30.7, 45.6], [14.5, -26.6, 27.6, 38.4], [15.7, -26., 25.8, 41.], [60.2, -9.3, 19.7, 29.3]]),
+    ("pickelhaube", [[-2.1, -24., 50.3, 50.3], [4.8, -20.1, 47.5, 43.1], [9.6, -15., 37.4, 46.3], [55.9, -5.9, 24.1, 35.4]]),
+    ("pumpkin", [[-1.9, -15.7, 46.8, 39.8], [4.4, -12.8, 48.1, 34.], [9.1, -8.7, 38.2, 34.7], [43.6, -1.8, 37.4, 29.7]]),
+    ("santa", [[-12.6, -14.4, 56., 38.5], [8.9, -12.9, 54.7, 36.5], [10.7, -8.7, 41.7, 34.9], [41., -2.4, 37.8, 24.6]]),
+    ("tophat", [[-2.3, -17.8, 50.1, 37.6], [1.7, -16.1, 53.6, 35.2], [9.9, -12.5, 37.3, 33.9], [47., -4., 36.6, 32.]]),
 ];
+/// Where his ear is from the side, and how far it moves and turns when he lifts his nose.
+const EAR: Vec2 = Vec2::new(16.7, 12.5);
+const LIFTED: (Vec2, f64) = (Vec2::new(-3.7, 1.3), -12.6);
 
 // These look different from ahead and from behind.
 const SIDED: [&str; 3] = ["santa", "pumpkin", "pickelhaube"];
@@ -188,7 +165,7 @@ fn put_on(file: &str, [x, y, tilt]: [f64; 3], standing: bool, mirrored: bool, re
     let turn = Affine::rotate(tilt.to_radians()) * side * Affine::rotate(own.to_radians());
     c.begin(Group::Move(Affine::translate(Point::new(x, y).to_vec2()) * turn * Affine::translate(-pivot)));
     let picture = Picture::Ours(format!("props/hats/{file}").into());
-    crate::figure::reddened(red, c, |tint, c| c.picture(&picture, crate::figure::WHOLE, Rect::new(0., 0., width, height), tint));
+    crate::figure::reddened(red, c, |tint, c| c.picture(&picture, WHOLE, Rect::new(0., 0., width, height), tint));
     c.end();
 }
 
@@ -223,23 +200,24 @@ pub(crate) fn on_him(w: &World, c: &mut dyn Canvas) {
     put_on(&format!("booh-{view}{hat}"), ghost_head(pose), false, false, 0., c);
 }
 
-/// Draws on the picture of his head.
-pub(crate) fn on_raccoon(w: &World, stance: Stance, c: &mut dyn Canvas) {
-    let sideways = matches!(stance, Stance::Fours | Stance::Upright);
+/// Draws on the picture of his head, or on all of him while he is rolled up.
+pub(crate) fn on_raccoon(w: &World, pose: &Pose, c: &mut dyn Canvas) {
+    let sideways = matches!(pose.stance, Stance::Fours | Stance::Upright);
     if let Some(name) = w.errand.as_ref().and_then(|e| e.topped) {
         return loot::on_his_head(name, sideways, c);
     }
     let Some(hat) = worn(w) else { return };
-    let ahead = !sideways && stance != Stance::Away;
-    let view = match stance {
-        _ if sideways => 0,
-        Stance::Away => 2,
-        _ => 1,
-    };
     let Some((_, views)) = ON_RACCOON.iter().find(|(name, _)| *name == hat) else { return };
-    let (file, [x, y, tilt, size]) = views[view];
-    c.begin(Group::Move(Affine::translate((x, y)) * Affine::scale(size)));
-    put_on(file, [0., 0., tilt], ahead && file.starts_with("goose"), false, 0., c);
+    let (view, [x, y, width, height]) = match pose.stance {
+        _ if sideways => ("side", views[0]),
+        Stance::Away => ("back", views[2]),
+        Stance::Curled => ("curled", views[3]),
+        _ => ("front", views[1]),
+    };
+    let (shift, turn) = if sideways && pose.face == "sniff" { LIFTED } else { (Vec2::ZERO, 0.) };
+    c.begin(Group::Move(Affine::translate(EAR + shift) * Affine::rotate(turn.to_radians()) * Affine::translate(-EAR)));
+    let picture = Picture::Ours(format!("props/hats/raccoon-{view}-{hat}").into());
+    c.picture(&picture, WHOLE, Rect::from_origin_size((x, y), (width, height)), Tint::None);
     c.end();
 }
 

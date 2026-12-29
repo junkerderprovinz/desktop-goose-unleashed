@@ -34,5 +34,6 @@ pub use canvas::{Align, Block, Canvas, Face, Font, Group, Ink, Picture, Tint, Ty
 pub use goose::{Goose, Start};
 pub use kurbo;
 pub use peniko;
+pub use raccoon::PARTS as RACCOON_PARTS;
 pub use settings::{Helper, Settings};
 pub use shell::*;

@@ -26,6 +26,13 @@ impl Pictures {
         std::mem::take(&mut self.wanted)
     }
 
+    pub fn ask(&mut self, name: Cow<'static, str>) {
+        if !self.ours.contains_key(&name) {
+            self.wanted.push(name.to_string());
+            self.ours.insert(name, None);
+        }
+    }
+
     pub fn arrived(&mut self, name: String, picture: ImageBitmap) {
         self.ours.insert(name.into(), Some(picture));
     }
@@ -38,10 +45,7 @@ impl Pictures {
     fn get(&mut self, picture: &Picture) -> Option<&ImageBitmap> {
         match picture {
             Picture::Ours(name) => {
-                if !self.ours.contains_key(name) {
-                    self.ours.insert(name.clone(), None);
-                    self.wanted.push(name.to_string());
-                }
+                self.ask(name.clone());
                 self.ours[name].as_ref()
             }
             Picture::Own(i) => self.own.get(*i),

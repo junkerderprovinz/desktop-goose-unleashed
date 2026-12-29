@@ -33,6 +33,61 @@ const fn part(picture: &'static str, size: [f64; 2], root: [f64; 2], tip: [f64; 
     Part { picture, size: Size::new(size[0], size[1]), root: Point::new(root[0], root[1]), tip: Point::new(tip[0], tip[1]) }
 }
 
+/// Everything he is put together from, for whoever has to fetch pictures before they can be drawn.
+pub const PARTS: [&str; 51] = [
+    "raccoon/arm-fist",
+    "raccoon/arm-open",
+    "raccoon/arm-point",
+    "raccoon/arm-push",
+    "raccoon/arm-upper",
+    "raccoon/back-stand",
+    "raccoon/back-step",
+    "raccoon/crouch",
+    "raccoon/curled",
+    "raccoon/dangle",
+    "raccoon/edge-1",
+    "raccoon/edge-2",
+    "raccoon/edge-3",
+    "raccoon/faces-angry",
+    "raccoon/faces-back",
+    "raccoon/faces-blink",
+    "raccoon/faces-calm",
+    "raccoon/faces-grin",
+    "raccoon/faces-shout",
+    "raccoon/faces-squash",
+    "raccoon/faces-wow",
+    "raccoon/fours",
+    "raccoon/fours-1",
+    "raccoon/fours-3",
+    "raccoon/fours-4",
+    "raccoon/fours-5",
+    "raccoon/fours-6",
+    "raccoon/front-glass",
+    "raccoon/front-point",
+    "raccoon/front-stand",
+    "raccoon/front-step",
+    "raccoon/front-wave1",
+    "raccoon/front-wave2",
+    "raccoon/heads-angry",
+    "raccoon/heads-blink",
+    "raccoon/heads-calm",
+    "raccoon/heads-grin",
+    "raccoon/heads-shout",
+    "raccoon/heads-sleep",
+    "raccoon/heads-sniff",
+    "raccoon/heads-wow",
+    "raccoon/pass-far",
+    "raccoon/push-1",
+    "raccoon/push-2",
+    "raccoon/push-3",
+    "raccoon/sit",
+    "raccoon/stand",
+    "raccoon/step-far",
+    "raccoon/step-near",
+    "raccoon/stoop",
+    "raccoon/tail",
+];
+
 const ARM_UPPER: Part = part("raccoon/arm-upper", [15.3, 27.6], [7.7, 7.2], [7.1, 21.5]);
 const ARM_OPEN: Part = part("raccoon/arm-open", [14.9, 40.7], [8.3, 5.3], [8.6, 34.2]);
 const ARM_FIST: Part = part("raccoon/arm-fist", [14.9, 37.7], [8.4, 5.3], [10.5, 33.1]);
@@ -411,10 +466,16 @@ fn head(view: &str, face: &str, part: Part, at: Point, turn: f64, hat: &mut dyn 
     c.end();
 }
 
-/// Draws him looking to the right. `hat` draws on the picture of his head.
+/// Draws him looking to the right. `hat` draws on the picture of his head, or on all of him while he is
+/// rolled up.
 pub(crate) fn draw(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dyn Canvas) {
     match pose.stance {
-        Stance::Curled => CURLED.draw(FEET, 0., Tint::None, c),
+        Stance::Curled => {
+            CURLED.draw(FEET, 0., Tint::None, c);
+            c.begin(Group::Move(CURLED.place(FEET, 0.)));
+            hat(c);
+            c.end();
+        }
         Stance::Fours | Stance::Upright => sideways(pose, hat, c),
         _ => front(pose, hat, c),
     }
@@ -770,7 +831,7 @@ impl World {
     pub(crate) fn draw_raccoon(&self, c: &mut dyn Canvas) {
         let pose = &self.g.puppet.0;
         c.begin(Group::Move(self.raccoon_place()));
-        draw(pose, &mut |c| hats::on_raccoon(self, pose.stance, c), c);
+        draw(pose, &mut |c| hats::on_raccoon(self, pose, c), c);
         // He takes nothing up before he is on his feet.
         if let Some(gear) = self.gear().filter(|_| pose.rise > 0.95) {
             self.draw_gear(gear, c);
@@ -915,6 +976,31 @@ mod tests {
     }
 
     #[test]
+    fn he_wears_his_own_hat_however_he_holds_himself() {
+        let pictures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src");
+        for hat in ["crown", "party", "pickelhaube", "pumpkin", "santa", "tophat"] {
+            let raccoon = goose(json!({ "helper": "raccoon", "hats": { "raccoon": hat } }));
+            for (stance, view) in [
+                (Stance::Fours, "side"),
+                (Stance::Upright, "side"),
+                (Stance::Toward, "front"),
+                (Stance::Glass, "front"),
+                (Stance::Away, "back"),
+                (Stance::Curled, "curled"),
+            ] {
+                let mut names = Names::default();
+                raccoon.play.with(|w| {
+                    w.g.puppet.0 = Pose::new(stance, "calm");
+                    w.draw_raccoon(&mut names);
+                });
+                let worn: Vec<_> = names.0.iter().filter(|name| name.starts_with("props/hats/")).collect();
+                assert_eq!(worn, [&format!("props/hats/raccoon-{view}-{hat}")], "{stance:?}");
+                assert!(pictures.join(format!("{}.webp", worn[0])).exists(), "{worn:?}");
+            }
+        }
+    }
+
+    #[test]
     fn every_part_of_him_has_a_picture() {
         let mut names = Names::default();
         let all =
@@ -935,7 +1021,9 @@ mod tests {
             }
         }
         let pictures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src");
-        let missing: Vec<_> = names.0.iter().filter(|name| !pictures.join(format!("{name}.webp")).exists()).collect();
+        let missing: Vec<_> = PARTS.iter().filter(|name| !pictures.join(format!("{name}.webp")).exists()).collect();
         assert!(missing.is_empty(), "{missing:?}");
+        let unknown: Vec<_> = names.0.iter().filter(|name| !PARTS.contains(&name.as_str())).collect();
+        assert!(unknown.is_empty(), "{unknown:?}");
     }
 }
