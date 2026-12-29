@@ -26,19 +26,18 @@ const shots = mkdtempSync(join(tmpdir(), 'goose-shots-'));
 const PORT = 5179;
 const GOOSE = `http://localhost:${PORT}/`;
 const DASHBOARD = 'http://localhost:7575';
-// Close enough to see her well. The settings need the room of a real window.
+// Close enough to see her well. The settings and the heist need the room of a real window.
 const VIEW = { width: 960, height: 640 };
 const WINDOW = { width: 1080, height: 720 };
 
 const poke = (page, what) => page.evaluate((w) => new BroadcastChannel('goose').postMessage(w), what);
 const wait = (page, ms) => page.waitForTimeout(ms);
 // The layer that takes the pointer is cut to boxes, and hers is the last.
-const whereSheIs = (page) =>
-  page.evaluate(() => {
-    const boxes = document.getElementById('reach').style.clipPath.split('M').slice(2);
-    const [x, y, w, h] = boxes.at(-1).match(/[\d.-]+/g).map(Number);
-    return [x + w / 2, y + h / 2];
-  });
+const whereSheIs = async (page) => {
+  const box = await page.waitForFunction(() => document.getElementById('reach').style.clipPath.split('M').slice(2).at(-1));
+  const [x, y, w, h] = (await box.jsonValue()).match(/[\d.-]+/g).map(Number);
+  return [x + w / 2, y + h / 2];
+};
 
 const SCENES = [
   {
@@ -80,8 +79,20 @@ const SCENES = [
     },
   },
   {
+    name: 'loot',
+    view: WINDOW,
+    settings: { helper: 'raccoon', mode: 'steroids' },
+    async play(page) {
+      await whereSheIs(page);
+      await poke(page, 'prank:heist');
+      // The goose with the torch has come in, and the painting is still there.
+      await wait(page, 10650);
+    },
+  },
+  {
     name: 'settings',
     page: 'settings/index.html',
+    view: WINDOW,
     settings: { mode: 'steroids', rate: 'normal' },
     async play(page) {
       await page.getByText('Nonsense', { exact: true }).click();
@@ -123,7 +134,7 @@ b { display: block; font-size: 16px; } span { color: #9aa1ab; }
 <script src="${GOOSE}overlay.js"></script>`;
 
 async function capture(browser, scene) {
-  const context = await browser.newContext({ viewport: scene.page ? WINDOW : VIEW, deviceScaleFactor: 3, colorScheme: 'dark', locale: 'en-US' });
+  const context = await browser.newContext({ viewport: scene.view ?? VIEW, deviceScaleFactor: 3, colorScheme: 'dark', locale: 'en-US' });
   const settings = { helper: 'goose', sound: false, language: 'en', theme: 'dark', specialDays: false, rate: 'rare', ...scene.settings };
   await context.addInitScript((s) => {
     localStorage.setItem('goose-settings', JSON.stringify(s));

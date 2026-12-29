@@ -132,6 +132,13 @@ The dashboard, the files and the notes in these pictures are made up. The goose 
 <br><br>
 
 <p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/loot.png"><img src=".github/assets/screenshots/loot-light.png" alt="Five raccoons carrying a painting of a rubber duck across a desktop, with a goose in a police cap shining a torch at them" width="100%"></picture><br>
+  Lord Loot's gang is out for art, and the night watch is out for Lord Loot.
+</p>
+
+<br><br>
+
+<p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/settings.png"><img src=".github/assets/screenshots/settings-light.png" alt="The settings window with the list of pranks, each with a switch" width="100%"></picture><br>
   Every prank has its own switch and a button to try it.
 </p>
