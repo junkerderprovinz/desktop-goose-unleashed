@@ -17,6 +17,8 @@
   "password": "Kāda ir parole?",
   "wrongPassword": "Nepareizi. Mani tik viegli neapvārdosi.",
   "newTask": "Jauns uzdevums",
+  "writeBack": "Atbildi",
+  "next": "Nākamais",
   "stop": "Apturēt",
   "close": "Aizvērt",
   "resize": "Velc, lai mainītu izmēru. Dubultklikšķis to atjauno.",

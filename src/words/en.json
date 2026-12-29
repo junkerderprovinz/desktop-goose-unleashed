@@ -17,6 +17,8 @@
   "password": "What is the password?",
   "wrongPassword": "Wrong. I am not that gullible.",
   "newTask": "New task",
+  "writeBack": "Write back",
+  "next": "Up next",
   "stop": "Stop",
   "close": "Close",
   "resize": "Pull to change the size. A double-click sets it back.",

@@ -17,6 +17,8 @@
   "password": "Quina és la contrasenya?",
   "wrongPassword": "Malament. No soc tan crèdula.",
   "newTask": "Tasca nova",
+  "writeBack": "Respon",
+  "next": "A continuació",
   "stop": "Atura",
   "close": "Tanca",
   "resize": "Estira per canviar la mida. Un doble clic la torna com estava.",

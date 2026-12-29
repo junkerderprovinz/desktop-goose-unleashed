@@ -17,6 +17,8 @@
   "password": "Qual é a palavra-passe?",
   "wrongPassword": "Errado. Não me enganas com essa.",
   "newTask": "Nova tarefa",
+  "writeBack": "Responde",
+  "next": "A seguir",
   "stop": "Parar",
   "close": "Fechar",
   "resize": "Puxa para mudar o tamanho. Um duplo clique repõe-no.",

@@ -21,6 +21,7 @@ impl Demo {
     fn news(&self, news: Brain) {
         if !self.over() {
             self.play.with(|w| w.news(news));
+            self.play.carry_on();
         }
     }
 

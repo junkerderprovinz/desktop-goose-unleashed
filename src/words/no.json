@@ -17,6 +17,8 @@
   "password": "Hva er passordet?",
   "wrongPassword": "Feil. Så lettlurt er jeg ikke.",
   "newTask": "Ny oppgave",
+  "writeBack": "Skriv tilbake",
+  "next": "Neste",
   "stop": "Stopp",
   "close": "Lukk",
   "resize": "Dra for å endre størrelsen. Et dobbeltklikk setter den tilbake.",

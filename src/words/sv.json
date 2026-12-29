@@ -17,6 +17,8 @@
   "password": "Vad är lösenordet?",
   "wrongPassword": "Fel. Så lättlurad är jag inte.",
   "newTask": "Ny uppgift",
+  "writeBack": "Skriv tillbaka",
+  "next": "Näst på tur",
   "stop": "Stopp",
   "close": "Stäng",
   "resize": "Dra för att ändra storleken. Ett dubbelklick återställer den.",

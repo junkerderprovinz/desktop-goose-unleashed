@@ -155,6 +155,43 @@ test('the end shows the result and offers a new task', async () => {
   assert.equal(find('.state.done').textContent, "That didn't work");
 });
 
+const type = async (el, text) => {
+  el.value = text;
+  el.dispatchEvent(new page.Event('input', { bubbles: true }));
+  await nextTick();
+};
+const done = { ...work, phase: 'done', result: 'All done', failed: false };
+
+test('every answer has a field to write back', async () => {
+  const { acts, find, press } = await panel(done);
+  assert.equal(find('textarea').placeholder, 'Write back');
+  await type(find('textarea'), ' And the shed? ');
+  press('Send');
+  assert.deepEqual(acts.at(-1), { act: 'send', text: 'And the shed?' });
+});
+
+test('what is being written stays there when she finishes in the meantime', async () => {
+  const { acts, find, press, show } = await panel(work);
+  await type(find('textarea'), 'And the shed?');
+  await show({ view: done });
+  assert.equal(find('textarea').value, 'And the shed?');
+  press('Send');
+  await nextTick();
+  assert.equal(find('textarea').value, '');
+  assert.deepEqual(acts, [{ act: 'writes', on: true }, { act: 'send', text: 'And the shed?' }, { act: 'writes', on: false }]);
+});
+
+test('the talk so far stands above the task, and what waits stands below it', async () => {
+  const earlier = [{ prompt: 'Is it raining?', pictures: [], answer: 'Yes.', failed: false }];
+  const { el, find, show } = await panel({ ...work, earlier, next: { prompt: 'The shed too', pictures: [] } });
+  assert.deepEqual([...el.querySelectorAll('.talk h2')].map((h) => h.textContent), ['Is it raining?', 'Tidy up', 'The shed too']);
+  assert.equal(find('.earlier .said').textContent, 'Yes.');
+  assert.equal(find('.next small').textContent, 'Up next');
+  await show({ view: { ...done, earlier } });
+  assert.equal(find('.next'), null);
+  assert.equal(el.querySelectorAll('.result').length, 1);
+});
+
 test('nothing an agent writes becomes part of the page', async () => {
   const log = [step({ label: HOSTILE }), { kind: 'say', text: HOSTILE }];
   const confirm = { label: HOSTILE, path: HOSTILE, detail: HOSTILE };
@@ -338,8 +375,8 @@ test('text from an office program stays text although a picture of it comes alon
   await show(null);
 });
 
-test('a file dropped while she works does not take the place of the page', async () => {
-  const { find, show } = await panel(work);
+test('a file dropped where there is no field does not take the place of the page', async () => {
+  const { find, show } = await panel({ phase: 'lock' });
   assert.equal(hand('drop', [image('10x10')]), true);
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal(find('.shots'), null);

@@ -17,6 +17,8 @@
   "password": "Hvad er adgangskoden?",
   "wrongPassword": "Forkert. Så nem er jeg ikke at narre.",
   "newTask": "Ny opgave",
+  "writeBack": "Skriv tilbage",
+  "next": "Det næste",
   "stop": "Stop",
   "close": "Luk",
   "resize": "Træk for at ændre størrelsen. Et dobbeltklik sætter den tilbage.",

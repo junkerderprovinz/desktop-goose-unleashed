@@ -136,9 +136,9 @@ const deeds = {
   keep: (key, value) => localStorage.setItem(key, value),
   password: (text) => sessionStorage.setItem('goose-password', text),
   remember,
-  task(prompt, pictures) {
+  task(prompt, pictures, before) {
     const { helper, brains, brain, ask, folder, tools } = settings;
-    const order = { prompt, pictures, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), ask, folder, tools };
+    const order = { prompt, pictures, before, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), ask, folder, tools };
     task = work(order, (news) => goose.brain(JSON.stringify(news)));
   },
   answer: (id, ok) => task.answer(id, ok),

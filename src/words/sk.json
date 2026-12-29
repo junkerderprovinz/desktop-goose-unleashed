@@ -17,6 +17,8 @@
   "password": "Aké je heslo?",
   "wrongPassword": "Zle. Na to ti neskočím.",
   "newTask": "Nová úloha",
+  "writeBack": "Odpovedz",
+  "next": "Nasleduje",
   "stop": "Stop",
   "close": "Zavrieť",
   "resize": "Ťahaním zmeníš veľkosť. Dvojklik ju vráti späť.",

@@ -39,7 +39,7 @@ fn at_work() -> Goose {
 }
 
 fn shown(effects: Vec<Effect>) -> PanelView {
-    let views = effects.into_iter().rev().find_map(|effect| if let Effect::Panel(view) = effect { view } else { None });
+    let views = effects.into_iter().rev().find_map(|effect| if let Effect::Panel(view) = effect { view.map(|view| *view) } else { None });
     views.expect("a panel")
 }
 

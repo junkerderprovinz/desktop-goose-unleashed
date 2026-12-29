@@ -2,13 +2,16 @@
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { t } from '../src/i18n.js';
 import { settings } from '../src/store.js';
+import { sendOnEnter } from './enter.js';
+import Field from './Field.vue';
 import Grips from './Grips.vue';
 import History from './History.vue';
 import Letter from './Letter.vue';
 import { gather } from './gather.js';
 import Shots from './Shots.vue';
 
-// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, prompt, pictures, log, confirm, result, failed, examples, demo, wrongPassword, letter }
+// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, earlier, prompt, pictures, next, log, confirm, result, failed, examples, demo, wrongPassword, letter }
+// earlier = [{ prompt, pictures, answer, failed }], and next = { prompt, pictures } or null waits for the end of the task
 // log = [{ kind: 'step'|'say', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
 // confirm = { label, path, detail } or null
 // letter = { from, title, text, state: 'open'|'sending'|'failed' } or null
@@ -47,27 +50,20 @@ async function forget() {
   clock.value.focus();
 }
 
-const { pictures, packing, mishap, over, drop, clear } = gather(() => props.view.phase === 'ask' && !past.value);
-const field = useTemplateRef('field');
+const talks = () => ['work', 'done'].includes(props.view.phase);
+const loot = gather(() => (props.view.phase === 'ask' || talks()) && !past.value);
+const { pictures, packing, mishap } = loot;
 
-function takeOut(i) {
-  drop(i);
-  field.value.focus();
-}
+// The history puts the field away, and what is in there has to be there again afterwards.
+const draft = ref('');
+const note = ref('');
 
-function send(e) {
-  const text = new FormData(e.target).get('q').trim();
-  if (packing.value || !(text || pictures.value.length)) return;
-  say('send', pictures.value.length ? { text, pictures: pictures.value } : { text });
+function send(wish) {
+  say('send', wish);
+  draft.value = '';
+  loot.clear();
 }
 const unlock = (e) => say('password', { text: new FormData(e.target).get('password') });
-
-function sendOnEnter(e) {
-  // While a word of Japanese or Chinese is being picked, Enter belongs to it. WebKit only tells by the 229.
-  if (e.shiftKey || e.isComposing || e.keyCode === 229) return;
-  e.preventDefault();
-  e.target.form.requestSubmit();
-}
 
 const vFocus = { mounted: (el) => el.focus() };
 
@@ -77,29 +73,30 @@ const look = computed(() => {
   return { class: { high }, style: { '--wide': wide && `${wide}px`, '--high': high && `${high}px` } };
 });
 
-// The history puts the field away, and what is in there has to be there again afterwards.
-const draft = ref('');
-const note = ref('');
-watch(() => props.view.phase, () => {
-  note.value = draft.value = '';
-  clear();
+watch(() => props.view.phase, (_, before) => {
+  note.value = '';
+  // She may get done with a task in the middle of a sentence.
+  if (talks() && ['work', 'done'].includes(before)) return;
+  draft.value = '';
+  loot.clear();
 });
 // Whoever looks something up still has to see the question or the answer that comes in.
 watch([() => props.view.phase, () => Boolean(props.view.confirm)], () => (past.value = null));
-watch(() => note.value !== '', (on) => props.view.phase === 'letter' && say('writes', { on }));
+const writes = () => (talks() ? Boolean(draft.value || pictures.value.length) : note.value !== '');
+watch(writes, (on) => (talks() || props.view.phase === 'letter') && say('writes', { on }));
 
 // The steps are followed to the last one, but an answer is read from its first line.
 // Getters, because a shallow ref given as it is counts as changed with every view that is sent again.
 const talk = useTemplateRef('talk');
 watch([() => JSON.stringify(props.view), () => talk.value, () => past.value], ([, el, history], [, , before]) => {
   if (history && history === before) return;
-  if (props.view.phase === 'letter') return;
+  if (props.view.phase === 'letter' || (props.view.phase === 'done' && writes())) return;
   el.scrollTop = el.querySelector('.result')?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
 }, { flush: 'post' });
 // Pulled small, the panel has no room for the pictures and the field at once.
 watch([() => pictures.value.length, mishap], ([many, wrong]) => {
   if (wrong) talk.value.querySelector('.err')?.scrollIntoView({ block: 'nearest' });
-  else if (many) talk.value.scrollTop = 0;
+  else if (many) talk.value.scrollTop = talks() ? talk.value.scrollHeight : 0;
 }, { flush: 'post' });
 </script>
 
@@ -129,12 +126,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
     </template>
 
     <template v-else-if="view.phase === 'ask'">
-      <Shots v-if="pictures.length" loose :pictures="pictures.map((picture) => picture.small)" @remove="takeOut" />
-      <form :class="{ over }" @submit.prevent="send">
-        <textarea ref="field" v-model="draft" v-focus name="q" rows="2" :aria-label="t('ask')" @keydown.enter="sendOnEnter"></textarea>
-        <button class="primary" type="submit" :disabled="packing > 0">{{ t('send') }}</button>
-      </form>
-      <p v-if="mishap" class="said err" role="alert">{{ t(mishap) }}</p>
+      <Field v-model="draft" :loot="loot" :label="t('ask')" :button="t('send')" @send="send" />
       <div v-if="!pictures.length && !packing" class="chips">
         <button v-for="(example, i) in view.examples" :key="i" type="button" @click="say('example', { i })">{{ example }}</button>
       </div>
@@ -153,6 +145,11 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
     </template>
 
     <template v-else>
+      <section v-for="(exchange, i) in view.earlier" :key="i" class="earlier">
+        <h2 v-if="exchange.prompt">{{ exchange.prompt }}</h2>
+        <Shots v-if="exchange.pictures.length" :pictures="exchange.pictures" />
+        <p :class="['said', { err: exchange.failed }]">{{ exchange.answer }}</p>
+      </section>
       <h2 v-if="view.prompt">{{ view.prompt }}</h2>
       <Shots v-if="view.pictures?.length" :pictures="view.pictures" />
       <div class="log">
@@ -179,10 +176,18 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         </div>
       </div>
       <p v-if="view.phase === 'done'" :class="['said', 'result', { err: view.failed }]">{{ view.result }}</p>
-      <div v-if="view.phase === 'work'" class="row end"><button @click="say('stop')">{{ t('stop') }}</button></div>
-      <div v-else class="row end">
-        <button class="primary" @click="say('new')">{{ t('newTask') }}</button>
-        <button @click="say('close')">{{ t('close') }}</button>
+      <section v-if="view.next" class="next">
+        <small>{{ t('next') }}</small>
+        <h2 v-if="view.next.prompt">{{ view.next.prompt }}</h2>
+        <Shots v-if="view.next.pictures.length" :pictures="view.next.pictures" />
+      </section>
+      <div class="reply">
+        <Field v-model="draft" hint :rows="1" :loot="loot" :label="t('writeBack')" :button="t('letter.send')" @send="send" />
+        <div v-if="view.phase === 'work'" class="row end"><button @click="say('stop')">{{ t('stop') }}</button></div>
+        <div v-else class="row end">
+          <button @click="say('new')">{{ t('newTask') }}</button>
+          <button @click="say('close')">{{ t('close') }}</button>
+        </div>
       </div>
     </template>
   </div>

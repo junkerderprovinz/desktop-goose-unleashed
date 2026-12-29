@@ -110,6 +110,16 @@ pub struct Task {
     pub sight: bool,
     pub prompt: String,
     pub pictures: Vec<Picture>,
+    /// The talk the prompt belongs to, the oldest first.
+    pub before: Vec<Round>,
+}
+
+/// What the user said, and what the brain made of it.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Round {
+    pub prompt: String,
+    pub answer: String,
 }
 
 /// A picture that goes along with a task. The page packs it as `data:image/png;base64,...`.

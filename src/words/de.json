@@ -17,6 +17,8 @@
   "password": "Wie lautet das Passwort?",
   "wrongPassword": "Falsch. So leicht lasse ich mich nicht füttern.",
   "newTask": "Neue Aufgabe",
+  "writeBack": "Antworten",
+  "next": "Kommt als Nächstes",
   "stop": "Stopp",
   "close": "Schließen",
   "resize": "Zieh, um die Größe zu ändern. Ein Doppelklick setzt sie zurück.",

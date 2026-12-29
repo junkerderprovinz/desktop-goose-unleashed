@@ -17,6 +17,8 @@
   "password": "Kakšno je geslo?",
   "wrongPassword": "Narobe. Tako lahkovernih tu ni.",
   "newTask": "Nova naloga",
+  "writeBack": "Odgovori",
+  "next": "Naslednje",
   "stop": "Stoj",
   "close": "Zapri",
   "resize": "Povleci, da spremeniš velikost. Dvojni klik jo povrne.",

@@ -20,7 +20,7 @@ pub fn deed(effect: Effect) -> Option<Value> {
         Effect::OpenLink(url) => json!(["openLink", url]),
         Effect::Keep { key, value } => json!(["keep", key, value]),
         Effect::Password(text) => json!(["password", text]),
-        Effect::Task { prompt, pictures } => json!(["task", prompt, pictures]),
+        Effect::Task { prompt, pictures, before } => json!(["task", prompt, pictures, before]),
         Effect::Remember(exchange) => json!(["remember", exchange]),
         Effect::Answer { id, ok } => json!(["answer", id, ok]),
         Effect::StopTask => json!(["stopTask"]),
@@ -58,7 +58,7 @@ mod tests {
         assert_eq!(deed(Effect::Sound(clip)), Some(json!(["clip", "paper", 0.5])));
         assert_eq!(deed(Effect::Panel(None)), Some(json!(["panel", null])));
         let view = PanelView { phase: "ask", wrong_password: true, ..PanelView::default() };
-        let told = deed(Effect::Panel(Some(view))).unwrap();
+        let told = deed(Effect::Panel(Some(Box::new(view)))).unwrap();
         assert_eq!((&told[1]["phase"], &told[1]["wrongPassword"]), (&json!("ask"), &json!(true)));
     }
 

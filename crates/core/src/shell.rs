@@ -87,7 +87,7 @@ pub enum PanelAct {
     Read {
         note: String,
     },
-    /// There is something in the field for that note, or it is empty again.
+    /// There is something in the field for that note or for an answer to her, or it is empty again.
     Writes {
         on: bool,
     },
@@ -121,6 +121,13 @@ pub struct Exchange {
     pub note: String,
 }
 
+/// A question and its answer, as a brain is told about them.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct Round {
+    pub prompt: String,
+    pub answer: String,
+}
+
 /// What the panel shows, as `ui/Panel.vue` reads it.
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -128,8 +135,12 @@ pub struct PanelView {
     /// lock, ask, work, done or letter.
     pub phase: &'static str,
     pub name: String,
+    /// What was said before this task.
+    pub earlier: Vec<Exchange>,
     pub prompt: String,
     pub pictures: Vec<String>,
+    /// What was written while she works, which comes right after it.
+    pub next: Option<Exchange>,
     pub log: Vec<Entry>,
     pub confirm: Option<Question>,
     pub result: String,
@@ -341,7 +352,7 @@ pub enum Effect {
     /// Closes the menu if it is open.
     NoMenu,
     /// Shows the panel, or nothing. Its place comes from [`Goose::panel`](crate::Goose::panel).
-    Panel(Option<PanelView>),
+    Panel(Option<Box<PanelView>>),
     OpenSettings,
     Quit,
     /// Restarts into the new version.
@@ -384,6 +395,8 @@ pub enum Effect {
     Task {
         prompt: String,
         pictures: Vec<String>,
+        /// The talk it belongs to, from its beginning.
+        before: Vec<Round>,
     },
     /// Adds this to the history of the panel, which the shell keeps and the panel reads from there.
     Remember(Exchange),

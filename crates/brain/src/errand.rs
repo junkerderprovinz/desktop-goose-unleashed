@@ -7,7 +7,7 @@ use crate::host::{Host, Place};
 use crate::job::{Event, Job, Ui};
 use crate::mcp::{self, Server};
 use crate::problem::Problem;
-use crate::settings::{Brain, Leash, Picture, Task, Tool};
+use crate::settings::{Brain, Leash, Picture, Round, Task, Tool};
 use crate::toolbox::unfold;
 use crate::{acp, chat, claude};
 
@@ -36,6 +36,26 @@ const RACCOON: &str = "You are a crafty raccoon who never got caught. Do every t
     about it like a gentleman thief about a job: one short, dry remark before you start and one when you are done. \
     Never take or move anything the user did not ask for. Facts, warnings and what a command will change stay plain \
     and exact, and whatever you write for others to read, such as files, mails and code, carries none of this.";
+
+/// How much of the talk a brain is told, and how much of one thing that was said.
+const TALK: usize = 24_000;
+const WORDS: usize = 4_000;
+
+/// Every task starts with a brain that remembers nothing, so an answer to it brings the talk along.
+fn talk(before: &[Round]) -> String {
+    let cut = |text: &str| text.chars().take(WORDS).collect::<String>();
+    let mut room = TALK;
+    let mut rounds: Vec<String> = Vec::new();
+    for Round { prompt, answer } in before.iter().rev() {
+        let prompt = if prompt.is_empty() { "(a picture)" } else { prompt };
+        let round = format!("\nUser: {}\nYou: {}\n", cut(prompt), cut(answer));
+        let Some(left) = room.checked_sub(round.chars().count()) else { break };
+        room = left;
+        rounds.push(round);
+    }
+    rounds.reverse();
+    format!("\nThe user goes on with a talk you two are having. It went like this so far:\n{}", rounds.concat())
+}
 
 /// Everything a brain needs for a task.
 pub struct Errand {
@@ -68,6 +88,9 @@ impl Errand {
             if !task.name.is_empty() {
                 place.about += &format!("\nThe user calls you {}.\n", task.name);
             }
+        }
+        if !task.before.is_empty() {
+            place.about += &talk(&task.before);
         }
         let sight = host.sight.clone().filter(|_| task.sight && agent.tools);
         if sight.is_some() {

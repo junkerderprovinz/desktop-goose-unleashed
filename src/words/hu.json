@@ -17,6 +17,8 @@
   "password": "Mi a jelszó?",
   "wrongPassword": "Nem jó. Ennyire nem vagyok hiszékeny.",
   "newTask": "Új feladat",
+  "writeBack": "Válaszolj",
+  "next": "Ez jön",
   "stop": "Állj",
   "close": "Bezárás",
   "resize": "Húzd a méret módosításához. Dupla kattintásra visszaáll.",

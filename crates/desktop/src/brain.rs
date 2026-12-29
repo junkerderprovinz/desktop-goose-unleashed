@@ -4,7 +4,7 @@ use std::io::{self, ErrorKind};
 use std::sync::Arc;
 
 use goose_brain::{Event, Host, Job, KeyFile, Problem, Secrets, grant, work};
-use goose_core::{Brain as News, Helper, Ideas, Settings};
+use goose_core::{Brain as News, Helper, Ideas, Round, Settings};
 use serde_json::{Value, json};
 use tokio::runtime::Runtime;
 use tokio::sync::OnceCell;
@@ -130,11 +130,12 @@ async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ea
 }
 
 /// A task as the brain reads it, put together from the settings.
-pub fn task(prompt: &str, pictures: &[String], settings: &Settings) -> Value {
+pub fn task(prompt: &str, pictures: &[String], before: &[Round], settings: &Settings) -> Value {
     let helper = settings.helper.unwrap_or(Helper::Goose);
     json!({
         "prompt": prompt,
         "pictures": pictures,
+        "before": before,
         "helper": helper,
         "name": settings.name(helper),
         "brain": thinker(settings),
@@ -170,8 +171,10 @@ mod tests {
             "brains": [{ "id": 1, "client": "gemini" }, { "id": 2, "client": "codex" }],
             "brain": 2,
         });
-        let task = task("Tidy up", &[], &serde_json::from_value(settings).unwrap());
+        let task =
+            task("Tidy up", &[], &[Round { prompt: "Hello".into(), answer: "Honk".into() }], &serde_json::from_value(settings).unwrap());
         assert_eq!((&task["prompt"], &task["name"], &task["brain"]["client"]), (&json!("Tidy up"), &json!("Sir Booh"), &json!("codex")));
+        assert_eq!(task["before"], json!([{ "prompt": "Hello", "answer": "Honk" }]));
         assert_eq!((&task["ask"], &task["tools"], &task["sight"]), (&json!("always"), &json!([]), &json!(true)));
     }
 
@@ -235,7 +238,7 @@ mod tests {
 
     #[test]
     fn a_task_right_after_the_first_start_goes_to_claude_code() {
-        let task = task("Tidy up", &[], &serde_json::from_value(json!({ "helper": "goose" })).unwrap());
+        let task = task("Tidy up", &[], &[], &serde_json::from_value(json!({ "helper": "goose" })).unwrap());
         assert_eq!(task["brain"]["client"], "claude-code");
     }
 }

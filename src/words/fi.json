@@ -17,6 +17,8 @@
   "password": "Mikä on salasana?",
   "wrongPassword": "Väärin. Niin helppoheikki en ole.",
   "newTask": "Uusi tehtävä",
+  "writeBack": "Vastaa",
+  "next": "Seuraavaksi",
   "stop": "Seis",
   "close": "Sulje",
   "resize": "Muuta kokoa vetämällä. Kaksoisnapsautus palauttaa sen.",

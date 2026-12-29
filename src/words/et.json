@@ -17,6 +17,8 @@
   "password": "Mis on parool?",
   "wrongPassword": "Vale. Nii kergeusklik ma ka ei ole.",
   "newTask": "Uus ülesanne",
+  "writeBack": "Kirjuta vastu",
+  "next": "Järgmisena",
   "stop": "Stopp",
   "close": "Sulge",
   "resize": "Tõmba, et suurust muuta. Topeltklõps taastab selle.",

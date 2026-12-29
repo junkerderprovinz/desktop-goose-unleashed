@@ -17,6 +17,8 @@
   "password": "Qual è la password?",
   "wrongPassword": "Sbagliata. Non sono mica un’oca. Cioè.",
   "newTask": "Nuovo compito",
+  "writeBack": "Rispondi",
+  "next": "Poi",
   "stop": "Ferma",
   "close": "Chiudi",
   "resize": "Trascina per cambiare la dimensione. Un doppio clic la ripristina.",

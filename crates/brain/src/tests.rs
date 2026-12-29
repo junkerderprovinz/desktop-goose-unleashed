@@ -739,6 +739,29 @@ async fn miniassistant_keeps_its_own_character() {
 }
 
 #[tokio::test]
+async fn an_answer_reaches_a_brain_with_what_was_said_before() {
+    let chat = Chat::new().await;
+    chat.model.says([say(""), say("")]);
+    chat.play(json!({}), true).await;
+    assert!(!chat.model.instructions().contains("so far"));
+    let before = json!([{ "prompt": "Is it raining?", "answer": "Yes." }, { "prompt": "", "answer": "A pond." }]);
+    chat.play(json!({ "before": before }), true).await;
+    let about = chat.model.instructions();
+    assert!(about.contains("so far:\n\nUser: Is it raining?\nYou: Yes.\n\nUser: (a picture)\nYou: A pond.\n"), "{about}");
+}
+
+#[tokio::test]
+async fn of_a_long_talk_a_brain_hears_the_end() {
+    let chat = Chat::new().await;
+    chat.model.says([say("")]);
+    let before: Vec<_> = (0..40).map(|i| json!({ "prompt": format!("question {i}."), "answer": "ü".repeat(5000) })).collect();
+    chat.play(json!({ "before": before }), true).await;
+    let about = chat.model.instructions();
+    assert!(about.contains("question 39.") && !about.contains("question 0."));
+    assert!(about.chars().count() < 40_000, "{}", about.chars().count());
+}
+
+#[tokio::test]
 async fn a_command_runs_in_the_work_folder_and_tells_how_it_ended() {
     let chat = Chat::new().await;
     std::fs::write(chat.stage.path("milk.txt"), "").unwrap();

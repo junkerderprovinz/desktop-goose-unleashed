@@ -7,7 +7,7 @@ use serde_json::Value;
 use crate::figure::Act;
 use crate::news::Item;
 use crate::settings::Settings;
-use crate::shell::{Brain, Effect, Entry, Exchange, LetterView, PanelAct, PanelView, Question, Shot};
+use crate::shell::{Brain, Effect, Entry, Exchange, LetterView, PanelAct, PanelView, Question, Round, Shot};
 use crate::stage::Id;
 use crate::world::{Play, World};
 
@@ -20,11 +20,22 @@ enum Phase {
     Done,
 }
 
+/// Something she was told, not yet sent.
+#[derive(Default)]
+struct Wish {
+    text: String,
+    pictures: Vec<Shot>,
+}
+
 #[derive(Default)]
 struct Task {
     phase: Phase,
+    /// The talk this task goes on with.
+    earlier: Vec<Exchange>,
     prompt: String,
     pictures: Vec<Shot>,
+    /// Written while she works.
+    next: Option<Wish>,
     log: Vec<Entry>,
     /// The steps she wants to be allowed, by their ids and their places in the log. They are asked about one by one.
     confirm: VecDeque<(String, Option<usize>, Question)>,
@@ -49,13 +60,26 @@ pub(crate) struct Tasks {
     letter: Option<(Item, &'static str)>,
     /// What was written back to it.
     note: String,
-    /// Somebody is writing an answer to it.
+    /// Somebody is writing an answer to it or to her.
     writes: bool,
 }
 
 impl Tasks {
     pub fn new(demo: bool) -> Self {
         Self { demo, ..Self::default() }
+    }
+}
+
+impl Task {
+    fn exchange(&self, at: f64) -> Exchange {
+        Exchange {
+            at,
+            prompt: self.prompt.clone(),
+            pictures: small(&self.pictures),
+            answer: self.result.clone(),
+            failed: self.failed,
+            ..Exchange::default()
+        }
     }
 }
 
@@ -165,7 +189,7 @@ impl World {
     /// Tells the shell what the panel shows.
     pub(crate) fn show_panel(&mut self) {
         let view = self.open.then(|| self.view());
-        self.effects.push(Effect::Panel(view));
+        self.effects.push(Effect::Panel(view.map(Box::new)));
     }
 
     /// A task is on its way, and closing the panel would end it.
@@ -190,8 +214,14 @@ impl World {
                 Phase::Done => "done",
             },
             name: self.who.map(|who| self.settings.name(who).to_owned()).unwrap_or_default(),
+            earlier: task.earlier.clone(),
             prompt: task.prompt.clone(),
             pictures: small(&task.pictures),
+            next: task.next.as_ref().map(|wish| Exchange {
+                prompt: wish.text.clone(),
+                pictures: small(&wish.pictures),
+                ..Exchange::default()
+            }),
             log: task.log.clone(),
             confirm: task.confirm.front().map(|(_, _, question)| question.clone()),
             result: task.result.clone(),
@@ -231,14 +261,7 @@ impl World {
         }
         (task.phase, task.result, task.failed) = (Phase::Done, result, failed);
         task.confirm.clear();
-        let exchange = Exchange {
-            at: self.moment.unix,
-            prompt: task.prompt.clone(),
-            pictures: small(&task.pictures),
-            answer: task.result.clone(),
-            failed,
-            ..Exchange::default()
-        };
+        let exchange = task.exchange(self.moment.unix);
         self.effects.push(Effect::Remember(exchange));
         self.act(if failed { Act::Idle } else { Act::Honk }, Some(700.));
         if failed {
@@ -329,6 +352,7 @@ impl Play {
         self.with(|w| {
             w.open = true;
             w.bubble = None;
+            w.tasks.writes = false;
             if w.tasks.now.as_ref().is_none_or(|t| t.phase == Phase::Done) {
                 w.tasks.now = Some(Task::default());
             }
@@ -339,7 +363,7 @@ impl Play {
     }
 
     pub(crate) fn open_letter(&self, item: Item) {
-        self.with(|w| (w.tasks.letter, w.tasks.writes) = (Some((item, "open")), false));
+        self.with(|w| w.tasks.letter = Some((item, "open")));
         self.open_panel();
         self.with(|w| w.act(Act::Honk, Some(2600.)));
     }
@@ -387,8 +411,22 @@ impl Play {
             return;
         }
         let demo = self.with(|w| {
+            let mut last = w.tasks.now.take().unwrap_or_default();
+            if last.phase == Phase::Work {
+                let next = last.next.get_or_insert_default();
+                next.text = format!("{}\n{text}", next.text).trim().into();
+                next.pictures.extend(pictures);
+                w.tasks.now = Some(last);
+                w.show_panel();
+                return false;
+            }
+            if last.phase == Phase::Done {
+                last.earlier.push(last.exchange(w.moment.unix));
+            }
             let whole = pictures.iter().map(|picture| picture.url.clone()).collect();
-            w.tasks.now = Some(Task { phase: Phase::Work, prompt: text.into(), pictures, ..Task::default() });
+            let before = last.earlier.iter().map(|e| Round { prompt: e.prompt.clone(), answer: e.answer.clone() }).collect();
+            w.tasks.now =
+                Some(Task { phase: Phase::Work, earlier: last.earlier, prompt: text.into(), pictures, next: last.next, ..Task::default() });
             w.tasks.round += 1;
             w.show_panel();
             if w.tasks.demo {
@@ -397,12 +435,20 @@ impl Play {
             if w.settings.brains.is_empty() {
                 w.done(&serde_json::json!({ "problem": "noBrain" }));
             } else {
-                w.effects.push(Effect::Task { prompt: text.into(), pictures: whole });
+                w.effects.push(Effect::Task { prompt: text.into(), pictures: whole, before });
             }
             false
         });
         if demo {
             self.aside(crate::demo::play(self.clone(), text.to_lowercase()));
+        }
+    }
+
+    /// Goes on with what was written while she was at work.
+    pub(crate) fn carry_on(&self) {
+        let next = self.with(|w| w.tasks.now.as_mut().filter(|t| t.phase == Phase::Done)?.next.take());
+        if let Some(Wish { text, pictures }) = next {
+            self.send(&text, pictures);
         }
     }
 
@@ -413,12 +459,12 @@ impl Play {
         match act {
             PanelAct::Send { text, pictures } => self.send(&text, pictures),
             PanelAct::Password { text } => {
-                let task = self.with(|w| {
+                let (prompt, pictures) = self.with(|w| {
                     w.tasks.tried = true;
                     w.effects.push(Effect::Password(text));
-                    w.tasks.now.take().unwrap_or_default()
+                    w.tasks.now.as_ref().map(|task| (task.prompt.clone(), task.pictures.clone())).unwrap_or_default()
                 });
-                self.send(&task.prompt, task.pictures);
+                self.send(&prompt, pictures);
             }
             PanelAct::Example { i } => {
                 let example = self.with(|w| w.words.lines("examples").into_iter().flatten().nth(i));
@@ -432,12 +478,16 @@ impl Play {
                 }
                 w.answer(true);
             }),
-            PanelAct::Stop => self.with(|w| {
-                w.stop_task();
-                w.done(&serde_json::json!({ "problem": "ended" }));
-            }),
+            PanelAct::Stop => {
+                self.with(|w| {
+                    w.stop_task();
+                    w.done(&serde_json::json!({ "problem": "ended" }));
+                });
+                self.carry_on();
+            }
             PanelAct::New => self.with(|w| {
                 w.tasks.now = Some(Task::default());
+                w.tasks.writes = false;
                 w.show_panel();
             }),
             PanelAct::Read { note } => self.with(|w| {
@@ -459,7 +509,7 @@ impl Play {
 impl World {
     /// The panel shows a letter or the end of a task, so it can make way.
     pub(crate) fn answered_all(&self) -> bool {
-        self.reads() || self.tasks.now.as_ref().is_some_and(|t| t.phase == Phase::Done)
+        self.reads() || (!self.tasks.writes && self.tasks.now.as_ref().is_some_and(|t| t.phase == Phase::Done))
     }
 
     /// A letter lies open, and nobody is answering it.

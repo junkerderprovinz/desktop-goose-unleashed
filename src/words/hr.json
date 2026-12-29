@@ -17,6 +17,8 @@
   "password": "Koja je lozinka?",
   "wrongPassword": "Krivo. Na to se neću upecati.",
   "newTask": "Novi zadatak",
+  "writeBack": "Odgovori",
+  "next": "Slijedi",
   "stop": "Stani",
   "close": "Zatvori",
   "resize": "Povuci za promjenu veličine. Dvostruki klik vraća je natrag.",

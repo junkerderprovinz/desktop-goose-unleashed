@@ -17,6 +17,8 @@
   "password": "Parola ne?",
   "wrongPassword": "Yanlış. O kadar saf değilim.",
   "newTask": "Yeni görev",
+  "writeBack": "Cevap yaz",
+  "next": "Sırada",
   "stop": "Durdur",
   "close": "Kapat",
   "resize": "Boyutu değiştirmek için çek. Çift tıklama eski haline getirir.",
