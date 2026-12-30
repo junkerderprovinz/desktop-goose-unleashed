@@ -633,8 +633,10 @@
   "dockerHint": "Un clic copia il comando di avvio. Metti la tua password, l’indirizzo e la cartella:",
   "copy": "Copia",
   "copied": "Copiato",
-  "icalHint": "Legge i tuoi calendari.",
-  "feedHint": "Legge i tuoi feed.",
+  "inside": {
+    "docker": "La riga di comando di Docker, che gestisce i container sul tuo server.",
+    "uv": "Avvia gli strumenti scritti in Python, come quello per le e-mail."
+  },
   "cannotSelf": {
     "packed": "Questa copia è arrivata come pacchetto, quindi anche le nuove versioni.",
     "server": "Un container non può sostituirsi da solo, le nuove versioni arrivano con la prossima immagine."

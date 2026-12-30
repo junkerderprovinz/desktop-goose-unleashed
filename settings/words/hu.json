@@ -633,8 +633,10 @@
   "dockerHint": "Egy kattintás kimásolja az indítóparancsot. Írd be a saját jelszavad, címed és mappád:",
   "copy": "Másolás",
   "copied": "Kimásolva",
-  "icalHint": "Olvassa a naptáraidat.",
-  "feedHint": "Olvassa a hírfolyamaidat.",
+  "inside": {
+    "docker": "A Docker parancssora, amely a szervereden futó konténereket kezeli.",
+    "uv": "Pythonban írt eszközöket futtat, például az e-mailhez valót."
+  },
   "cannotSelf": {
     "packed": "Ez a példány csomagként érkezett, ezért az új verziók is csomagként jönnek.",
     "server": "Egy konténer nem tudja lecserélni magát, az új verziók a következő image-dzsel jönnek."

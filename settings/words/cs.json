@@ -633,8 +633,10 @@
   "dockerHint": "Kliknutím zkopíruješ spouštěcí příkaz. Doplň vlastní heslo, adresu a složku:",
   "copy": "Kopírovat",
   "copied": "Zkopírováno",
-  "icalHint": "Čte tvoje kalendáře.",
-  "feedHint": "Čte tvoje kanály.",
+  "inside": {
+    "docker": "Příkazový řádek Dockeru, který spravuje kontejnery na tvém serveru.",
+    "uv": "Spouští nástroje napsané v Pythonu, například ten pro e-mail."
+  },
   "cannotSelf": {
     "packed": "Tahle kopie přišla jako balíček, takže i nové verze chodí jako balíček.",
     "server": "Kontejner se sám nevymění, nové verze přijdou s dalším obrazem."

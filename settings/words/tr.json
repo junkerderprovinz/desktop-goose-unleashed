@@ -633,8 +633,10 @@
   "dockerHint": "Bir tık, başlatma komutunu kopyalar. Kendi parolanı, adresini ve klasörünü yaz:",
   "copy": "Kopyala",
   "copied": "Kopyalandı",
-  "icalHint": "Takvimlerini okur.",
-  "feedHint": "Akışlarını okur.",
+  "inside": {
+    "docker": "Sunucundaki kapsayıcıları yöneten Docker komut satırı.",
+    "uv": "E-posta aracı gibi Python ile yazılmış araçları çalıştırır."
+  },
   "cannotSelf": {
     "packed": "Bu kopya paket olarak geldi, yeni sürümler de paket olarak gelir.",
     "server": "Konteyner kendini değiştiremez, yeni sürümler bir sonraki imajla gelir."

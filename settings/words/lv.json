@@ -633,8 +633,10 @@
   "dockerHint": "Klikšķis nokopē palaišanas komandu. Ieliec savu paroli, adresi un mapi:",
   "copy": "Kopēt",
   "copied": "Nokopēts",
-  "icalHint": "Lasa tavus kalendārus.",
-  "feedHint": "Lasa tavas plūsmas.",
+  "inside": {
+    "docker": "Docker komandrinda, kas pārvalda konteinerus tavā serverī.",
+    "uv": "Palaiž Python valodā rakstītus rīkus, piemēram, e-pasta rīku."
+  },
   "cannotSelf": {
     "packed": "Šī kopija atnāca kā pakotne, tāpēc arī jaunās versijas nāk kā pakotnes.",
     "server": "Konteiners nevar aizstāt pats sevi, jaunas versijas nāk ar nākamo attēlu."

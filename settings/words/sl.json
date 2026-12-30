@@ -633,8 +633,10 @@
   "dockerHint": "S klikom kopiraš ukaz za zagon. Vstavi svoje geslo, naslov in mapo:",
   "copy": "Kopiraj",
   "copied": "Kopirano",
-  "icalHint": "Bere tvoje koledarje.",
-  "feedHint": "Bere tvoje vire.",
+  "inside": {
+    "docker": "Ukazna vrstica Dockerja, ki upravlja vsebnike na tvojem strežniku.",
+    "uv": "Zaganja orodja, napisana v Pythonu, na primer tisto za e-pošto."
+  },
   "cannotSelf": {
     "packed": "Ta kopija je prišla kot paket, zato tudi nove različice pridejo kot paket.",
     "server": "Vsebnik se ne more zamenjati sam, nove različice dobi z naslednjo sliko."

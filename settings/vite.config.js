@@ -4,11 +4,12 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
 const read = (path) => readFileSync(join(import.meta.dirname, '..', path), 'utf8');
-const locked = (crate) => read('Cargo.lock').match(new RegExp(`name = "${crate}"\\s+version = "(.+)"`))[1];
+const image = (name) => read('Dockerfile').match(new RegExp(`^FROM ${name}:([\\d.]+)`, 'm'))[1];
 const versions = {
   __VERSION__: JSON.parse(read('package.json')).version,
-  __ICALENDAR__: locked('icalendar'),
-  __FEED_RS__: locked('feed-rs'),
+  __KNIGHTSIGHT__: read('Cargo.lock').match(/name = "knightsight-desk"\s+version = "(.+)"/)[1],
+  __DOCKER__: image('docker'),
+  __UV__: image('ghcr.io/astral-sh/uv'),
   __INSTALLER__: read('installer/go.mod').match(/pommelporter v(\S+)/)[1],
 };
 

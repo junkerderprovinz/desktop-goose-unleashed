@@ -633,8 +633,10 @@
   "dockerHint": "Kliknięcie kopiuje polecenie startowe. Wstaw własne hasło, adres i folder:",
   "copy": "Kopiuj",
   "copied": "Skopiowane",
-  "icalHint": "Czyta twoje kalendarze.",
-  "feedHint": "Czyta twoje kanały.",
+  "inside": {
+    "docker": "Wiersz poleceń Dockera, który zarządza kontenerami na twoim serwerze.",
+    "uv": "Uruchamia narzędzia napisane w Pythonie, na przykład to do poczty."
+  },
   "cannotSelf": {
     "packed": "Ta kopia przyszła jako paczka, więc nowe wersje też przychodzą paczką.",
     "server": "Kontener sam się nie podmieni, nowe wersje przychodzą z kolejnym obrazem."

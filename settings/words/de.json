@@ -633,8 +633,10 @@
   "dockerHint": "Ein Klick kopiert den Befehl zum Starten. Passwort, Adresse und Ordner setzt du selbst ein:",
   "copy": "Kopieren",
   "copied": "Kopiert",
-  "icalHint": "Liest deine Kalender.",
-  "feedHint": "Liest deine Feeds.",
+  "inside": {
+    "docker": "Die Befehlszeile von Docker, die die Container auf deinem Server verwaltet.",
+    "uv": "Startet Werkzeuge, die in Python geschrieben sind, zum Beispiel das für E-Mails."
+  },
   "cannotSelf": {
     "packed": "Diese Kopie kam als Paket, neue Versionen kommen deshalb auch als Paket.",
     "server": "Ein Container kann sich nicht selbst ersetzen, neue Versionen kommen mit dem nächsten Image."

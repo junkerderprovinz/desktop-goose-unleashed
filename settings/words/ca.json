@@ -633,8 +633,10 @@
   "dockerHint": "Un clic copia l’ordre per engegar-ho. Posa-hi la teva contrasenya, adreça i carpeta:",
   "copy": "Copia",
   "copied": "Copiat",
-  "icalHint": "Llegeix els teus calendaris.",
-  "feedHint": "Llegeix els teus canals.",
+  "inside": {
+    "docker": "La línia d’ordres de Docker, que gestiona els contenidors del teu servidor.",
+    "uv": "Executa eines escrites en Python, com ara la del correu electrònic."
+  },
   "cannotSelf": {
     "packed": "Aquesta còpia va arribar en un paquet, així que les versions noves també.",
     "server": "Un contenidor no es pot substituir sol, les versions noves arriben amb la imatge següent."

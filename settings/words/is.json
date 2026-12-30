@@ -633,8 +633,10 @@
   "dockerHint": "Smellur afritar ræsiskipunina. Settu inn þitt eigið lykilorð, vistfang og möppu:",
   "copy": "Afrita",
   "copied": "Afritað",
-  "icalHint": "Les dagatölin þín.",
-  "feedHint": "Les streymin þín.",
+  "inside": {
+    "docker": "Skipanalína Docker, sem stýrir gámunum á þjóninum þínum.",
+    "uv": "Keyrir verkfæri sem eru skrifuð í Python, til dæmis það fyrir tölvupóst."
+  },
   "cannotSelf": {
     "packed": "Þetta eintak kom sem pakki, svo nýjar útgáfur koma líka sem pakki.",
     "server": "Gámur getur ekki skipt sjálfum sér út, nýjar útgáfur koma með næstu mynd."

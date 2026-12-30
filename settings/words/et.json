@@ -633,8 +633,10 @@
   "dockerHint": "Klõps kopeerib käivituskäsu. Pane sisse oma parool, aadress ja kaust:",
   "copy": "Kopeeri",
   "copied": "Kopeeritud",
-  "icalHint": "Loeb su kalendreid.",
-  "feedHint": "Loeb su vooge.",
+  "inside": {
+    "docker": "Dockeri käsurida, mis haldab su serveri konteinereid.",
+    "uv": "Käivitab Pythonis kirjutatud tööriistu, näiteks e-posti oma."
+  },
   "cannotSelf": {
     "packed": "See koopia tuli paketina, seega tulevad ka uued versioonid paketina.",
     "server": "Konteiner ei saa end ise asendada, uued versioonid tulevad järgmise tõmmisega."

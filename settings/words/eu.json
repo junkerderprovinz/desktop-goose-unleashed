@@ -633,8 +633,10 @@
   "dockerHint": "Klik batek abiarazteko komandoa kopiatzen du. Jarri zure pasahitza, helbidea eta karpeta:",
   "copy": "Kopiatu",
   "copied": "Kopiatuta",
-  "icalHint": "Zure egutegiak irakurtzen ditu.",
-  "feedHint": "Zure jarioak irakurtzen ditu.",
+  "inside": {
+    "docker": "Dockerren komando-lerroa, zure zerbitzariko edukiontziak kudeatzen dituena.",
+    "uv": "Python lengoaian idatzitako tresnak abiarazten ditu, posta elektronikokoa adibidez."
+  },
   "cannotSelf": {
     "packed": "Kopia hau pakete gisa iritsi zen, beraz bertsio berriak ere pakete gisa datoz.",
     "server": "Edukiontzi batek ezin du bere burua ordeztu, bertsio berriak hurrengo irudiarekin datoz."

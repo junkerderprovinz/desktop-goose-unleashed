@@ -633,8 +633,10 @@
   "dockerHint": "Klik kopira naredbu za pokretanje. Upiši svoju lozinku, adresu i mapu:",
   "copy": "Kopiraj",
   "copied": "Kopirano",
-  "icalHint": "Čita tvoje kalendare.",
-  "feedHint": "Čita tvoje feedove.",
+  "inside": {
+    "docker": "Dockerov naredbeni redak, koji upravlja kontejnerima na tvom poslužitelju.",
+    "uv": "Pokreće alate napisane u Pythonu, na primjer onaj za e-poštu."
+  },
   "cannotSelf": {
     "packed": "Ova kopija stigla je kao paket, pa i nove verzije stižu kao paket.",
     "server": "Kontejner se ne može sam zamijeniti, nove verzije stižu sa sljedećom slikom."

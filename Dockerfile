@@ -6,7 +6,7 @@
 
 ARG BUILDPLATFORM
 
-FROM docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker-cli
+FROM docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker-cli
 
 FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
@@ -36,8 +36,8 @@ RUN npm ci --no-audit --no-fund
 COPY settings ./settings
 COPY ui ./ui
 COPY src ./src
-# The info page takes the versions of what is in here from these two.
-COPY Cargo.lock ./
+# The info page takes the versions of what is in here from these three.
+COPY Cargo.lock Dockerfile ./
 COPY installer/go.mod ./installer/
 RUN npm run settings && npm run ui
 

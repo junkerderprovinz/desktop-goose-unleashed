@@ -633,8 +633,10 @@
   "dockerHint": "Ett klick kopierar startkommandot. Fyll i eget lösenord, egen adress och mapp:",
   "copy": "Kopiera",
   "copied": "Kopierat",
-  "icalHint": "Läser dina kalendrar.",
-  "feedHint": "Läser dina flöden.",
+  "inside": {
+    "docker": "Dockers kommandorad, som sköter containrarna på din server.",
+    "uv": "Kör verktyg skrivna i Python, till exempel det för e-post."
+  },
   "cannotSelf": {
     "packed": "Den här kopian kom som paket, så nya versioner kommer också som paket.",
     "server": "En container kan inte byta ut sig själv, nya versioner kommer med nästa image."

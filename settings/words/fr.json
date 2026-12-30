@@ -633,8 +633,10 @@
   "dockerHint": "Un clic copie la commande de lancement. Mets ton mot de passe, ton adresse et ton dossier :",
   "copy": "Copier",
   "copied": "Copié",
-  "icalHint": "Lit tes calendriers.",
-  "feedHint": "Lit tes flux.",
+  "inside": {
+    "docker": "La ligne de commande de Docker, qui gère les conteneurs de ton serveur.",
+    "uv": "Lance les outils écrits en Python, comme celui pour les e-mails."
+  },
   "cannotSelf": {
     "packed": "Cette copie est venue en paquet, les nouvelles versions aussi.",
     "server": "Un conteneur ne peut pas se remplacer, les nouvelles versions arrivent avec la prochaine image."

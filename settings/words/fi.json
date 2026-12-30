@@ -633,8 +633,10 @@
   "dockerHint": "Klikkaus kopioi käynnistyskomennon. Lisää omat salasanasi, osoitteesi ja kansiosi:",
   "copy": "Kopioi",
   "copied": "Kopioitu",
-  "icalHint": "Lukee kalentereitasi.",
-  "feedHint": "Lukee syötteitäsi.",
+  "inside": {
+    "docker": "Dockerin komentorivi, joka hallitsee palvelimesi kontteja.",
+    "uv": "Käynnistää Pythonilla kirjoitettuja työkaluja, kuten sähköpostityökalun."
+  },
   "cannotSelf": {
     "packed": "Tämä kopio tuli pakettina, joten uudet versiotkin tulevat pakettina.",
     "server": "Kontti ei voi korvata itseään, uudet versiot tulevat seuraavan levykuvan mukana."

@@ -633,8 +633,10 @@
   "dockerHint": "Un click copiază comanda de pornire. Pune parola, adresa și dosarul tău:",
   "copy": "Copiază",
   "copied": "Copiat",
-  "icalHint": "Îți citește calendarele.",
-  "feedHint": "Îți citește fluxurile.",
+  "inside": {
+    "docker": "Linia de comandă Docker, care gestionează containerele de pe serverul tău.",
+    "uv": "Rulează unelte scrise în Python, cum ar fi cea pentru e-mail."
+  },
   "cannotSelf": {
     "packed": "Copia asta a venit ca pachet, deci și versiunile noi vin la fel.",
     "server": "Un container nu se poate înlocui singur, versiunile noi vin cu imaginea următoare."

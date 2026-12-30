@@ -633,8 +633,10 @@
   "dockerHint": "Bấm một cái là chép lệnh khởi chạy. Tự điền mật khẩu, địa chỉ và thư mục:",
   "copy": "Sao chép",
   "copied": "Đã chép",
-  "icalHint": "Đọc lịch của bạn.",
-  "feedHint": "Đọc các nguồn tin của bạn.",
+  "inside": {
+    "docker": "Dòng lệnh Docker, quản lý các container trên máy chủ của bạn.",
+    "uv": "Chạy các công cụ viết bằng Python, chẳng hạn công cụ email."
+  },
   "cannotSelf": {
     "packed": "Bản này đến theo gói cài, nên bản mới cũng đến theo gói cài.",
     "server": "Container không tự thay mình được, bản mới đến cùng image sau."

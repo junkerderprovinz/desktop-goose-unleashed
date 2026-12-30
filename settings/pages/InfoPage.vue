@@ -37,12 +37,16 @@ const version = computed(() => {
   };
 });
 
-const rows = [
-  { name: 'icalendar', version: __ICALENDAR__, repoUrl: 'https://github.com/hoodie/icalendar', kind: 'tool', hint: t().icalHint },
-  { name: 'feed-rs', version: __FEED_RS__, repoUrl: 'https://github.com/feed-rs/feed-rs', kind: 'tool', hint: t().feedHint },
-];
-if (desktop && navigator.userAgent.includes('Windows')) {
-  rows.push({ name: 'PommelPorter', version: INSTALLER, repoUrl: 'https://github.com/junkerderprovinz/pommelporter', kind: 'installer', hint: componentsCard.installer });
+const { inside, sightHint } = t();
+const row = (name, version, repo, hint, kind = 'tool') => ({ name, version, repoUrl: `https://github.com/${repo}`, kind, hint });
+const rows = [];
+if (!desktop) {
+  rows.push(row('Docker CLI', __DOCKER__, 'docker/cli', inside.docker), row('uv', __UV__, 'astral-sh/uv', inside.uv));
+} else if (navigator.userAgent.includes('Windows')) {
+  rows.push(
+    row('KnightSight', __KNIGHTSIGHT__, 'junkerderprovinz/knightsight', sightHint),
+    row('PommelPorter', INSTALLER, 'junkerderprovinz/pommelporter', componentsCard.installer, 'installer'),
+  );
 }
 const components = { text: componentsCard, name: NAME, rows, openUrl };
 

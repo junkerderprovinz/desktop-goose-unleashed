@@ -633,8 +633,10 @@
   "dockerHint": "Un clic copia a orde para arrincalo. Pon o teu contrasinal, enderezo e cartafol:",
   "copy": "Copiar",
   "copied": "Copiado",
-  "icalHint": "Le os teus calendarios.",
-  "feedHint": "Le as túas canles.",
+  "inside": {
+    "docker": "A liña de ordes de Docker, que xestiona os contedores do teu servidor.",
+    "uv": "Executa ferramentas escritas en Python, como a do correo electrónico."
+  },
   "cannotSelf": {
     "packed": "Esta copia chegou como paquete, así que as versións novas tamén.",
     "server": "Un contedor non se pode substituír a si mesmo, as versións novas chegan coa seguinte imaxe."

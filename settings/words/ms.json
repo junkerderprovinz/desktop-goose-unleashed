@@ -633,8 +633,10 @@
   "dockerHint": "Satu klik menyalin arahan untuk memulakannya. Isi kata laluan, alamat dan folder sendiri:",
   "copy": "Salin",
   "copied": "Disalin",
-  "icalHint": "Membaca kalendar awak.",
-  "feedHint": "Membaca suapan awak.",
+  "inside": {
+    "docker": "Baris perintah Docker, yang mengurus kontena pada pelayan anda.",
+    "uv": "Menjalankan alat yang ditulis dalam Python, seperti alat untuk e-mel."
+  },
   "cannotSelf": {
     "packed": "Salinan ini datang sebagai pakej, jadi versi baru pun datang sebagai pakej.",
     "server": "Kontena tak boleh ganti dirinya, versi baru datang bersama imej seterusnya."

@@ -633,8 +633,10 @@
   "dockerHint": "Um clique copia o comando de arranque. Põe a tua palavra-passe, endereço e pasta:",
   "copy": "Copiar",
   "copied": "Copiado",
-  "icalHint": "Lê os teus calendários.",
-  "feedHint": "Lê os teus feeds.",
+  "inside": {
+    "docker": "A linha de comandos do Docker, que gere os contentores no teu servidor.",
+    "uv": "Executa ferramentas escritas em Python, como a do e-mail."
+  },
   "cannotSelf": {
     "packed": "Esta cópia veio em pacote, por isso as novas versões também.",
     "server": "Um contentor não se substitui sozinho, as novas versões vêm com a próxima imagem."

@@ -633,8 +633,10 @@
   "dockerHint": "Spustelėjus nukopijuojama paleidimo komanda. Įrašyk savo slaptažodį, adresą ir aplanką:",
   "copy": "Kopijuoti",
   "copied": "Nukopijuota",
-  "icalHint": "Skaito tavo kalendorius.",
-  "feedHint": "Skaito tavo srautus.",
+  "inside": {
+    "docker": "Docker komandinė eilutė, valdanti tavo serverio konteinerius.",
+    "uv": "Paleidžia Python kalba parašytus įrankius, pavyzdžiui, skirtą el. paštui."
+  },
   "cannotSelf": {
     "packed": "Ši kopija atkeliavo kaip paketas, todėl ir naujos versijos ateina paketais.",
     "server": "Konteineris negali pats savęs pakeisti, naujos versijos ateina su kitu atvaizdu."

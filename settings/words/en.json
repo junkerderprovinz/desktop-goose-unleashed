@@ -633,8 +633,10 @@
   "dockerHint": "A click copies the command that starts it. Put your own password, address and folder in:",
   "copy": "Copy",
   "copied": "Copied",
-  "icalHint": "Reads your calendars.",
-  "feedHint": "Reads your feeds.",
+  "inside": {
+    "docker": "The Docker command line, which manages the containers on your server.",
+    "uv": "Runs tools written in Python, such as the one for email."
+  },
   "cannotSelf": {
     "packed": "This copy came as a package, so new versions come as a package too.",
     "server": "A container cannot replace itself, it gets new versions with the next image."

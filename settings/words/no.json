@@ -633,8 +633,10 @@
   "dockerHint": "Et klikk kopierer startkommandoen. Sett inn eget passord, adresse og mappe:",
   "copy": "Kopier",
   "copied": "Kopiert",
-  "icalHint": "Leser kalenderne dine.",
-  "feedHint": "Leser feedene dine.",
+  "inside": {
+    "docker": "Kommandolinjen til Docker, som styrer containerne på serveren din.",
+    "uv": "Kjører verktøy skrevet i Python, for eksempel det for e-post."
+  },
   "cannotSelf": {
     "packed": "Denne kopien kom som pakke, så nye versjoner kommer også som pakke.",
     "server": "En container kan ikke bytte ut seg selv, nye versjoner kommer med neste image."
