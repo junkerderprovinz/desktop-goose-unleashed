@@ -110,6 +110,15 @@ impl World {
         self.errand.is_some() || self.open
     }
 
+    /// Whatever she was up to is over, wherever her feet are.
+    fn stand_still(&mut self) {
+        self.errand = None;
+        self.g.target = None;
+        if self.g.act == Act::Walk {
+            self.act(Act::Idle, None);
+        }
+    }
+
     pub fn is_goose(&self) -> bool {
         self.who == Some(Helper::Goose)
     }
@@ -228,8 +237,7 @@ impl Play {
         *self.0.errand.borrow_mut() = Some(Box::pin(async move {
             script.await;
             play.with(|w| {
-                w.errand = None;
-                w.g.target = None;
+                w.stand_still();
                 w.g.pause = w.g.pause.max(2500. * w.patience());
             });
         }));
@@ -239,13 +247,7 @@ impl Play {
         self.0.dropped.set(self.0.dropped.get() + 1);
         // What a prank puts right on its way out may still look at its errand.
         drop(self.0.errand.take());
-        self.with(|w| {
-            w.errand = None;
-            w.g.target = None;
-            if w.g.act == Act::Walk {
-                w.act(Act::Idle, None);
-            }
-        });
+        self.with(World::stand_still);
     }
 
     /// Runs when the guard goes, whether the prank came to its end or not.

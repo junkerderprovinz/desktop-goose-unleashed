@@ -221,6 +221,8 @@ impl Goose {
         if picked_up {
             play.drop_everything();
             play.with(|w| {
+                // The end of a prank may have put her somewhere else.
+                w.drag_to(at);
                 match w.who {
                     Some(Helper::Booh) => w.sound("moan"),
                     Some(Helper::Raccoon) => w.take_of("chirp", 3, 1.),
@@ -246,7 +248,12 @@ impl Goose {
         });
         match hit {
             Some(Target::Answer(i)) => play.with(|w| w.answered = Some(i)),
-            Some(Target::Her) => play.with(|w| w.drag = Some(Drag::Her { from: at, start: w.g.at, moved: false })),
+            Some(Target::Her) => play.with(|w| {
+                // Hanging from the edge she is drawn one height below her frame.
+                let low = if w.g.hanging { w.height() } else { 0. };
+                let start = w.g.at + Vec2::new(0., low);
+                w.drag = Some(Drag::Her { from: at, start, moved: false });
+            }),
             Some(Target::Thing(Hit::Cross(id))) => throw_away(play, id),
             Some(Target::Thing(Hit::Thing(id, inside))) => {
                 let tap = play.with(|w| w.stage.get(id).and_then(|n| n.tap_at(inside)));
@@ -615,6 +622,8 @@ pub(crate) mod tests {
         pub longest: usize,
         pub glows: usize,
         pub mirrored: usize,
+        /// Every text and its corner within the group it is in.
+        pub texts: Vec<(String, Point)>,
     }
 
     impl Canvas for Paper {
@@ -637,8 +646,9 @@ pub(crate) mod tests {
         fn picture(&mut self, _: &Picture, _: Rect, _: Rect, _: Tint) {
             self.strokes += 1;
         }
-        fn text(&mut self, _: &Block, _: Point, _: &Ink) {
+        fn text(&mut self, text: &Block, at: Point, _: &Ink) {
             self.strokes += 1;
+            self.texts.push((text.text.clone(), at));
         }
     }
 

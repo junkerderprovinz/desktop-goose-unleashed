@@ -166,8 +166,9 @@ async fn family(play: Play) {
     let until = play.now() + FAMILY_MS;
     loop {
         let gone = play.with(|w| {
-            all.iter_mut().for_each(|one| one.run(w.now > until, w));
-            if w.now < until && w.chance(w.dt * 2.2) {
+            let leaving = w.now > until || !w.is_goose();
+            all.iter_mut().for_each(|one| one.run(leaving, w));
+            if !leaving && w.chance(w.dt * 2.2) {
                 w.cue(Cue::Peep);
             }
             let gone = all.iter().all(|one| one.away.is_some() && !(-80. ..=w.size.width + 20.).contains(&one.at.x));
@@ -505,6 +506,8 @@ fn feed(play: &Play, food: &str, reply: String) {
         play.walk_to(spot).await;
         play.with(|w| w.g.dir = dir);
         for bite in 1..=BITES {
+            // Only a new act starts from its first picture.
+            play.act(Act::Idle, None);
             play.act(Act::Peck, None);
             play.wait(1300.).await;
             eaten.set(bite.min(2));
@@ -956,7 +959,7 @@ pub(crate) mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::goose::tests::{Paper, click, goose, until};
+    use crate::goose::tests::{Paper, click, goose, settings, until};
     use crate::shell::{Cursor, Look};
     use crate::{Effect, Goose, Input};
 
@@ -1332,5 +1335,51 @@ pub(crate) mod tests {
                 assert!(watch(&mut goose, |goose| count(goose, Kind::Prop) == 0));
             }
         }
+    }
+
+    #[test]
+    fn whoever_is_pulled_from_the_ceiling_hangs_on_the_pointer() {
+        for (helper, prank) in [("goose", "ceiling"), ("raccoon", "climb")] {
+            for down in [20., 300.] {
+                let mut goose = start(helper, prank);
+                for _ in 0..7500 {
+                    goose.step(16.);
+                    goose.input(Input::Front(None));
+                    if goose.play.with(|w| w.g.hanging && w.g.at.x > 300. && w.g.at.x < 1500.) {
+                        break;
+                    }
+                }
+                let at = Point::new(goose.play.with(|w| w.middle()), 70.);
+                let to = at + Vec2::new(0., down);
+                goose.input(Input::Pointer(at, Look::Arrow));
+                assert_eq!(goose.cursor(), Cursor::Grab);
+                goose.input(Input::Press(at));
+                goose.input(Input::Pointer(to, Look::Arrow));
+                assert!(!goose.play.with(|w| w.g.hanging));
+                goose.input(Input::Release(to));
+                assert_eq!(goose.cursor(), Cursor::Grab, "{helper} {down}");
+            }
+        }
+    }
+
+    #[test]
+    fn she_pecks_twice_with_every_bite() {
+        let mut goose = obedient("goose", "normal");
+        feed(&goose.play, "bread", String::new());
+        let mut pecks = 0;
+        assert!(until(&mut goose, |goose, effects| {
+            pecks += effects.iter().filter(|e| matches!(e, Effect::Sound(Cue::Clip { name, .. }) if name == "peck")).count();
+            goose.play.with(|w| w.errand.is_none())
+        }));
+        assert_eq!(pecks, 2 * BITES);
+    }
+
+    #[test]
+    fn the_goslings_run_off_when_somebody_takes_the_place_of_their_mother() {
+        let mut goose = start("goose", "goslings");
+        assert!(watch(&mut goose, |goose| count(goose, Kind::Gosling) == 4));
+        goose.input(Input::Settings(Box::new(settings(json!({ "helper": "booh" })))));
+        pass(&mut goose, 10_000.);
+        assert_eq!(count(&goose, Kind::Gosling), 0);
     }
 }
