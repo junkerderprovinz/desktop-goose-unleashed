@@ -35,7 +35,8 @@ function pass(act) {
 const book = { read: () => invoke('history'), clear: () => invoke('forget') };
 const panel = (el, pass) => mountPanel(el, pass, { book, zoom });
 
-const { show } = { panel, menu: mountMenu, picker: mountPicker }[kind](el, pass);
+const mount = kind === 'panel' ? panel : kind === 'menu' ? mountMenu : mountPicker;
+const { show } = mount(el, pass);
 const measure = () => el.hidden || invoke('size', { width: el.offsetWidth, height: el.offsetHeight });
 new ResizeObserver(measure).observe(el);
 
