@@ -70,6 +70,13 @@ jobs:
         if: runner.os == 'Windows'
         run: cargo test -p goose-sight --locked -- --ignored --skip a_text_field --test-threads=1
 
+      - name: Listen to a sound server
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio -n -D --exit-idle-time=-1 -L module-null-sink -L module-native-protocol-unix
+          cargo test -p goose-desktop --locked -- --ignored
+
       - name: Try her in the browsers
         if: runner.os == 'Linux'
         run: |

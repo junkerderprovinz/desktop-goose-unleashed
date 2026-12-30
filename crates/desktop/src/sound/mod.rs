@@ -155,11 +155,19 @@ struct Device {
 
 impl Device {
     fn open(volume: f64, clock: Clock) -> Result<Self, Box<dyn std::error::Error>> {
-        let device = cpal::default_host().default_output_device().ok_or("there is no output device")?;
+        let host = cpal::default_host();
+        let device = host.default_output_device().ok_or("there is no output device")?;
         let format = device.default_output_config()?;
+        let config = format.config();
+        // Left to themselves, PulseAudio and PipeWire keep two seconds of sound in advance.
+        #[cfg(target_os = "linux")]
+        let config = match host.id() {
+            cpal::HostId::PulseAudio => cpal::StreamConfig { buffer_size: cpal::BufferSize::Fixed(config.sample_rate / 25), ..config },
+            _ => config,
+        };
         let mixer = Arc::new(Mutex::new(Mixer::new(format.sample_rate().into(), volume)));
         let broken = Arc::new(AtomicBool::new(false));
-        let link = Link { config: format.config(), mixer: mixer.clone(), broken: broken.clone(), clock };
+        let link = Link { config, mixer: mixer.clone(), broken: broken.clone(), clock };
         let stream = match format.sample_format() {
             SampleFormat::F32 => link.stream::<f32>(&device),
             SampleFormat::I16 => link.stream::<i16>(&device),
@@ -220,5 +228,17 @@ mod tests {
         let duck = files("sounds/duck.mp3").unwrap();
         let speaker = Speaker::new(files);
         assert_eq!(speaker.honks(vec![b"not a sound".to_vec(), duck, vec![]]), [0, 2]);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore = "needs PulseAudio"]
+    fn a_sound_is_heard_at_once() {
+        let _device = Device::open(1., Clock::default()).unwrap();
+        thread::sleep(Duration::from_secs(1));
+        let list = std::process::Command::new("pactl").args(["list", "sink-inputs"]).env("LC_ALL", "C").output().unwrap();
+        let list = String::from_utf8(list.stdout).unwrap();
+        let delay = list.split("Buffer Latency: ").nth(1).and_then(|rest| rest.split(' ').next()).unwrap();
+        assert!(delay.parse::<u32>().unwrap() < 150_000, "{delay} microseconds");
     }
 }
