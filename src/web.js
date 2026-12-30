@@ -92,7 +92,7 @@ const deeds = {
   },
   change,
   menu({ x, y, name, acts }) {
-    menu.show({ view: { name, acts, sound: settings.sound } }).then(() => {
+    menu.show({ view: { name, acts, sound: settings.sound, mode: settings.mode } }).then(() => {
       menuEl.style.left = `${clamp(x, 4, innerWidth - menuEl.offsetWidth - 4)}px`;
       menuEl.style.top = `${clamp(y, 4, innerHeight - menuEl.offsetHeight - 4)}px`;
     });

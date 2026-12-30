@@ -695,6 +695,12 @@
     "My się nie znamy."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Jak źle ma być?",
+  "modes": {
+    "quiet": "Cicho",
+    "normal": "Normalnie",
+    "steroids": "Na sterydach"
+  },
   "soundOn": "Włącz dźwięk",
   "soundOff": "Wycisz",
   "settings": "Ustawienia",

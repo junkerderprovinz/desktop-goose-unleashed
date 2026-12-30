@@ -25,6 +25,14 @@ function compare(a, b, path, wrong) {
   for (const key of here) compare(a[key], b[key], path ? `${path}.${key}` : key, wrong);
 }
 
+test('the menu calls the modes what the settings call them', () => {
+  for (const lang of LANGUAGES) {
+    const [menu, window] = ['src', 'settings'].map((place) => JSON.parse(readFileSync(new URL(`../${place}/words/${lang}.json`, import.meta.url), 'utf8')));
+    assert.equal(menu.mode, window.mode, lang);
+    assert.deepEqual(menu.modes, Object.fromEntries(Object.entries(window.modes).map(([id, [title]]) => [id, title])), lang);
+  }
+});
+
 for (const place of ['src', 'settings']) {
   const folder = new URL(`../${place}/words/`, import.meta.url);
   const read = (lang) => JSON.parse(readFileSync(new URL(`${lang}.json`, folder), 'utf8'));

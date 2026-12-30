@@ -246,7 +246,12 @@ impl ApplicationHandler<News> for Overlay {
                 let worked = studio.map(|(pixels, studio)| studio.screen(pixels)).is_some();
                 self.input(Input::Screenshot(worked));
             }
-            News::Menu(act) => self.input(Input::Menu(act)),
+            News::Menu(act) => {
+                self.input(Input::Menu(act));
+                if let Some(tray) = &mut self.tray {
+                    tray.picked();
+                }
+            }
             News::Again => self.open_settings(),
             #[cfg(windows)]
             News::Quit => self.end = Some(End::Quit),
@@ -413,7 +418,8 @@ impl Overlay {
         }
         self.heed_system();
         if let (Some(tray), Some(goose)) = (&mut self.tray, &self.goose) {
-            tray.offer(goose.acts(), self.store.settings().sound, &self.words);
+            let settings = self.store.settings();
+            tray.offer(goose.acts(), settings.sound, settings.mode, &self.words);
         }
     }
 
@@ -458,7 +464,8 @@ impl Overlay {
             Effect::Change(patch) => complain(self.change(object(patch), None)),
             Effect::Menu { at, name, acts } => {
                 self.menu = at;
-                let view = json!({ "name": name, "acts": acts, "sound": self.store.settings().sound });
+                let settings = self.store.settings();
+                let view = json!({ "name": name, "acts": acts, "sound": settings.sound, "mode": settings.mode });
                 if let Some(pane) = self.pane(Kind::Menu) {
                     pane.show(json!({ "view": view }), false);
                 }

@@ -694,6 +694,12 @@
     "咱们素不相识。"
   ],
   "bigBoo": "呜呜呜呜呜！",
+  "mode": "要闹到什么程度？",
+  "modes": {
+    "quiet": "安静",
+    "normal": "正常",
+    "steroids": "打了鸡血"
+  },
   "soundOn": "声音开",
   "soundOff": "声音关",
   "settings": "设置",

@@ -695,6 +695,12 @@
     "Non nos coñecemos de nada."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Ata onde pode chegar?",
+  "modes": {
+    "quiet": "Tranquilo",
+    "normal": "Normal",
+    "steroids": "Con esteroides"
+  },
   "soundOn": "Son activado",
   "soundOff": "Sen son",
   "settings": "Axustes",

@@ -695,6 +695,12 @@
     "No ens coneixem de res."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Fins on pot arribar?",
+  "modes": {
+    "quiet": "Tranquil",
+    "normal": "Normal",
+    "steroids": "Amb esteroides"
+  },
   "soundOn": "Amb so",
   "soundOff": "Sense so",
   "settings": "Configuració",

@@ -694,6 +694,12 @@
     "우린 초면이야."
   ],
   "bigBoo": "워어어어어!",
+  "mode": "얼마나 심하게 할까요?",
+  "modes": {
+    "quiet": "얌전",
+    "normal": "보통",
+    "steroids": "폭주"
+  },
   "soundOn": "소리 켜기",
   "soundOff": "소리 끄기",
   "settings": "설정",

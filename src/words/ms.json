@@ -694,6 +694,12 @@
     "Kita tak pernah jumpa."
   ],
   "bigBoo": "BOOOOOO!",
+  "mode": "Seteruk mana boleh jadi?",
+  "modes": {
+    "quiet": "Senyap",
+    "normal": "Biasa",
+    "steroids": "Atas steroid"
+  },
   "soundOn": "Bunyi hidup",
   "soundOff": "Bunyi mati",
   "settings": "Tetapan",

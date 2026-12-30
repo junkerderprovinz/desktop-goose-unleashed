@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "lowercase")]
@@ -24,7 +24,7 @@ impl Helper {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
     Quiet,
@@ -111,7 +111,7 @@ impl Default for Settings {
             done_sound: "kalimba".into(),
             night: true,
             night_hours: ["22:00".into(), "07:00".into()],
-            brains: vec![serde_json::json!({ "id": 1, "client": "claude-code", "command": "claude" })],
+            brains: vec![json!({ "id": 1, "client": "claude-code", "command": "claude" })],
             brain: 1.into(),
             ask: "always".into(),
             folder: "goose-work".into(),
@@ -148,6 +148,18 @@ impl Settings {
 
     pub(crate) fn is_quiet(&self) -> bool {
         self.mode == Mode::Quiet
+    }
+
+    /// What another mode changes in the settings, the same as `setMode` in `src/store.js`.
+    pub(crate) fn with_mode(&self, mode: Mode) -> Value {
+        if mode == Mode::Quiet {
+            let off: HashMap<_, _> = self.pranks.keys().map(|prank| (prank, false)).collect();
+            return json!({ "mode": mode, "pranks": off, "loud": self.pranks });
+        }
+        match &self.loud {
+            Some(loud) if self.is_quiet() => json!({ "mode": mode, "pranks": loud, "loud": null }),
+            _ => json!({ "mode": mode }),
+        }
     }
 
     /// What a helper is called, by the user or by birth.
@@ -188,6 +200,20 @@ mod tests {
         assert!(!read(r#"{"mode":"quiet","pranks":{"ball":false}}"#).allows("safe"));
         let quiet = read(r#"{"mode":"quiet","pranks":{"ball":true,"egg":false,"safe":true},"loud":{"ball":true,"egg":true}}"#);
         assert!(quiet.allows("ball") && !quiet.allows("egg") && !quiet.allows("safe"));
+    }
+
+    #[test]
+    fn another_mode_changes_the_same_as_in_the_settings_window() {
+        let change = |saved: Value, mode| serde_json::from_value::<Settings>(saved).unwrap().with_mode(mode);
+        let normal = json!({ "mode": "normal", "pranks": { "ball": true, "egg": false } });
+        assert_eq!(
+            change(normal.clone(), Mode::Quiet),
+            json!({ "mode": "quiet", "pranks": { "ball": false, "egg": false }, "loud": { "ball": true, "egg": false } })
+        );
+        assert_eq!(change(normal, Mode::Steroids), json!({ "mode": "steroids" }));
+        let quiet = json!({ "mode": "quiet", "pranks": { "ball": false, "egg": true }, "loud": { "ball": true, "egg": false } });
+        assert_eq!(change(quiet, Mode::Normal), json!({ "mode": "normal", "pranks": { "ball": true, "egg": false }, "loud": null }));
+        assert_eq!(change(json!({ "mode": "quiet", "pranks": { "ball": false } }), Mode::Normal), json!({ "mode": "normal" }));
     }
 
     #[test]

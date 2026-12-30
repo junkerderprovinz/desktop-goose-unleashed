@@ -695,6 +695,12 @@
     "Sosem találkoztunk."
   ],
   "bigBoo": "HÚÚÚÚÚ!",
+  "mode": "Mennyire fajulhat el?",
+  "modes": {
+    "quiet": "Csendes",
+    "normal": "Normál",
+    "steroids": "Szteroidokon"
+  },
   "soundOn": "Hang be",
   "soundOff": "Hang ki",
   "settings": "Beállítások",

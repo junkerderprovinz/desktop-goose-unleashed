@@ -694,6 +694,12 @@
     "Vi har aldrig träffats."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Hur illa får det bli?",
+  "modes": {
+    "quiet": "Lugn",
+    "normal": "Normal",
+    "steroids": "På steroider"
+  },
   "soundOn": "Ljud på",
   "soundOff": "Ljud av",
   "settings": "Inställningar",

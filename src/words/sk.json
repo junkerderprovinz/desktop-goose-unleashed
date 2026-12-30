@@ -695,6 +695,12 @@
     "My sa nepoznáme."
   ],
   "bigBoo": "BAAAAAF!",
+  "mode": "Aké zlé to má byť?",
+  "modes": {
+    "quiet": "Pokoj",
+    "normal": "Normál",
+    "steroids": "Na steroidoch"
+  },
   "soundOn": "Zapnúť zvuk",
   "soundOff": "Vypnúť zvuk",
   "settings": "Nastavenia",

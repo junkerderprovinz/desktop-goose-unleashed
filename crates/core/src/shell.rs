@@ -6,7 +6,7 @@ use kurbo::{Point, Rect, Size, Vec2};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
-use crate::settings::Settings;
+use crate::settings::{Mode, Settings};
 
 /// The local time, as the shell reads it off the system.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -62,9 +62,24 @@ pub enum MenuAct {
     Laser,
     Ball,
     Cage,
+    Quiet,
+    Normal,
+    Steroids,
     Sound,
     Settings,
     Quit,
+}
+
+impl MenuAct {
+    /// The mode it switches to.
+    pub fn mode(self) -> Option<Mode> {
+        match self {
+            Self::Quiet => Some(Mode::Quiet),
+            Self::Normal => Some(Mode::Normal),
+            Self::Steroids => Some(Mode::Steroids),
+            _ => None,
+        }
+    }
 }
 
 /// What somebody did in the panel, as `ui/Panel.vue` sends it.

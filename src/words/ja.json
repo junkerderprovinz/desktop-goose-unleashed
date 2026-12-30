@@ -694,6 +694,12 @@
     "我々は初対面だ。"
   ],
   "bigBoo": "ばあぁぁぁ！",
+  "mode": "どこまで暴れさせる？",
+  "modes": {
+    "quiet": "おとなしい",
+    "normal": "ふつう",
+    "steroids": "ドーピング"
+  },
   "soundOn": "音あり",
   "soundOff": "音なし",
   "settings": "設定",

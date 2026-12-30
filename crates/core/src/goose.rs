@@ -562,6 +562,7 @@ impl World {
             if !self.works() {
                 acts.extend(pranks::toys_of(who));
             }
+            acts.extend([MenuAct::Quiet, MenuAct::Normal, MenuAct::Steroids]);
         }
         acts.extend([MenuAct::Sound, MenuAct::Settings]);
         if self.can_quit {
@@ -614,6 +615,11 @@ fn pick(play: &Play, act: MenuAct) {
         MenuAct::Laser => pranks::play_with(play, pranks::laser),
         MenuAct::Ball => pranks::play_with(play, pranks::ball),
         MenuAct::Cage => pranks::play_with(play, pranks::cage),
+        MenuAct::Quiet | MenuAct::Normal | MenuAct::Steroids => play.with(|w| {
+            if let Some(mode) = act.mode().filter(|mode| *mode != w.settings.mode) {
+                w.effects.push(Effect::Change(w.settings.with_mode(mode)));
+            }
+        }),
         MenuAct::Sound => play.with(|w| {
             let change = serde_json::json!({ "sound": !w.settings.sound });
             w.effects.push(Effect::Change(change));
@@ -820,6 +826,19 @@ pub(crate) mod tests {
         goose.input(Input::Menu(MenuAct::Laser));
         assert!(goose.panel().is_none());
         assert!(goose.play.with(|w| w.errand.is_some()));
+    }
+
+    #[test]
+    fn the_menu_changes_her_mode_and_picking_the_one_she_is_in_does_nothing() {
+        let mut goose = goose(json!({ "mode": "normal" }));
+        assert!([MenuAct::Quiet, MenuAct::Normal, MenuAct::Steroids].iter().all(|act| goose.acts().contains(act)));
+        let change = |goose: &mut Goose, act| {
+            goose.input(Input::Menu(act));
+            goose.step(16.).into_iter().find_map(|e| if let Effect::Change(change) = e { Some(change) } else { None })
+        };
+        assert_eq!(change(&mut goose, MenuAct::Normal), None);
+        assert_eq!(change(&mut goose, MenuAct::Steroids), Some(json!({ "mode": "steroids" })));
+        assert_eq!(change(&mut goose, MenuAct::Quiet), Some(json!({ "mode": "quiet", "pranks": {}, "loud": {} })));
     }
 
     #[test]

@@ -694,6 +694,12 @@
     "Nu ne cunoaștem."
   ],
   "bigBoo": "BAUUUUUU!",
+  "mode": "Cât de rău să fie?",
+  "modes": {
+    "quiet": "Liniștit",
+    "normal": "Normal",
+    "steroids": "Pe steroizi"
+  },
   "soundOn": "Cu sunet",
   "soundOff": "Fără sunet",
   "settings": "Setări",

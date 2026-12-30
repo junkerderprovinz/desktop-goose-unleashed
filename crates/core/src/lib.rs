@@ -35,5 +35,5 @@ pub use goose::{Goose, Start};
 pub use kurbo;
 pub use peniko;
 pub use raccoon::raccoon_pictures;
-pub use settings::{Helper, Settings};
+pub use settings::{Helper, Mode, Settings};
 pub use shell::*;

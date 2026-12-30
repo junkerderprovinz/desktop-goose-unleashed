@@ -695,6 +695,12 @@
     "Mes nepažįstami."
   ],
   "bigBoo": "BŪŪŪŪŪ!",
+  "mode": "Kiek blogai gali būti?",
+  "modes": {
+    "quiet": "Ramus",
+    "normal": "Įprastas",
+    "steroids": "Ant steroidų"
+  },
   "soundOn": "Įjungti garsą",
   "soundOff": "Išjungti garsą",
   "settings": "Nustatymai",

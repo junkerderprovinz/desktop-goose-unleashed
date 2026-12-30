@@ -98,6 +98,14 @@ test('she gets back the ideas of the day', () => {
   assert.equal(opening.memory['goose-ideas'], batch);
 });
 
+test('the menu marks the mode from the settings', async () => {
+  await deed('menu', { x: 1, y: 1, name: 'Lady Honk', acts: ['quiet', 'normal', 'steroids'] });
+  const menu = shadowRoot.querySelector('.menu');
+  assert.equal(menu.querySelector('[aria-checked=true]').title, 'Normal');
+  menu.querySelector('[title="On steroids"]').click();
+  assert.deepEqual(said('menu'), [['menu', 'steroids']]);
+});
+
 test('Escape closes the bubble unless it was meant for something else', () => {
   press(document.body, { taken: true });
   press(document.body, { isComposing: true });

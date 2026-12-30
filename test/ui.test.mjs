@@ -454,6 +454,25 @@ test('the menu sorts what makes sense at the moment into errands, toys and the p
   assert.equal(menu.el.querySelectorAll('p').length, 1);
 });
 
+test('the menu marks her mode and the arrow keys go along the others', async () => {
+  const acts = ['quiet', 'normal', 'steroids', 'sound', 'settings'];
+  const menu = await open(mountMenu, { view: { name: 'Lady Honk', acts, sound: true, mode: 'normal' } });
+  const modes = [...menu.find('[role=radiogroup]').children];
+  assert.equal(menu.find('[role=radiogroup]').getAttribute('aria-label'), 'How bad should it get?');
+  assert.deepEqual(modes.map((b) => b.getAttribute('aria-label')), ['Quiet', 'Normal', 'On steroids']);
+  assert.deepEqual(modes.map((b) => b.getAttribute('aria-checked')), ['false', 'true', 'false']);
+  assert.deepEqual(modes.map((b) => b.tabIndex), [-1, 0, -1]);
+  const key = (name) => page.document.activeElement.dispatchEvent(new page.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+  modes[1].focus();
+  key('ArrowRight');
+  assert.equal(page.document.activeElement, modes[2]);
+  key('ArrowRight');
+  assert.equal(page.document.activeElement, modes[0]);
+  assert.deepEqual(menu.acts, []);
+  modes[0].click();
+  assert.deepEqual(menu.acts, [{ act: 'quiet' }]);
+});
+
 const letter = { from: 'Board', title: 'Two answers', text: '# Is it done?\n\nYes, see https://example.com/a.\n\nOne more line.', state: 'open' };
 
 test('a letter shows its headings and links and goes back as read', async () => {

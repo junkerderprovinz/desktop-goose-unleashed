@@ -695,6 +695,12 @@
     "Me ei olla koskaan tavattu."
   ],
   "bigBoo": "PÖÖÖÖÖ!",
+  "mode": "Kuinka pahaksi saa mennä?",
+  "modes": {
+    "quiet": "Rauhallinen",
+    "normal": "Normaali",
+    "steroids": "Steroideilla"
+  },
   "soundOn": "Ääni päälle",
   "soundOff": "Ääni pois",
   "settings": "Asetukset",

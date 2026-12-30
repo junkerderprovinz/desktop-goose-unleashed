@@ -694,6 +694,12 @@
     "Vi har aldrig mødt hinanden."
   ],
   "bigBoo": "BØØØØØH!",
+  "mode": "Hvor slemt må det blive?",
+  "modes": {
+    "quiet": "Rolig",
+    "normal": "Normal",
+    "steroids": "På steroider"
+  },
   "soundOn": "Lyd til",
   "soundOff": "Lyd fra",
   "settings": "Indstillinger",

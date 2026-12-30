@@ -695,6 +695,12 @@
     "Kita tak pernah bertemu."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Boleh senakal apa?",
+  "modes": {
+    "quiet": "Kalem",
+    "normal": "Normal",
+    "steroids": "Doping"
+  },
   "soundOn": "Suara aktif",
   "soundOff": "Suara mati",
   "settings": "Pengaturan",

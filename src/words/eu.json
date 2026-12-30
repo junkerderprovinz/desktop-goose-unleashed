@@ -695,6 +695,12 @@
     "Ez dugu elkar ezagutzen."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Noraino gaiztotu daiteke?",
+  "modes": {
+    "quiet": "Lasai",
+    "normal": "Normala",
+    "steroids": "Esteroideekin"
+  },
   "soundOn": "Soinua bai",
   "soundOff": "Soinua ez",
   "settings": "Ezarpenak",

@@ -694,6 +694,12 @@
     "We never met."
   ],
   "bigBoo": "BOOOOOO!",
+  "mode": "How bad should it get?",
+  "modes": {
+    "quiet": "Quiet",
+    "normal": "Normal",
+    "steroids": "On steroids"
+  },
   "soundOn": "Sound on",
   "soundOff": "Sound off",
   "settings": "Settings",

@@ -1,8 +1,8 @@
 //! Her icon beside the clock, with everything she can be asked for.
 
-use goose_core::MenuAct;
+use goose_core::{MenuAct, Mode};
 use serde_json::{from_value, json};
-use tray_icon::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
+use tray_icon::menu::{CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 use super::{Outcome, text};
@@ -15,13 +15,15 @@ const PICTURE: &[u8] =
 #[derive(Clone, Debug, PartialEq)]
 enum Entry {
     Act(MenuAct, String),
+    /// One of several, with a check mark at the one that counts.
+    Choice(MenuAct, String, bool),
     Line,
     Group(String, Vec<Entry>),
 }
 
 pub struct Tray {
     seat: Seat,
-    offer: Option<(Vec<MenuAct>, bool, &'static str)>,
+    offer: Option<(Vec<MenuAct>, bool, Mode, &'static str)>,
 }
 
 impl Tray {
@@ -43,18 +45,23 @@ impl Tray {
         Ok(Self { seat: Seat::take()?, offer: None })
     }
 
-    pub fn offer(&mut self, acts: Vec<MenuAct>, sound: bool, words: &Words) {
-        let offer = Some((acts, sound, words.language));
+    /// A click turns the check mark of its entry around, also where nothing changes, so the menu is laid out anew.
+    pub fn picked(&mut self) {
+        self.offer = None;
+    }
+
+    pub fn offer(&mut self, acts: Vec<MenuAct>, sound: bool, mode: Mode, words: &Words) {
+        let offer = Some((acts, sound, mode, words.language));
         if self.offer != offer {
             self.offer = offer;
             let (acts, ..) = self.offer.as_ref().unwrap();
-            self.seat.show(entries(acts, sound, words));
+            self.seat.show(entries(acts, sound, mode, words));
         }
     }
 }
 
-fn entries(acts: &[MenuAct], sound: bool, words: &Words) -> Vec<Entry> {
-    let (mut top, mut toys, mut rest) = (vec![], vec![], vec![]);
+fn entries(acts: &[MenuAct], sound: bool, mode: Mode, words: &Words) -> Vec<Entry> {
+    let (mut top, mut toys, mut modes, mut rest) = (vec![], vec![], vec![], vec![]);
     for act in acts {
         let (place, name) = match act {
             MenuAct::Ask => (&mut top, "newTask"),
@@ -66,17 +73,27 @@ fn entries(acts: &[MenuAct], sound: bool, words: &Words) -> Vec<Entry> {
             MenuAct::Laser => (&mut toys, "toy/laser"),
             MenuAct::Ball => (&mut toys, "toy/ball"),
             MenuAct::Cage => (&mut toys, "toy/cage"),
+            MenuAct::Quiet => (&mut modes, "modes/quiet"),
+            MenuAct::Normal => (&mut modes, "modes/normal"),
+            MenuAct::Steroids => (&mut modes, "modes/steroids"),
             MenuAct::Sound => (&mut rest, if sound { "soundOff" } else { "soundOn" }),
             MenuAct::Settings => (&mut rest, "settings"),
             MenuAct::Quit => (&mut rest, "quit"),
         };
-        place.push(Entry::Act(*act, words.text(name)));
+        let label = words.text(name);
+        place.push(match act.mode() {
+            Some(own) => Entry::Choice(*act, label, own == mode),
+            None => Entry::Act(*act, label),
+        });
     }
     if !toys.is_empty() {
         top.push(Entry::Group(words.text("toys"), toys));
     }
     if !top.is_empty() {
         top.push(Entry::Line);
+    }
+    if !modes.is_empty() {
+        top.push(Entry::Group(words.text("mode"), modes));
     }
     top.extend(rest);
     top
@@ -94,26 +111,25 @@ fn sit() -> Outcome<TrayIcon> {
 fn menu(entries: &[Entry]) -> Outcome<Menu> {
     let menu = Menu::new();
     for entry in entries {
-        match entry {
-            Entry::Act(act, label) => menu.append(&item(*act, label)),
-            Entry::Line => menu.append(&PredefinedMenuItem::separator()),
-            Entry::Group(label, inside) => {
-                let group = Submenu::new(label, true);
-                for entry in inside {
-                    if let Entry::Act(act, label) = entry {
-                        group.append(&item(*act, label)).map_err(text)?;
-                    }
-                }
-                menu.append(&group)
-            }
-        }
-        .map_err(text)?;
+        menu.append(&*item(entry)?).map_err(text)?;
     }
     Ok(menu)
 }
 
-fn item(act: MenuAct, label: &str) -> MenuItem {
-    MenuItem::with_id(json!(act).as_str().unwrap_or_default(), label, true, None)
+fn item(entry: &Entry) -> Outcome<Box<dyn IsMenuItem>> {
+    let id = |act: &MenuAct| json!(act).as_str().unwrap_or_default().to_owned();
+    Ok(match entry {
+        Entry::Act(act, label) => Box::new(MenuItem::with_id(id(act), label, true, None)),
+        Entry::Choice(act, label, chosen) => Box::new(CheckMenuItem::with_id(id(act), label, true, *chosen, None)),
+        Entry::Line => Box::new(PredefinedMenuItem::separator()),
+        Entry::Group(label, inside) => {
+            let group = Submenu::new(label, true);
+            for entry in inside {
+                group.append(&*item(entry)?).map_err(text)?;
+            }
+            Box::new(group)
+        }
+    })
 }
 
 fn lay_out(icon: &TrayIcon, entries: &[Entry]) {
@@ -201,7 +217,7 @@ impl Drop for Seat {
 mod tests {
     use super::*;
 
-    const ALL: [MenuAct; 12] = [
+    const ALL: [MenuAct; 15] = [
         MenuAct::Ask,
         MenuAct::Meme,
         MenuAct::Note,
@@ -211,6 +227,9 @@ mod tests {
         MenuAct::Laser,
         MenuAct::Ball,
         MenuAct::Cage,
+        MenuAct::Quiet,
+        MenuAct::Normal,
+        MenuAct::Steroids,
         MenuAct::Sound,
         MenuAct::Settings,
         MenuAct::Quit,
@@ -219,6 +238,7 @@ mod tests {
     fn labels(entries: &[Entry]) -> Vec<String> {
         let label = |entry: &Entry| match entry {
             Entry::Act(_, label) => vec![label.clone()],
+            Entry::Choice(_, label, chosen) => vec![if *chosen { format!("[{label}]") } else { label.clone() }],
             Entry::Line => vec!["line".into()],
             Entry::Group(label, inside) => vec![format!("{label}: {}", labels(inside).join(", "))],
         };
@@ -230,22 +250,35 @@ mod tests {
         let english = Words::of(&json!({ "language": "en" }));
         let acts = [MenuAct::Ask, MenuAct::Tidy, MenuAct::Laser, MenuAct::Ball, MenuAct::Sound, MenuAct::Settings, MenuAct::Quit];
         let expected = ["New task", "Tidy up", "Toys: Laser pointer, Ball", "line", "Sound off", "Settings", "Quit"];
-        assert_eq!(labels(&entries(&acts, true, &english)), expected);
-        assert_eq!(labels(&entries(&acts[4..], false, &english)), ["Sound on", "Settings", "Quit"]);
+        assert_eq!(labels(&entries(&acts, true, Mode::Normal, &english)), expected);
+        assert_eq!(labels(&entries(&acts[4..], false, Mode::Normal, &english)), ["Sound on", "Settings", "Quit"]);
+    }
+
+    #[test]
+    fn the_modes_have_a_menu_of_their_own_with_a_check_mark_at_hers() {
+        let english = Words::of(&json!({ "language": "en" }));
+        let acts = [MenuAct::Quiet, MenuAct::Normal, MenuAct::Steroids, MenuAct::Sound];
+        let expected = ["How bad should it get?: Quiet, Normal, [On steroids]", "Sound off"];
+        assert_eq!(labels(&entries(&acts, true, Mode::Steroids, &english)), expected);
     }
 
     #[test]
     fn every_language_has_a_label_for_everything() {
         for words in Words::all() {
-            let labels = labels(&entries(&ALL, true, &words));
+            let labels = labels(&entries(&ALL, true, Mode::Quiet, &words));
             assert!(labels.iter().all(|label| !label.is_empty() && !label.contains(": ,") && !label.starts_with(':')), "{labels:?}");
         }
     }
 
     #[test]
     fn an_entry_goes_by_the_name_of_what_it_does() {
-        for act in ALL {
-            assert_eq!(from_value::<MenuAct>(json!(item(act, "").id().0)).ok(), Some(act));
+        for entry in entries(&ALL, true, Mode::Quiet, &Words::of(&json!({ "language": "en" }))) {
+            let inside = if let Entry::Group(_, inside) = &entry { inside.clone() } else { vec![entry] };
+            for entry in inside {
+                if let Entry::Act(act, _) | Entry::Choice(act, ..) = &entry {
+                    assert_eq!(from_value::<MenuAct>(json!(item(&entry).unwrap().id().0)).ok(), Some(*act));
+                }
+            }
         }
     }
 }

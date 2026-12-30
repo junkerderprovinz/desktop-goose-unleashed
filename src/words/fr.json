@@ -694,6 +694,12 @@
     "On ne se connaît pas."
   ],
   "bigBoo": "BOUUUUUH !",
+  "mode": "Jusqu’où ça peut aller ?",
+  "modes": {
+    "quiet": "Calme",
+    "normal": "Normal",
+    "steroids": "Sous stéroïdes"
+  },
   "soundOn": "Avec le son",
   "soundOff": "Sans le son",
   "settings": "Réglages",

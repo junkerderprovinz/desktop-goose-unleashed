@@ -694,6 +694,12 @@
     "Non ci siamo mai visti."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Quanto può degenerare?",
+  "modes": {
+    "quiet": "Tranquillo",
+    "normal": "Normale",
+    "steroids": "Sotto steroidi"
+  },
   "soundOn": "Audio sì",
   "soundOff": "Audio no",
   "settings": "Impostazioni",

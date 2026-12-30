@@ -694,6 +694,12 @@
     "Nunca nos vimos."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Até onde pode ir?",
+  "modes": {
+    "quiet": "Calmo",
+    "normal": "Normal",
+    "steroids": "Com esteroides"
+  },
   "soundOn": "Com som",
   "soundOff": "Sem som",
   "settings": "Definições",

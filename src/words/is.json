@@ -694,6 +694,12 @@
     "Við höfum aldrei hist."
   ],
   "bigBoo": "BÚÚÚÚÚÚ!",
+  "mode": "Hversu slæmt má það verða?",
+  "modes": {
+    "quiet": "Rólegt",
+    "normal": "Venjulegt",
+    "steroids": "Á sterum"
+  },
   "soundOn": "Hljóð á",
   "soundOff": "Hljóð af",
   "settings": "Stillingar",

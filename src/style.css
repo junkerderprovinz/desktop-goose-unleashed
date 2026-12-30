@@ -649,6 +649,10 @@ html, body {
 }
 
 .menu button:hover { background: rgba(127, 120, 100, 0.14); }
+.menu .modes { display: flex; gap: 4px; }
+.menu .modes button { display: flex; justify-content: center; }
+.menu .modes button[aria-checked='true'] { background: var(--tint); color: var(--tint-ink); }
+.menu .modes svg { width: 18px; height: 18px; fill: currentColor; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 
 /* While she has the pointer the page shows none */

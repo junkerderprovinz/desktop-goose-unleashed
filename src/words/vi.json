@@ -694,6 +694,12 @@
     "Ta chưa từng gặp nhau."
   ],
   "bigBoo": "HÙÙÙÙÙÙ!",
+  "mode": "Quậy tới mức nào?",
+  "modes": {
+    "quiet": "Ngoan",
+    "normal": "Bình thường",
+    "steroids": "Tăng động"
+  },
   "soundOn": "Bật tiếng",
   "soundOff": "Tắt tiếng",
   "settings": "Cài đặt",

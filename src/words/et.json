@@ -695,6 +695,12 @@
     "Me pole kunagi kohtunud."
   ],
   "bigBoo": "BÖÖÖÖÖ!",
+  "mode": "Kui hulluks võib minna?",
+  "modes": {
+    "quiet": "Vaikne",
+    "normal": "Tavaline",
+    "steroids": "Steroididel"
+  },
   "soundOn": "Heli sisse",
   "soundOff": "Heli välja",
   "settings": "Seaded",

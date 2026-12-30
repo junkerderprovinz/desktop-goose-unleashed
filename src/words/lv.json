@@ -695,6 +695,12 @@
     "Mēs neesam tikušies."
   ],
   "bigBoo": "BŪŪŪŪŪ!",
+  "mode": "Cik traki drīkst būt?",
+  "modes": {
+    "quiet": "Kluss",
+    "normal": "Parasts",
+    "steroids": "Uz steroīdiem"
+  },
   "soundOn": "Ieslēgt skaņu",
   "soundOff": "Izslēgt skaņu",
   "settings": "Iestatījumi",

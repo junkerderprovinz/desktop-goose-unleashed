@@ -695,6 +695,12 @@
     "My se neznáme."
   ],
   "bigBoo": "BAAAAAF!",
+  "mode": "Jak zlé to má být?",
+  "modes": {
+    "quiet": "Klid",
+    "normal": "Normál",
+    "steroids": "Na steroidech"
+  },
   "soundOn": "Zapnout zvuk",
   "soundOff": "Vypnout zvuk",
   "settings": "Nastavení",

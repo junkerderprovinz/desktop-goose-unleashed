@@ -694,6 +694,12 @@
     "Wij kennen elkaar niet."
   ],
   "bigBoo": "BOEEEEEE!",
+  "mode": "Hoe erg mag het worden?",
+  "modes": {
+    "quiet": "Rustig",
+    "normal": "Normaal",
+    "steroids": "Aan de steroïden"
+  },
   "soundOn": "Geluid aan",
   "soundOff": "Geluid uit",
   "settings": "Instellingen",

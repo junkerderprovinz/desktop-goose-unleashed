@@ -695,6 +695,12 @@
     "Wir kennen uns nicht."
   ],
   "bigBoo": "BUUUUUH!",
+  "mode": "Wie schlimm darf es werden?",
+  "modes": {
+    "quiet": "Ruhig",
+    "normal": "Normal",
+    "steroids": "Auf Steroiden"
+  },
   "soundOn": "Ton an",
   "soundOff": "Ton aus",
   "settings": "Einstellungen",

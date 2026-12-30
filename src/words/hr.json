@@ -695,6 +695,12 @@
     "Mi se ne znamo."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Koliko gadno smije biti?",
+  "modes": {
+    "quiet": "Tiho",
+    "normal": "Normalno",
+    "steroids": "Na steroidima"
+  },
   "soundOn": "Uključi zvuk",
   "soundOff": "Isključi zvuk",
   "settings": "Postavke",

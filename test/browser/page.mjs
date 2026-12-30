@@ -470,6 +470,20 @@ everywhere('Escape puts away the menu before the bubble', async (browser) => {
   assert.deepEqual(await told(), [['escape']]);
 });
 
+everywhere('the menu has her modes in one line, and the keys switch between them', async (browser) => {
+  const { page, frame, told, ask } = await open(browser, 'http://goose.test/');
+  await ask('menu', { x: 150, y: 140, name: 'Lady Honk', acts: ['quiet', 'normal', 'steroids', 'sound', 'settings'] });
+  const modes = frame.locator('.menu [role=radio]');
+  await modes.first().waitFor();
+  const [quiet, normal, steroids] = await Promise.all([0, 1, 2].map((i) => modes.nth(i).boundingBox()));
+  assert.ok(quiet.y === steroids.y && quiet.x < normal.x && normal.x < steroids.x);
+  assert.equal(quiet.width, steroids.width);
+  await modes.and(frame.locator('[aria-checked=true]')).focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await told(), [['menu', 'steroids']]);
+});
+
 everywhere('the field grows with what is typed', async (browser, name) => {
   const { ask, frame } = await open(browser, 'http://goose.test/');
   await ask('panel', question);

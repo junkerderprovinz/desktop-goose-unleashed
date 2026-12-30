@@ -695,6 +695,12 @@
     "Midva se ne poznava."
   ],
   "bigBoo": "BUUUUUU!",
+  "mode": "Kako hudo naj bo?",
+  "modes": {
+    "quiet": "Mirno",
+    "normal": "Običajno",
+    "steroids": "Na steroidih"
+  },
   "soundOn": "Vklopi zvok",
   "soundOff": "Izklopi zvok",
   "settings": "Nastavitve",

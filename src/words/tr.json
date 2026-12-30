@@ -695,6 +695,12 @@
     "Hiç tanışmadık."
   ],
   "bigBoo": "BÖÖÖÖÖÖ!",
+  "mode": "Ne kadar azıtsın?",
+  "modes": {
+    "quiet": "Sakin",
+    "normal": "Normal",
+    "steroids": "Dopingli"
+  },
   "soundOn": "Ses açık",
   "soundOff": "Ses kapalı",
   "settings": "Ayarlar",
