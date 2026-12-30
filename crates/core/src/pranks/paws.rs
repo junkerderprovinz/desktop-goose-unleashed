@@ -340,7 +340,11 @@ async fn in_colour(play: &Play) {
     let _empty = play.at_the_end(move |play| {
         play.with(|w| pots.iter().for_each(|pot| w.stage.fade(*pot, w.now + 2500., 800.)));
     });
-    let mut prints: Vec<Id> = vec![];
+    let prints = Rc::new(RefCell::new(Vec::<Id>::new()));
+    let wet = prints.clone();
+    let _dry = play.at_the_end(move |play| {
+        play.with(|w| wet.borrow().iter().for_each(|id| w.stage.fade(*id, w.now + 14_000., 2000.)));
+    });
     for (i, (_, color)) in POTS.into_iter().enumerate() {
         play.walk_to(home).await;
         play.errand(|e| e.pace = Some(170.));
@@ -366,18 +370,14 @@ async fn in_colour(play: &Play) {
                 let feet = w.spot(FEET);
                 PALMS.map(|at| print(w, feet + at, at.x > 0., color))
             });
-            prints.extend(both);
+            prints.borrow_mut().extend(both);
             play.wait(480.).await;
             play.errand(|e| e.posture = None);
         }
     }
-    let faded = prints.clone();
-    let _dry = play.at_the_end(move |play| {
-        play.with(|w| faded.iter().for_each(|id| w.stage.fade(*id, w.now + 14_000., 2000.)));
-    });
     // He means to wipe it off, which does not make it any better.
     play.with(|w| w.sound("squeak"));
-    let last: Vec<_> = prints.iter().rev().take(2).copied().collect();
+    let last: Vec<_> = prints.borrow().iter().rev().take(2).copied().collect();
     over(play, 1700., |w, age| {
         let wipe = wave(age / 560.);
         w.errand.as_mut().unwrap().posture = Some(Pose { nod: 4. * wipe, ..Pose::new(Stance::Waving, "angry") });
@@ -619,5 +619,16 @@ mod tests {
             assert!(rim.iter().all(|at| (at.hypot() - WIDE).abs() < 1e-6), "{rim:?}");
             assert!(corners.iter().all(|at| at.dot(light.ahead) > -1e-6), "{corners:?}");
         }
+    }
+
+    #[test]
+    fn his_prints_fade_when_he_is_stopped_in_between() {
+        let mut raccoon = goose(json!({ "helper": "raccoon", "mode": "quiet" }));
+        raccoon.play.perform(|play| async move { in_colour(&play).await });
+        let prints = |raccoon: &crate::Goose| raccoon.play.with(|w| w.stage.count(Kind::Drawing));
+        assert!(until(&mut raccoon, |raccoon, _| prints(raccoon) > 0));
+        raccoon.play.drop_everything();
+        (0..1100).for_each(|_| drop(raccoon.step(16.)));
+        assert_eq!(prints(&raccoon), 0);
     }
 }

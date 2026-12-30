@@ -945,7 +945,7 @@ pub(crate) fn coffee(play: &Play) {
             let node = snores(w).placed(w.across(88.), w.g.at.y + 62.);
             w.stage.put(node, Depth::Top, w.now)
         });
-        let _awake = play.at_the_end(move |play| {
+        let awake = play.at_the_end(move |play| {
             play.with(|w| {
                 w.snore(0., 0.08);
                 w.stage.remove(snoring);
@@ -955,6 +955,7 @@ pub(crate) fn coffee(play: &Play) {
             });
         });
         play.wait(7000.).await;
+        drop(awake);
         play.with(World::startle);
         play.say("coffeesOver", 2400.);
         play.wait(600.).await;

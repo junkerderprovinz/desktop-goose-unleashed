@@ -625,6 +625,10 @@ fn front(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dyn Canvas) 
 }
 
 impl World {
+    fn walks(&self) -> bool {
+        self.g.act == Act::Walk || self.g.approaching.is_some()
+    }
+
     /// Whatever he does with his hands he does standing. On all fours he only gets about.
     fn raccoon_pose(&self) -> Pose {
         let g = &self.g;
@@ -641,7 +645,7 @@ impl World {
         if g.front {
             return Pose::new(Stance::Glass, if now < g.leaning_in { "squash" } else { calm });
         }
-        let walks = g.act == Act::Walk || g.approaching.is_some();
+        let walks = self.walks();
         let long = if self.rampage() { 2. } else { 1. };
         let steps = |length: f64| walks.then_some(g.walked / length / long);
         let swing = |ms: f64| wave(now / ms);
@@ -684,7 +688,7 @@ impl World {
                     Pose { stance: Stance::Fours, .. } => TROT,
                     _ => STEP,
                 };
-                return Pose { steps: steps(length), ..pose };
+                return Pose { steps: steps(length).or(pose.steps), ..pose };
             }
             if e.chasing && walks && !self.rampage() {
                 let reach = 3. * swing(360.);
@@ -821,7 +825,7 @@ impl World {
             goal.face = "shout";
         }
         self.g.puppet.settle(goal, dt);
-        if was.is_some() && half(&goal).is_some_and(|step| Some(step) != was) {
+        if self.walks() && was.is_some() && half(&goal).is_some_and(|step| Some(step) != was) {
             self.take_of("paw", 4, 0.35);
         }
     }
@@ -888,10 +892,10 @@ mod tests {
 
     use super::*;
     use crate::canvas::{Block, Ink};
-    use crate::goose::tests::{click, goose, letter, middle, until};
-    use crate::shell::PanelAct;
+    use crate::goose::tests::{click, clips, goose, letter, middle, until};
+    use crate::shell::{PanelAct, WindowInFront};
     use crate::stage::Kind;
-    use crate::{Goose, Input};
+    use crate::{Effect, Goose, Input};
 
     #[derive(Default)]
     struct Names(Vec<String>);
@@ -1057,5 +1061,26 @@ mod tests {
         assert!(missing.is_empty(), "{missing:?}");
         let unknown: Vec<_> = names.0.iter().filter(|name| !PARTS.contains(&name.as_str())).collect();
         assert!(unknown.is_empty(), "{unknown:?}");
+    }
+
+    #[test]
+    fn his_legs_swing_without_a_sound_while_he_rides_on_a_window() {
+        let mut raccoon = told("climb");
+        let window = WindowInFront { id: 7, place: Rect::new(300., 220., 900., 600.) };
+        let mut swings = vec![];
+        while raccoon.play.with(|w| w.errand.is_some()) {
+            let effects = raccoon.step(16.);
+            if effects.contains(&Effect::AskFront) {
+                raccoon.input(Input::Front(Some(window)));
+            }
+            let pose = raccoon.play.with(|w| w.g.puppet.0);
+            if pose.dangling && pose.rise == 0.5 {
+                swings.push(pose.steps);
+                assert!(!clips(&effects).iter().any(|name| name.starts_with("paw")));
+            }
+        }
+        assert!(swings.len() > 400 && swings.iter().all(Option::is_some));
+        swings.dedup();
+        assert!(swings.len() > 100, "{}", swings.len());
     }
 }

@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use kurbo::{Affine, Arc, BezPath, Circle, Point, QuadBez, Rect, Shape, Size, Vec2};
 
+use super::basics::catch_up;
 use super::nonsense::snapshot;
 use super::scraps;
 use super::toys::floor;
@@ -136,12 +137,17 @@ pub(super) fn toss(play: &Play, name: &'static str, from: Point, speed: Vec2, gr
     });
 }
 
-/// Goes off the screen and comes back pushing something heavy, up to where he has room for it.
-async fn push_in(play: &Play, name: &'static str, drags: &'static str, y: f64) -> Id {
+/// How long what he pushed in stays when he is done with it, and how long it takes to fade.
+const STAYS: (f64, f64) = (5000., 1200.);
+
+/// Goes off the screen and comes back pushing something heavy, up to where he has room for it. It fades some time
+/// after the guard goes.
+async fn push_in(play: &Play, name: &'static str, drags: &'static str, y: f64) -> (Id, impl Drop + use<>) {
     // His hands are on it, his snout is not.
     const NEAR: f64 = PUSH.x + 2.;
     let side = play.with(|w| w.near_side());
-    let (away, size) = play.with(|w| (Point::new(w.beyond(side).x - side * -40., y), size_of(name)));
+    let size = size_of(name);
+    let away = play.with(|w| Point::new(w.beyond(side).x + side * size.width, y));
     play.walk_to(away).await;
     let id = play.with(|w| {
         w.g.dir = -side;
@@ -149,6 +155,7 @@ async fn push_in(play: &Play, name: &'static str, drags: &'static str, y: f64) -
         let node = Node::new(Kind::Prop, size, move |node, _, c| paint(name, node.size.to_rect(), c)).placed(at.x, at.y);
         w.stage.put(node, Depth::Before, w.now)
     });
+    let gone = play.at_the_end(move |play| play.with(|w| w.stage.fade(id, w.now + STAYS.0, STAYS.1)));
     hold_still(play, Pose::braced("grin", [push(PUSH.x, PUSH.y), push(PUSH.x, PUSH.y - 10.)]));
     play.errand(|e| (e.pace, e.drags) = (Some(120.), Some(drags)));
     let goal = play.with(|w| {
@@ -171,7 +178,7 @@ async fn push_in(play: &Play, name: &'static str, drags: &'static str, y: f64) -
         let errand = w.errand.as_mut().unwrap();
         (errand.posture, errand.pace, errand.drags) = (None, None, None);
     });
-    id
+    (id, gone)
 }
 
 /// A bubble of soap that rises and bursts.
@@ -295,14 +302,18 @@ pub(crate) fn tub(play: &Play) {
         for (i, found) in dirty.into_iter().enumerate() {
             let id = match found {
                 Some(id) => {
-                    let Some(spot) = play.with(|w| beside_a_thing(w, id)) else { continue };
-                    play.walk_to(spot).await;
+                    if !catch_up(&play, id, beside_a_thing).await {
+                        continue;
+                    }
                     play.with(|w| {
                         let x = w.stage.get(id).map_or(0., |n| n.bounds().center().x);
                         w.face(x);
                         w.act(Act::Reach, Some(480.));
                     });
                     play.wait(420.).await;
+                    if play.with(|w| w.stage.get(id).is_none() || w.holds(id)) {
+                        continue;
+                    }
                     id
                 }
                 None => play.with(|w| w.stage.put(thing(["sock", "boot"][i]).litter(), Depth::Before, w.now)),
@@ -323,11 +334,10 @@ pub(crate) fn tub(play: &Play) {
             hold_still(&play, upright("grin", [open(84., 40.), open(88., 42.)]));
             over(&play, 350., |w, _| w.dangle(id, Vec2::ZERO)).await;
             play.with(|w| {
+                let Some(node) = w.stage.get_mut(id) else { return };
+                let half = node.size.height * node.scale.y / 2.;
+                node.at = peg + Vec2::new(0., half) - node.size.to_vec2() / 2.;
                 w.sound_at("snap", 0.4);
-                if let Some(node) = w.stage.get_mut(id) {
-                    let half = node.size.height * node.scale.y / 2.;
-                    node.at = peg + Vec2::new(0., half) - node.size.to_vec2() / 2.;
-                }
                 w.stage.shift(id, Depth::Behind);
                 let at = peg - Vec2::new(4.5, 8.);
                 let pin = w.stage.put(thing("peg").placed(at.x, at.y), Depth::Before, w.now);
@@ -376,11 +386,19 @@ async fn scrub(play: &Play, id: Id, ms: f64) {
     play.node(id, |node| node.turn = 0.);
 }
 
+// Paper stays until somebody takes it away, his own socks do not.
+fn take_down(w: &mut World, id: Id) {
+    w.put_down(id);
+    if w.stage.get(id).is_some_and(|n| n.kind == Kind::Prop) {
+        w.stage.fade(id, w.now + 20_000., 1500.);
+    }
+}
+
 /// Lets everything drip for a while and drops it then. What was never hung up lands right where it is.
 async fn dry(play: Play, wet: Vec<(Id, Option<(Id, Point)>)>, poles: Id) {
     const DRYING_MS: f64 = 14_000.;
     let ground = play.with(|w| floor(w));
-    play.with(|w| wet.iter().filter(|(_, peg)| peg.is_none()).for_each(|(id, _)| w.put_down(*id)));
+    play.with(|w| wet.iter().filter(|(_, peg)| peg.is_none()).for_each(|(id, _)| take_down(w, *id)));
     let hung: Vec<_> = wet.into_iter().filter_map(|(id, peg)| Some((id, peg?))).collect();
     let end = play.now() + if hung.is_empty() { 0. } else { DRYING_MS };
     let mut next = 0.;
@@ -407,7 +425,7 @@ async fn dry(play: Play, wet: Vec<(Id, Option<(Id, Point)>)>, poles: Id) {
         w.stage.fade(poles, w.now, 500.);
         for (id, (pin, _)) in hung {
             w.stage.remove(pin);
-            w.put_down(id);
+            take_down(w, id);
         }
     });
 }
@@ -497,7 +515,7 @@ pub(crate) fn bin(play: &Play) {
     play.perform(|play| async move {
         let y = play.with(|w| held(w.g.at.y, 180., floor(w) - w.height()));
         let size = size_of("bin");
-        let bin = push_in(&play, "bin", "drag-bin", y).await;
+        let (bin, _gone) = push_in(&play, "bin", "drag-bin", y).await;
         let (middle, rim, back) = play.with(|w| {
             let at = w.stage.get(bin).map_or(Point::ZERO, |n| n.at);
             let back = Node::new(Kind::Prop, size, |node, _, c| paint("bin", node.size.to_rect(), c)).placed(at.x, at.y);
@@ -513,13 +531,7 @@ pub(crate) fn bin(play: &Play) {
             });
             node.tap = Some(Rc::new(move |_, _| click.set(true)));
         });
-        let _emptied = play.at_the_end(move |play| {
-            play.with(|w| {
-                for id in [bin, back] {
-                    w.stage.fade(id, w.now + 5000., 1200.);
-                }
-            });
-        });
+        let _emptied = play.at_the_end(move |play| play.with(|w| w.stage.fade(back, w.now + STAYS.0, STAYS.1)));
         let _safe = on_his_feet(&play);
         let ground = rim - RIM / 2. + size.height;
         let feet = move |w: &World, at: Point| at - Vec2::new(w.ahead(FEET, w.g.dir), FEET.y);
@@ -836,10 +848,9 @@ const LISTENS: Point = Point::new(86., 76.);
 pub(crate) fn safe(play: &Play) {
     play.perform(|play| async move {
         let y = play.with(|w| held(w.g.at.y, 90., floor(w) - w.height()));
-        let id = push_in(&play, "safe", "drag-safe", y).await;
+        let (id, _gone) = push_in(&play, "safe", "drag-safe", y).await;
         let turn = Rc::new(Cell::new(0.));
         let dial = turn.clone();
-        let _gone = play.at_the_end(move |play| play.with(|w| w.stage.fade(id, w.now + 4000., 1000.)));
         let front = play.with(|w| {
             w.stage.shift(id, Depth::Behind);
             let node = w.stage.get_mut(id).unwrap();
@@ -898,11 +909,13 @@ pub(crate) fn safe(play: &Play) {
         // He steps aside for a look at it.
         let aside = play.with(|w| w.g.at - Vec2::new(w.g.dir * 58., 0.));
         play.walk_to(aside).await;
-        match play.with(|w| w.rng.usize(..4)) {
+        // Paper comes last, so he finds none while there is no room for it.
+        let finds = play.with(|w| if scraps::cluttered(w) { 2 } else { 4 });
+        match play.with(|w| w.rng.usize(..finds)) {
             0 => cookie(&play, inside).await,
-            1 => drawn_out(&play, scraps::meme, inside).await,
-            2 => drawn_out(&play, snapshot, inside).await,
-            _ => jack_in_the_box(&play, inside).await,
+            1 => jack_in_the_box(&play, inside).await,
+            2 => drawn_out(&play, scraps::meme, inside).await,
+            _ => drawn_out(&play, snapshot, inside).await,
         }
     });
 }
@@ -1074,7 +1087,7 @@ mod tests {
     #[test]
     fn a_prank_that_is_called_off_leaves_only_what_can_be_put_away() {
         for prank in all() {
-            for ms in [900., 4000., 9000.] {
+            for ms in [900., 4000., 6000., 9000.] {
                 let mut goose = start("raccoon", prank);
                 let end = goose.play.now() + ms;
                 until(&mut goose, |goose, _| goose.play.now() >= end);
@@ -1143,6 +1156,16 @@ mod tests {
         click(&mut goose, Point::new(20., 20.));
         pass(&mut goose, 100.);
         assert!(waiting(&goose).is_empty());
+    }
+
+    #[test]
+    fn a_click_on_his_way_through_the_dark_does_not_freeze_him() {
+        let mut goose = start("raccoon", "torch");
+        pass(&mut goose, 2500.);
+        assert!(watch(&mut goose, |goose| goose.play.with(|w| w.g.act == Act::Walk)));
+        click(&mut goose, Point::new(20., 20.));
+        finish(&mut goose);
+        assert_ne!(goose.play.with(|w| w.g.act), Act::Walk);
     }
 
     #[test]
@@ -1241,5 +1264,86 @@ mod tests {
         open = false;
         let fallen = (0..200).map(|_| step(&mut goose, place, open)).last().unwrap();
         assert!(fallen.y > place.y0 + 100. && !sits(&goose));
+    }
+
+    #[test]
+    fn he_pushes_things_in_from_outside_of_the_screen() {
+        for prank in ["bin", "safe"] {
+            for x in [300., 1500.] {
+                let mut goose = obedient("raccoon", "normal");
+                goose.play.with(|w| w.g.at.x = x);
+                poke(&mut goose, prank);
+                let place = |goose: &Goose| goose.play.with(|w| w.stage.iter().find(|n| n.size == size_of(prank)).map(Node::bounds));
+                assert!(watch(&mut goose, |goose| place(goose).is_some()));
+                let place = place(&goose).unwrap();
+                assert!(place.x1 <= 0. || place.x0 >= 1920., "{prank}: {place}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_safe_adds_no_sixth_paper() {
+        let mut goose = obedient("raccoon", "normal");
+        for round in 0..20 {
+            goose.play.with(|w| w.rng.seed(round));
+            crate::pranks::start(&goose.play, "safe");
+            finish(&mut goose);
+        }
+        assert_eq!(goose.play.with(|w| w.stage.count(Kind::Scrap)), 5);
+    }
+
+    #[test]
+    fn a_sock_from_the_tub_does_not_lie_around_forever() {
+        let mut goose = start("raccoon", "tub");
+        finish(&mut goose);
+        pass(&mut goose, 60_000.);
+        assert_eq!(goose.play.with(|w| w.stage.count(Kind::Prop)), 0);
+    }
+
+    /// A note he is on his way to, to wash it.
+    fn note_to_wash() -> (Goose, Id) {
+        let mut goose = obedient("raccoon", "normal");
+        let note = goose.play.with(|w| {
+            let note = scraps::note(w).placed(1500., 300.);
+            w.stage.put(note, Depth::Behind, w.now)
+        });
+        poke(&mut goose, "tub");
+        assert!(watch(&mut goose, |goose| goose.play.with(|w| w.stage.iter().any(|n| n.size == size_of("tub")))));
+        pass(&mut goose, 500.);
+        (goose, note)
+    }
+
+    #[test]
+    fn a_paper_that_is_gone_is_not_hung_up() {
+        for carried in [false, true] {
+            let (mut goose, note) = note_to_wash();
+            if carried {
+                assert!(watch(&mut goose, |goose| goose.play.with(|w| w.g.act == Act::Reach)));
+                pass(&mut goose, 1000.);
+            }
+            goose.play.remove(note);
+            assert!(watch(&mut goose, |goose| {
+                assert!(goose.play.with(|w| w.stage.iter().all(|n| n.size != size_of("peg"))));
+                goose.play.with(|w| w.errand.is_none())
+            }));
+        }
+    }
+
+    #[test]
+    fn he_bends_down_where_the_paper_lies_by_then() {
+        let (mut goose, note) = note_to_wash();
+        goose.play.node(note, |n| n.at = Point::new(800., 600.));
+        assert!(watch(&mut goose, |goose| goose.play.with(|w| w.g.act == Act::Reach)));
+        let off = goose.play.with(|w| w.spot(crate::raccoon::REACH_LOW).x - w.stage.get(note).unwrap().bounds().center().x);
+        assert!(off.abs() < 3., "{off}");
+    }
+
+    #[test]
+    fn his_snoring_ends_when_he_jumps_up() {
+        let mut goose = start("raccoon", "coffee");
+        let snore = |goose: &Goose| goose.play.with(|w| w.loops.get("snore-raccoon").copied().unwrap_or(0.));
+        assert!(watch(&mut goose, |goose| snore(goose) > 0.));
+        assert!(watch(&mut goose, |goose| goose.play.with(|w| w.g.startled > 0.)));
+        assert_eq!(snore(&goose), 0.);
     }
 }
