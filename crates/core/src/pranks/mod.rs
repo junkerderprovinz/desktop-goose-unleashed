@@ -134,8 +134,9 @@ pub(crate) fn start(play: &Play, id: &str) {
 
 /// Starts one somebody asked for. The oldest paper goes if there is no room for more.
 pub(crate) fn show(play: &Play, id: &str) {
+    let paper = matches!(id, "note" | "meme" | "photo" | "newspaper" | "dialog");
     play.with(|w| {
-        if scraps::cluttered(w) {
+        if paper && scraps::cluttered(w) {
             scraps::clear_one(w);
         }
     });

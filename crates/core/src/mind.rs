@@ -121,7 +121,7 @@ impl World {
         }
     }
 
-    fn speed(&self) -> f64 {
+    pub(crate) fn speed(&self) -> f64 {
         if self.open || self.quiet() {
             return 170.;
         }

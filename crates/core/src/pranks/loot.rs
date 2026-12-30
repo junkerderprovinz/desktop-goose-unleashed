@@ -73,7 +73,7 @@ impl World {
         Point::new(x, held(self.g.at.y, 70., floor(self) - self.height()))
     }
 
-    fn face(&mut self, x: f64) {
+    pub(super) fn face(&mut self, x: f64) {
         self.g.dir = if x < self.middle() { -1. } else { 1. };
     }
 }

@@ -84,7 +84,7 @@ fn bounce(at: Point, speed: Vec2, room: Rect) -> (Point, Vec2) {
 }
 
 impl World {
-    fn holds(&self, thing: Id) -> bool {
+    pub(super) fn holds(&self, thing: Id) -> bool {
         matches!(self.drag, Some(Drag::Thing { id, .. }) if id == thing)
     }
 
@@ -504,7 +504,9 @@ impl World {
         if let Some(dot) = self.stage.get_mut(dot) {
             dot.at = self.pointer - Vec2::new(5., 5.);
         }
-        let way = self.pointer - self.beak();
+        self.face(self.pointer.x);
+        // His hands are somewhere else with every step, so he goes by where they close.
+        let way = self.pointer - if self.is_booh() { self.beak() } else { self.spot(self.reach()) };
         if way.hypot() >= 18. {
             let to = self.g.at + way;
             let x = held(to.x, -20., self.size.width - self.width() + 20.);
@@ -536,6 +538,7 @@ pub(crate) fn cage(play: &Play) {
     play.perform(|play| async move {
         let free = Rc::new(Cell::new(false));
         let bars = play.with(|w| {
+            w.step_in();
             let at = Point::new(w.art_left() + w.width() * 0.45 - 100., w.g.at.y + 145. - 273.);
             w.g.target = None;
             w.sound("cage");
@@ -915,5 +918,49 @@ mod tests {
         assert_eq!(count(&goose, Kind::Prop), 7);
         pass(&mut goose, 3000.);
         assert_eq!(count(&goose, Kind::Prop), 0);
+    }
+
+    #[test]
+    fn a_dot_on_her_own_body_does_not_make_her_flip() {
+        for (helper, caught) in [("goose", Act::Snap), ("booh", Act::Giggle), ("raccoon", Act::Snap)] {
+            for x in [20., 40., 60., 80.] {
+                let mut goose = alone(helper);
+                goose.play.with(|w| w.g.at = Point::new(900., 500.));
+                goose.input(Input::Pointer(Point::new(900. + x, 560.), Look::Arrow));
+                goose.input(Input::Menu(MenuAct::Laser));
+                let (mut turns, mut caught_it) = (0, false);
+                let mut dir = goose.play.with(|w| w.g.dir);
+                for _ in 0..200 {
+                    goose.step(16.);
+                    let now = goose.play.with(|w| w.g.dir);
+                    turns += usize::from(now != dir);
+                    dir = now;
+                    caught_it |= act(&goose) == caught;
+                }
+                assert!(turns <= 3 && caught_it, "{helper} at {x}: {turns}");
+            }
+        }
+    }
+
+    #[test]
+    fn she_does_not_stop_in_mid_step_when_the_laser_goes_out() {
+        let mut goose = given("goose", MenuAct::Laser);
+        let mut left = false;
+        while busy(&goose) {
+            left = !left;
+            goose.input(Input::Pointer(Point::new(if left { 100. } else { 1800. }, 500.), Look::Arrow));
+            pass(&mut goose, 160.);
+        }
+        assert_ne!(act(&goose), Act::Walk);
+    }
+
+    #[test]
+    fn a_cage_brings_her_back_onto_the_screen() {
+        let mut goose = alone("goose");
+        goose.play.with(|w| w.g.at.x = -158.);
+        goose.input(Input::Menu(MenuAct::Cage));
+        goose.step(16.);
+        let bars = goose.play.with(|w| w.stage.iter().find(|n| n.tap.is_some()).unwrap().bounds());
+        assert!(bars.x1 > 100., "{bars}");
     }
 }

@@ -13,7 +13,7 @@ use crate::motion::{bezier, ease_out, mix, part};
 use crate::raccoon;
 use crate::script::next_frame;
 use crate::settings::Helper;
-use crate::shell::{Effect, Look};
+use crate::shell::{Effect, Look, WindowInFront};
 use crate::stage::{Depth, Id, Kind, Node};
 use crate::world::{Play, World};
 
@@ -38,12 +38,7 @@ pub(crate) fn peek(play: &Play) {
         let side = play.with(|w| w.near_side());
         let away = play.with(|w| w.beyond(side));
         play.walk_to(away).await;
-        let _back = play.at_the_end(|play| {
-            play.with(|w| {
-                w.g.at.x = held(w.g.at.x, 0., w.size.width - w.width());
-                w.g.at.y = held(w.g.at.y, 0., w.size.height - w.height() - 40.);
-            });
-        });
+        let _back = play.at_the_end(|play| play.with(World::step_in));
         let (hidden, seen) = play.with(|w| look_in(w, side));
         let wait = play.with(|w| w.between(700., 3200.));
         play.wait(wait).await;
@@ -63,6 +58,14 @@ pub(crate) fn peek(play: &Play) {
         });
         play.walk_to(way).await;
     });
+}
+
+impl World {
+    /// Puts her back onto the screen, at the edge she is beyond.
+    pub(super) fn step_in(&mut self) {
+        self.g.at.x = held(self.g.at.x, 0., self.size.width - self.width());
+        self.g.at.y = held(self.g.at.y, 0., self.size.height - self.height() - 40.);
+    }
 }
 
 // Where she waits out of sight, and how far she leans in from there.
@@ -209,19 +212,40 @@ pub(crate) fn run_for(play: &Play, id: Id) {
     play.perform(move |play| async move { bring(&play, id).await });
 }
 
+/// Walks her up to a thing, wherever somebody carries it in the meantime. Says whether it is still there.
+pub(super) async fn catch_up(play: &Play, id: Id, beside: fn(&World, Id) -> Option<Point>) -> bool {
+    loop {
+        let Some(spot) = play.with(|w| beside(w, id)) else { return false };
+        let there = play.with(|w| {
+            let there = w.g.at.distance(spot) < 2. && !w.holds(id);
+            w.g.target = (!there).then_some(spot);
+            there
+        });
+        if there {
+            return true;
+        }
+        next_frame().await;
+    }
+}
+
+fn beside_the_stick(w: &World, id: Id) -> Option<Point> {
+    let node = w.stage.get(id)?;
+    let dir = if node.bounds().center().x > w.middle() { 1. } else { -1. };
+    let low = w.reach_low();
+    let x = node.at.x + stick_end(dir) - w.ahead(low, dir);
+    let y = node.at.y + 21. - low.y;
+    Some(Point::new(held(x, -w.width() / 2., w.size.width - w.width() / 2.), held(y, -60., w.size.height - w.height())))
+}
+
 async fn bring(play: &Play, id: Id) {
-    let Some(spot) = play.with(|w| {
-        let node = w.stage.get(id)?;
-        w.g.dir = if node.bounds().center().x > w.middle() { 1. } else { -1. };
-        let low = w.reach_low();
-        let x = node.at.x + stick_end(w.g.dir) - w.ahead(low, w.g.dir);
-        let y = node.at.y + 21. - low.y;
-        Some(Point::new(held(x, -w.width() / 2., w.size.width - w.width() / 2.), held(y, -60., w.size.height - w.height())))
-    }) else {
-        return;
+    let _down = loop {
+        if !catch_up(play, id, beside_the_stick).await {
+            return;
+        }
+        if let Some(down) = grab(play, id).await {
+            break down;
+        }
     };
-    play.walk_to(spot).await;
-    let _down = grab(play, Act::Reach, id).await;
     let to = play.with(|w| {
         let at = w.pointer - Vec2::new(w.width(), w.height() / 2.);
         Point::new(held(at.x, 20., w.size.width - w.width() - 20.), held(at.y, 60., w.size.height - w.height() - 60.))
@@ -231,10 +255,19 @@ async fn bring(play: &Play, id: Id) {
     scraps::let_go(play, id);
 }
 
-// She bends down, closes her beak on something and comes up with it. It falls when the guard goes.
-async fn grab(play: &Play, act: Act, id: Id) -> impl Drop + use<> {
-    play.act(act, Some(520.));
+// She bends down, closes her beak on something and comes up with it, unless somebody was faster. It falls when the
+// guard goes.
+async fn grab(play: &Play, id: Id) -> Option<impl Drop + use<>> {
+    play.with(|w| {
+        if let Some(node) = w.stage.get(id) {
+            w.face(node.bounds().center().x);
+        }
+        w.act(Act::Reach, Some(520.));
+    });
     play.wait(SNAP_MS).await;
+    if play.with(|w| w.holds(id)) {
+        return None;
+    }
     play.with(|w| {
         if w.is_booh() {
             w.sound_at("whoosh", 0.5);
@@ -243,11 +276,11 @@ async fn grab(play: &Play, act: Act, id: Id) -> impl Drop + use<> {
     });
     let down = play.at_the_end(move |play| play.with(|w| w.put_down(id)));
     play.wait(280.).await;
-    down
+    Some(down)
 }
 
-/// How long she runs after the pointer on a screen of the usual size.
-const HUNT_MS: f64 = 6000.;
+/// How far she runs after the pointer on a screen of the usual size.
+const HUNT: f64 = 1920.;
 const USUAL: Size = Size::new(1920., 1080.);
 /// How long she keeps the pointer before she gives up on the ransom.
 const RANSOM_MS: f64 = 9000.;
@@ -261,6 +294,7 @@ pub(crate) fn steal_pointer(play: &Play, hostage: bool) {
             return;
         }
         play.errand(|e| e.chasing = false);
+        play.with(|w| w.face(w.pointer.x));
         play.act(Act::Snap, Some(520.));
         play.wait(SNAP_MS).await;
         let prey = play.with(|w| {
@@ -336,7 +370,7 @@ async fn ransom(play: &Play) {
 // Says whether she caught it.
 async fn hunt(play: &Play) -> bool {
     let far = |size: Size| size.to_vec2().hypot();
-    let until = play.with(|w| w.now + HUNT_MS * (far(w.size) / far(USUAL)).max(1.));
+    let until = play.with(|w| w.now + HUNT / w.speed() * 1000. * (far(w.size) / far(USUAL)).max(1.));
     let mut detour = Some(play.with(detour));
     play.with(|w| w.g.arrived = false);
     loop {
@@ -385,7 +419,8 @@ fn drawn_pointer(look: Look) -> Node {
 /// She leans against the window in front and shoves it aside.
 pub(crate) fn push_window(play: &Play) {
     play.perform(|play| async move {
-        let Some(window) = play.front().await else { return };
+        let here = |window: &WindowInFront| play.with(|w| w.size.to_rect().contains(window.place.center()));
+        let Some(window) = play.front().await.filter(here) else { return };
         let Rect { x0, x1, .. } = window.place;
         let Some((start, dir)) = play.with(|w| {
             let dir = if window.place.center().x < w.size.width / 2. { 1. } else { -1. };
@@ -534,5 +569,112 @@ mod tests {
             until(&mut goose, |goose, _| goose.robbed() || goose.play.with(|w| w.errand.is_none()));
             assert!(goose.robbed(), "{seed}");
         }
+    }
+
+    #[test]
+    fn in_quiet_mode_she_gets_from_her_corner_to_the_pointer() {
+        for seed in 0..10 {
+            let mut goose = goose(json!({ "mode": "quiet" }));
+            goose.input(Input::Pointer(Point::new(400., 300.), Look::Arrow));
+            goose.play.with(|w| {
+                w.g.at = w.corner();
+                w.rng.seed(seed);
+            });
+            goose.input(Input::Poke("prank:mouse".into()));
+            until(&mut goose, |goose, _| goose.robbed() || goose.play.with(|w| w.errand.is_none()));
+            assert!(goose.robbed(), "{seed}");
+        }
+    }
+
+    #[test]
+    fn she_looks_at_the_pointer_she_snaps_at() {
+        for helper in ["goose", "raccoon"] {
+            for seed in 0..20 {
+                let mut goose = goose(json!({ "helper": helper }));
+                let pointer = Point::new(1012., 560.);
+                goose.input(Input::Pointer(pointer, Look::Arrow));
+                goose.play.with(|w| {
+                    w.g.at = Point::new(900., 500.);
+                    w.rng.seed(seed);
+                });
+                goose.input(Input::Poke("prank:mouse".into()));
+                assert!(until(&mut goose, |goose, _| goose.robbed()));
+                let off = goose.play.with(|w| w.beak()).distance(pointer);
+                assert!(off < 60., "{helper} {seed}: {off}");
+            }
+        }
+    }
+
+    /// A stick on the ground that she runs for.
+    fn stick_to_fetch(at: Point) -> (Goose, Id) {
+        let goose = goose(json!({}));
+        let id = goose.play.with(|w| {
+            let stick = stick(w).placed(at.x, at.y);
+            w.stage.put(stick, Depth::Behind, w.now)
+        });
+        run_for(&goose.play, id);
+        (goose, id)
+    }
+
+    fn middle_of(goose: &Goose, id: Id) -> Point {
+        goose.play.node(id, |n| n.bounds().center()).unwrap()
+    }
+
+    #[test]
+    fn she_follows_a_stick_that_is_carried_away_and_takes_it_where_it_is_dropped() {
+        let (mut goose, id) = stick_to_fetch(Point::new(700., 600.));
+        goose.step(16.);
+        let to = Point::new(1200., 400.);
+        let at = middle_of(&goose, id);
+        goose.input(Input::Press(at));
+        goose.input(Input::Pointer(to, Look::Arrow));
+        for _ in 0..1500 {
+            goose.step(16.);
+            assert_eq!(held(&goose), None);
+        }
+        goose.input(Input::Release(to));
+        let mut lay = to;
+        assert!(until(&mut goose, |goose, _| {
+            let taken = held(goose).is_some();
+            if !taken {
+                lay = middle_of(goose, id);
+            }
+            taken
+        }));
+        assert_eq!(lay, to);
+        assert!(goose.play.with(|w| w.beak()).distance(lay) < 80.);
+    }
+
+    #[test]
+    fn a_stick_can_be_snatched_away_from_under_her_beak() {
+        let (mut goose, id) = stick_to_fetch(Point::new(500., 900.));
+        assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.g.act == Act::Reach)));
+        let at = middle_of(&goose, id);
+        goose.input(Input::Press(at));
+        for _ in 0..60 {
+            goose.step(16.);
+            assert_eq!(held(&goose), None);
+        }
+        goose.input(Input::Release(at));
+        assert!(until(&mut goose, |goose, _| held(goose) == Some(Kind::Stick)));
+    }
+
+    #[test]
+    fn a_window_on_the_screen_above_is_not_hers_to_push() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Poke("prank:windows".into()));
+        while !goose.step(16.).contains(&Effect::AskFront) {}
+        goose.input(Input::Front(Some(WindowInFront { id: 7, place: Rect::new(400., -900., 1200., -300.) })));
+        assert!(until(&mut goose, |goose, effects| {
+            assert!(!effects.iter().any(|e| matches!(e, Effect::MoveWindow { .. })));
+            goose.play.with(|w| w.errand.is_none())
+        }));
+    }
+
+    #[test]
+    fn a_prank_without_paper_costs_none() {
+        let (mut goose, oldest) = littered();
+        goose.input(Input::Poke("prank:nap".into()));
+        assert!(goose.play.with(|w| w.stage.get(oldest).is_some()));
     }
 }
