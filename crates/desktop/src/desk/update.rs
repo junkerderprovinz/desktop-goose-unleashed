@@ -334,7 +334,22 @@ pub mod installed {
 /// Removes what the updates before left behind.
 fn clean() {
     if let Some((_, path)) = target() {
-        leftovers(&path).iter().for_each(|file| remove(file));
+        sweep(&path);
+    }
+}
+
+/// Windows can hold a program for a moment after it has ended, so what will not go is tried again.
+fn sweep(path: &Path) {
+    let mut files = leftovers(path);
+    for _ in 0..30 {
+        files.retain(|file| {
+            remove(file);
+            file.exists()
+        });
+        if files.is_empty() {
+            return;
+        }
+        thread::sleep(Duration::from_millis(100));
     }
 }
 
@@ -595,7 +610,7 @@ mod tests {
         done.unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), "third");
         assert!(old.exists());
-        leftovers(&path).iter().for_each(|file| remove(file));
+        sweep(&path);
         let left: Vec<_> = fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).collect();
         assert_eq!(left, [path]);
         fs::remove_dir_all(dir).unwrap();
