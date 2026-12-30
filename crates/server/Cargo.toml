@@ -9,16 +9,19 @@ publish.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 goose-brain = { path = "../brain" }
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+futures-util = "0.3"
+hyper = { version = "1", default-features = false, features = ["http1"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
 percent-encoding = "2"
 sha2 = "0.11"
 subtle = "2"
-tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "time"] }
+tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 url = "2"
 
 [dev-dependencies]
 axum = { version = "0.8", features = ["json"] }
-futures-util = "0.3"
 reqwest = { version = "0.13", default-features = false }
 tempfile = "3"
 tokio = { version = "1", features = ["io-util", "process"] }
