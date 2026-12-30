@@ -1,4 +1,5 @@
 // An agent on stdin and stdout that wants to write one file. FAKE says how it behaves.
+import { writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 const fake = JSON.parse(process.env.FAKE ?? '{}');
@@ -36,6 +37,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
       { optionId: 'no', name: 'No', kind: 'reject_once' },
     ] } });
   }
+  if (method === 'session/cancel' && params.sessionId === 's') writeFileSync('cancelled', '');
   if (id === 900) finish(result.outcome.optionId === 'once', result.outcome.optionId);
 });
 

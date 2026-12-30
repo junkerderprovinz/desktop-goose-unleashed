@@ -1,5 +1,5 @@
 // Claude Code without a model behind it: it wants to write a file and closes with what it was told.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 const send = (message) => console.log(JSON.stringify(message));
@@ -7,14 +7,16 @@ const piece = (delta, parent = null) => send({ type: 'stream_event', event: { ty
 const flag = (name) => process.argv[process.argv.indexOf(name) + 1];
 const told = { asks: false, about: '', tools: null, secrets: [] };
 
-createInterface({ input: process.stdin }).on('line', (line) => {
+createInterface({ input: process.stdin }).on('line', async (line) => {
   const { type, request, response, message } = JSON.parse(line);
+  if (request?.subtype === 'interrupt') return writeFileSync('cancelled', '');
   if (type === 'control_request') {
     told.asks = request.hooks?.PreToolUse[0].hookCallbackIds.length === 1;
     send({ type: 'control_response', response: { subtype: 'success', request_id: 'init' } });
   }
   if (type === 'user') {
     if (process.argv.includes('--quits')) return process.stdin.destroy();
+    if (process.argv.includes('--waits')) await new Promise((resolve) => setTimeout(resolve, 1000));
     told.prompt = message.content;
     if (process.argv.includes('--append-system-prompt-file')) told.about = readFileSync(flag('--append-system-prompt-file'), 'utf8');
     if (process.argv.includes('--mcp-config')) told.tools = JSON.parse(readFileSync(flag('--mcp-config'), 'utf8')).mcpServers;

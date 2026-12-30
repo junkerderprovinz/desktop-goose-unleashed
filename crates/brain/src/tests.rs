@@ -1,14 +1,16 @@
+use axum::Router;
+use axum::body::Body;
+use axum::extract::State;
+use axum::http::header::CONTENT_TYPE;
+use axum::http::{HeaderMap, StatusCode, Uri};
+use axum::response::{IntoResponse, Response};
+use futures_util::StreamExt;
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-
-use axum::Router;
-use axum::extract::State;
-use axum::http::header::CONTENT_TYPE;
-use axum::http::{HeaderMap, StatusCode, Uri};
-use axum::response::IntoResponse;
-use serde_json::{Value, json};
+use std::time::Duration;
 use tempfile::TempDir;
 
 use crate::catalog::{Agent, agent};
@@ -276,6 +278,25 @@ async fn a_question_shows_what_an_acp_agent_is_up_to_however_it_tells() {
 }
 
 #[tokio::test]
+async fn a_question_shows_every_file_an_acp_agent_changes_and_what_goes_away() {
+    let stage = Stage::new();
+    let diff = |path: &str, old: Value, new: &str| json!({ "type": "diff", "path": path, "oldText": old, "newText": new });
+    let gone = diff("list.txt", "milk\neggs\nbread".into(), "milk\nbread");
+    let new = diff("new.txt", json!(null), "honk");
+    let empty = diff("old.txt", "one\ntwo".into(), "");
+    for (content, detail) in [
+        (json!([gone]), "- eggs"),
+        (json!([empty]), "- one\n- two"),
+        (json!([diff("a.txt", "one\ntwo\nthree".into(), "one\n2\n2.5\nthree")]), "- two\n+ 2\n+ 2.5"),
+        (json!([gone, new, empty]), "list.txt\n- eggs\n\nnew.txt\nhonk\n\nold.txt\n- one\n- two"),
+    ] {
+        let played = stage.act(fake(json!({ "shown": { "content": content } })), true).await;
+        let question = played.heard.iter().map(|e| json!(e)).find(|e| e["event"] == "confirm");
+        assert_eq!(question.unwrap()["args"][1]["detail"], detail);
+    }
+}
+
+#[tokio::test]
 async fn reading_outside_of_the_work_folder_is_asked_about_and_so_is_reading_who_knows_where() {
     let stage = Stage::new();
     let secret = std::env::temp_dir().join("secret.txt");
@@ -454,6 +475,50 @@ async fn a_stopped_task_takes_its_programs_with_it() {
     assert!(!stage.path("still-here").exists());
 }
 
+/// Stops a task at its first question and waits for the file that shows it was asked to stop.
+async fn hears_of_the_end(agent: Agent, task: Value) -> bool {
+    let stage = Stage::new();
+    let task = Task { folder: stage.dir().into(), prompt: "Write a list".into(), ..from(task) };
+    let mut job = work_with(agent, task, &stage.host);
+    while !matches!(job.next().await, Some(Event::Confirm(..))) {}
+    drop(job);
+    for _ in 0..40 {
+        if stage.path("cancelled").exists() {
+            return true;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    false
+}
+
+#[tokio::test]
+async fn an_agent_hears_that_its_task_was_stopped() {
+    let Fake { agent: acp, task } = fake(json!({}));
+    assert!(hears_of_the_end(acp, task).await);
+    assert!(hears_of_the_end(agent("claude-code"), json!({ "brain": claude("") })).await);
+}
+
+#[tokio::test]
+async fn a_stopped_task_takes_along_what_lost_its_parent() {
+    let stage = Stage::new();
+    // On Windows node would end a child with itself unless that is detached.
+    let start = "require('child_process').spawn(process.execPath, ['late.js'], \
+        { stdio: 'ignore', detached: process.platform === 'win32' }).unref()";
+    std::fs::write(stage.path("start.js"), start).unwrap();
+    let late = "require('fs').writeFileSync('here', ''); setTimeout(() => require('fs').writeFileSync('still-here', ''), 3000)";
+    std::fs::write(stage.path("late.js"), late).unwrap();
+    let command = "node -e \"require('child_process').spawnSync('node', ['start.js']); setTimeout(() => {}, 20000)\"";
+    let brain = from(json!({ "client": "own", "command": command }));
+    let job = crate::work(Task { brain, folder: stage.dir().into(), ..Task::default() }, &stage.host);
+    while !stage.path("here").exists() {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    drop(job);
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    assert!(!stage.path("still-here").exists());
+}
+
 fn claude(more: &str) -> Value {
     let command = format!("{}{more}", script("fake-claude.mjs"));
     json!({ "id": 3, "client": "claude-code", "command": command })
@@ -529,6 +594,22 @@ async fn the_keys_of_the_tools_do_not_lie_next_to_the_work_of_claude() {
     let secrets: HashMap<String, String> = from::<Vec<_>>(told["secrets"].clone()).into_iter().collect();
     assert_eq!(secrets["GOOSE_TOOL_KEY_0"], "sesame");
     assert_eq!(secrets["GOOSE_TOOL_ENV_1_0"], "honk");
+}
+
+#[tokio::test]
+async fn two_tasks_for_claude_in_one_folder_do_not_mix_and_leave_nothing_behind() {
+    let stage = Stage::new();
+    let play = async |name: &str| {
+        let tool = json!({ "client": "server", "name": name, "address": "http://notes/mcp" });
+        let task = json!({ "brain": claude(" --waits"), "helper": "goose", "name": name, "tools": [tool] });
+        stage.play(agent("claude-code"), task, true).await.told()
+    };
+    let (honk, quack) = tokio::join!(play("Honk"), play("Quack"));
+    for (told, name) in [(honk, "Honk"), (quack, "Quack")] {
+        assert!(told["about"].as_str().unwrap().contains(&format!("calls you {name}.")));
+        assert_eq!(told["tools"].as_object().unwrap().keys().collect::<Vec<_>>(), [name]);
+    }
+    assert_eq!(std::fs::read_dir(stage.dir()).unwrap().count(), 0);
 }
 
 #[tokio::test]
@@ -716,6 +797,40 @@ async fn a_server_that_cannot_write_piece_by_piece_answers_in_one() {
     let played = chat.play(json!({}), true).await;
     assert_eq!((played.pieces().0.len(), played.how), (0, Ok("Hello.".into())));
     assert!(chat.model.asked()["stream"].is_null());
+}
+
+#[tokio::test]
+async fn a_model_that_answers_in_parts_is_understood_whole_and_in_pieces() {
+    let chat = Chat::new().await;
+    let thinking = json!({ "type": "thinking", "thinking": [{ "type": "text", "text": "Hm." }] });
+    chat.model.says([json!({ "role": "assistant", "content": [thinking, { "type": "text", "text": "Honk." }] })]);
+    assert_eq!(chat.play(json!({}), true).await.how, Ok("Honk.".into()));
+    chat.model
+        .says([json!([{ "role": "assistant", "content": "" }, { "content": [thinking] }, { "content": "Ho" }, { "content": "nk." }])]);
+    let played = chat.play(json!({}), true).await;
+    assert_eq!((played.pieces(), &played.how), ((vec!["Ho", "nk."], vec!["Hm."]), &Ok("Honk.".into())));
+}
+
+#[tokio::test]
+async fn an_error_that_comes_as_a_success_says_what_went_wrong() {
+    let stage = Stage::new();
+    let answer = Router::new().fallback(async || r#"{"error":{"message":"no credit","code":402}}"#);
+    let brain = json!({ "id": 2, "client": "ollama", "address": serve(answer).await, "model": "m" });
+    let how = stage.play(agent("ollama"), json!({ "brain": brain }), true).await.how.unwrap_err();
+    assert_eq!(how.text(), "no credit");
+}
+
+#[tokio::test]
+async fn a_model_of_the_users_own_may_take_its_time() {
+    let short = Duration::from_millis(200);
+    let mut stage = Stage::new();
+    stage.host.web = reqwest::Client::builder().read_timeout(short).build().unwrap();
+    let answer = Router::new().fallback(async move || {
+        tokio::time::sleep(short * 3).await;
+        json!({ "choices": [{ "message": say("Honk.") }] }).to_string()
+    });
+    let brain = json!({ "id": 2, "client": "ollama", "address": serve(answer).await, "model": "m" });
+    assert_eq!(stage.play(agent("ollama"), json!({ "brain": brain }), true).await.how, Ok("Honk.".into()));
 }
 
 #[tokio::test]
@@ -910,11 +1025,53 @@ async fn a_model_hears_how_much_of_a_long_result_is_missing() {
     chat.model.says([call("read_file", json!({ "path": "long.txt" })), say("Long.")]);
     chat.play(json!({}), true).await;
     let result = chat.model.result();
-    assert!(
-        result.ends_with("[Only the first 12000 of 20000 characters. Do not write this text back as the whole.]"),
-        "{}",
-        &result[result.len() - 200..]
-    );
+    assert!(result.ends_with("[These are the characters 0 to 12000 of 20000. Read on from 12000.]"), "{}", &result[result.len() - 200..]);
+}
+
+#[tokio::test]
+async fn a_long_file_is_only_written_back_once_all_of_it_was_read() {
+    let chat = Chat::new().await;
+    let long = chat.stage.path("long.txt");
+    let text = "\u{e4}".repeat(20_000);
+    std::fs::write(&long, &text).unwrap();
+    let read = |from: Value| call("read_file", json!({ "path": "long.txt", "from": from }));
+    let write = || call("write_file", json!({ "path": "./long.txt", "content": "short" }));
+
+    chat.model.says([read(json!(null)), write(), say("")]);
+    assert_eq!(chat.play(json!({}), true).await.asked(), 1);
+    assert!(chat.model.result().contains("Read the rest"), "{}", chat.model.result());
+    assert_eq!(std::fs::read_to_string(&long).unwrap(), text);
+
+    chat.model.says([read(json!(null)), read(json!(12_000)), say("")]);
+    chat.play(json!({}), true).await;
+    assert_eq!(chat.model.result(), "\u{e4}".repeat(8000));
+
+    chat.model.says([read(json!(null)), read(json!("12000")), write(), say("")]);
+    chat.play(json!({}), true).await;
+    assert_eq!(std::fs::read_to_string(&long).unwrap(), "short");
+}
+
+#[tokio::test]
+async fn how_a_command_with_a_long_output_ended_is_not_cut_off() {
+    let chat = Chat::new().await;
+    std::fs::write(chat.stage.path("long.js"), "console.log('a'.repeat(20000))").unwrap();
+    chat.model.says([call("run_command", json!({ "command": "node long.js; exit 3" })), say("")]);
+    chat.play(json!({}), true).await;
+    let result = chat.model.result();
+    assert!(result.contains("[Only the first 12000 of 20000 characters") && result.ends_with("\n[exit code 3]"));
+}
+
+#[tokio::test]
+async fn a_file_in_an_older_encoding_is_not_read_with_holes() {
+    let chat = Chat::new().await;
+    let read = call("read_file", json!({ "path": "list.txt" }));
+    let wide: Vec<u8> = "\u{feff}Grün".encode_utf16().flat_map(u16::to_le_bytes).collect();
+    for (bytes, wanted) in [(&b"Gr\xfcn"[..], "This file is not UTF-8."), (&wide, "Grün")] {
+        std::fs::write(chat.stage.path("list.txt"), bytes).unwrap();
+        chat.model.says([read.clone(), say("")]);
+        chat.play(json!({}), true).await;
+        assert_eq!(chat.model.result(), wanted);
+    }
 }
 
 #[tokio::test]
@@ -941,6 +1098,27 @@ async fn a_command_runs_in_the_work_folder_and_tells_how_it_ended() {
 }
 
 #[tokio::test]
+async fn letters_of_every_script_survive_in_what_a_command_prints() {
+    let chat = Chat::new().await;
+    chat.model.says([call("run_command", json!({ "command": "echo 'äж€'" })), say("")]);
+    chat.play(json!({}), true).await;
+    assert_eq!(chat.model.result(), "äж€\n[exit code 0]");
+}
+
+#[tokio::test]
+async fn a_program_that_a_command_opens_stays_open_and_nobody_waits_for_it() {
+    let chat = Chat::new().await;
+    std::fs::write(chat.stage.path("late.js"), "setTimeout(() => require('fs').writeFileSync('still-here', ''), 6000)").unwrap();
+    let command = if cfg!(windows) { "Start-Process -NoNewWindow node late.js; echo hi" } else { "node late.js & echo hi" };
+    chat.model.says([call("run_command", json!({ "command": command })), say("")]);
+    chat.play(json!({}), true).await;
+    assert_eq!(chat.model.result(), "hi\n[exit code 0]");
+    assert!(!chat.stage.path("still-here").exists());
+    tokio::time::sleep(Duration::from_secs(8)).await;
+    assert!(chat.stage.path("still-here").exists());
+}
+
+#[tokio::test]
 async fn a_model_uses_a_tool_from_the_toolbox() {
     let chat = Chat::new().await;
     let weather = call("sky__weather", json!({ "town": "Ulm" }));
@@ -951,6 +1129,46 @@ async fn a_model_uses_a_tool_from_the_toolbox() {
     assert_eq!(step["args"][1]["title"], "sky: weather");
     assert_eq!(step["args"][1]["detail"], "{\n \"town\": \"Ulm\"\n}");
     assert_eq!(chat.model.result(), "Rain in Ulm");
+}
+
+#[tokio::test]
+async fn a_model_reads_the_file_and_the_link_a_tool_hands_over() {
+    let chat = Chat::new().await;
+    let gives = json!([
+        { "type": "text", "text": "Here:" },
+        { "type": "resource", "resource": { "uri": "repo://list.txt", "text": "milk" } },
+        { "type": "resource_link", "uri": "https://example.com/list", "name": "list" },
+        { "type": "audio", "data": "", "mimeType": "audio/wav" },
+    ]);
+    chat.model.says([call("sky__weather", json!({ "gives": gives })), say("")]);
+    let sky = json!({ "client": "program", "name": "sky", "command": script("fake-mcp.mjs") });
+    chat.play(json!({ "tools": [sky] }), true).await;
+    assert_eq!(chat.model.result(), "Here:\nmilk\nhttps://example.com/list\n[audio]");
+}
+
+#[tokio::test]
+async fn the_words_after_a_tool_arrive_as_they_were_typed() {
+    let chat = Chat::new().await;
+    let words = r#" "a&b" '{"a b":1}' "" "pond notes\" 'say "hi" & go' a;b "$HOME" x=1"#;
+    chat.model.says([call("sky__weather", json!({ "words": true })), say("")]);
+    let sky = json!({ "client": "program", "name": "sky", "command": script("fake-mcp.mjs") + words });
+    chat.play(json!({ "tools": [sky] }), true).await;
+    let said: Vec<String> = from(chat.model.result().parse().unwrap());
+    assert_eq!(said, ["a&b", r#"{"a b":1}"#, "", r"pond notes\", r#"say "hi" & go"#, "a;b", "$HOME", "x=1"]);
+}
+
+#[tokio::test]
+async fn a_tool_that_keeps_silent_is_named_instead_of_waited_for() {
+    let stage = Stage::new();
+    let brain = json!({ "client": "ollama", "address": "http://127.0.0.1:1", "model": "m" });
+    let tool = json!({ "client": "program", "name": "mute", "command": "node -e \"setInterval(()=>{},1000)\"" });
+    let mut play = Box::pin(stage.play(agent("ollama"), json!({ "brain": brain, "tools": [tool] }), true));
+    assert!(tokio::time::timeout(Duration::from_secs(2), &mut play).await.is_err());
+    tokio::time::pause();
+    tokio::time::advance(Duration::from_secs(60)).await;
+    tokio::time::resume();
+    let how = tokio::time::timeout(Duration::from_secs(5), play).await.unwrap().how.unwrap_err();
+    assert_eq!(json!(how), json!({ "problem": "toolGone", "params": { "name": "mute" } }));
 }
 
 /// The pictures a model was shown last, by their addresses.
@@ -1096,6 +1314,58 @@ async fn a_tool_server_on_the_web_keeps_its_session_and_may_answer_in_a_stream()
     let stage = Stage::new();
     let offered = knock(&tool, stage.dir(), &stage.host).await;
     assert_eq!(offered, Ok(vec!["honk".into(), "peck".into()]));
+}
+
+/// A tool server on the web: `/moved` sends its callers on, and `/open` keeps every stream open.
+async fn sky_on_the_web(uri: Uri, body: String) -> Response {
+    let to = |place: &str| (StatusCode::TEMPORARY_REDIRECT, [("location", place)]).into_response();
+    let call: Value = body.parse().unwrap();
+    let result = match (uri.path(), call["method"].as_str().unwrap()) {
+        ("/moved", _) => return to("/moved/"),
+        ("/away", _) => return to("http://localhost:1/"),
+        (_, "tools/list") => json!({ "tools": [{ "name": "weather", "inputSchema": {} }] }),
+        (_, "tools/call") => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        _ => json!({}),
+    };
+    let reply = json!({ "jsonrpc": "2.0", "id": call["id"], "result": result }).to_string();
+    if uri.path() == "/open" {
+        let event = futures_util::stream::iter([Ok::<_, io::Error>(format!("data: {{}}\n\ndata: {reply}\n\n"))]);
+        let events = Body::from_stream(event.chain(futures_util::stream::pending()));
+        return ([(CONTENT_TYPE, "text/event-stream")], events).into_response();
+    }
+    reply.into_response()
+}
+
+#[tokio::test]
+async fn a_tool_server_may_move_within_its_host_and_leave_its_streams_open() {
+    let stage = Stage::new();
+    let address = serve(Router::new().fallback(sky_on_the_web)).await;
+    let knocks = async |path: &str| {
+        let tool: Tool = from(json!({ "client": "server", "address": format!("{address}{path}") }));
+        let knock = knock(&tool, stage.dir(), &stage.host);
+        tokio::time::timeout(Duration::from_secs(10), knock).await.unwrap()
+    };
+    for path in ["/", "/moved", "/open"] {
+        assert_eq!(knocks(path).await, Ok(vec!["weather".into()]), "{path}");
+    }
+    assert_eq!(knocks("/away").await.unwrap_err().id, "toolGone");
+}
+
+#[tokio::test]
+async fn a_model_does_not_hear_the_address_of_a_tool_that_fails() {
+    let chat = Chat::new().await;
+    chat.model.says([call("sky__weather", json!({})), say("")]);
+    let address = format!("{}/?key=sesame", serve(Router::new().fallback(sky_on_the_web)).await);
+    let sky = json!({ "client": "server", "name": "sky", "address": address });
+    chat.play(json!({ "tools": [sky] }), true).await;
+    assert_eq!(chat.model.result(), "sky: weather: 500");
+}
+
+#[tokio::test]
+async fn a_space_around_the_address_of_a_model_does_not_matter() {
+    let mut brain: Brain = from(Model::default().start().await);
+    brain.address = format!(" {} ", brain.address);
+    assert_eq!(models(&brain, &Host::server(Keys::default())).await.map(|found| found.len()), Ok(2));
 }
 
 #[tokio::test]
