@@ -24,7 +24,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const shadow = document.getElementById('ui').attachShadow({ mode: 'open' });
 shadow.innerHTML = '<link rel="stylesheet" href="style.css"><div id="stage"><section class="panel" hidden></section><div class="menu" hidden></div><section class="picker" hidden></section></div>';
 const [panelEl, menuEl, pickerEl] = shadow.getElementById('stage').children;
-const panel = mountPanel(panelEl, (act) => (act.act === 'resize' ? change({ bubble: act.size }) : goose.panel(JSON.stringify(act))), { book });
+const panel = mountPanel(panelEl, (act) => (act.act === 'keep' ? change(act.settings) : goose.panel(JSON.stringify(act))), { book });
 const menu = mountMenu(menuEl, ({ act }) => {
   menu.show(null);
   goose.menu(act);

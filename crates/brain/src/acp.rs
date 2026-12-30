@@ -220,8 +220,11 @@ impl<'a> Talk<'a> {
         let update = &params["update"];
         match update["sessionUpdate"].as_str().unwrap_or_default() {
             "agent_message_chunk" if update["content"]["type"] == "text" => {
-                self.said += update["content"]["text"].as_str().unwrap_or_default();
+                let piece = update["content"]["text"].as_str().unwrap_or_default();
+                self.said += piece;
+                self.ui.write(piece);
             }
+            "agent_thought_chunk" => self.ui.think(update["content"]["text"].as_str().unwrap_or_default()),
             "tool_call" | "tool_call_update" => {
                 self.track(update);
             }

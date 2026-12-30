@@ -25,6 +25,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (method === 'session/prompt') {
     turn = id;
     asked = params.prompt.slice(1);
+    if (fake.thinks) ['Milk, ', 'I guess.'].forEach((text) => update({ sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text } }));
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Let me ' } });
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'write.' } });
     update({ sessionUpdate: 'tool_call', toolCallId: 'c1', title: 'Write list.txt', kind: fake.kind ?? 'edit', status: 'pending', locations: fake.nowhere ? [] : [{ path: `${seen.cwd}/list.txt` }] });

@@ -11,9 +11,10 @@ import Letter from './Letter.vue';
 import { gather } from './gather.js';
 import Shots from './Shots.vue';
 
-// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, earlier, prompt, pictures, next, log, confirm, result, failed, examples, demo, wrongPassword, letter }
+// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, earlier, prompt, pictures, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
 // earlier = [{ prompt, pictures, answer, failed }], and next = { prompt, pictures } or null waits for the end of the task
 // log = [{ kind: 'step'|'say', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
+// draft = what there is of the answer so far, and thoughts = what the brain says to itself on the way
 // confirm = { label, path, detail } or null
 // letter = { from, title, text, state: 'open'|'sending'|'failed' } or null
 // book = { read, clear } keeps the history
@@ -79,7 +80,13 @@ const look = computed(() => {
 
 function keepSize() {
   most.value = size.value.length ? (size.value[0] ?? most.value) : undefined;
-  say('resize', { size: most.value ? [most.value] : [] });
+  say('keep', { settings: { bubble: most.value ? [most.value] : [] } });
+}
+
+const open = ref(settings.thoughts);
+function unfold() {
+  open.value = !open.value;
+  say('keep', { settings: { thoughts: open.value } });
 }
 
 watch(() => props.view.phase, (_, before) => {
@@ -95,13 +102,20 @@ watch([() => props.view.phase, () => Boolean(props.view.confirm)], () => (past.v
 const writes = () => (talks() ? Boolean(draft.value || pictures.value.length) : note.value !== '');
 watch(writes, (on) => (talks() || props.view.phase === 'letter') && say('writes', { on }));
 
-// The steps are followed to the last one, but an answer is read from its first line.
+// The steps are followed to the last one, but an answer is read from its first line. Whoever scrolls away from one that
+// is still being written stays there.
 // Getters, because a shallow ref given as it is counts as changed with every view that is sent again.
 const talk = useTemplateRef('talk');
+let left = 0;
+let grew = false;
 watch([() => JSON.stringify(props.view), () => talk.value, () => past.value], ([, el, history], [, , before]) => {
   if (history && history === before) return;
   if (props.view.phase === 'letter' || (props.view.phase === 'done' && writes())) return;
-  el.scrollTop = el.querySelector('.result')?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
+  const grows = grew || Boolean(props.view.draft);
+  grew = Boolean(props.view.draft);
+  if (grows && !props.view.confirm && el.scrollTop !== left) return;
+  el.scrollTop = el.querySelector('.result, .draft')?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
+  left = el.scrollTop;
 }, { flush: 'post' });
 // Pulled small, the panel has no room for the pictures and the field at once.
 watch([() => pictures.value.length, mishap], ([many, wrong]) => {
@@ -162,6 +176,12 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       </section>
       <h2 v-if="view.prompt">{{ view.prompt }}</h2>
       <Shots v-if="view.pictures?.length" :pictures="view.pictures" />
+      <div v-if="view.thoughts" class="thoughts">
+        <button type="button" :aria-expanded="open" @click="unfold">
+          <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></svg>{{ t('thoughts') }}
+        </button>
+        <p v-if="open" class="said">{{ view.thoughts }}</p>
+      </div>
       <div class="log">
         <template v-for="(entry, i) in view.log" :key="i">
           <p v-if="entry.kind === 'say'" class="said">{{ entry.text }}</p>
@@ -173,6 +193,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
           </ol>
         </template>
       </div>
+      <p v-if="view.draft" class="said draft">{{ view.draft }}</p>
       <p v-if="thinking" class="dots" aria-hidden="true"><i></i><i></i><i></i></p>
       <div v-if="view.confirm" class="confirm">
         <strong>{{ t('confirmTitle') }}</strong>

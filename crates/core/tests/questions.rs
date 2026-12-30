@@ -43,6 +43,73 @@ fn shown(effects: Vec<Effect>) -> PanelView {
     views.expect("a panel")
 }
 
+/// The panels of the next frames.
+fn views(goose: &mut Goose, ms: f64) -> Vec<PanelView> {
+    let effects = (0..(ms / 16.) as usize).flat_map(|_| goose.step(16.)).collect::<Vec<_>>();
+    effects.into_iter().filter_map(|effect| if let Effect::Panel(view) = effect { view.map(|view| *view) } else { None }).collect()
+}
+
+fn write(goose: &mut Goose, text: &str) {
+    goose.input(Input::Brain(Brain::Write(text.into())));
+}
+
+fn think(goose: &mut Goose, text: &str) {
+    goose.input(Input::Brain(Brain::Think(text.into())));
+}
+
+#[test]
+fn an_answer_grows_while_it_is_written_and_gives_way_to_the_whole_text() {
+    let mut goose = at_work();
+    write(&mut goose, " It");
+    write(&mut goose, " rains.");
+    assert_eq!(views(&mut goose, 200.).last().unwrap().draft, "It rains.");
+    goose.input(Input::Brain(Brain::Say("It rains.".into())));
+    let view = shown(goose.step(16.));
+    assert_eq!((&view.draft[..], view.log.len()), ("", 1));
+    write(&mut goose, "Take a hat.");
+    goose.input(Input::Brain(Brain::Done(json!({ "text": "Take a hat." }))));
+    let view = shown(goose.step(16.));
+    assert_eq!((&view.draft[..], &view.result[..]), ("", "Take a hat."));
+    assert!(views(&mut goose, 200.).is_empty());
+}
+
+#[test]
+fn many_pieces_make_few_panels() {
+    let mut goose = at_work();
+    let mut panels = 0;
+    for _ in 0..60 {
+        write(&mut goose, "a");
+        panels += views(&mut goose, 16.).len();
+    }
+    assert!((5..=12).contains(&panels), "{panels}");
+}
+
+#[test]
+fn what_was_written_until_she_was_stopped_stays() {
+    let mut goose = at_work();
+    write(&mut goose, "First of all, ");
+    goose.input(Input::Panel(PanelAct::Stop));
+    let view = shown(goose.step(16.));
+    assert_eq!(serde_json::to_value(&view.log).unwrap(), json!([{ "kind": "say", "text": "First of all," }]));
+    assert!(view.failed && view.draft.is_empty());
+}
+
+#[test]
+fn thoughts_stay_with_their_answer_in_paragraphs_and_out_of_the_history() {
+    let mut goose = at_work();
+    think(&mut goose, "Which ");
+    think(&mut goose, "room? ");
+    assert_eq!(views(&mut goose, 200.).last().unwrap().thoughts, "Which room?");
+    goose.input(Input::Brain(Brain::Step("7".into(), json!({ "title": "Look" }))));
+    think(&mut goose, "This one.");
+    goose.input(Input::Brain(Brain::Done(json!({ "text": "Tidy." }))));
+    let effects = goose.step(16.);
+    assert!(!format!("{:?}", effects.iter().find(|e| matches!(e, Effect::Remember(_))).unwrap()).contains("room"));
+    assert_eq!(shown(effects).thoughts, "Which room?\n\nThis one.");
+    goose.input(Input::Panel(PanelAct::Send { text: "And now?".into(), pictures: vec![] }));
+    assert_eq!(shown(goose.step(16.)).thoughts, "");
+}
+
 fn question(action: Value) -> Question {
     let mut goose = at_work();
     goose.input(Input::Brain(Brain::Confirm("7".into(), action)));

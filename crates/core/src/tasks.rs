@@ -37,6 +37,9 @@ struct Task {
     /// Written while she works.
     next: Option<Wish>,
     log: Vec<Entry>,
+    /// What is being written, until it comes as a whole.
+    draft: String,
+    thoughts: String,
     /// The steps she wants to be allowed, by their ids and their places in the log. They are asked about one by one.
     confirm: VecDeque<(String, Option<usize>, Question)>,
     trusted: bool,
@@ -62,6 +65,9 @@ pub(crate) struct Tasks {
     note: String,
     /// Somebody is writing an answer to it or to her.
     writes: bool,
+    /// When the panel was shown last, and whether something was written since then.
+    shown: f64,
+    unseen: bool,
 }
 
 impl Tasks {
@@ -152,6 +158,9 @@ fn sight(name: &str) -> Option<&'static str> {
     TOOLS.into_iter().find(|known| *known == tool)
 }
 
+/// How often a text that is being written shows its new words.
+const EVERY: f64 = 100.;
+
 impl World {
     /// Puts what an agent does into words. Known tools have a sentence, the others bring a title
     /// or show everything they were given.
@@ -190,6 +199,14 @@ impl World {
     pub(crate) fn show_panel(&mut self) {
         let view = self.open.then(|| self.view());
         self.effects.push(Effect::Panel(view.map(Box::new)));
+        (self.tasks.shown, self.tasks.unseen) = (self.now, false);
+    }
+
+    /// Shows what was written since the last time.
+    pub(crate) fn show_words(&mut self) {
+        if self.tasks.unseen && self.now - self.tasks.shown >= EVERY {
+            self.show_panel();
+        }
     }
 
     /// A task is on its way, and closing the panel would end it.
@@ -223,6 +240,8 @@ impl World {
                 ..Exchange::default()
             }),
             log: task.log.clone(),
+            draft: task.draft.trim().into(),
+            thoughts: task.thoughts.trim().into(),
             confirm: task.confirm.front().map(|(_, _, question)| question.clone()),
             result: task.result.clone(),
             failed: task.failed,
@@ -250,6 +269,10 @@ impl World {
         };
         let failed = problem.is_some();
         let task = self.tasks.now.as_mut().unwrap();
+        let draft = std::mem::take(&mut task.draft);
+        if failed && !draft.trim().is_empty() {
+            task.log.push(Entry::Say { text: draft.trim().into() });
+        }
         task.log.pop_if(|last| matches!(last, Entry::Say { text } if *text == result));
         // Not every agent reports the end of each step.
         for entry in &mut task.log {
@@ -306,10 +329,23 @@ impl World {
             return;
         }
         match news {
+            Brain::Write(piece) => {
+                self.tasks.now.as_mut().unwrap().draft += &piece;
+                self.tasks.unseen = true;
+                return;
+            }
+            Brain::Think(piece) => {
+                self.tasks.now.as_mut().unwrap().thoughts += &piece;
+                self.tasks.unseen = true;
+                return;
+            }
             Brain::Step(id, action) => {
                 let label = self.describe(&action).label;
                 let entry = Entry::Step { label, status: "run", unasked: false, id };
-                self.tasks.now.as_mut().unwrap().log.push(entry);
+                let task = self.tasks.now.as_mut().unwrap();
+                task.log.push(entry);
+                task.thoughts.truncate(task.thoughts.trim_end().len());
+                task.thoughts += "\n\n";
             }
             Brain::StepDone(id, end) => {
                 if let Some(Entry::Step { status, unasked, .. }) = self.step(&id) {
@@ -317,7 +353,11 @@ impl World {
                     *unasked = end.unasked;
                 }
             }
-            Brain::Say(text) => self.tasks.now.as_mut().unwrap().log.push(Entry::Say { text }),
+            Brain::Say(text) => {
+                let task = self.tasks.now.as_mut().unwrap();
+                task.draft.clear();
+                task.log.push(Entry::Say { text });
+            }
             Brain::Confirm(id, action) => return self.confirm(id, &action),
             Brain::Done(end) => return self.done(&end),
             Brain::Locked => self.tasks.now.as_mut().unwrap().phase = Phase::Lock,

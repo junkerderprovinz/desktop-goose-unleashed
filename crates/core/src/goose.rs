@@ -302,6 +302,7 @@ impl Goose {
             habits::watch(play);
         }
         play.with(|w| {
+            w.show_words();
             w.stage.sweep(w.now);
             std::mem::take(&mut w.effects)
         })

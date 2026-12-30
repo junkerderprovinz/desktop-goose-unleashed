@@ -19,9 +19,9 @@ onChange(dress);
 dress();
 
 function pass(act) {
-  if (act.act !== 'resize') return invoke('act', act);
-  change({ bubble: act.size });
-  invoke('changed', { settings: { bubble: act.size } });
+  if (act.act !== 'keep') return invoke('act', act);
+  change(act.settings);
+  invoke('changed', { settings: act.settings });
 }
 
 // The program keeps the history in a file.

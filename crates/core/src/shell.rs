@@ -142,6 +142,9 @@ pub struct PanelView {
     /// What was written while she works, which comes right after it.
     pub next: Option<Exchange>,
     pub log: Vec<Entry>,
+    /// What is being written right now.
+    pub draft: String,
+    pub thoughts: String,
     pub confirm: Option<Question>,
     pub result: String,
     pub failed: bool,
@@ -190,6 +193,10 @@ pub enum Brain {
     Step(String, Value),
     StepDone(String, StepEnd),
     Say(#[serde(deserialize_with = "only")] String),
+    /// The next piece of a text that comes as a whole with `Say` or `Done`.
+    Write(#[serde(deserialize_with = "only")] String),
+    /// The next piece of what it thinks on the way.
+    Think(#[serde(deserialize_with = "only")] String),
     /// Wants an [`Effect::Answer`] with the same id.
     Confirm(String, Value),
     /// `text`, or a `problem` with whatever its sentence needs.
@@ -467,6 +474,8 @@ mod tests {
     fn news_come_in_the_words_of_the_socket() {
         let read = |text| serde_json::from_str::<Brain>(text).unwrap();
         assert_eq!(read(r#"{"event":"say","args":["Hello"]}"#), Brain::Say("Hello".into()));
+        assert_eq!(read(r#"{"event":"write","args":["Hel"]}"#), Brain::Write("Hel".into()));
+        assert_eq!(read(r#"{"event":"think","args":["Hm"]}"#), Brain::Think("Hm".into()));
         let done = read(r#"{"event":"stepDone","args":["7",{"failed":true}]}"#);
         assert_eq!(done, Brain::StepDone("7".into(), StepEnd { failed: true, unasked: false }));
         let text = read(r#"{"event":"done","args":[{"text":"There."}]}"#);

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use reqwest::header::HeaderMap;
-use reqwest::{Client, RequestBuilder, redirect};
+use reqwest::{Client, RequestBuilder, Response, redirect};
 
 use crate::mcp::{Server, Way};
 use crate::problem::Problem;
@@ -92,7 +92,7 @@ impl Host {
         blocking(move || Ok(secrets.keep(&id, &value)?)).await
     }
 
-    pub(crate) async fn prepare(&self, folder: &str) -> Result<Place, Problem> {
+    pub(crate) async fn prepare(&self, folder: &str, far: bool) -> Result<Place, Problem> {
         let host = self.clone();
         let folder = match folder.trim() {
             "" => WORK,
@@ -106,7 +106,7 @@ impl Host {
                 Seat::Desk => std::env::home_dir().unwrap_or_default().join(folder.strip_prefix("~").unwrap_or(&folder)),
             };
             std::fs::create_dir_all(&dir)?;
-            Ok(Place { about: system::describe(&host, &dir), dir: dir.display().to_string() })
+            Ok(Place { about: system::describe(&host, &dir, far), dir: dir.display().to_string() })
         })
         .await
     }
@@ -128,7 +128,10 @@ fn client(builder: reqwest::ClientBuilder) -> Client {
 }
 
 pub(crate) async fn fetch(request: RequestBuilder) -> reqwest::Result<Reply> {
-    let response = request.send().await?;
+    whole(request.send().await?).await
+}
+
+pub(crate) async fn whole(response: Response) -> reqwest::Result<Reply> {
     let status = response.status().as_u16();
     let headers = response.headers().clone();
     let bytes = response.bytes().await?;

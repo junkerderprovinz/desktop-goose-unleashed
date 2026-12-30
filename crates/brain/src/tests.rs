@@ -5,7 +5,9 @@ use std::sync::{Arc, Mutex};
 
 use axum::Router;
 use axum::extract::State;
+use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, StatusCode, Uri};
+use axum::response::IntoResponse;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -77,7 +79,19 @@ impl Played {
     }
 
     fn last(&self) -> Value {
-        json!(self.heard.last())
+        self.rest().as_array_mut().unwrap().pop().unwrap()
+    }
+
+    /// What was written and what was thought, piece by piece.
+    fn pieces(&self) -> (Vec<&str>, Vec<&str>) {
+        let written = self.heard.iter().filter_map(|e| if let Event::Write(piece) = e { Some(&piece[..]) } else { None });
+        let thought = self.heard.iter().filter_map(|e| if let Event::Think(piece) = e { Some(&piece[..]) } else { None });
+        (written.collect(), thought.collect())
+    }
+
+    /// Everything but the pieces.
+    fn rest(&self) -> Value {
+        json!(self.heard.iter().filter(|e| !matches!(e, Event::Write(_) | Event::Think(_))).collect::<Vec<_>>())
     }
 
     /// What a fake agent says about how it was treated.
@@ -177,12 +191,21 @@ impl Fake {
 #[tokio::test]
 async fn an_acp_agent_asks_and_a_yes_counts_once_only() {
     let played = Stage::new().act(fake(json!({})), true).await;
-    let first = json!({ "event": "say", "args": ["Let me write."] });
-    assert_eq!(json!(played.heard[0]), first);
-    assert_eq!(json!(played.heard[2])["args"][1]["title"], "Write list.txt");
+    let rest = played.rest();
+    assert_eq!(rest[0], json!({ "event": "say", "args": ["Let me write."] }));
+    assert_eq!(rest[2]["args"][1]["title"], "Write list.txt");
     let last = json!({ "event": "stepDone", "args": ["c1", { "failed": false, "unasked": false }] });
     assert_eq!(played.last(), last);
     assert_eq!(played.told()["picked"], "once");
+}
+
+#[tokio::test]
+async fn an_acp_agent_is_heard_while_it_writes_and_thinks() {
+    let played = Stage::new().act(fake(json!({ "thinks": true })), true).await;
+    let (written, thought) = played.pieces();
+    assert_eq!(written[..2], ["Let me ", "write."]);
+    assert_eq!(thought, ["Milk, ", "I guess."]);
+    assert_eq!(json!(played.heard[2]), json!({ "event": "write", "args": ["Let me "] }));
 }
 
 #[tokio::test]
@@ -357,7 +380,7 @@ async fn a_locked_key_ring_stops_only_what_needs_a_key() {
 
 #[tokio::test]
 async fn a_tilde_in_the_work_folder_is_the_home_of_the_user() {
-    let place = Host::desk(Keys::default()).prepare("~").await.unwrap();
+    let place = Host::desk(Keys::default()).prepare("~", false).await.unwrap();
     assert_eq!(Path::new(&place.dir), std::env::home_dir().unwrap());
 }
 
@@ -393,7 +416,7 @@ async fn only_a_brain_that_can_see_the_windows_hears_about_them() {
     let about = async |stage: &Stage, sight: bool| {
         let task = json!({ "brain": claude(""), "sight": sight });
         let told = stage.play(agent("claude-code"), task, true).await.told();
-        told["about"].as_str().unwrap().contains("windows on this computer")
+        told["about"].as_str().unwrap().contains("windows on the user's computer")
     };
     assert!(about(&desk(), true).await);
     assert!(!about(&desk(), false).await);
@@ -447,7 +470,7 @@ async fn claude_asks_before_it_writes_and_hears_the_answer() {
     let write = json!({ "tool": "Write", "input": input });
     let yes = play("always", true).await;
     assert_eq!(
-        json!(yes.heard),
+        yes.rest(),
         json!([
             { "event": "say", "args": ["Let me write."] },
             { "event": "step", "args": ["t1", write] },
@@ -466,6 +489,12 @@ async fn claude_asks_before_it_writes_and_hears_the_answer() {
     assert_eq!(no.last()["args"][1]["failed"], true);
     let told = no.told();
     assert_eq!((&told["asks"], &told["behavior"]), (&json!(false), &json!("deny")));
+}
+
+#[tokio::test]
+async fn claude_is_heard_while_it_writes_and_thinks_but_its_helpers_are_not() {
+    let played = Stage::new().play(agent("claude-code"), json!({ "brain": claude("") }), true).await;
+    assert_eq!(played.pieces(), (vec!["Let me ", "write."], vec!["Milk?"]));
 }
 
 #[tokio::test]
@@ -523,22 +552,30 @@ struct Model {
 }
 
 impl Model {
-    async fn answer(State(model): State<Model>, uri: Uri, headers: HeaderMap, body: String) -> (StatusCode, String) {
+    async fn answer(State(model): State<Model>, uri: Uri, headers: HeaderMap, body: String) -> impl IntoResponse + use<> {
+        let plain = [(CONTENT_TYPE, "application/json")];
         if headers.get("authorization").is_some_and(|a| a == "Bearer wrong") {
-            return (StatusCode::UNAUTHORIZED, "{}".into());
+            return (StatusCode::UNAUTHORIZED, plain, "{}".into());
         }
         if uri.path() == "/v1/models" {
             let models = json!({ "data": [{ "id": "small" }, { "id": "big" }] });
-            return (StatusCode::OK, models.to_string());
+            return (StatusCode::OK, plain, models.to_string());
         }
         model.asked.lock().unwrap().push(from(body.parse().unwrap()));
         let next = model.script.lock().unwrap().remove(0);
         if next["error"].is_string() {
             let error = json!({ "error": { "message": next["error"] } });
-            return (StatusCode::BAD_REQUEST, error.to_string());
+            return (StatusCode::BAD_REQUEST, plain, error.to_string());
+        }
+        if let Some(pieces) = next.as_array() {
+            let line = |piece: &Value| {
+                format!("data: {}\n\n", if piece["error"].is_null() { json!({ "choices": [{ "delta": piece }] }) } else { piece.clone() })
+            };
+            let lines: String = pieces.iter().map(line).collect();
+            return (StatusCode::OK, [(CONTENT_TYPE, "text/event-stream")], format!(": wait\n\n{lines}data: [DONE]\n\n"));
         }
         let answer = json!({ "choices": [{ "message": next }] });
-        (StatusCode::OK, answer.to_string())
+        (StatusCode::OK, plain, answer.to_string())
     }
 
     async fn start(&self) -> Value {
@@ -611,6 +648,89 @@ async fn a_model_writes_a_file_after_a_yes_and_nothing_after_a_no() {
     chat.play(json!({}), false).await;
     assert!(!chat.stage.path("no.txt").exists());
     assert!(chat.model.result().contains("declined"));
+}
+
+#[tokio::test]
+async fn a_model_is_heard_while_it_writes_and_thinks() {
+    let chat = Chat::new().await;
+    chat.model.says([json!([
+        { "role": "assistant", "content": "" },
+        { "reasoning_content": "Clouds, " },
+        { "reasoning": "so yes." },
+        { "content": "It " },
+        { "content": "räins. " },
+        {},
+    ])]);
+    let played = chat.play(json!({}), true).await;
+    assert_eq!(chat.model.asked()["stream"], true);
+    assert_eq!(played.pieces(), (vec!["It ", "räins. "], vec!["Clouds, ", "so yes."]));
+    assert_eq!(played.how, Ok("It räins.".into()));
+}
+
+#[tokio::test]
+async fn a_call_that_comes_in_pieces_is_put_together_and_goes_back_whole() {
+    let chat = Chat::new().await;
+    let call = |more: Value| json!({ "tool_calls": [more] });
+    chat.model.says([
+        json!([
+            { "role": "assistant", "content": "Two files.", "reasoning_content": "Hm." },
+            call(json!({ "index": 0, "id": "a", "type": "function", "function": { "name": "write_file", "arguments": "" }, "extra_content": { "seal": "x" } })),
+            call(json!({ "index": 0, "function": { "arguments": "{\"path\":\"a.txt\"," } })),
+            call(json!({ "index": 0, "id": "", "function": { "arguments": "\"content\":\"milk\"}" } })),
+            call(json!({ "index": 1, "id": "b", "type": "function", "function": { "name": "write_file", "arguments": "{\"path\":\"b.txt\",\"content\":\"eggs\"}" } })),
+        ]),
+        json!([{ "content": "Done." }]),
+    ]);
+    let played = chat.play(json!({}), true).await;
+    assert_eq!(played.how, Ok("Done.".into()));
+    assert_eq!(played.asked(), 2);
+    let read = |name: &str| std::fs::read_to_string(chat.stage.path(name)).unwrap();
+    assert_eq!((read("a.txt"), read("b.txt")), ("milk".into(), "eggs".into()));
+    let back = chat.model.asked()["messages"][2].take();
+    assert_eq!((&back["role"], &back["content"], &back["reasoning_content"]), (&json!("assistant"), &json!("Two files."), &json!("Hm.")));
+    assert_eq!(back["tool_calls"][0]["extra_content"]["seal"], "x");
+    assert_eq!(back["tool_calls"][1]["id"], "b");
+    assert!(back["tool_calls"][0]["index"].is_null());
+}
+
+#[tokio::test]
+async fn calls_without_a_number_or_with_the_same_one_stay_apart() {
+    let chat = Chat::new().await;
+    let list = |id: &str, index: Value| {
+        let mut call = json!({ "id": id, "type": "function", "function": { "name": "list_files", "arguments": "{\"path\":\".\"}" } });
+        if !index.is_null() {
+            call["index"] = index;
+        }
+        json!({ "tool_calls": [call] })
+    };
+    for index in [json!(null), json!(0)] {
+        chat.model.says([json!([list("a", index.clone()), list("b", index)]), say("Empty.")]);
+        assert_eq!(chat.play(json!({}), true).await.asked(), 2);
+    }
+}
+
+#[tokio::test]
+async fn a_server_that_cannot_write_piece_by_piece_answers_in_one() {
+    let chat = Chat::new().await;
+    chat.model.says([json!({ "error": "Your organization must be verified to stream this model." }), say("Hello.")]);
+    let played = chat.play(json!({}), true).await;
+    assert_eq!((played.pieces().0.len(), played.how), (0, Ok("Hello.".into())));
+    assert!(chat.model.asked()["stream"].is_null());
+}
+
+#[tokio::test]
+async fn an_error_in_the_middle_of_an_answer_says_what_went_wrong() {
+    let chat = Chat::new().await;
+    chat.model.says([json!([{ "content": "It " }, { "error": { "message": "Out of credits", "code": 402 } }])]);
+    let how = chat.play(json!({}), true).await.how.unwrap_err();
+    assert_eq!((how.id, how.text()), ("said", "Out of credits"));
+}
+
+#[tokio::test]
+async fn the_thoughts_of_a_model_that_answers_in_one_are_heard_too() {
+    let chat = Chat::new().await;
+    chat.model.says([json!({ "role": "assistant", "content": "Yes.", "reasoning": "Clouds." })]);
+    assert_eq!(chat.play(json!({}), true).await.pieces(), (vec![], vec!["Clouds."]));
 }
 
 #[tokio::test]
@@ -743,11 +863,58 @@ async fn an_answer_reaches_a_brain_with_what_was_said_before() {
     let chat = Chat::new().await;
     chat.model.says([say(""), say("")]);
     chat.play(json!({}), true).await;
-    assert!(!chat.model.instructions().contains("so far"));
     let before = json!([{ "prompt": "Is it raining?", "answer": "Yes." }, { "prompt": "", "answer": "A pond." }]);
-    chat.play(json!({ "before": before }), true).await;
-    let about = chat.model.instructions();
+    let alone = chat.model.instructions();
+    chat.play(json!({ "before": before, "prompt": "And now?" }), true).await;
+    let said: Vec<Value> = from(chat.model.asked()["messages"].take());
+    let said: Vec<_> = said.iter().skip(1).map(|m| (m["role"].as_str().unwrap(), m["content"].as_str().unwrap())).collect();
+    let talk = [("user", "Is it raining?"), ("assistant", "Yes."), ("user", "(a picture)"), ("assistant", "A pond."), ("user", "And now?")];
+    assert_eq!(said, talk);
+    assert_eq!(chat.model.instructions(), alone);
+    let agent = chat.stage.play(agent("claude-code"), json!({ "brain": claude(""), "before": before }), true).await.told();
+    let about = agent["about"].as_str().unwrap();
     assert!(about.contains("so far:\n\nUser: Is it raining?\nYou: Yes.\n\nUser: (a picture)\nYou: A pond.\n"), "{about}");
+}
+
+#[tokio::test]
+async fn a_model_hears_that_it_may_run_somewhere_else_and_an_agent_that_it_is_right_there() {
+    let chat = Chat { stage: desk(), ..Chat::new().await };
+    chat.model.says([say("")]);
+    chat.play(json!({}), true).await;
+    let model = chat.model.instructions();
+    assert!(
+        model.contains("may run on another machine") && model.contains("## The user's computer") && !model.contains("his computer"),
+        "{model}"
+    );
+    let agent = chat.stage.play(agent("claude-code"), json!({ "brain": claude("") }), true).await.told();
+    let agent = agent["about"].as_str().unwrap();
+    assert!(!agent.contains("another machine") && agent.contains("## This computer"), "{agent}");
+}
+
+#[tokio::test]
+async fn a_call_without_an_id_gets_one_that_its_result_names() {
+    let chat = Chat::new().await;
+    let mut nameless = call("list_files", json!({ "path": "." }));
+    nameless["tool_calls"][0].as_object_mut().unwrap().remove("id");
+    chat.model.says([nameless, say("Empty.")]);
+    chat.play(json!({}), true).await;
+    let asked = chat.model.asked();
+    let [.., wish, result] = &asked["messages"].as_array().unwrap()[..] else { panic!() };
+    assert_eq!((&wish["tool_calls"][0]["id"], &result["tool_call_id"]), (&json!("0-0"), &json!("0-0")));
+}
+
+#[tokio::test]
+async fn a_model_hears_how_much_of_a_long_result_is_missing() {
+    let chat = Chat::new().await;
+    std::fs::write(chat.stage.path("long.txt"), "\u{e4}".repeat(20_000)).unwrap();
+    chat.model.says([call("read_file", json!({ "path": "long.txt" })), say("Long.")]);
+    chat.play(json!({}), true).await;
+    let result = chat.model.result();
+    assert!(
+        result.ends_with("[Only the first 12000 of 20000 characters. Do not write this text back as the whole.]"),
+        "{}",
+        &result[result.len() - 200..]
+    );
 }
 
 #[tokio::test]
@@ -756,9 +923,9 @@ async fn of_a_long_talk_a_brain_hears_the_end() {
     chat.model.says([say("")]);
     let before: Vec<_> = (0..40).map(|i| json!({ "prompt": format!("question {i}."), "answer": "ü".repeat(5000) })).collect();
     chat.play(json!({ "before": before }), true).await;
-    let about = chat.model.instructions();
-    assert!(about.contains("question 39.") && !about.contains("question 0."));
-    assert!(about.chars().count() < 40_000, "{}", about.chars().count());
+    let said = chat.model.asked()["messages"].to_string();
+    assert!(said.contains("question 39.") && !said.contains("question 0."));
+    assert!(said.chars().count() < 40_000, "{}", said.chars().count());
 }
 
 #[tokio::test]

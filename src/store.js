@@ -63,6 +63,8 @@ const defaults = {
   ideas: false,
   // The widest the speech bubble gets, once somebody pulled at it.
   bubble: [],
+  // Whether the thoughts above an answer lie open.
+  thoughts: false,
 };
 
 // A prank that came with an update must not make noise in quiet mode, so it waits among the loud ones.

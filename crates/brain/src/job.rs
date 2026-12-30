@@ -17,6 +17,10 @@ pub enum Event {
     /// The step with this id is over.
     StepDone(String, Outcome),
     Say(String),
+    /// The next piece of what is being written. [`Event::Say`] or [`Event::Done`] brings the whole text.
+    Write(String),
+    /// The next piece of the thoughts behind it.
+    Think(String),
     /// The step with this id waits for [`Job::answer`].
     Confirm(String, Action),
     /// The last event, with the closing words or what went wrong.
@@ -29,6 +33,8 @@ impl Serialize for Event {
             Event::Step(id, action) => ("step", json!([id, action])),
             Event::StepDone(id, outcome) => ("stepDone", json!([id, outcome])),
             Event::Say(text) => ("say", json!([text])),
+            Event::Write(piece) => ("write", json!([piece])),
+            Event::Think(piece) => ("think", json!([piece])),
             Event::Confirm(id, action) => ("confirm", json!([id, action])),
             Event::Done(Ok(text)) => ("done", json!([{ "text": text }])),
             Event::Done(Err(problem)) => {
@@ -142,6 +148,18 @@ impl Ui {
 
     pub fn say(&self, text: &str) {
         self.tell(Event::Say(text.into()));
+    }
+
+    pub fn write(&self, piece: &str) {
+        if !piece.is_empty() {
+            self.tell(Event::Write(piece.into()));
+        }
+    }
+
+    pub fn think(&self, piece: &str) {
+        if !piece.is_empty() {
+            self.tell(Event::Think(piece.into()));
+        }
     }
 
     pub async fn confirm(&self, id: String, action: Action) -> bool {

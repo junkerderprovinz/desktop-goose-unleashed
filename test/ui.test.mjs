@@ -300,7 +300,7 @@ async function pull(grip, selector, x, y) {
 test('the free corner pulls the bubble larger, whichever corner that is', async () => {
   const right = await pull([1, -1], '.corner', 40, -30);
   assert.deepEqual(right.size, ['400px', '230px']);
-  assert.deepEqual(right.acts, [{ act: 'resize', size: [400] }]);
+  assert.deepEqual(right.acts, [{ act: 'keep', settings: { bubble: [400] } }]);
   assert.deepEqual((await pull([-1, 0.5], '.corner', -40, 30)).size, ['400px', '260px']);
 });
 
@@ -312,7 +312,7 @@ test('an edge changes one side only, and the bubble stays large enough to use', 
 test('a double click lets the bubble pick its own size again', async () => {
   const { acts, find } = await open(mountPanel, { view: ask, grip: [1, 1] }, shelf());
   find('.corner').dispatchEvent(new page.Event('dblclick', { bubbles: true }));
-  assert.deepEqual(acts, [{ act: 'resize', size: [] }]);
+  assert.deepEqual(acts, [{ act: 'keep', settings: { bubble: [] } }]);
 });
 
 test('a bubble that was pulled keeps that size only until it shows something else', async () => {
@@ -334,9 +334,53 @@ test('a bubble that was pulled keeps that size only until it shows something els
   assert.deepEqual(size(), ['450px', '', '']);
   await pull('.grip.y');
   assert.deepEqual(size(), ['450px', '', '290px']);
-  assert.deepEqual(acts.at(-1), { act: 'resize', size: [450] });
+  assert.deepEqual(acts.at(-1), { act: 'keep', settings: { bubble: [450] } });
   await show({ view: { ...work, phase: 'done', result: 'Tidy.' }, grip: [1, 1] });
   assert.deepEqual(size(), ['450px', '', '290px']);
+});
+
+test('an answer can be read while it is being written, and the dots keep hopping below it', async () => {
+  const { find, show } = await panel({ ...work, draft: 'It will' });
+  assert.equal(find('.draft').textContent, 'It will');
+  assert.equal(find('.draft').nextElementSibling.className, 'dots');
+  await show({ view: { ...work, draft: 'It will rain.' } });
+  assert.equal(find('.draft').textContent, 'It will rain.');
+  await show({ view: { ...work, phase: 'done', result: 'It will rain.' } });
+  assert.equal(find('.draft'), null);
+  assert.equal(find('.result').textContent, 'It will rain.');
+});
+
+test('a growing answer stays at its first line until somebody scrolls, but a question comes into sight', async () => {
+  const { find, show } = await panel(work);
+  const box = find('.talk');
+  Object.defineProperty(box, 'scrollHeight', { get: () => 900 });
+  const { prototype } = page.HTMLElement;
+  const before = Object.getOwnPropertyDescriptor(prototype, 'offsetTop');
+  Object.defineProperty(prototype, 'offsetTop', { configurable: true, get: () => 300 });
+  await show({ view: { ...work, draft: 'It' } });
+  assert.equal(box.scrollTop, 300);
+  await show({ view: { ...work, draft: 'It will' } });
+  assert.equal(box.scrollTop, 300);
+  box.scrollTop = 420;
+  await show({ view: { ...work, draft: 'It will rain' } });
+  assert.equal(box.scrollTop, 420);
+  await show({ view: { ...work, phase: 'done', result: 'It will rain.' } });
+  assert.equal(box.scrollTop, 420);
+  await show({ view: { ...work, confirm: { label: 'Delete a.txt' } } });
+  assert.equal(box.scrollTop, 900);
+  Object.defineProperty(prototype, 'offsetTop', before);
+});
+
+test('thoughts lie folded above the answer, and whoever opens them finds them open the next time', async () => {
+  const { acts, find } = await panel({ ...work, thoughts: 'Clouds.', draft: 'Yes' });
+  const button = find('.thoughts button');
+  assert.equal(button.textContent.trim(), 'Thoughts');
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(find('.thoughts .said'), null);
+  button.click();
+  await nextTick();
+  assert.equal(find('.thoughts .said').textContent, 'Clouds.');
+  assert.deepEqual(acts, [{ act: 'keep', settings: { thoughts: true } }]);
 });
 
 test('she hears when somebody starts an answer to a letter and when it is wiped out again', async () => {

@@ -12,7 +12,7 @@ use crate::settings::{Leash, Picture};
 
 // No settings files, because a hook from one could approve an action unseen, and one from the
 // work folder would run without a question.
-const ARGS: &str = "-p --input-format stream-json --output-format stream-json --verbose \
+const ARGS: &str = "-p --input-format stream-json --output-format stream-json --include-partial-messages --verbose \
     --permission-mode default --permission-prompt-tool stdio --setting-sources= \
     --disallowedTools AskUserQuestion";
 
@@ -75,6 +75,15 @@ fn tell(ui: &Ui, message: &Value) {
             }
             _ => {}
         }
+    }
+}
+
+// Helpers it sends out write as well, but not to the user.
+fn piece(ui: &Ui, message: &Value) {
+    if message["parent_tool_use_id"].is_null() {
+        let delta = &message["event"]["delta"];
+        ui.write(text(&delta["text"]));
+        ui.think(text(&delta["thinking"]));
     }
 }
 
@@ -151,6 +160,7 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         let id = message["request_id"].take();
         match (message["type"].as_str(), request["subtype"].as_str()) {
             (Some("assistant" | "user"), _) => tell(ui, &message),
+            (Some("stream_event"), _) => piece(ui, &message),
             (Some("control_request"), Some("can_use_tool")) => {
                 let step = text(&request["tool_use_id"]).to_string();
                 let action = action(&request["tool_name"], &request["input"]);

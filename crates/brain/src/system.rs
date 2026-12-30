@@ -52,16 +52,30 @@ const TOOLS: &[&str] = &[
     "smartctl",
 ];
 
-/// Describes the machine the agent works on, in the words it reads before every task.
-pub fn describe(host: &Host, work: &Path) -> String {
-    let (role, machine) = match host.seat {
-        Seat::Server => ("You are a helper on a server, and the user gives you tasks from a web page.", "This machine"),
-        Seat::Desk => ("You are a desktop helper and act on the computer the user is sitting at.", "This computer"),
+/// Describes the machine to work on, in the words a brain reads before every task. An agent runs right there, but a
+/// model may be `far` away.
+pub fn describe(host: &Host, work: &Path, far: bool) -> String {
+    let (role, machine) = match (host.seat, far) {
+        (Seat::Server, false) => ("You are a helper on a server, and the user gives you tasks from a web page.", "This machine"),
+        (Seat::Desk, false) => ("You are a desktop helper and act on the computer the user is sitting at.", "This computer"),
+        (Seat::Server, true) => (
+            "You are a helper for a server, and the user gives you tasks from a web page. You may run on another machine \
+             yourself and reach that server only through the tools you were given for it.",
+            "The server",
+        ),
+        (Seat::Desk, true) => (
+            "You are a desktop helper for the computer the user is sitting at. You may run on another machine yourself \
+             and reach that computer only through the tools you were given for it.",
+            "The user's computer",
+        ),
     };
     let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let tools = tools(host);
     let mut lines = vec![
-        format!("{role} Prefer the native tools of this system and say plainly what a command will change."),
+        format!(
+            "{role} Prefer the native tools of {} system and say plainly what a command will change.",
+            if far { "its" } else { "this" }
+        ),
         String::new(),
         format!("## {machine}"),
         format!("- System: {}", name()),
@@ -82,7 +96,8 @@ pub fn describe(host: &Host, work: &Path) -> String {
         } else {
             "Nothing of the host is mounted beyond what the container was given."
         };
-        lines.push(format!("- You run inside a {container} container and see only the container, not the host. {reach}"));
+        let inside = if far { "Your tools" } else { "You" };
+        lines.push(format!("- {inside} run inside a {container} container and see only the container, not the host. {reach}"));
     }
     lines.join("\n") + "\n"
 }
@@ -150,8 +165,10 @@ fn disks(seat: Seat) -> Vec<String> {
             }
             seen.push(disk.total_space());
             let (free, all) = (disk.available_space(), disk.total_space());
+            // With every change of a number here a local model has to read everything again.
             let (free, all) = (gigabytes(free), gigabytes(all));
-            Some(format!("{} {free} of {all} GB free", dir.display()))
+            let free = if free < 20 { free } else { free / 10 * 10 };
+            Some(format!("{} about {free} of {all} GB free", dir.display()))
         })
         .collect()
 }
@@ -407,7 +424,7 @@ mod tests {
     #[test]
     fn the_agent_hears_the_system_and_the_work_folder() {
         for host in [Host::server(Nothing), Host::desk(Nothing)] {
-            let about = describe(&host, Path::new("goose-work"));
+            let about = describe(&host, Path::new("goose-work"), false);
             assert!(about.contains("- System: "));
             assert!(about.contains("- Work folder: goose-work"));
         }

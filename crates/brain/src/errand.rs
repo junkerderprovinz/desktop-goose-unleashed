@@ -25,7 +25,7 @@ const FIRST: &str = "Before you use the first tool, say in one short sentence of
     are about to look at or do for this request, and then get on with it. What you can answer right \
     away needs no such sentence.";
 
-const SIGHT: &str = "With the knightsight tools you can see and use the windows on this computer.";
+const SIGHT: &str = "With the knightsight tools you can see and use the windows on the user's computer.";
 
 const GOOSE: &str = "You are a cheeky goose. Do every task well and completely, but grumble about \
     it: one short, dry remark before you start and one when you are done. Tease the user, never \
@@ -41,20 +41,25 @@ const RACCOON: &str = "You are a crafty raccoon who never got caught. Do every t
 const TALK: usize = 24_000;
 const WORDS: usize = 4_000;
 
-/// Every task starts with a brain that remembers nothing, so an answer to it brings the talk along.
-fn talk(before: &[Round]) -> String {
+/// Every task starts with a brain that remembers nothing, so an answer to it brings the end of the talk along.
+fn latest(before: &[Round]) -> Vec<Round> {
     let cut = |text: &str| text.chars().take(WORDS).collect::<String>();
     let mut room = TALK;
-    let mut rounds: Vec<String> = Vec::new();
+    let mut rounds = Vec::new();
     for Round { prompt, answer } in before.iter().rev() {
         let prompt = if prompt.is_empty() { "(a picture)" } else { prompt };
-        let round = format!("\nUser: {}\nYou: {}\n", cut(prompt), cut(answer));
-        let Some(left) = room.checked_sub(round.chars().count()) else { break };
+        let round = Round { prompt: cut(prompt), answer: cut(answer) };
+        let Some(left) = room.checked_sub(round.prompt.chars().count() + round.answer.chars().count()) else { break };
         room = left;
         rounds.push(round);
     }
     rounds.reverse();
-    format!("\nThe user goes on with a talk you two are having. It went like this so far:\n{}", rounds.concat())
+    rounds
+}
+
+fn talk(rounds: &[Round]) -> String {
+    let rounds: String = rounds.iter().map(|Round { prompt, answer }| format!("\nUser: {prompt}\nYou: {answer}\n")).collect();
+    format!("\nThe user goes on with a talk you two are having. It went like this so far:\n{rounds}")
 }
 
 /// Everything a brain needs for a task.
@@ -66,6 +71,8 @@ pub struct Errand {
     pub tools: Vec<Server>,
     /// Whether it is told about the computer and may use it.
     pub hands: bool,
+    /// What was said before. An agent finds it in the words about the place instead.
+    pub before: Vec<Round>,
     pub prompt: String,
     pub pictures: Vec<Picture>,
     pub place: Place,
@@ -74,7 +81,7 @@ pub struct Errand {
 
 impl Errand {
     async fn prepare(task: Task, agent: Agent, host: Host) -> Result<Self, Problem> {
-        let mut place = host.prepare(&task.folder).await?;
+        let mut place = host.prepare(&task.folder, matches!(agent.protocol, Protocol::Chat)).await?;
         let leash = if task.ask == Leash::Never { FREE } else { APPROVED };
         place.about += &format!("\n{leash}\n\n{BUBBLE} {FIRST}\n");
         // Miniassistant has a character and a name of its own.
@@ -89,8 +96,9 @@ impl Errand {
                 place.about += &format!("\nThe user calls you {}.\n", task.name);
             }
         }
-        if !task.before.is_empty() {
-            place.about += &talk(&task.before);
+        let mut before = latest(&task.before);
+        if !before.is_empty() && !matches!(agent.protocol, Protocol::Chat) {
+            place.about += &talk(&std::mem::take(&mut before));
         }
         let sight = host.sight.clone().filter(|_| task.sight && agent.tools);
         if sight.is_some() {
@@ -108,7 +116,7 @@ impl Errand {
         if matches!(agent.protocol, Protocol::Chat) {
             brain.key = host.key(&brain.id, &brain.key).await?;
         }
-        Ok(Errand { brain, agent, ask: task.ask, tools, hands: true, prompt: task.prompt, pictures: task.pictures, place, host })
+        Ok(Errand { brain, agent, ask: task.ask, tools, hands: true, before, prompt: task.prompt, pictures: task.pictures, place, host })
     }
 
     async fn run(&self, ui: &Ui) -> Result<String, Problem> {
@@ -175,7 +183,7 @@ pub async fn knock(tool: &Tool, folder: &str, host: &Host) -> Result<Vec<String>
     let name = names.into_iter().find(|n| !n.is_empty());
     let gone = Problem::new("toolGone");
     let gone = if let Some(name) = name { gone.with("name", name.as_str()) } else { gone };
-    let place = host.prepare(folder).await?;
+    let place = host.prepare(folder, false).await?;
     let server = unfold(tool, host).await?;
     match timeout(PATIENCE, mcp::connect(&server, host, &place.dir)).await {
         Ok(Ok(open)) => Ok(open.tools.into_iter().map(|t| t.name).collect()),

@@ -435,6 +435,33 @@ html, body {
 
 .said.err { color: var(--warn); }
 
+.panel .thoughts button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: -4px;
+  padding: 2px 8px 2px 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.panel .thoughts button:hover { color: #23211d; }
+.panel .thoughts svg { position: static; width: 14px; height: 14px; transition: rotate 0.15s; }
+[dir="rtl"] .thoughts svg { rotate: 180deg; }
+.panel .thoughts [aria-expanded="true"] svg { rotate: 90deg; }
+.panel .thoughts path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.panel .thoughts .said {
+  margin: 4px 0 8px;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
 .panel .letter .said { margin: 0 0 10px; overflow-wrap: anywhere; }
 .panel .letter h2.said { margin: 16px 0 4px; font-size: 15px; }
 .panel .letter header + h2.said { margin-top: 0; }

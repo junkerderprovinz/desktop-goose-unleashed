@@ -4,23 +4,27 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use regex::Regex;
+use reqwest::Response;
 use serde::Serialize;
 use serde_json::ser::{PrettyFormatter, Serializer};
 use serde_json::{Value, json};
 
 use crate::catalog::cloud;
 use crate::errand::Errand;
-use crate::host::{self, Host, fetch};
+use crate::host::{self, Host, Reply, whole};
 use crate::job::{Action, Outcome, Ui};
 use crate::mcp::{self, Answer, Toolbox};
 use crate::paths::{inside, resolve};
 use crate::problem::Problem;
 use crate::program::run;
-use crate::settings::{Brain, Leash};
+use crate::settings::{Brain, Leash, Round};
+use crate::stream::{self, Message};
 
 const ROUNDS: usize = 50;
-/// What one tool may add to the conversation before it is cut.
+/// What one tool may add to the conversation before it is cut. Behind an address of the user there is mostly a small
+/// model on a machine of their own.
 const LONGEST: usize = 40_000;
+const LONGEST_AT_HOME: usize = 12_000;
 
 const FILE: &str = "The file, relative to the work folder or absolute.";
 
@@ -53,7 +57,7 @@ fn hands() -> Vec<Value> {
         ),
         tool(
             "run_command",
-            "Run a command in the shell of this system, in the work folder, and return what it prints.",
+            "Run a command in the shell of the computer you were told about, in its work folder, and return what it prints.",
             &[("command", "The command.")],
         ),
     ]
@@ -63,7 +67,7 @@ fn base(brain: &Brain) -> &str {
     cloud(&brain.client).unwrap_or(&brain.address).trim_end_matches('/')
 }
 
-async fn ask(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Result<Value, Problem> {
+async fn send(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Result<Response, Problem> {
     let url = format!("{}{path}", base(brain));
     let mut request = match body {
         Some(body) => host.web.post(url).json(body),
@@ -75,8 +79,17 @@ async fn ask(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Re
             request = request.header("x-api-key", &brain.key).header("anthropic-version", "2023-06-01");
         }
     }
+    request.send().await.map_err(|_| Problem::no_answer(base(brain)))
+}
+
+async fn ask(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Result<Value, Problem> {
+    let response = send(brain, host, path, body).await?;
+    read(brain, whole(response).await)
+}
+
+fn read(brain: &Brain, reply: reqwest::Result<Reply>) -> Result<Value, Problem> {
     let nobody = || Problem::no_answer(base(brain));
-    let reply = fetch(request).await.map_err(|_| nobody())?;
+    let reply = reply.map_err(|_| nobody())?;
     match reply.status {
         300..400 => Err(nobody()),
         401 | 403 => Err(Problem::new("badKey")),
@@ -88,8 +101,30 @@ async fn ask(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Re
     }
 }
 
+/// The next message of the model, told piece by piece where the server can do that.
+async fn converse(brain: &Brain, host: &Host, talk: &mut Value, ui: &Ui) -> Result<Message, Problem> {
+    let mut answer = turn(brain, host, talk, ui).await;
+    if talk["stream"] == true && answer.as_ref().is_err_and(writes_in_one) {
+        talk.as_object_mut().unwrap().remove("stream");
+        answer = turn(brain, host, talk, ui).await;
+    }
+    answer
+}
+
+async fn turn(brain: &Brain, host: &Host, talk: &Value, ui: &Ui) -> Result<Message, Problem> {
+    let response = send(brain, host, "/chat/completions", Some(talk)).await?;
+    if stream::is_one(&response) {
+        return stream::listen(response, ui).await;
+    }
+    let mut answer = read(brain, whole(response).await)?;
+    let message = answer.pointer_mut("/choices/0/message").map(Value::take);
+    let message = Message::from(message.ok_or_else(|| Problem::said("The model gave no answer."))?);
+    ui.think(&message.thoughts());
+    Ok(message)
+}
+
 // Not every server puts its errors into JSON, and some put them into a list.
-fn complaint(text: &str) -> String {
+pub(crate) fn complaint(text: &str) -> String {
     let said: Value = serde_json::from_str(text).unwrap_or_default();
     let said = said.get(0).unwrap_or(&said);
     let words = [&said["error"]["message"], &said["message"], &said["error"]];
@@ -268,6 +303,11 @@ fn knows_no_tools(problem: &Problem) -> bool {
     status(problem).is_some_and(|s| s < 500) && TOOLS.is_match(problem.text())
 }
 
+/// Whether a server turned down answers in pieces, which some keep for verified customers.
+fn writes_in_one(problem: &Problem) -> bool {
+    status(problem).is_some_and(|s| s < 500) && problem.text().to_lowercase().contains("stream")
+}
+
 /// Whether a server complains that its model has no eyes.
 fn sees_nothing(problem: &Problem) -> bool {
     // Some servers only miss a string where the list with the pictures is.
@@ -288,6 +328,16 @@ fn question(errand: &Errand) -> Value {
     errand.pictures.iter().map(|picture| image(&picture.url())).chain(words).collect()
 }
 
+/// Whoever takes the beginning of a file for all of it would write it back like that.
+fn cut(text: String, brain: &Brain) -> String {
+    let (most, all) = (if cloud(&brain.client).is_some() { LONGEST } else { LONGEST_AT_HOME }, text.chars().count());
+    if all <= most {
+        return text;
+    }
+    let start: String = text.chars().take(most).collect();
+    format!("{start}\n[Only the first {most} of {all} characters. Do not write this text back as the whole.]")
+}
+
 const FOUND: &str = "The picture the tool returned:";
 
 /// Whether this is the message with the picture of a tool.
@@ -299,9 +349,17 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     let Errand { brain, host, .. } = errand;
     let model = model(brain, host).await?;
     let mut hands = Hands::open(errand).await?;
-    let mut talk = json!({ "model": model, "messages": [{ "role": "user", "content": question(errand) }] });
+    let mut talk = json!({ "model": model, "stream": true, "messages": [] });
+    let messages = talk["messages"].as_array_mut().unwrap();
     if errand.hands {
-        talk["messages"].as_array_mut().unwrap().insert(0, json!({ "role": "system", "content": errand.place.about }));
+        messages.push(json!({ "role": "system", "content": errand.place.about }));
+    }
+    for Round { prompt, answer } in &errand.before {
+        messages.push(json!({ "role": "user", "content": prompt }));
+        messages.push(json!({ "role": "assistant", "content": answer }));
+    }
+    messages.push(json!({ "role": "user", "content": question(errand) }));
+    if errand.hands {
         talk["tools"] = json!(hands.offered);
     }
     if errand.hands && brain.client == "miniassistant" {
@@ -311,10 +369,10 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
 
     let mut sees = true;
     for round in 0..ROUNDS {
-        let mut answer = ask(brain, host, "/chat/completions", Some(&talk)).await;
+        let mut answer = converse(brain, host, &mut talk, ui).await;
         if round == 0 && answer.as_ref().is_err_and(knows_no_tools) {
             talk.as_object_mut().unwrap().remove("tools");
-            answer = ask(brain, host, "/chat/completions", Some(&talk)).await;
+            answer = converse(brain, host, &mut talk, ui).await;
         }
         if round == 0 && !errand.pictures.is_empty() && answer.as_ref().is_err_and(sees_nothing) {
             return Err(Problem::new("noPictures"));
@@ -324,32 +382,31 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         let messages = talk["messages"].as_array_mut().unwrap();
         if turned_down && messages.pop_if(|last| shows_picture(last)).is_some() {
             sees = false;
-            answer = ask(brain, host, "/chat/completions", Some(&talk)).await;
+            answer = converse(brain, host, &mut talk, ui).await;
         }
-        let mut answer = answer?;
-        let message = answer.pointer_mut("/choices/0/message").map(Value::take);
-        let message = message.ok_or_else(|| Problem::said("The model gave no answer."))?;
-        let calls = message["tool_calls"].as_array().cloned();
-        let said = message["content"].as_str().unwrap_or_default().trim();
-        let Some(calls) = calls.filter(|c| !c.is_empty()) else {
+        let mut message = answer?;
+        let said = message.words();
+        let said = said.trim();
+        let Some(calls) = message.0["tool_calls"].as_array_mut().filter(|calls| !calls.is_empty()) else {
             return Ok(said.into());
         };
+        // Each result names its call, also where the model gave it no name.
+        for (i, call) in calls.iter_mut().enumerate().filter(|(_, call)| call["id"].as_str().is_none_or(str::is_empty)) {
+            call["id"] = format!("{round}-{i}").into();
+        }
+        let calls = calls.clone();
         if !said.is_empty() {
             ui.say(said);
         }
-        let mut news = vec![message.clone()];
+        let mut news = vec![message.0];
         let mut picture = None;
-        for (i, call) in calls.iter().enumerate() {
-            let step = match call["id"].as_str() {
-                None | Some("") => format!("{round}-{i}"),
-                Some(id) => id.into(),
-            };
-            let result = hands.act(&step, &call["function"], ui).await;
+        for call in &calls {
+            let step = call["id"].as_str().unwrap_or_default();
+            let result = hands.act(step, &call["function"], ui).await;
             let result = result.unwrap_or_else(|p| Answer { text: p.text().into(), failed: true, ..Answer::default() });
-            ui.step_done(&step, Outcome { failed: result.failed, unasked: false });
+            ui.step_done(step, Outcome { failed: result.failed, unasked: false });
             picture = result.picture.or(picture);
-            let text: String = result.text.chars().take(LONGEST).collect();
-            news.push(json!({ "role": "tool", "tool_call_id": call["id"], "content": text }));
+            news.push(json!({ "role": "tool", "tool_call_id": step, "content": cut(result.text, brain) }));
         }
         let messages = talk["messages"].as_array_mut().unwrap();
         messages.extend(news);

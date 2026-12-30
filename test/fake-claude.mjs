@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 const send = (message) => console.log(JSON.stringify(message));
+const piece = (delta, parent = null) => send({ type: 'stream_event', event: { type: 'content_block_delta', index: 0, delta }, parent_tool_use_id: parent });
 const flag = (name) => process.argv[process.argv.indexOf(name) + 1];
 const told = { asks: false, about: '', tools: null, secrets: [] };
 
@@ -19,6 +20,11 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     if (process.argv.includes('--mcp-config')) told.tools = JSON.parse(readFileSync(flag('--mcp-config'), 'utf8')).mcpServers;
     told.secrets = Object.entries(process.env).filter(([name]) => name.startsWith('GOOSE_TOOL_'));
     const input = { file_path: 'list.txt', content: 'milk' };
+    if (process.argv.includes('--include-partial-messages')) {
+      piece({ type: 'thinking_delta', thinking: 'Milk?' });
+      piece({ type: 'text_delta', text: 'Somewhere else.' }, 't0');
+      ['Let me ', 'write.'].forEach((text) => piece({ type: 'text_delta', text }));
+    }
     send({ type: 'assistant', message: { content: [{ type: 'text', text: 'Let me write.' }, { type: 'tool_use', id: 't1', name: 'Write', input }] } });
     send({ type: 'control_request', request_id: 'hook', request: { subtype: 'hook_callback' } });
     send({ type: 'control_request', request_id: 'r1', request: { subtype: 'can_use_tool', tool_name: 'Write', tool_use_id: 't1', input } });

@@ -23,6 +23,7 @@ mod program;
 mod registry;
 mod rpc;
 mod settings;
+mod stream;
 mod system;
 mod toolbox;
 mod wish;
