@@ -19,6 +19,8 @@ pub struct Moment {
     pub weekday: u32,
     pub month: u32,
     pub day: u32,
+    /// How many milliseconds ago somebody last typed or moved the pointer, where the system tells.
+    pub idle: Option<f64>,
 }
 
 /// What the pointer looks like. In the browser she steals a drawing of it.

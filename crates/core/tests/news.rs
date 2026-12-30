@@ -15,7 +15,7 @@ impl Typesetter for Ruler {
 }
 
 fn at(second: f64) -> Moment {
-    Moment { unix: 1e12 + second * 1000., midnight: 1e12 - 43_200_000., minute: 720, weekday: 3, month: 3, day: 14 }
+    Moment { unix: 1e12 + second * 1000., midnight: 1e12 - 43_200_000., minute: 720, weekday: 3, month: 3, day: 14, idle: None }
 }
 
 fn goose() -> Goose {

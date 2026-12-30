@@ -288,6 +288,7 @@ fn moment() -> Moment {
         weekday: now.get_day(),
         month: now.get_month() + 1,
         day: now.get_date(),
+        idle: None,
     }
 }
 

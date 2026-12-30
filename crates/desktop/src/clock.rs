@@ -1,8 +1,10 @@
 use goose_core::Moment;
 use jiff::ZonedDateTime;
 
+use crate::desk::pointer;
+
 pub fn moment() -> Moment {
-    of(&ZonedDateTime::now())
+    Moment { idle: pointer::idle(), ..of(&ZonedDateTime::now()) }
 }
 
 fn of(now: &ZonedDateTime) -> Moment {
@@ -14,6 +16,7 @@ fn of(now: &ZonedDateTime) -> Moment {
         weekday: now.weekday().to_sunday_zero_offset() as u32,
         month: now.month() as u32,
         day: now.day() as u32,
+        idle: None,
     }
 }
 

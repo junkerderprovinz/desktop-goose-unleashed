@@ -54,7 +54,9 @@ windows-sys = { version = "0.101", features = [
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
     "Win32_System_RemoteDesktop",
+    "Win32_System_SystemInformation",
     "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
 ] }
 windows-registry = "0.101"
@@ -63,7 +65,7 @@ windows-registry = "0.101"
 keyring = { version = "3", features = ["apple-native"] }
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSWorkspace"] }
-objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGEvent", "CGEventTypes"] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGEvent", "CGEventSource", "CGEventTypes"] }
 wgpu = { version = "29.0.4", default-features = false, features = ["std", "wgsl", "metal"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -73,4 +75,4 @@ gdkx11 = "0.19"
 gtk = "0.19"
 keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
 wgpu = { version = "29.0.4", default-features = false, features = ["std", "wgsl", "vulkan", "gles"] }
-x11rb = { version = "0.14", features = ["shape"] }
+x11rb = { version = "0.14", features = ["screensaver", "shape"] }

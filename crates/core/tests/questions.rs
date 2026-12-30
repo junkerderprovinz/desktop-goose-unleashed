@@ -20,7 +20,7 @@ fn at_work() -> Goose {
         size: Size::new(1920., 1080.),
         settings: serde_json::from_value(json!({ "helper": "goose" })).unwrap(),
         words: include_str!("../../../src/words/en.json").into(),
-        moment: Moment { unix: 1e12, midnight: 1e12 - 43_200_000., minute: 720, weekday: 3, month: 3, day: 14 },
+        moment: Moment { unix: 1e12, midnight: 1e12 - 43_200_000., minute: 720, weekday: 3, month: 3, day: 14, idle: None },
         memory: HashMap::new(),
         letters: Box::new(Ruler),
         real_pointer: false,

@@ -4,6 +4,7 @@ use std::sync::OnceLock;
 
 use goose_core::kurbo::{Point, Rect};
 use x11rb::connection::Connection;
+use x11rb::protocol::screensaver::ConnectionExt as _;
 use x11rb::protocol::shape::{ConnectionExt as _, SK, SO};
 use x11rb::protocol::xproto::{Atom, AtomEnum, ClientMessageEvent, ClipOrdering, ConnectionExt, EventMask, PropMode, Rectangle, Window};
 use x11rb::rust_connection::RustConnection;
@@ -167,6 +168,13 @@ pub fn pointer() -> Option<Point> {
     let d = display()?;
     let at = d.link.query_pointer(d.root).ok()?.reply().ok()?;
     Some(Point::new(at.root_x.into(), at.root_y.into()))
+}
+
+/// How many milliseconds ago somebody last used the keyboard or the pointer.
+pub fn idle() -> Option<f64> {
+    let d = display()?;
+    let info = d.link.screensaver_query_info(d.root).ok()?.reply().ok()?;
+    Some(info.ms_since_user_input.into())
 }
 
 /// The settings a desktop shares with every GTK program, packed as the XSETTINGS protocol describes.

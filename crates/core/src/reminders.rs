@@ -26,8 +26,10 @@ const FRESH: f64 = 2. * REFRESH;
 /// So long after its start an appointment is still worth a word, because the computer may have been asleep.
 const GRACE: f64 = 5. * MINUTE;
 const NAG: f64 = 5. * MINUTE;
-/// So long away from the pointer counts as having been up. Whoever only types leaves it alone for a while as well.
-const REST: f64 = 15. * MINUTE;
+/// So long without a key or the pointer counts as having been up.
+const REST: f64 = 5. * MINUTE;
+/// The same where only the pointer can be seen, which whoever types leaves alone for a while as well.
+const REST_UNHEARD: f64 = 15. * MINUTE;
 const WATER: f64 = 60. * MINUTE;
 const SITTING: f64 = 90. * MINUTE;
 const TOLD: &str = "goose-told";
@@ -104,7 +106,7 @@ impl Watch {
         let lately = |key: &str, from: f64, span: f64| now - told(key).unwrap_or(0.).max(from) < span;
         let some = self.failures >= PATIENCE && !self.events.is_empty() && now - self.heard < FRESH;
         let read = settings.calendars.is_empty() || now - self.complete < FRESH || some;
-        let sits = now - self.moved < REST && !lately("breaks", self.sitting, SITTING);
+        let sits = now - self.moved < rest(m) && !lately("breaks", self.sitting, SITTING);
         event
             .or_else(|| daily(settings.digest && read, "digest", &settings.digest_at, 4, Due::Digest))
             .or_else(|| daily(settings.home, "home", &settings.home_at, 2, Due::Home))
@@ -183,6 +185,10 @@ impl World {
     }
 }
 
+fn rest(m: &Moment) -> f64 {
+    if m.idle.is_some() { REST } else { REST_UNHEARD }
+}
+
 /// What the clock shows when an event starts, in minutes after midnight.
 fn minute_of(start: f64, now: &Moment) -> u32 {
     let away = ((start - now.unix + now.unix.rem_euclid(MINUTE)) / MINUTE).floor();
@@ -197,13 +203,16 @@ pub(crate) fn look(play: &Play) {
         w.ask_for_ideas();
         let now = w.moment.unix;
         let watch = &mut w.watch;
-        // In a page and under Wayland the pointer seems to lie still while somebody works in another window.
-        if w.pointer != watch.pointer || !w.real_pointer {
-            if now - watch.moved > REST {
-                watch.sitting = now;
-            }
-            (watch.pointer, watch.moved) = (w.pointer, now);
+        let active = match w.moment.idle {
+            Some(idle) => now - idle,
+            // In a page and under Wayland the pointer seems to lie still while somebody works in another window.
+            None if w.pointer != watch.pointer || !w.real_pointer => now,
+            None => watch.moved,
+        };
+        if active - watch.moved > rest(&w.moment) {
+            watch.sitting = active;
         }
+        (watch.pointer, watch.moved) = (w.pointer, watch.moved.max(active));
         if now - watch.looked < LOOK {
             return None;
         }
@@ -512,7 +521,7 @@ mod tests {
     fn nobody_is_told_to_get_up_who_is_not_there() {
         let settings = Settings { breaks: true, ..Settings::default() };
         let mut watch = watch();
-        watch.moved = at(120).unix - REST;
+        watch.moved = at(120).unix - REST_UNHEARD;
         assert_eq!(watch.due(&at(120), &settings), None);
         watch.moved = at(119).unix;
         assert_eq!(watch.due(&at(120), &settings).unwrap().1, Due::Breaks);
@@ -532,7 +541,7 @@ mod tests {
 
     fn noon(minutes: f64) -> Moment {
         let unix = 1e12 + minutes * MINUTE;
-        Moment { unix, midnight: 1e12 - 720. * MINUTE, minute: 720 + minutes as u32, weekday: 3, month: 3, day: 14 }
+        Moment { unix, midnight: 1e12 - 720. * MINUTE, minute: 720 + minutes as u32, weekday: 3, month: 3, day: 14, idle: None }
     }
 
     fn event(id: &str, minutes: f64) -> Event {
@@ -721,6 +730,27 @@ mod tests {
             clock(&mut goose, f64::from(minute));
         }
         assert!(goose.play.with(|w| w.watch.told.contains_key("breaks")));
+    }
+
+    /// Whether she asks for a break after 90 minutes, in which the keyboard was left alone for as long as `idle` says.
+    fn asks_for_a_break(idle: impl Fn(i32) -> i32) -> bool {
+        let mut goose = goose(json!({ "breaks": true, "mode": "quiet" }));
+        for minute in 0..=90 {
+            goose.input(Input::Clock(Moment { idle: Some(f64::from(idle(minute)) * MINUTE), ..noon(minute.into()) }));
+            goose.step(16.);
+        }
+        goose.play.with(|w| w.watch.told.contains_key("breaks"))
+    }
+
+    #[test]
+    fn where_the_system_counts_the_keys_whoever_types_is_there() {
+        assert!(asks_for_a_break(|_| 0));
+    }
+
+    #[test]
+    fn a_few_minutes_without_a_key_count_as_a_rest() {
+        assert!(!asks_for_a_break(|minute| if (40..=47).contains(&minute) { minute - 40 } else { 0 }));
+        assert!(asks_for_a_break(|minute| if (40..=43).contains(&minute) { minute - 40 } else { 0 }));
     }
 
     #[test]

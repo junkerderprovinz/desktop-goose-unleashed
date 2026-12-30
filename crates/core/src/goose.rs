@@ -707,7 +707,7 @@ pub(crate) mod tests {
             size: Size::new(1920., 1080.),
             settings: settings(change),
             words: include_str!("../../../src/words/en.json").into(),
-            moment: Moment { unix: 1e12, midnight: 1e12 - 43_200_000., minute: 720, weekday: 3, month: 3, day: 14 },
+            moment: Moment { unix: 1e12, midnight: 1e12 - 43_200_000., minute: 720, weekday: 3, month: 3, day: 14, idle: None },
             memory: HashMap::new(),
             letters: Box::new(Ruler),
             real_pointer: true,
