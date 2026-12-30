@@ -66,6 +66,8 @@ pub(crate) struct Node {
     pub cross: Option<Cross>,
     /// Can be dragged around with the pointer.
     pub loose: bool,
+    /// Shows a picture the user brought along.
+    pub brought: bool,
     pub tap: Option<Touch>,
     /// The parts that take a tap, if not all of it does.
     pub buttons: Vec<Rect>,
@@ -89,6 +91,7 @@ impl Node {
             ends: None,
             cross: None,
             loose: false,
+            brought: false,
             tap: None,
             buttons: vec![],
             hover: None,
@@ -259,6 +262,10 @@ impl Stage {
 
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = &Node> {
         self.nodes.iter()
+    }
+
+    pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut Node> {
+        self.nodes.iter_mut()
     }
 
     pub fn find(&self, kind: Kind) -> Option<Id> {

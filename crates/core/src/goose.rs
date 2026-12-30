@@ -1,5 +1,6 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::iter;
 
 use kurbo::{Affine, Point, Rect, Size, Vec2};
 
@@ -8,7 +9,7 @@ use crate::canvas::{Canvas, Group, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::{self, Habits};
 use crate::ideas::Muse;
-use crate::mind::{self, Program, held};
+use crate::mind::{self, Program, held, kept};
 use crate::news::News;
 use crate::pranks;
 use crate::reminders::{self, Watch};
@@ -114,8 +115,11 @@ impl Goose {
     pub fn input(&mut self, input: Input) {
         let play = &self.play;
         match input {
-            Input::Resize(size) => play.with(|w| w.size = size),
+            Input::Resize(size) => play.with(|w| w.resize(size)),
             Input::Settings(settings) => {
+                if play.with(|w| settings.helper != w.who) {
+                    lay_out(play, vec![]);
+                }
                 let was = play.with(|w| {
                     let was = (w.who, w.settings.mode);
                     if settings.helper != w.who {
@@ -180,10 +184,7 @@ impl Goose {
                 play.with(|w| w.full_screen = full);
                 self.make_room();
             }
-            Input::Memes(sizes) => play.with(|w| {
-                w.memes = sizes;
-                w.pile.clear();
-            }),
+            Input::Memes(sizes) => lay_out(play, sizes),
             Input::Agenda { events, unread } => play.with(|w| w.agenda(events, &unread)),
             Input::Feeds(feeds) => play.with(|w| w.hear(feeds)),
             Input::Ideas(ideas) => play.with(|w| w.take_ideas(ideas)),
@@ -398,6 +399,19 @@ fn kind_of(play: &Play, id: Id) -> Option<Kind> {
     play.node(id, |n| n.kind)
 }
 
+/// Has her draw from these memes of the user. The papers that show others would change their pictures.
+fn lay_out(play: &Play, memes: Vec<Size>) {
+    if play.with(|w| w.memes == memes) {
+        return;
+    }
+    let papers: Vec<Id> = play.with(|w| w.stage.iter().filter(|n| n.brought).map(|n| n.id).collect());
+    papers.into_iter().for_each(|id| throw_away(play, id));
+    play.with(|w| {
+        w.memes = memes;
+        w.pile.clear();
+    });
+}
+
 fn throw_away(play: &Play, id: Id) {
     let held = play.with(|w| w.errand.as_ref().is_some_and(|e| e.held == Some(id)));
     if held || kind_of(play, id) == Some(Kind::Stick) {
@@ -445,8 +459,35 @@ impl World {
         front.or_else(her).or_else(|| self.stage.hit(at, true).map(Target::Thing))
     }
 
+    /// Takes everything along that would be left behind the edge of a smaller screen.
+    fn resize(&mut self, size: Size) {
+        let (was, home, frame) = (self.size, self.corner(), self.frame());
+        self.size = size;
+        // Whoever is beyond an edge on some errand stays just as far beyond it.
+        let along = |at: f64, room: f64, was: f64, now: f64| {
+            if at < 0. {
+                at
+            } else if at > was - room {
+                at + now - was
+            } else {
+                held(at, 0., now - room)
+            }
+        };
+        let moved = |at: Point, thing: Size| {
+            Point::new(along(at.x, thing.width, was.width, size.width), along(at.y, thing.height, was.height, size.height))
+        };
+        let (quiet, corner) = (self.quiet(), self.corner());
+        for at in iter::once(&mut self.g.at).chain(&mut self.g.target) {
+            *at = if quiet && at.distance(home) < 4. { corner } else { moved(*at, frame) };
+        }
+        for node in self.stage.iter_mut().filter(|n| n.loose) {
+            node.at = moved(node.at, node.size);
+        }
+    }
+
     /// Moves whatever is dragged. Says whether she has just been picked up.
     fn drag_to(&mut self, at: Point) -> bool {
+        let frame = self.frame();
         match &mut self.drag {
             Some(Drag::Her { from, start, moved }) => {
                 let way = at - *from;
@@ -455,7 +496,7 @@ impl World {
                 }
                 let first = !std::mem::replace(moved, true);
                 let to = *start + way;
-                self.g.at = Point::new(held(to.x, 0., self.size.width - self.width()), held(to.y, 0., self.size.height - self.height()));
+                self.g.at = kept(to, frame, self.size);
                 if way.x.abs() > 2. {
                     self.g.dir = way.x.signum();
                 }
@@ -464,7 +505,7 @@ impl World {
             Some(Drag::Thing { id, grip }) => {
                 let (to, screen) = (at - *grip, self.size);
                 if let Some(node) = self.stage.get_mut(*id) {
-                    node.at = Point::new(held(to.x, 0., screen.width - node.size.width), held(to.y, 0., screen.height - node.size.height));
+                    node.at = kept(to, node.size, screen);
                 }
                 false
             }
@@ -1184,6 +1225,127 @@ pub(crate) mod tests {
         assert!(goose.reach().iter().any(|r| r.contains(answer.center())));
         click(&mut goose, answer.center());
         assert!(until(&mut goose, |goose, _| first(goose).is_none()));
+    }
+
+    /// A goose at the lower right end of a large screen.
+    fn far_out(change: Value) -> Goose {
+        let mut goose = goose(change);
+        goose.input(Input::Resize(Size::new(3840., 2160.)));
+        goose.play.with(|w| w.g.at = Point::new(3600., 1950.));
+        goose
+    }
+
+    const SMALL: Size = Size::new(1280., 720.);
+
+    fn is_on(screen: Size, rect: Rect) -> bool {
+        screen.to_rect().intersect(rect) == rect
+    }
+
+    #[test]
+    fn a_smaller_screen_takes_her_along_with_her_panel_and_her_things() {
+        let mut goose = far_out(json!({}));
+        let note = goose.play.with(|w| {
+            let note = pranks::scraps::note(w).placed(3500., 1900.);
+            w.stage.put(note, crate::stage::Depth::Behind, w.now)
+        });
+        goose.input(Input::Menu(MenuAct::Ask));
+        goose.input(Input::Resize(SMALL));
+        goose.step(16.);
+        assert!(is_on(SMALL, goose.play.with(|w| w.her_box())));
+        assert!(is_on(SMALL, goose.play.node(note, |n| n.bounds()).unwrap()));
+        let at = goose.panel().unwrap().at;
+        assert!(is_on(SMALL, Rect::from_origin_size(at, (360., 260.))), "{at:?}");
+    }
+
+    #[test]
+    fn a_question_comes_along_to_a_smaller_screen() {
+        for mode in ["normal", "quiet"] {
+            let mut goose = far_out(json!({ "mode": mode }));
+            goose.input(Input::Poke("remind".into()));
+            goose.step(16.);
+            goose.input(Input::Resize(SMALL));
+            goose.step(16.);
+            let answers = |goose: &Goose| goose.play.with(|w| w.answers().collect::<Vec<_>>());
+            assert!(answers(&goose).iter().all(|rect| is_on(SMALL, *rect)), "{mode}");
+            assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.g.arrived)));
+            assert!(is_on(SMALL, goose.play.with(|w| w.her_box())), "{mode}");
+        }
+    }
+
+    #[test]
+    fn in_the_quiet_corner_she_stays_in_it_when_the_screen_changes() {
+        let mut goose = goose(json!({ "mode": "quiet" }));
+        goose.play.with(|w| w.g.at = w.corner());
+        goose.input(Input::Menu(MenuAct::Ask));
+        for size in [SMALL, Size::new(3840., 2160.)] {
+            goose.input(Input::Resize(size));
+            assert_eq!(goose.play.with(|w| w.g.at.distance(w.corner())), 0.);
+        }
+    }
+
+    #[test]
+    fn she_comes_back_onto_the_screen_for_the_panel() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Poke("prank:mud".into()));
+        assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.g.at.x < -100.)));
+        goose.input(Input::Menu(MenuAct::Ask));
+        assert!(goose.play.with(|w| w.g.at.x >= 0.));
+    }
+
+    #[test]
+    fn a_question_stays_whatever_else_there_is_to_say() {
+        let asks = |goose: &Goose| goose.play.with(|w| w.answers().next().is_some());
+        let mut goose = goose(json!({}));
+        goose.input(Input::Poke("remind".into()));
+        // Once she was carried away from it, nothing keeps her from her pranks.
+        goose.play.drop_everything();
+        for _ in 0..12 {
+            pranks::start(&goose.play, "dialog");
+            let (tap, at) = goose.play.with(|w| {
+                let dialog = w.stage.iter().find(|n| n.kind == Kind::Dialog).unwrap();
+                (dialog.tap.clone().unwrap(), dialog.buttons[0].center())
+            });
+            tap(&goose.play, at);
+            assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.errand.is_none())));
+            assert!(asks(&goose));
+        }
+    }
+
+    #[test]
+    fn she_starts_no_hunt_with_a_question_on_her_lips() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Poke("remind".into()));
+        goose.input(Input::Settings(Box::new(settings(json!({ "mode": "steroids" })))));
+        goose.step(16.);
+        assert!(goose.play.with(|w| !w.rampage() && w.answers().next().is_some()));
+    }
+
+    #[test]
+    fn a_meme_of_the_user_goes_when_its_picture_does() {
+        use pranks::scraps::{self, Card};
+        let sizes = || vec![Size::new(400., 300.)];
+        let with_meme = || {
+            let mut goose = goose(json!({}));
+            goose.input(Input::Memes(sizes()));
+            goose.play.with(|w| {
+                w.pile = vec![Card::Own(0)];
+                let meme = scraps::meme(w);
+                w.stage.put(meme, crate::stage::Depth::Behind, w.now);
+                let note = scraps::note(w);
+                w.stage.put(note, crate::stage::Depth::Behind, w.now);
+            });
+            goose
+        };
+        let papers = |goose: &Goose| goose.play.with(|w| w.stage.count(Kind::Scrap));
+        let mut goose = with_meme();
+        goose.input(Input::Memes(sizes()));
+        assert_eq!(papers(&goose), 2, "nothing changed");
+        goose.input(Input::Memes(vec![]));
+        assert_eq!(papers(&goose), 1);
+        let mut goose = with_meme();
+        goose.input(Input::Settings(Box::new(settings(json!({ "helper": "booh" })))));
+        goose.input(Input::Memes(sizes()));
+        assert_eq!(papers(&goose), 1);
     }
 
     #[test]

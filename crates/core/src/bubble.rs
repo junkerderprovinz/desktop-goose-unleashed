@@ -2,6 +2,7 @@
 
 use kurbo::{Affine, BezPath, Point, Rect, RoundedRect, Shape, Size, Stroke, Vec2};
 use peniko::Color;
+use unicode_segmentation::UnicodeSegmentation;
 
 use crate::art::{INK, SHADE, WHITE, rgb};
 use crate::canvas::{Align, Block, Canvas, Face, Font, Group, Ink};
@@ -164,6 +165,17 @@ fn lines_of(room: f64, height: impl Fn(f64) -> f64) -> f64 {
     width.min(room - 60.)
 }
 
+/// As much of a text as fits into that height.
+fn cut(text: String, room: f64, height: impl Fn(&str) -> f64) -> String {
+    if height(&text) <= room {
+        return text;
+    }
+    let short = |end: usize| format!("{}…", text[..end].trim_end());
+    let ends: Vec<usize> = text.grapheme_indices(true).map(|(at, _)| at).collect();
+    let too_long = ends.partition_point(|end| height(&short(*end)) <= room);
+    short(ends[too_long.saturating_sub(1)])
+}
+
 /// Something said out loud.
 pub(crate) struct Bubble {
     pub text: Block,
@@ -181,8 +193,10 @@ pub(crate) struct Bubble {
 impl Bubble {
     pub fn new(w: &World, text: String, answers: &[String]) -> Self {
         let width = lines_of(w.size.width, |width| w.set(text.clone(), LOUD, width, Align::Middle, true).size.height);
-        let text = w.set(text, LOUD, width, Align::Middle, true);
         let labels: Vec<Block> = answers.iter().map(|a| w.block(a.as_str(), LABEL, WIDEST, Align::Middle)).collect();
+        let below = labels.first().map_or(0., |label| label.size.height + 26.);
+        let text = cut(text, w.size.height - 41. - below, |text| w.set(text.into(), LOUD, width, Align::Middle, true).size.height);
+        let text = w.set(text, LOUD, width, Align::Middle, true);
         let row = labels.iter().map(|l| l.size.width + 36.).sum::<f64>() - 8.;
         let inside = text.size.width.max(row);
         let mut x = 18. + (inside - row) / 2.;
@@ -258,7 +272,11 @@ impl World {
         self.whisper(text, ms);
     }
 
+    /// A question on the screen keeps its place until somebody answers it.
     pub(crate) fn whisper(&mut self, text: impl Into<String>, ms: f64) {
+        if self.asks() {
+            return;
+        }
         self.bubble = Some(Bubble { until: Some(self.now + ms), ..Bubble::new(self, text.into(), &[]) });
     }
 
@@ -317,6 +335,19 @@ mod tests {
             assert!(width <= 760. && height(letters)(width) < width * 0.75, "{letters}: {width}");
         }
         assert_eq!(lines_of(360., height(2000.)), 300.);
+    }
+
+    #[test]
+    fn a_text_too_long_for_the_screen_is_cut_and_its_buttons_stay_on_it() {
+        let goose = crate::goose::tests::goose(serde_json::json!({}));
+        goose.play.with(|w| {
+            w.size = Size::new(360., 640.);
+            let bubble = |w: &World, letters: usize| Bubble::new(w, "quack ".repeat(letters / 6), &["Open".into(), "Later".into()]);
+            let long = bubble(w, 2000);
+            assert!(long.size.height <= 624. && long.size.height > 580., "{}", long.size.height);
+            assert!(long.text.text.ends_with('…'));
+            assert!(!bubble(w, 120).text.text.contains('…'));
+        });
     }
 
     #[test]

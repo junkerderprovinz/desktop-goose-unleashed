@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 use serde_json::Value;
 
 use crate::figure::Act;
+use crate::mind::kept;
 use crate::news::Item;
 use crate::settings::Settings;
 use crate::shell::{Brain, Effect, Entry, Exchange, LetterView, PanelAct, PanelView, Question, Round, Shot};
@@ -405,6 +406,7 @@ impl Play {
                 w.tasks.now = Some(Task::default());
             }
             w.g.target = None;
+            w.g.at = kept(w.g.at, w.frame(), w.size);
             w.act(Act::Idle, None);
             w.show_panel();
         });

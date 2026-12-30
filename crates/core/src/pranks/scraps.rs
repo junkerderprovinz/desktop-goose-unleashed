@@ -165,7 +165,9 @@ fn own(w: &World, i: usize) -> Node {
         card(node.size.to_rect(), 0., WHITE, c);
         c.picture(&Picture::Own(i), WHOLE, node.size.to_rect().inset(-6.), Tint::None);
     };
-    Node::new(Kind::Scrap, size, look).litter()
+    let mut meme = Node::new(Kind::Scrap, size, look).litter();
+    meme.brought = true;
+    meme
 }
 
 /// One picture of the sheet, or a file with the size it is drawn at, 130 high.
