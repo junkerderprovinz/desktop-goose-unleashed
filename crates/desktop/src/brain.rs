@@ -4,7 +4,7 @@ use std::io::{self, ErrorKind};
 use std::sync::Arc;
 use std::time::Duration;
 
-use goose_brain::{Event, Host, Job, KeyFile, Problem, Secrets, grant, work};
+use goose_brain::{Event, Host, Job, KeyFile, Problem, Secrets, Verdict, grant, work};
 use goose_core::{Brain as News, Helper, Ideas, Round, Settings};
 use serde_json::{Value, json};
 use tokio::runtime::Runtime;
@@ -27,7 +27,7 @@ pub struct Brain {
     runtime: Option<Runtime>,
     host: Arc<OnceCell<Host>>,
     ear: Ear,
-    task: Option<(AbortHandle, UnboundedSender<(String, bool)>)>,
+    task: Option<(AbortHandle, UnboundedSender<(String, Verdict)>)>,
 }
 
 impl Brain {
@@ -51,9 +51,9 @@ impl Brain {
     }
 
     /// Answers the question with this id.
-    pub fn answer(&self, id: &str, ok: bool) {
+    pub fn answer(&self, id: String, verdict: Verdict) {
         if let Some((_, answers)) = &self.task {
-            let _ = answers.send((id.into(), ok));
+            let _ = answers.send((id, verdict));
         }
     }
 
@@ -129,7 +129,7 @@ async fn at_home(host: &OnceCell<Host>) -> &Host {
     host.get_or_init(async || tokio::task::spawn_blocking(|| sight::offer(desk())).await.expect("looking around never panics")).await
 }
 
-async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ear: &impl Fn(News)) {
+async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, Verdict)>, ear: &impl Fn(News)) {
     loop {
         tokio::select! {
             event = job.next() => {
@@ -140,7 +140,7 @@ async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ea
                     return;
                 }
             }
-            Some((id, ok)) = answers.recv() => job.answer(&id, ok),
+            Some((id, verdict)) = answers.recv() => job.answer(&id, verdict),
         }
     }
 }

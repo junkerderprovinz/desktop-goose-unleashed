@@ -181,6 +181,10 @@ pub enum Entry {
     Say {
         text: String,
     },
+    /// What the user said to a question instead of a yes or no.
+    Told {
+        text: String,
+    },
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
@@ -427,6 +431,8 @@ pub enum Effect {
     Answer {
         id: String,
         ok: bool,
+        /// What the user wants in place of the step they said no to.
+        instead: Option<String>,
     },
     StopTask,
 }

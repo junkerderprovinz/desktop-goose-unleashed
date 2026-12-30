@@ -180,6 +180,24 @@ test('a question waits for one of three answers', async () => {
   assert.deepEqual(acts, [{ act: 'allow' }, { act: 'deny' }, { act: 'trust' }]);
 });
 
+test('while a question is open the field asks for a better idea', async () => {
+  const { acts, find, press, show } = await panel({ ...work, confirm: { label: 'Writing a.txt' } });
+  assert.equal(find('textarea').placeholder, 'Or say what to do instead');
+  await type(find('textarea'), 'Write b.txt');
+  press('Send');
+  assert.deepEqual(acts.at(-1), { act: 'send', text: 'Write b.txt' });
+  await show({ view: work });
+  assert.equal(find('textarea').placeholder, 'Write back');
+});
+
+test('what was said to a question stands between the steps', async () => {
+  const log = [step({ status: 'skip' }), { kind: 'told', text: 'Read b.txt' }, step({ label: 'Reading b.txt' })];
+  const { el, find } = await panel({ ...work, log });
+  assert.deepEqual([...find('.log').children].map((part) => part.tagName), ['OL', 'H2', 'OL']);
+  assert.equal(find('.log h2').textContent, 'Read b.txt');
+  assert.equal(el.querySelectorAll('.steps li').length, 2);
+});
+
 test('one yes answers one question, also with a double click or a key held down', async () => {
   const { acts, find, show } = await panel({ ...work, confirm: { label: 'Writing a.txt' } });
   const yes = () => find('.confirm .primary');

@@ -67,7 +67,7 @@ export function work(task, hear) {
   start();
 
   return {
-    answer: (id, ok) => own.send(JSON.stringify({ id, ok })),
+    answer: (id, ok, instead) => own.send(JSON.stringify({ id, ok, instead })),
     stop() {
       over = true;
       own?.close();

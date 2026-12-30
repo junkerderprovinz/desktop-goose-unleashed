@@ -16,8 +16,9 @@ use tempfile::TempDir;
 use crate::catalog::{Agent, agent};
 use crate::errand::{greet_with, ponder, work_with};
 use crate::host::{Host, Secrets};
+use crate::job::Outcome;
 use crate::settings::{Brain, Id, Leash, Task, Tool};
-use crate::{Event, Problem, grant, greet, knock, models};
+use crate::{Event, Job, Problem, Verdict, grant, greet, knock, models};
 
 /// Keys that live as long as the test.
 #[derive(Default)]
@@ -129,7 +130,12 @@ impl Stage {
     }
 
     /// Runs a task to its end and answers every question alike.
-    async fn play(&self, agent: Agent, mut task: Value, answer: bool) -> Played {
+    async fn play(&self, agent: Agent, task: Value, answer: bool) -> Played {
+        self.play_with(agent, task, |job, id| job.answer(id, Verdict::of(answer, None))).await
+    }
+
+    /// Runs a task to its end and leaves it to `react` whether and how to answer when a question comes up.
+    async fn play_with(&self, agent: Agent, mut task: Value, mut react: impl FnMut(&Job, &str)) -> Played {
         if task["prompt"].is_null() {
             task["prompt"] = "Write a list".into();
         }
@@ -141,7 +147,7 @@ impl Stage {
                 return Played { heard, how };
             }
             if let Event::Confirm(id, _) = &event {
-                job.answer(id, answer);
+                react(&job, id);
             }
             heard.push(event);
         }
@@ -215,6 +221,46 @@ async fn a_no_reaches_the_acp_agent() {
     let played = Stage::new().act(fake(json!({})), false).await;
     assert_eq!(played.told()["picked"], "no");
     assert_eq!(played.last()["args"][1]["failed"], true);
+}
+
+fn instead(text: &str) -> Verdict {
+    Verdict::Instead(text.into())
+}
+
+#[tokio::test]
+async fn an_acp_agent_goes_on_with_what_the_user_wants_instead() {
+    let Fake { agent, task } = fake(json!({}));
+    let mut verdicts = [instead("Only milk"), Verdict::Yes].into_iter();
+    let played = Stage::new().play_with(agent, task, |job, id| job.answer(id, verdicts.next().unwrap())).await;
+    assert_eq!(played.asked(), 2);
+    let told = played.told();
+    assert_eq!((&told["asked"], &told["picked"]), (&json!([{ "type": "text", "text": "Only milk" }]), &json!("once")));
+}
+
+#[tokio::test]
+async fn a_word_instead_ends_the_turn_of_an_acp_agent_with_every_question_in_it() {
+    let answered_both = |job: &Job, id: &str| {
+        if id == "x1" {
+            ["c1", "x1"].into_iter().for_each(|id| job.answer(id, instead("Only milk")));
+        }
+    };
+    let answered_one = |job: &Job, id: &str| {
+        if id == "x1" {
+            job.answer("c1", instead("Only milk"));
+        }
+    };
+    for react in [&answered_both as &dyn Fn(&Job, &str), &answered_one] {
+        let Fake { agent, task } = fake(json!({ "insists": true }));
+        let played = Stage::new().play_with(agent, task, react).await;
+        assert_eq!(played.asked(), 2);
+        let told = played.told();
+        assert_eq!(told["asked"], json!([{ "type": "text", "text": "Only milk" }]));
+        assert_eq!(told["outcomes"], json!([[900, "no"], [901, "cancelled"], [902, "cancelled"]]));
+        for step in ["x1", "x2"] {
+            let over = Event::StepDone(step.into(), Outcome { failed: true, unasked: false });
+            assert!(played.heard.contains(&over), "{step}");
+        }
+    }
 }
 
 #[tokio::test]
@@ -557,6 +603,17 @@ async fn claude_asks_before_it_writes_and_hears_the_answer() {
 }
 
 #[tokio::test]
+async fn claude_reads_in_every_refusal_what_the_user_wants_instead() {
+    let task = json!({ "brain": claude(" --twice") });
+    let played = Stage::new().play_with(agent("claude-code"), task, |job, id| job.answer(id, instead("Only milk"))).await;
+    let told = played.told();
+    assert_eq!((played.asked(), &told["behavior"]), (2, &json!("deny")));
+    let refusals: Vec<String> = from(told["refusals"].clone());
+    assert_eq!(refusals.len(), 2);
+    assert!(refusals.iter().all(|refusal| refusal.contains("declined") && refusal.ends_with("Only milk")));
+}
+
+#[tokio::test]
 async fn claude_is_heard_while_it_writes_and_thinks_but_its_helpers_are_not() {
     let played = Stage::new().play(agent("claude-code"), json!({ "brain": claude("") }), true).await;
     assert_eq!(played.pieces(), (vec!["Let me ", "write."], vec!["Milk?"]));
@@ -729,6 +786,28 @@ async fn a_model_writes_a_file_after_a_yes_and_nothing_after_a_no() {
     chat.play(json!({}), false).await;
     assert!(!chat.stage.path("no.txt").exists());
     assert!(chat.model.result().contains("declined"));
+}
+
+#[tokio::test]
+async fn a_model_reads_what_the_user_wants_instead_before_it_does_anything_else() {
+    let chat = Chat::new().await;
+    let write = |path: &str| call("write_file", json!({ "path": path, "content": "milk" }));
+    let mut both = write("a.txt");
+    both["tool_calls"][0]["id"] = "a".into();
+    both["tool_calls"].as_array_mut().unwrap().push(write("b.txt")["tool_calls"][0].clone());
+    chat.model.says([both, write("c.txt"), say("Done.")]);
+    let mut verdicts = [instead("Only c"), Verdict::Yes].into_iter();
+    let task = json!({ "brain": chat.brain });
+    let played = chat.stage.play_with(agent("ollama"), task, |job, id| job.answer(id, verdicts.next().unwrap())).await;
+    assert_eq!((played.asked(), played.how), (2, Ok("Done.".into())));
+    let there = ["a.txt", "b.txt", "c.txt"].map(|name| chat.stage.path(name).exists());
+    assert_eq!(there, [false, false, true]);
+    let asked = chat.model.asked.lock().unwrap()[1].clone();
+    let [.., first, second] = &asked["messages"].as_array().unwrap()[..] else { panic!("{asked}") };
+    assert_eq!((&first["tool_call_id"], &second["tool_call_id"]), (&json!("a"), &json!("id-write_file")));
+    let refusal = first["content"].as_str().unwrap();
+    assert!(refusal.contains("declined") && refusal.ends_with("Only c"), "{refusal}");
+    assert!(second["content"].as_str().unwrap().contains("Not done"));
 }
 
 #[tokio::test]

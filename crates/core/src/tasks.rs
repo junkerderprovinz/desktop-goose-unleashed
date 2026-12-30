@@ -1,6 +1,7 @@
 //! What somebody asked of her, from the first word in the panel to the answer.
 
 use std::collections::VecDeque;
+use std::{iter, mem};
 
 use serde_json::Value;
 
@@ -42,7 +43,7 @@ struct Task {
     earlier: Vec<Exchange>,
     prompt: String,
     pictures: Vec<Shot>,
-    /// Written while she works.
+    /// Written while she works, and no answer to a question.
     next: Option<Wish>,
     log: Vec<Entry>,
     /// What is being written, until it comes as a whole.
@@ -89,9 +90,11 @@ impl Tasks {
 
 impl Task {
     fn exchange(&self, at: f64) -> Exchange {
+        let told = self.log.iter().filter_map(|entry| if let Entry::Told { text } = entry { Some(&text[..]) } else { None });
+        let words: Vec<_> = iter::once(&self.prompt[..]).filter(|prompt| !prompt.is_empty()).chain(told).collect();
         Exchange {
             at,
-            prompt: self.prompt.clone(),
+            prompt: words.join("\n"),
             pictures: small(&self.pictures),
             answer: self.result.clone(),
             failed: self.failed,
@@ -285,7 +288,7 @@ impl World {
         };
         let failed = problem.is_some();
         let task = self.tasks.now.as_mut().unwrap();
-        let draft = std::mem::take(&mut task.draft);
+        let draft = mem::take(&mut task.draft);
         if failed && !draft.trim().is_empty() {
             task.log.push(Entry::Say { text: draft.trim().into() });
         }
@@ -323,20 +326,54 @@ impl World {
         }
         task.refused = !ok;
         let (more, trusted) = (!task.confirm.is_empty(), task.trusted);
-        self.reply(id, ok);
+        self.reply(id, ok, None);
         if more && trusted {
             return self.answer(true);
         }
-        if more {
+        self.ask_on();
+        self.show_panel();
+    }
+
+    fn reply(&mut self, id: String, ok: bool, instead: Option<String>) {
+        if self.tasks.demo { self.tasks.said = Some(ok) } else { self.effects.push(Effect::Answer { id, ok, instead }) }
+    }
+
+    /// Turns to the next question, if one waits.
+    fn ask_on(&mut self) {
+        if self.tasks.now.as_ref().is_some_and(|task| !task.confirm.is_empty()) {
             self.sound("ask");
         } else {
             self.act(Act::Idle, None);
         }
-        self.show_panel();
     }
 
-    fn reply(&mut self, id: String, ok: bool) {
-        if self.tasks.demo { self.tasks.said = Some(ok) } else { self.effects.push(Effect::Answer { id, ok }) }
+    /// A text while she works turns down whatever she asks and goes to the brain with that no, or it waits for the end of
+    /// the task.
+    fn interject(&mut self, text: &str, pictures: Vec<Shot>) {
+        let task = self.tasks.now.as_mut().unwrap();
+        let asked = mem::take(&mut task.confirm);
+        // A no has no room for pictures, and the demo cannot read.
+        let instead = (!asked.is_empty() && pictures.is_empty() && !self.tasks.demo).then(|| text.to_owned());
+        for step in asked.iter().filter_map(|(_, step, _)| *step) {
+            if let Entry::Step { status, .. } = &mut task.log[step] {
+                *status = "skip";
+            }
+        }
+        if let Some(text) = instead.clone() {
+            task.log.push(Entry::Told { text });
+        } else {
+            let next = task.next.get_or_insert_default();
+            next.text = format!("{}\n{text}", next.text).trim().into();
+            next.pictures.extend(pictures);
+        }
+        if !asked.is_empty() {
+            task.refused = instead.is_none();
+            self.ask_on();
+        }
+        for (id, ..) in asked {
+            self.reply(id, false, instead.clone());
+        }
+        self.show_panel();
     }
 
     /// News from whoever works on the task.
@@ -368,6 +405,12 @@ impl World {
                     *status = if end.failed { "skip" } else { "ok" };
                     *unasked = end.unasked;
                 }
+                let waiting = &mut self.tasks.now.as_mut().unwrap().confirm;
+                let before = waiting.len();
+                waiting.retain(|(known, ..)| *known != id);
+                if waiting.len() < before {
+                    self.ask_on();
+                }
             }
             Brain::Say(text) => {
                 let task = self.tasks.now.as_mut().unwrap();
@@ -385,7 +428,7 @@ impl World {
         let question = self.describe(action);
         let task = self.tasks.now.as_mut().unwrap();
         if task.trusted {
-            return self.reply(id, true);
+            return self.reply(id, true, None);
         }
         let known = |e: &Entry| matches!(e, Entry::Step { id: known, .. } if *known == id);
         let running = |e: &Entry| matches!(e, Entry::Step { status: "run", .. });
@@ -492,15 +535,11 @@ impl Play {
             return;
         }
         let demo = self.with(|w| {
-            let mut last = w.tasks.now.take().unwrap_or_default();
-            if last.phase == Phase::Work {
-                let next = last.next.get_or_insert_default();
-                next.text = format!("{}\n{text}", next.text).trim().into();
-                next.pictures.extend(pictures);
-                w.tasks.now = Some(last);
-                w.show_panel();
+            if w.round().is_some() {
+                w.interject(text, pictures);
                 return false;
             }
+            let mut last = w.tasks.now.take().unwrap_or_default();
             if last.phase == Phase::Done {
                 last.earlier.push(last.exchange(w.moment.unix));
             }

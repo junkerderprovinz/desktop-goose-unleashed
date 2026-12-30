@@ -343,9 +343,8 @@ async fn curious_model() -> String {
     address
 }
 
-#[tokio::test]
-async fn a_task_asks_over_the_socket_and_a_command_does_not_see_the_password() {
-    let server = serve(&["--agent"], &[LOCKED]).await;
+/// Hands the curious model its task and hears it ask for the command.
+async fn asked(server: &Server) -> Socket {
     let mut socket = server.unlocked("quack").await;
     let wish = json!({
         "wish": "work",
@@ -362,6 +361,24 @@ async fn a_task_asks_over_the_socket_and_a_command_does_not_see_the_password() {
     let args = json!(["c1", { "tool": "Bash", "input": input }]);
     assert_eq!(hear(&mut socket).await, json!({ "event": "step", "args": args }));
     assert_eq!(hear(&mut socket).await, json!({ "event": "confirm", "args": args }));
+    socket
+}
+
+#[tokio::test]
+async fn a_no_over_the_socket_can_say_what_to_do_instead() {
+    let server = serve(&["--agent"], &[LOCKED]).await;
+    let mut socket = asked(&server).await;
+    let no = json!({ "id": "c1", "ok": false, "instead": "Guess it" });
+    socket.send(no.to_string().into()).await.unwrap();
+    assert_eq!(hear(&mut socket).await["args"][1]["failed"], true);
+    let done = hear(&mut socket).await;
+    assert!(done["args"][0]["text"].as_str().unwrap().ends_with("Guess it"), "{done}");
+}
+
+#[tokio::test]
+async fn a_task_asks_over_the_socket_and_a_command_does_not_see_the_password() {
+    let server = serve(&["--agent"], &[LOCKED]).await;
+    let mut socket = asked(&server).await;
     let yes = json!({ "id": "c1", "ok": true });
     socket.send(yes.to_string().into()).await.unwrap();
     assert_eq!(hear(&mut socket).await["event"], "stepDone");

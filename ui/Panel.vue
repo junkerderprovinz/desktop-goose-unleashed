@@ -13,7 +13,7 @@ import { t } from './text.js';
 
 // view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, earlier, prompt, pictures, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
 // earlier = [{ prompt, pictures, answer, failed }], and next = { prompt, pictures } or null waits for the end of the task
-// log = [{ kind: 'step'|'say', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
+// log = [{ kind: 'step'|'say'|'told', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
 // draft = what there is of the answer so far, and thoughts = what the brain says to itself on the way
 // confirm = { label, path, detail } or null
 // letter = { from, title, text, state: 'open'|'sending'|'failed' } or null
@@ -196,6 +196,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       <div class="log">
         <template v-for="(entry, i) in view.log" :key="i">
           <Said v-if="entry.kind === 'say'" :text="entry.text" @link="follow" />
+          <h2 v-else-if="entry.kind === 'told'">{{ entry.text }}</h2>
           <ol v-else class="steps">
             <li :class="entry.status">
               <i><span v-if="entry.status === 'run'" class="spin"></span><template v-else>{{ MARKS[entry.status] }}</template></i>
@@ -224,7 +225,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <Shots v-if="view.next.pictures.length" :pictures="view.next.pictures" />
       </section>
       <div class="reply">
-        <Field v-model="draft" hint :rows="1" :loot="loot" :label="t('writeBack')" :button="t('letter.send')" @send="send">
+        <Field v-model="draft" hint :rows="1" :loot="loot" :label="t(view.confirm ? 'sayInstead' : 'writeBack')" :button="t('letter.send')" @send="send">
           <Act v-if="view.phase === 'work'" glyph="Stop" :text="t('stop')" type="button" @click="say('stop')" />
           <template v-else>
             <Act glyph="Add" :text="t('newTask')" :title="t('newTask')" type="button" @click="say('new')" />

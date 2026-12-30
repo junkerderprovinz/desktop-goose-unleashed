@@ -1,6 +1,7 @@
 //! The Agent Client Protocol, which most agents speak.
 
 use std::collections::{HashMap, HashSet};
+use std::mem;
 
 use futures_util::StreamExt;
 use futures_util::future::BoxFuture;
@@ -8,7 +9,7 @@ use futures_util::stream::FuturesUnordered;
 use serde_json::{Map, Value, json};
 
 use crate::errand::Errand;
-use crate::job::{Action, Outcome, Ui};
+use crate::job::{Action, Outcome, Ui, Verdict};
 use crate::mcp::{Server, Way};
 use crate::paths::inside;
 use crate::problem::Problem;
@@ -160,7 +161,7 @@ struct Decision {
     request: Value,
     call: String,
     options: Value,
-    ok: bool,
+    verdict: Verdict,
 }
 
 /// A conversation with an agent.
@@ -174,6 +175,10 @@ struct Talk<'a> {
     calls: HashMap<String, Call>,
     allowed: HashSet<String>,
     questions: FuturesUnordered<BoxFuture<'a, Decision>>,
+    /// The requests behind them, each with its call.
+    open: Vec<(Value, String)>,
+    /// What the user wants in place of a step, until the next turn begins with it.
+    instead: Option<String>,
     said: String,
     refused: bool,
 }
@@ -191,6 +196,8 @@ impl<'a> Talk<'a> {
             calls: HashMap::new(),
             allowed: HashSet::new(),
             questions: FuturesUnordered::new(),
+            open: Vec::new(),
+            instead: None,
             said: String::new(),
             refused: false,
         };
@@ -267,6 +274,14 @@ impl<'a> Talk<'a> {
         }
     }
 
+    /// Hands on what it said so far as a text of its own.
+    fn speak(&mut self) {
+        if !self.said.trim().is_empty() {
+            self.ui.say(self.said.trim());
+        }
+        self.said.clear();
+    }
+
     fn track(&mut self, update: &Value) -> (String, Call) {
         let id = update["toolCallId"].as_str().unwrap_or_default().to_string();
         let known = self.calls.get(&id).cloned();
@@ -278,10 +293,7 @@ impl<'a> Talk<'a> {
         }
         self.calls.insert(id.clone(), call.clone());
         if known.is_none() {
-            if !self.said.trim().is_empty() {
-                self.ui.say(self.said.trim());
-            }
-            self.said.clear();
+            self.speak();
             self.ui.step(&id, call.action());
         }
         let status = call.get("status");
@@ -296,13 +308,17 @@ impl<'a> Talk<'a> {
 
     fn ask(&mut self, request: Value, mut params: Value) {
         let (id, call) = self.track(&params["toolCall"]);
-        let mut decision = Decision { request, call: id.clone(), options: params["options"].take(), ok: true };
+        if self.instead.is_some() {
+            return self.withdraw(request, &id);
+        }
+        let mut decision = Decision { request, call: id.clone(), options: params["options"].take(), verdict: Verdict::Yes };
         if self.errand.ask == Leash::Changes && call.harmless(&self.errand.place.dir) {
             return self.decide(decision);
         }
+        self.open.push((decision.request.clone(), id.clone()));
         let ui = self.ui;
         self.questions.push(Box::pin(async move {
-            decision.ok = ui.confirm(id, call.action()).await;
+            decision.verdict = ui.confirm(id, call.action()).await;
             decision
         }));
     }
@@ -310,9 +326,11 @@ impl<'a> Talk<'a> {
     fn decide(&mut self, decision: Decision) {
         // With "always" the agent would stop asking, so that answer is only the last resort for
         // a yes.
-        let kinds = if decision.ok { ["allow_once", "allow_always"] } else { ["reject_once", "reject_always"] };
-        self.refused = !decision.ok;
-        if decision.ok {
+        let ok = decision.verdict == Verdict::Yes;
+        let kinds = if ok { ["allow_once", "allow_always"] } else { ["reject_once", "reject_always"] };
+        self.refused = decision.verdict == Verdict::No;
+        self.open.retain(|(request, _)| *request != decision.request);
+        if ok {
             self.allowed.insert(decision.call);
         }
         let option = kinds.iter().find_map(|kind| list(&decision.options).find(|o| o["kind"] == *kind));
@@ -322,6 +340,24 @@ impl<'a> Talk<'a> {
         };
         let answer = json!({ "outcome": outcome });
         self.rpc.answer(decision.request, answer);
+        if let Verdict::Instead(text) = decision.verdict {
+            self.end_turn(text);
+        }
+    }
+
+    /// Has the agent stop where it is, because it only listens again once its turn is over.
+    fn end_turn(&mut self, instead: String) {
+        self.instead = Some(instead);
+        self.questions.clear();
+        for (request, call) in mem::take(&mut self.open) {
+            self.withdraw(request, &call);
+        }
+        self.rpc.note("session/cancel", json!({ "sessionId": self.session["sessionId"] }));
+    }
+
+    fn withdraw(&self, request: Value, call: &str) {
+        self.rpc.answer(request, json!({ "outcome": { "outcome": "cancelled" } }));
+        self.ui.step_done(call, Outcome { failed: true, unasked: false });
     }
 
     // Some agents list their modes as such, others as one of their options.
@@ -362,14 +398,24 @@ impl<'a> Talk<'a> {
         let about = self.errand.hands.then(|| words(&place.about));
         let shown = pictures.iter().map(|p| json!({ "type": "image", "mimeType": p.mime, "data": p.data }));
         let asked = (!prompt.is_empty()).then(|| words(prompt));
-        let said: Vec<Value> = about.into_iter().chain(shown).chain(asked).collect();
-        let params = json!({ "sessionId": self.session["sessionId"], "prompt": said });
-        let end = self.call("session/prompt", params).await?;
-        let said = self.said.trim();
-        if end["stopReason"] != "end_turn" && !self.refused && said.is_empty() {
-            return Err(Problem::new("ended").into());
+        let mut told: Vec<Value> = about.into_iter().chain(shown).chain(asked).collect();
+        loop {
+            let params = json!({ "sessionId": self.session["sessionId"], "prompt": told });
+            let end = self.call("session/prompt", params).await;
+            let Some(text) = self.instead.take() else {
+                let said = self.said.trim();
+                if end?["stopReason"] != "end_turn" && !self.refused && said.is_empty() {
+                    return Err(Problem::new("ended").into());
+                }
+                return Ok(said.into());
+            };
+            // Some agents report a turn that was cancelled as an error.
+            if let Err(broken @ Fault::Broken(_)) = end {
+                return Err(broken);
+            }
+            self.speak();
+            told = vec![words(&text)];
         }
-        Ok(said.into())
     }
 }
 

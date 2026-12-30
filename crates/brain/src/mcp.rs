@@ -136,7 +136,7 @@ impl Link {
 
     async fn note(&mut self, method: &str) -> Result<(), Problem> {
         match self {
-            Link::Pipe(rpc) => rpc.note(method),
+            Link::Pipe(rpc) => rpc.note(method, json!({})),
             Link::Http(http) => {
                 let note = json!({ "jsonrpc": "2.0", "method": method });
                 http.post(note).await?;

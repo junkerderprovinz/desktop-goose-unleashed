@@ -5,7 +5,8 @@ import { createInterface } from 'node:readline';
 const send = (message) => console.log(JSON.stringify(message));
 const piece = (delta, parent = null) => send({ type: 'stream_event', event: { type: 'content_block_delta', index: 0, delta }, parent_tool_use_id: parent });
 const flag = (name) => process.argv[process.argv.indexOf(name) + 1];
-const told = { asks: false, about: '', tools: null, secrets: [] };
+const told = { asks: false, about: '', tools: null, secrets: [], refusals: [] };
+let open = 1;
 
 createInterface({ input: process.stdin }).on('line', async (line) => {
   const { type, request, response, message } = JSON.parse(line);
@@ -30,11 +31,16 @@ createInterface({ input: process.stdin }).on('line', async (line) => {
     send({ type: 'assistant', message: { content: [{ type: 'text', text: 'Let me write.' }, { type: 'tool_use', id: 't1', name: 'Write', input }] } });
     send({ type: 'control_request', request_id: 'hook', request: { subtype: 'hook_callback' } });
     send({ type: 'control_request', request_id: 'r1', request: { subtype: 'can_use_tool', tool_name: 'Write', tool_use_id: 't1', input } });
+    if (process.argv.includes('--twice')) {
+      open++;
+      send({ type: 'control_request', request_id: 'r2', request: { subtype: 'can_use_tool', tool_name: 'Write', tool_use_id: 't2', input } });
+    }
   }
   if (type === 'control_response' && response.request_id === 'hook') told.hook = response.response.hookSpecificOutput.permissionDecision;
-  if (type === 'control_response' && response.request_id === 'r1') {
-    const { behavior, updatedInput } = response.response;
-    send({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', is_error: behavior !== 'allow' }] } });
-    send({ type: 'result', is_error: false, result: JSON.stringify({ ...told, behavior, updatedInput }) });
+  if (type === 'control_response' && ['r1', 'r2'].includes(response.request_id)) {
+    const { behavior, updatedInput, message: refusal } = response.response;
+    if (refusal) told.refusals.push(refusal);
+    send({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: response.request_id.replace('r', 't'), is_error: behavior !== 'allow' }] } });
+    if (!--open) send({ type: 'result', is_error: false, result: JSON.stringify({ ...told, behavior, updatedInput }) });
   }
 });

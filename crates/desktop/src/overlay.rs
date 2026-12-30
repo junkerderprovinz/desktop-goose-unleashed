@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
+use goose_brain::Verdict;
 use goose_core::kurbo::{Point, Size, Vec2};
 use goose_core::{Effect, Goose, Helper, Input, Look, MenuAct, PanelAct, Start, WindowInFront};
 use interprocess::local_socket::Listener;
@@ -535,7 +536,7 @@ impl Overlay {
                 self.brain.work(id, brain::task(&prompt, &pictures, &before, &self.store.settings()));
             }
             Effect::Remember(exchange) => complain(self.store.remember(json!(exchange))),
-            Effect::Answer { id, ok } => self.brain.answer(&id, ok),
+            Effect::Answer { id, ok, instead } => self.brain.answer(id, Verdict::of(ok, instead)),
             Effect::StopTask => self.brain.stop(),
         }
     }

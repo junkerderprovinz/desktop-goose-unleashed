@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
-use goose_brain::{Event, Host, Job, Problem, grant, work};
+use goose_brain::{Event, Host, Job, Problem, Verdict, grant, work};
 use hyper::upgrade::Upgraded;
 use hyper_util::rt::TokioIo;
 use serde::Deserialize;
@@ -91,6 +91,7 @@ async fn follow(socket: &mut Socket, mut job: Job) {
     struct Answer {
         id: String,
         ok: bool,
+        instead: Option<String>,
     }
     loop {
         tokio::select! {
@@ -103,8 +104,8 @@ async fn follow(socket: &mut Socket, mut job: Job) {
             }
             answer = hear(socket) => {
                 let Some(answer) = answer else { return };
-                if let Ok(Answer { id, ok }) = serde_json::from_slice(&answer) {
-                    job.answer(&id, ok);
+                if let Ok(Answer { id, ok, instead }) = serde_json::from_slice(&answer) {
+                    job.answer(&id, Verdict::of(ok, instead));
                 }
             }
         }

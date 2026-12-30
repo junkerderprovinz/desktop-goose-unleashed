@@ -38,7 +38,7 @@ pub use feed::{Letter, News, Notice, Source, news, reply};
 pub use host::{Host, Secrets};
 pub use ics::Appointment;
 pub use ideas::{Ideas, ideas};
-pub use job::{Action, Event, Job, Outcome};
+pub use job::{Action, Event, Job, Outcome, Verdict};
 pub use keyfile::KeyFile;
 pub use problem::Problem;
 pub use registry::{Found, Needed, Way, search};

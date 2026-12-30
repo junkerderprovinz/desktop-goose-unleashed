@@ -166,7 +166,7 @@ const deeds = {
     const order = { prompt, pictures, before, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), ask, folder, tools };
     task = work(order, (news) => goose.brain(id, JSON.stringify(news)));
   },
-  answer: (id, ok) => task.answer(id, ok),
+  answer: (id, ok, instead) => task.answer(id, ok, instead),
   stopTask: () => task?.stop(),
 };
 

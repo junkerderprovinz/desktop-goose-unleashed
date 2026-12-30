@@ -73,6 +73,32 @@ pub struct Outcome {
     pub unasked: bool,
 }
 
+/// What the user says to a question.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Verdict {
+    Yes,
+    No,
+    /// Not this, but what the words say.
+    Instead(String),
+}
+
+impl Verdict {
+    pub fn of(ok: bool, instead: Option<String>) -> Self {
+        if ok { Verdict::Yes } else { instead.map_or(Verdict::No, Verdict::Instead) }
+    }
+
+    /// What a brain is told in place of a result, unless it was a yes.
+    pub(crate) fn refusal(&self) -> Option<String> {
+        match self {
+            Verdict::Yes => None,
+            Verdict::No => Some("The user declined this action. Do not try it another way.".into()),
+            Verdict::Instead(text) => {
+                Some(format!("The user declined this action and said what to do instead. Go on with the task that way:\n{text}"))
+            }
+        }
+    }
+}
+
 /// A running task. Dropping it ends the task and every program it started.
 pub struct Job {
     events: UnboundedReceiver<Event>,
@@ -81,7 +107,7 @@ pub struct Job {
 }
 
 /// Who waits for an answer about which step. An agent can ask about the same one again before it has the first.
-type Answers = Arc<Mutex<HashMap<String, VecDeque<oneshot::Sender<bool>>>>>;
+type Answers = Arc<Mutex<HashMap<String, VecDeque<oneshot::Sender<Verdict>>>>>;
 
 impl Job {
     pub(crate) fn start<F>(free: bool, work: impl FnOnce(Ui) -> F) -> Self
@@ -104,9 +130,9 @@ impl Job {
     }
 
     /// Answers the oldest question about a step.
-    pub fn answer(&self, id: &str, ok: bool) {
+    pub fn answer(&self, id: &str, verdict: Verdict) {
         if let Some(waiting) = self.answers.lock().unwrap().get_mut(id).and_then(VecDeque::pop_front) {
-            let _ = waiting.send(ok);
+            let _ = waiting.send(verdict);
         }
     }
 
@@ -163,19 +189,27 @@ impl Ui {
         }
     }
 
-    pub async fn confirm(&self, id: String, action: Action) -> bool {
+    pub async fn confirm(&self, id: String, action: Action) -> Verdict {
         if self.free {
-            return true;
+            return Verdict::Yes;
         }
         let (answer, waiting) = oneshot::channel();
-        self.answers.lock().unwrap().entry(id.clone()).or_default().push_back(answer);
+        {
+            let mut answers = self.answers.lock().unwrap();
+            let queue = answers.entry(id.clone()).or_default();
+            // A brain can take a question back, and the next answer is not for that one.
+            queue.retain(|asked| !asked.is_closed());
+            queue.push_back(answer);
+        }
         self.tell(Event::Confirm(id, action));
-        waiting.await.unwrap_or(false)
+        waiting.await.unwrap_or(Verdict::No)
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use futures_util::FutureExt;
+
     use super::*;
 
     #[tokio::test]
@@ -183,12 +217,25 @@ mod tests {
         let mut job = Job::start(false, |ui| async move {
             let ask = || ui.confirm("a".into(), Action::Tool { tool: "Bash".into(), input: Value::Null });
             let (first, second) = tokio::join!(ask(), ask());
-            Ok(format!("{first} {second}"))
+            Ok(format!("{first:?} {second:?}"))
         });
         job.next().await;
         job.next().await;
-        job.answer("a", true);
-        job.answer("a", false);
-        assert_eq!(job.next().await, Some(Event::Done(Ok("true false".into()))));
+        job.answer("a", Verdict::Yes);
+        job.answer("a", Verdict::No);
+        assert_eq!(job.next().await, Some(Event::Done(Ok("Yes No".into()))));
+    }
+
+    #[tokio::test]
+    async fn an_answer_skips_a_question_that_was_taken_back() {
+        let mut job = Job::start(false, |ui| async move {
+            let ask = || ui.confirm("a".into(), Action::Tool { tool: "Bash".into(), input: Value::Null });
+            assert!(ask().now_or_never().is_none());
+            Ok(format!("{:?}", ask().await))
+        });
+        job.next().await;
+        job.next().await;
+        job.answer("a", Verdict::Yes);
+        assert_eq!(job.next().await, Some(Event::Done(Ok("Yes".into()))));
     }
 }

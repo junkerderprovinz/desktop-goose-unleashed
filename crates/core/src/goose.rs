@@ -1069,6 +1069,20 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_text_during_a_question_of_the_demo_ends_it_and_plays_next() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Menu(MenuAct::Ask));
+        goose.input(Input::Panel(send("Write a shopping list")));
+        assert!(until(&mut goose, |_, effects| shown(effects).is_some_and(|view| view.confirm.is_some())));
+        goose.input(Input::Panel(send("What is in the folder?")));
+        let view = shown(&goose.step(16.)).cloned().unwrap();
+        assert_eq!((view.confirm, view.next.map(|next| next.prompt)), (None, Some("What is in the folder?".into())));
+        assert!(until(&mut goose, |_, effects| {
+            shown(effects).is_some_and(|view| view.phase == "done" && view.prompt == "What is in the folder?")
+        }));
+    }
+
+    #[test]
     fn the_panel_keeps_its_place_while_an_answer_grows() {
         let mut goose = goose(json!({}));
         goose.play.with(|w| w.g.at = Point::new(900., 420.));

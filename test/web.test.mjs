@@ -144,6 +144,13 @@ test('what cannot be read without the password is asked for again once it is the
   assert.deepEqual(asked.map(({ wish }) => wish).sort(), ['agenda', 'news']);
 });
 
+test('what somebody wants instead of a step goes along with the no', async () => {
+  await deed('password', 'sesame');
+  await deed('task', 1, 'Tidy up', [], []);
+  await deed('answer', '7', false, 'Dust off');
+  assert.deepEqual(asked.at(-1), { id: '7', ok: false, instead: 'Dust off' });
+});
+
 test('only the page on duty looks at the clock and keeps what was said', async () => {
   tick();
   await deed('keep', 'goose-told', 'mine');

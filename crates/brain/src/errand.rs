@@ -4,7 +4,7 @@ use tokio::time::timeout;
 
 use crate::catalog::{self, Agent, Protocol};
 use crate::host::{Host, Place};
-use crate::job::{Event, Job, Ui};
+use crate::job::{Event, Job, Ui, Verdict};
 use crate::mcp::{self, Server};
 use crate::problem::Problem;
 use crate::settings::{Brain, Leash, Picture, Round, Task, Tool};
@@ -157,7 +157,7 @@ pub(crate) async fn ponder(brain: Brain, folder: &str, prompt: String, host: &Ho
     let mut job = Job::start(false, |ui| async move { errand.run(&ui).await });
     loop {
         match job.next().await {
-            Some(Event::Confirm(id, _)) => job.answer(&id, false),
+            Some(Event::Confirm(id, _)) => job.answer(&id, Verdict::No),
             Some(Event::Done(how)) => return how,
             Some(_) => {}
             None => return Err(Problem::new("ended")),

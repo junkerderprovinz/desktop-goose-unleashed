@@ -22,7 +22,7 @@ pub fn deed(effect: Effect) -> Option<Value> {
         Effect::Password(text) => json!(["password", text]),
         Effect::Task { id, prompt, pictures, before } => json!(["task", id, prompt, pictures, before]),
         Effect::Remember(exchange) => json!(["remember", exchange]),
-        Effect::Answer { id, ok } => json!(["answer", id, ok]),
+        Effect::Answer { id, ok, instead } => json!(["answer", id, ok, instead]),
         Effect::StopTask => json!(["stopTask"]),
         Effect::Quit | Effect::Restart | Effect::SetPointer(_) | Effect::StepAside(_) | Effect::AskScreenshot => return None,
     })
@@ -56,6 +56,8 @@ mod tests {
         assert_eq!(deed(menu), Some(json!(["menu", { "x": 3., "y": 4., "name": "Lady Honk", "acts": ["crumbs", "settings"] }])));
         let clip = Cue::Clip { name: "paper".into(), level: 0.5 };
         assert_eq!(deed(Effect::Sound(clip)), Some(json!(["clip", "paper", 0.5])));
+        let no = Effect::Answer { id: "7".into(), ok: false, instead: Some("Guess it".into()) };
+        assert_eq!(deed(no), Some(json!(["answer", "7", false, "Guess it"])));
         assert_eq!(deed(Effect::Panel(None)), Some(json!(["panel", null])));
         let view = PanelView { phase: "ask", wrong_password: true, ..PanelView::default() };
         let told = deed(Effect::Panel(Some(Box::new(view)))).unwrap();

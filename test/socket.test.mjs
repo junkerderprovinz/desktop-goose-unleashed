@@ -51,6 +51,19 @@ test('a task is told step by step, and its question gets an answer', async (t) =
   assert.deepEqual(heard, [['confirm', '7', { tool: 'Bash' }], ['done', { text: '{"id":"7","ok":true}' }]]);
 });
 
+test('a no can say what to do instead', async (t) => {
+  know('honk');
+  await server(t, (_, socket) => {
+    socket.send('{"event":"confirm","args":["7",{}]}');
+    socket.once('message', (answer) => {
+      socket.send(JSON.stringify({ event: 'done', args: [JSON.parse(answer)] }));
+      socket.close(1000);
+    });
+  });
+  const heard = await follow({ prompt: 'Tidy up' }, ({ event, args }, job) => event === 'confirm' && job.answer(args[0], false, 'Dust off'));
+  assert.deepEqual(heard.at(-1), ['done', { id: '7', ok: false, instead: 'Dust off' }]);
+});
+
 test('without the password the door stays locked', async (t) => {
   know(null);
   await server(t, () => assert.fail('it let somebody in'));

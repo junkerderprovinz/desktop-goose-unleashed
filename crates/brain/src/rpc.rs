@@ -63,8 +63,8 @@ impl Rpc {
         self.calls
     }
 
-    pub fn note(&self, method: &str) {
-        self.write(json!({ "method": method }));
+    pub fn note(&self, method: &str, params: Value) {
+        self.write(json!({ "method": method, "params": params }));
     }
 
     /// Notes this once the program is stopped in the middle of its work.

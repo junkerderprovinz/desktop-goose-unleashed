@@ -9,6 +9,13 @@ let mode = fake.modes?.[0];
 let seen;
 let turn;
 let asked;
+let turns = 0;
+const outcomes = [];
+const ask = (id, toolCallId) => out({ id, method: 'session/request_permission', params: { sessionId: 's', toolCall: { toolCallId, ...fake.shown }, options: [
+  { optionId: 'ever', name: 'Always', kind: 'allow_always' },
+  { optionId: 'once', name: 'Yes', kind: 'allow_once' },
+  { optionId: 'no', name: 'No', kind: 'reject_once' },
+] } });
 
 console.log('Welcome to the fake agent');
 createInterface({ input: process.stdin }).on('line', (line) => {
@@ -24,26 +31,36 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     out({ id, result: {} });
   }
   if (method === 'session/prompt') {
+    if (turn) return out({ id, error: { code: -32600, message: 'One turn at a time' } });
     turn = id;
-    asked = params.prompt.slice(1);
+    // Only the first prompt starts with the words about the place.
+    asked = turns++ ? params.prompt : params.prompt.slice(1);
+    if (fake.insists && turns > 1) return finish(true);
     if (fake.thinks) ['Milk, ', 'I guess.'].forEach((text) => update({ sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text } }));
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Let me ' } });
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'write.' } });
-    update({ sessionUpdate: 'tool_call', toolCallId: 'c1', title: 'Write list.txt', kind: fake.kind ?? 'edit', status: 'pending', locations: fake.nowhere ? [] : [{ path: `${seen.cwd}/list.txt` }] });
+    update({ sessionUpdate: 'tool_call', toolCallId: `c${turns}`, title: 'Write list.txt', kind: fake.kind ?? 'edit', status: 'pending', locations: fake.nowhere ? [] : [{ path: `${seen.cwd}/list.txt` }] });
     if (fake.unasked) return finish(true);
-    out({ id: 900, method: 'session/request_permission', params: { sessionId: 's', toolCall: { toolCallId: 'c1', ...fake.shown }, options: [
-      { optionId: 'ever', name: 'Always', kind: 'allow_always' },
-      { optionId: 'once', name: 'Yes', kind: 'allow_once' },
-      { optionId: 'no', name: 'No', kind: 'reject_once' },
-    ] } });
+    ask(900, `c${turns}`);
+    if (fake.insists) ask(901, 'x1');
   }
-  if (method === 'session/cancel' && params.sessionId === 's') writeFileSync('cancelled', '');
-  if (id === 900) finish(result.outcome.optionId === 'once', result.outcome.optionId);
+  if (method === 'session/cancel' && params.sessionId === 's') {
+    writeFileSync('cancelled', '');
+    if (fake.insists) ask(902, 'x2');
+  }
+  if (!fake.insists && id === 900) finish(result.outcome.optionId === 'once', result.outcome.optionId);
+  // After a no it stays at its turn until that is cancelled, and reports that as an error.
+  if (fake.insists && id >= 900 && outcomes.push([id, result.outcome.optionId ?? result.outcome.outcome]) === 3) {
+    out({ id: turn, error: { code: -32603, message: 'Aborted' } });
+    turn = null;
+  }
 });
 
 function finish(ok, picked) {
-  update({ sessionUpdate: 'tool_call_update', toolCallId: 'c1', status: ok ? 'completed' : 'failed' });
-  if (fake.sulks) return out({ id: turn, result: { stopReason: 'cancelled' } });
-  update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: JSON.stringify({ mode, picked, servers: seen.mcpServers, asked }) } });
-  out({ id: turn, result: { stopReason: 'end_turn' } });
+  update({ sessionUpdate: 'tool_call_update', toolCallId: `c${turns}`, status: ok ? 'completed' : 'failed' });
+  const id = turn;
+  turn = null;
+  if (fake.sulks) return out({ id, result: { stopReason: 'cancelled' } });
+  update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: JSON.stringify({ mode, picked, servers: seen.mcpServers, asked, outcomes }) } });
+  out({ id, result: { stopReason: 'end_turn' } });
 }

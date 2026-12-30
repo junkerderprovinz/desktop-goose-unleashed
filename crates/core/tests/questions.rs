@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use goose_core::kurbo::Size;
-use goose_core::{Brain, Effect, Font, Goose, Input, MenuAct, Moment, PanelAct, PanelView, Question, Start, Typesetter};
+use goose_core::{Brain, Effect, Font, Goose, Input, MenuAct, Moment, PanelAct, PanelView, Question, Shot, Start, StepEnd, Typesetter};
 use serde_json::{Value, json};
 
 struct Ruler;
@@ -117,20 +117,18 @@ fn question(action: Value) -> Question {
 }
 
 fn answers(effects: &[Effect]) -> Vec<(&str, bool)> {
-    effects.iter().filter_map(|e| if let Effect::Answer { id, ok } = e { Some((id.as_str(), *ok)) } else { None }).collect()
+    effects.iter().filter_map(|e| if let Effect::Answer { id, ok, .. } = e { Some((id.as_str(), *ok)) } else { None }).collect()
 }
 
 #[test]
 fn two_questions_at_once_are_asked_one_after_the_other() {
-    let ask = |goose: &mut Goose| {
-        for (id, title) in [("7", "Edit"), ("8", "Delete")] {
-            goose.input(Input::Brain(1, Brain::Step(id.into(), json!({ "title": title }))));
-            goose.input(Input::Brain(1, Brain::Confirm(id.into(), json!({ "title": title }))));
-        }
+    let ask_twice = |goose: &mut Goose| {
+        ask(goose, "7", "Edit");
+        ask(goose, "8", "Delete");
         assert_eq!(shown(goose.step(16.)).confirm.unwrap().label, "Edit");
     };
     let mut goose = at_work();
-    ask(&mut goose);
+    ask_twice(&mut goose);
     goose.input(Input::Panel(PanelAct::Allow));
     let effects = goose.step(16.);
     assert_eq!(answers(&effects), [("7", true)]);
@@ -141,9 +139,116 @@ fn two_questions_at_once_are_asked_one_after_the_other() {
     assert_eq!(shown(effects).confirm, None);
 
     let mut goose = at_work();
-    ask(&mut goose);
+    ask_twice(&mut goose);
     goose.input(Input::Panel(PanelAct::Trust));
     assert_eq!(answers(&goose.step(16.)), [("7", true), ("8", true)]);
+}
+
+/// Takes a step and asks about it.
+fn ask(goose: &mut Goose, id: &str, title: &str) {
+    goose.input(Input::Brain(1, Brain::Step(id.into(), json!({ "title": title }))));
+    goose.input(Input::Brain(1, Brain::Confirm(id.into(), json!({ "title": title }))));
+}
+
+fn send(goose: &mut Goose, text: &str) -> Vec<Effect> {
+    goose.input(Input::Panel(PanelAct::Send { text: text.into(), pictures: vec![] }));
+    goose.step(16.)
+}
+
+fn finish(goose: &mut Goose, text: &str) -> Vec<Effect> {
+    goose.input(Input::Brain(1, Brain::Done(json!({ "text": text }))));
+    goose.step(16.)
+}
+
+/// What was said instead of a yes, by the question it answers.
+fn refusals(effects: &[Effect]) -> Vec<(&str, Option<&str>)> {
+    effects
+        .iter()
+        .filter_map(|e| if let Effect::Answer { id, ok: false, instead } = e { Some((id.as_str(), instead.as_deref())) } else { None })
+        .collect()
+}
+
+#[test]
+fn a_text_during_a_question_turns_the_step_down_and_goes_to_the_brain_at_once() {
+    let mut goose = at_work();
+    ask(&mut goose, "7", "Delete");
+    let effects = send(&mut goose, "Only the old ones");
+    assert_eq!(refusals(&effects), [("7", Some("Only the old ones"))]);
+    let view = shown(effects);
+    assert_eq!((view.phase, view.confirm, view.next), ("work", None, None));
+    let step = json!({ "kind": "step", "label": "Delete", "status": "skip", "unasked": false });
+    assert_eq!(serde_json::to_value(&view.log).unwrap(), json!([step, { "kind": "told", "text": "Only the old ones" }]));
+}
+
+#[test]
+fn a_text_turns_down_every_question_that_waits_but_not_the_next_one() {
+    let mut goose = at_work();
+    ask(&mut goose, "7", "Edit");
+    ask(&mut goose, "8", "Delete");
+    let effects = send(&mut goose, "Make a copy");
+    assert_eq!(refusals(&effects), [("7", Some("Make a copy")), ("8", Some("Make a copy"))]);
+    assert_eq!(shown(effects).confirm, None);
+    ask(&mut goose, "9", "Copy");
+    assert_eq!(shown(goose.step(16.)).confirm.unwrap().label, "Copy");
+    goose.input(Input::Panel(PanelAct::Allow));
+    assert_eq!(answers(&goose.step(16.)), [("9", true)]);
+}
+
+#[test]
+fn what_was_said_to_a_question_belongs_to_the_task_in_the_history_and_for_the_brain() {
+    let mut goose = at_work();
+    ask(&mut goose, "7", "Delete");
+    send(&mut goose, "Only the old ones");
+    let effects = finish(&mut goose, "Tidy.");
+    let remembered = effects.iter().find_map(|e| if let Effect::Remember(exchange) = e { Some(&exchange.prompt[..]) } else { None });
+    assert_eq!(remembered, Some("Tidy up\nOnly the old ones"));
+    let effects = send(&mut goose, "Thanks");
+    let before = effects.iter().find_map(|e| if let Effect::Task { before, .. } = e { Some(&before[0].prompt[..]) } else { None });
+    assert_eq!(before, Some("Tidy up\nOnly the old ones"));
+}
+
+#[test]
+fn she_leaves_it_after_a_no_but_not_after_a_better_idea() {
+    let last_word = |answer: fn(&mut Goose)| {
+        let mut goose = at_work();
+        ask(&mut goose, "7", "Delete");
+        answer(&mut goose);
+        shown(finish(&mut goose, "")).result
+    };
+    let words: Value = serde_json::from_str(include_str!("../../../src/words/en.json")).unwrap();
+    assert_eq!(last_word(|goose| goose.input(Input::Panel(PanelAct::Deny))), words["leftIt"]);
+    let suggest = |goose: &mut Goose| {
+        send(goose, "Only the old ones");
+    };
+    assert_eq!(last_word(suggest), words["justDone"]);
+}
+
+#[test]
+fn a_text_with_pictures_turns_the_step_down_and_follows_as_a_whole_after_the_task() {
+    let mut goose = at_work();
+    ask(&mut goose, "7", "Delete");
+    let shot = Shot { url: "large".into(), small: "small".into() };
+    goose.input(Input::Panel(PanelAct::Send { text: "Only these".into(), pictures: vec![shot] }));
+    let effects = goose.step(16.);
+    assert_eq!(refusals(&effects), [("7", None)]);
+    let next = shown(effects).next.unwrap();
+    assert_eq!((&next.prompt[..], &next.pictures[..]), ("Only these", &["small".to_string()][..]));
+    let effects = finish(&mut goose, "Fine.");
+    let follows = |e: &Effect| matches!(e, Effect::Task { prompt, pictures, .. } if prompt == "Only these" && pictures[..] == ["large"]);
+    assert!(effects.iter().any(follows));
+}
+
+#[test]
+fn a_question_goes_away_with_its_step() {
+    let mut goose = at_work();
+    ask(&mut goose, "7", "Edit");
+    ask(&mut goose, "8", "Delete");
+    goose.input(Input::Brain(1, Brain::StepDone("7".into(), StepEnd { failed: true, unasked: false })));
+    assert_eq!(shown(goose.step(16.)).confirm.unwrap().label, "Delete");
+    goose.input(Input::Brain(1, Brain::StepDone("8".into(), StepEnd { failed: true, unasked: false })));
+    let effects = goose.step(16.);
+    assert!(answers(&effects).is_empty());
+    assert_eq!(shown(effects).confirm, None);
 }
 
 #[test]

@@ -7,7 +7,7 @@ use serde_json::{Map, Value, json};
 
 use crate::errand::Errand;
 use crate::host;
-use crate::job::{Action, Outcome, Ui};
+use crate::job::{Action, Outcome, Ui, Verdict};
 use crate::mcp::{Server, Way};
 use crate::problem::Problem;
 use crate::program::{Env, Program};
@@ -168,12 +168,10 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     loop {
         let line = tokio::select! {
             line = agent.next() => line,
-            Some((id, input, ok)) = questions.next() => {
-                let answer = if ok {
-                    json!({ "behavior": "allow", "updatedInput": input })
-                } else {
-                    let message = "The user declined this action. Do not try it another way.";
-                    json!({ "behavior": "deny", "message": message })
+            Some((id, input, verdict)) = questions.next() => {
+                let answer = match Verdict::refusal(&verdict) {
+                    None => json!({ "behavior": "allow", "updatedInput": input }),
+                    Some(message) => json!({ "behavior": "deny", "message": message }),
                 };
                 reply(&agent, &id, answer);
                 continue;
@@ -194,8 +192,8 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
                 let step = text(&request["tool_use_id"]).to_string();
                 let action = action(&request["tool_name"], &request["input"]);
                 questions.push(async move {
-                    let ok = ui.confirm(step, action).await;
-                    (id, request["input"].clone(), ok)
+                    let verdict = ui.confirm(step, action).await;
+                    (id, request["input"].clone(), verdict)
                 });
             }
             (Some("control_request"), Some("hook_callback")) => {

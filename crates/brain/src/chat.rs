@@ -14,7 +14,7 @@ use tokio::time::timeout;
 use crate::catalog::cloud;
 use crate::errand::{Errand, PATIENCE};
 use crate::host::{self, Host, Reply, whole};
-use crate::job::{Action, Outcome, Ui};
+use crate::job::{Action, Outcome, Ui, Verdict};
 use crate::mcp::{self, Answer, Toolbox};
 use crate::paths::{inside, resolve};
 use crate::problem::Problem;
@@ -204,12 +204,14 @@ struct Hands<'a> {
     offered: Vec<Value>,
     /// The files it knows only the first characters of, and how many.
     begun: HashMap<PathBuf, usize>,
+    /// The user said what to do instead, and the model has yet to read it.
+    overruled: bool,
 }
 
 impl<'a> Hands<'a> {
     async fn open(errand: &'a Errand) -> Result<Self, Problem> {
         let offered = if errand.hands { hands() } else { Vec::new() };
-        let mut own = Hands { errand, boxes: Vec::new(), foreign: HashMap::new(), offered, begun: HashMap::new() };
+        let mut own = Hands { errand, boxes: Vec::new(), foreign: HashMap::new(), offered, begun: HashMap::new(), overruled: false };
         for server in &errand.tools {
             let open = match timeout(PATIENCE, mcp::connect(server, &errand.host, &errand.place.dir)).await {
                 Ok(Ok(open)) => open,
@@ -273,9 +275,12 @@ impl<'a> Hands<'a> {
         }
         let looking = matches!(name, "list_files" | "read_file") && input["path"].as_str().is_some_and(|p| inside(&place.dir, p));
         let passes = looking && self.errand.ask == Leash::Changes;
-        if !passes && !ui.confirm(step.into(), shown).await {
-            let no = "The user declined this action. Do not try it another way.";
-            return Ok(Answer { text: no.into(), failed: true, ..Answer::default() });
+        if !passes {
+            let verdict = ui.confirm(step.into(), shown).await;
+            self.overruled = matches!(verdict, Verdict::Instead(_));
+            if let Some(text) = verdict.refusal() {
+                return Ok(Answer { text, failed: true, ..Answer::default() });
+            }
         }
         self.reach(name, &input).await
     }
@@ -392,6 +397,9 @@ fn cut(text: String, most: usize) -> String {
 
 const FOUND: &str = "The picture the tool returned:";
 
+/// The result of a call that came along with one the user wants replaced.
+const OUTDATED: &str = "Not done, because the user wants something else instead.";
+
 /// Whether this is the message with the picture of a tool.
 fn shows_picture(message: &Value) -> bool {
     message["role"] == "user" && message["content"][0]["text"] == FOUND
@@ -453,8 +461,13 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         }
         let mut news = vec![message.0];
         let mut picture = None;
+        hands.overruled = false;
         for call in &calls {
             let step = call["id"].as_str().unwrap_or_default();
+            if hands.overruled {
+                news.push(json!({ "role": "tool", "tool_call_id": step, "content": OUTDATED }));
+                continue;
+            }
             let result = hands.act(step, &call["function"], ui).await;
             let result =
                 result.unwrap_or_else(|p| Answer { text: cut(p.text().into(), longest(brain)), failed: true, ..Answer::default() });
