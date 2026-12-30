@@ -64,7 +64,7 @@ const PARTS: [&str; 51] = [
     "raccoon/fours-5",
     "raccoon/fours-6",
     "raccoon/front-glass",
-    "raccoon/front-point",
+    "raccoon/front-reach",
     "raccoon/front-stand",
     "raccoon/front-step",
     "raccoon/front-wave1",
@@ -195,11 +195,12 @@ const FRONT_STEP: Part = seen("raccoon/front-step", [67.2, 70.8], [33.6, 70.3]);
 const FRONT_WAVE: [Part; 2] =
     [seen("raccoon/front-wave1", [77.7, 85.9], [33., 85.3]), seen("raccoon/front-wave2", [74.7, 88.], [33., 87.4])];
 const FRONT_GLASS: Part = seen("raccoon/front-glass", [77.7, 75.4], [38.8, 74.6]);
-const FRONT_POINT: Part = seen("raccoon/front-point", [70.4, 77.7], [33., 77.]);
+/// Without the arm he paints with.
+const FRONT_REACH: Part = seen("raccoon/front-reach", [57., 77.7], [33., 77.]);
 const BACK_STAND: Part = seen("raccoon/back-stand", [66., 75.8], [33., 75.1]);
 const BACK_STEP: Part = seen("raccoon/back-step", [68.2, 76.5], [34.8, 75.6]);
-/// The tip of his finger from the front, from the corner of his frame.
-pub(crate) const FINGERTIP: Point = Point::new(77., 60.);
+/// Where that arm hangs, from the ground below him.
+const FRONT_SHOULDER: Vec2 = Vec2::new(15.7, -62.);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Stance {
@@ -209,7 +210,7 @@ pub(crate) enum Stance {
     Away,
     /// With both hands on the glass of the screen.
     Glass,
-    /// With one finger on it.
+    /// With one finger on it, wherever his hand in front is.
     Painting,
     Waving,
     Curled,
@@ -430,8 +431,9 @@ impl Default for Puppet {
 impl Puppet {
     fn settle(&mut self, goal: Pose, dt: f64) {
         let was = self.0;
-        // A beat waits for nobody.
-        let k = 1. - (-dt / if goal.tools[0].is_some() { 20. } else { 60. }).exp();
+        // A beat waits for nobody, and a line shows how far behind the hand is.
+        let at_once = goal.tools[0].is_some() || goal.stance == Stance::Painting;
+        let k = 1. - (-dt / if at_once { 20. } else { 60. }).exp();
         let near = |a: f64, b: f64| mix(a, b, k);
         let toward = |a: f64, b: f64, ms: f64| a + (b - a).clamp(-dt / ms, dt / ms);
         let hand = |i: usize| Hand { at: was.hands[i].at.lerp(goal.hands[i].at, k), grip: goal.hands[i].grip };
@@ -566,6 +568,18 @@ fn sideways(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dyn Canva
     }
 }
 
+/// How he leans from the front, with his feet where they are.
+fn leaning(pose: &Pose) -> Affine {
+    Affine::translate(FEET.to_vec2()) * Affine::skew(-pose.lean.to_radians().tan(), 0.) * Affine::translate(-FEET.to_vec2())
+}
+
+/// The arm he paints with, and where it hangs.
+fn painting_arm(pose: &Pose) -> (Point, Limb, Bent) {
+    let shoulder = leaning(pose) * (FEET + FRONT_SHOULDER);
+    let (limb, bent) = arm(shoulder, pose.hands[0]);
+    (shoulder, limb, bent)
+}
+
 fn front(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dyn Canvas) {
     const NECK: Vec2 = Vec2::new(0., -68.5);
     let away = pose.stance == Stance::Away;
@@ -574,7 +588,7 @@ fn front(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dyn Canvas) 
     let quarter = pose.steps.map_or(1, |steps| (steps.rem_euclid(1.) * 4.) as u32);
     let (body, other_foot) = match pose.stance {
         Stance::Glass => (FRONT_GLASS, false),
-        Stance::Painting => (FRONT_POINT, false),
+        Stance::Painting => (FRONT_REACH, false),
         Stance::Waving => (FRONT_WAVE[usize::from(pose.nod > 0.)], false),
         _ if quarter.is_multiple_of(2) => (step, quarter == 2),
         _ => (stand, false),
@@ -588,6 +602,7 @@ fn front(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dyn Canvas) 
         let root = FEET + Vec2::new(x, -22. - up);
         mirrored(FEET.x, c, |c| TAIL.draw(root, (turn + pose.tail).to_radians(), Tint::None, c));
     };
+    c.begin(Group::Move(leaning(pose)));
     if away {
         paint(c);
         tail(0., 24., c);
@@ -602,6 +617,11 @@ fn front(pose: &Pose, hat: &mut dyn FnMut(&mut dyn Canvas), c: &mut dyn Canvas) 
         face => face,
     };
     head("faces", face, FACE, FEET + NECK - Vec2::new(0., up), pose.nod.to_radians(), hat, c);
+    c.end();
+    if pose.stance == Stance::Painting {
+        let (shoulder, limb, bent) = painting_arm(pose);
+        limb.draw(shoulder, &bent, Tint::None, c);
+    }
 }
 
 impl World {
@@ -844,6 +864,11 @@ impl World {
             draw_near_arm(pose, c);
         }
         c.end();
+    }
+
+    /// Where the finger is that he paints with.
+    pub(crate) fn fingertip(&self) -> Point {
+        self.spot(painting_arm(&self.g.puppet.0).2.tip)
     }
 
     /// The arm in front of him once more, over whatever he holds.

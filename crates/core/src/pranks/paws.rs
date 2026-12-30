@@ -14,7 +14,7 @@ use crate::art::{rgb, round};
 use crate::canvas::{Canvas, Group};
 use crate::mind::held;
 use crate::motion::{along, ease, ease_in, ease_in_out, ease_out, mix, part, wave};
-use crate::raccoon::{FEET, FINGERTIP, Pose, Stance, fist, open};
+use crate::raccoon::{FEET, Pose, Stance, finger, fist, open};
 use crate::script::next_frame;
 use crate::shell::{Cue, WindowInFront};
 use crate::stage::{Depth, Id, Kind, Node};
@@ -253,8 +253,12 @@ pub(crate) fn glass(play: &Play) {
     });
 }
 
-const MIST: Size = Size::new(250., 210.);
-const FACE_R: f64 = 52.;
+const MIST: Size = Size::new(164., 138.);
+/// The middle of what he draws, in his frame, and how far his arm gets around it.
+const CANVAS: Point = Point::new(102., 67.);
+const FACE_R: f64 = 30.;
+/// Until his hand has caught up with where he wants it.
+const CATCH_UP_MS: f64 = 90.;
 
 // A face in four strokes: round, both eyes and a mouth. Each as a way from 0 to 1 around the middle.
 const FACE: [fn(f64) -> Vec2; 4] = [
@@ -270,8 +274,7 @@ async fn on_the_mist(play: &Play) {
     let middle = play.with(|w| {
         w.sound("gust");
         w.errand.as_mut().unwrap().posture = Some(Pose::new(Stance::Glass, "wow"));
-        let tip = w.spot(FINGERTIP) + Vec2::new(w.g.dir * 30., -34.);
-        let middle = Point::new(tip.x, tip.y.max(MIST.height / 2.));
+        let middle = w.spot(CANVAS);
         let corner = middle - MIST.to_vec2() / 2.;
         let pane = Node::new(Kind::Drawing, MIST, move |node, w, c| {
             const WHITE: Color = rgb(0xeef3f5);
@@ -281,7 +284,7 @@ async fn on_the_mist(play: &Play) {
             c.fill(&Rect::new(0., 0., 1., 1.).to_path(0.1), &cloud.into());
             c.end();
             c.begin(Group::Erase);
-            c.stroke(&line.borrow(), &Color::BLACK.into(), &round(8.));
+            c.stroke(&line.borrow(), &Color::BLACK.into(), &round(6.));
             c.end();
             c.end();
         })
@@ -291,22 +294,21 @@ async fn on_the_mist(play: &Play) {
         middle
     });
     play.wait(1100.).await;
-    play.with(|w| {
-        w.errand.as_mut().unwrap().steady = true;
-        w.sound("squeak");
-    });
+    play.sound("squeak");
     let center = (MIST.to_vec2() / 2.).to_point();
+    let mut from = CANVAS + Vec2::new(0., FACE_R);
     for (i, stroke) in FACE.into_iter().enumerate() {
         let ms = [1500., 260., 260., 800.][i];
-        let tip = move |k: f64| stroke(k) * FACE_R;
-        reach_for(play, middle + tip(0.)).await;
-        drawn.borrow_mut().move_to(center + tip(0.));
-        over(play, ms, |w, age| {
-            let at = tip(part(age, ms));
-            drawn.borrow_mut().line_to(center + at);
-            finger_on(w, middle + at);
+        let tip = move |k: f64| CANVAS + stroke(k) * FACE_R;
+        over(play, 300. + CATCH_UP_MS, |w, age| reach_for(w, from.lerp(tip(0.), ease_in_out(part(age, 300.))))).await;
+        let on_the_pane = |w: &World| center + (w.fingertip() - middle);
+        play.with(|w| drawn.borrow_mut().move_to(on_the_pane(w)));
+        over(play, ms + CATCH_UP_MS, |w, age| {
+            drawn.borrow_mut().line_to(on_the_pane(w));
+            reach_for(w, tip(part(age, ms)));
         })
         .await;
+        from = tip(1.);
     }
     play.with(|w| {
         w.sound_at("squeak", 0.6);
@@ -316,19 +318,15 @@ async fn on_the_mist(play: &Play) {
     play.wait(2400.).await;
 }
 
-fn finger_on(w: &mut World, at: Point) {
-    let tip = Vec2::new(w.ahead(FINGERTIP, w.g.dir), FINGERTIP.y);
-    w.g.at = at - tip;
-    w.errand.as_mut().unwrap().posture = Some(Pose::new(Stance::Painting, "sniff"));
-}
-
-async fn reach_for(play: &Play, at: Point) {
-    let from = play.with(|w| w.spot(FINGERTIP));
-    over(play, 240., |w, age| finger_on(w, from.lerp(at, ease_in_out(part(age, 240.))))).await;
+/// His finger goes to a point of his frame. His feet stay, and he leans towards it from the hips.
+fn reach_for(w: &mut World, at: Point) {
+    let hand = finger(at.x, at.y);
+    let lean = (at.x - 96.) * 0.65;
+    w.errand.as_mut().unwrap().posture = Some(Pose { hands: [hand; 2], lean, ..Pose::new(Stance::Painting, "sniff") });
 }
 
 async fn in_colour(play: &Play) {
-    let (pots, home) = play.with(|w| {
+    let (pots, home, side) = play.with(|w| {
         let mut x = 84.;
         let pots = POTS.map(|(name, _)| {
             let size = size_of(name);
@@ -337,7 +335,7 @@ async fn in_colour(play: &Play) {
             w.stage.put(thing(name).placed(at.x, at.y), Depth::Before, w.now)
         });
         w.sound_at("clang-3", 0.4);
-        (pots, w.g.at)
+        (pots, w.g.at, w.g.dir)
     });
     let _empty = play.at_the_end(move |play| {
         play.with(|w| pots.iter().for_each(|pot| w.stage.fade(*pot, w.now + 2500., 800.)));
@@ -345,10 +343,9 @@ async fn in_colour(play: &Play) {
     let mut prints: Vec<Id> = vec![];
     for (i, (_, color)) in POTS.into_iter().enumerate() {
         play.walk_to(home).await;
-        let dip = 90. + 34. * i as f64;
-        let to = play.with(|w| Point::new(home.x + w.g.dir * (dip - 90.), home.y));
-        play.errand(|e| (e.steady, e.pace) = (true, Some(170.)));
-        play.walk_to(to).await;
+        play.errand(|e| e.pace = Some(170.));
+        play.walk_to(home + Vec2::new(side * 34. * i as f64, 0.)).await;
+        play.with(|w| w.g.dir = side);
         hold_still(play, Pose::stooped("grin", [open(88., 100.), open(94., 98.)]));
         play.wait(520.).await;
         play.cue(Cue::Splash);
@@ -565,7 +562,51 @@ fn darkness(node: &Node, w: &World, light: Option<f64>, c: &mut dyn Canvas) {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
+    use crate::figure::Act;
+    use crate::goose::tests::{goose, until};
+
+    #[test]
+    fn only_his_arm_follows_the_face_he_draws() {
+        let mut raccoon = goose(json!({ "helper": "raccoon" }));
+        raccoon.play.perform(|play| async move { on_the_mist(&play).await });
+        let mut seen = vec![];
+        assert!(until(&mut raccoon, |r, _| r.play.with(|w| {
+            if w.errand.as_ref().and_then(|e| e.posture).is_some_and(|pose| pose.stance == Stance::Painting) {
+                seen.push((w.g.at, w.fingertip()));
+            }
+            w.errand.is_none()
+        })));
+        assert!(seen.iter().all(|(at, _)| *at == seen[0].0), "{:?}", seen[0].0);
+        let across = |of: fn(Point) -> f64| {
+            let all = seen.iter().map(|(_, tip)| of(*tip));
+            all.clone().fold(f64::MIN, f64::max) - all.fold(f64::MAX, f64::min)
+        };
+        assert!(across(|tip| tip.x) > 1.8 * FACE_R && across(|tip| tip.y) > 1.8 * FACE_R);
+    }
+
+    #[test]
+    fn he_looks_where_he_goes_between_his_prints() {
+        for dir in [1., -1.] {
+            let mut raccoon = goose(json!({ "helper": "raccoon" }));
+            raccoon.play.with(|w| (w.g.at, w.g.dir) = (Point::new(900., 500.), dir));
+            raccoon.play.perform(|play| async move { in_colour(&play).await });
+            let mut was = raccoon.play.with(|w| w.g.at.x);
+            let mut walked = 0;
+            assert!(until(&mut raccoon, |r, _| r.play.with(|w| {
+                let way = w.g.at.x - was;
+                was = w.g.at.x;
+                if w.g.act == Act::Walk && way.abs() > 1. {
+                    walked += 1;
+                    assert_eq!(w.g.dir, way.signum(), "at {:?}", w.g.at);
+                }
+                w.errand.is_none()
+            })));
+            assert!(walked > 100, "{walked}");
+        }
+    }
 
     #[test]
     fn the_light_leaves_a_torch_through_its_glass() {
