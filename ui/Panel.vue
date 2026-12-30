@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
-import { t } from '../src/i18n.js';
 import { settings } from '../src/store.js';
 import Act from './Act.vue';
 import { sendOnEnter } from './enter.js';
@@ -10,6 +9,7 @@ import History from './History.vue';
 import Letter from './Letter.vue';
 import { gather } from './gather.js';
 import Shots from './Shots.vue';
+import { t } from './text.js';
 
 // view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, earlier, prompt, pictures, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
 // earlier = [{ prompt, pictures, answer, failed }], and next = { prompt, pictures } or null waits for the end of the task
@@ -18,11 +18,13 @@ import Shots from './Shots.vue';
 // confirm = { label, path, detail } or null
 // letter = { from, title, text, state: 'open'|'sending'|'failed' } or null
 // book = { read, clear } keeps the history
+// zoom() = pixels of the screen for each pixel of the page
 const props = defineProps({
   view: { type: Object, required: true },
   outline: { type: String, default: '' },
   grip: { type: Array, default: () => [1, 1] },
   book: { type: Object, required: true },
+  zoom: { type: Function, default: () => 1 },
 });
 const emit = defineEmits(['act']);
 const say = (act, more) => emit('act', { act, ...more });
@@ -67,7 +69,8 @@ function send(wish) {
 }
 const unlock = (e) => say('password', { text: new FormData(e.target).get('password') });
 
-const vFocus = { mounted: (el) => el.focus() };
+// Without a task she asks for it on her own, and must not catch what is typed into the page around her.
+const vFocus = { mounted: (el, { value }) => value && el.focus() };
 
 // What somebody pulled at keeps that size as long as it is there. After that only the width counts, as a limit.
 const size = ref([]);
@@ -143,7 +146,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
 
     <template v-else-if="view.phase === 'lock'">
       <form @submit.prevent="unlock">
-        <input v-focus type="password" name="password" :aria-label="t('password')" />
+        <input v-focus="Boolean(view.prompt || view.pictures?.length)" type="password" name="password" :aria-label="t('password')" />
         <Act glyph="SendTest" :text="t('send')" class="primary" type="submit" />
       </form>
       <p v-if="view.wrongPassword" class="said err">{{ t('wrongPassword') }}</p>
@@ -223,5 +226,5 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       </div>
     </template>
   </div>
-  <Grips v-model="size" :box="talk" :grip="grip" @done="keepSize" />
+  <Grips v-model="size" :box="talk" :grip="grip" :zoom="zoom" @done="keepSize" />
 </template>

@@ -1,11 +1,11 @@
 <script setup>
 import { ref, useTemplateRef, watch } from 'vue';
 import { CONFIRM_ARMED_MS, confirmPress } from '@glimstone/core';
-import { t } from '../src/i18n.js';
 import { spoken } from '../src/store.js';
 import Act from './Act.vue';
 import Letter from './Letter.vue';
 import Shots from './Shots.vue';
+import { t } from './text.js';
 
 // history = [{ at, from, prompt, pictures, answer, failed, note }], where only a letter comes from somebody
 defineProps({ history: { type: Array, required: true } });
