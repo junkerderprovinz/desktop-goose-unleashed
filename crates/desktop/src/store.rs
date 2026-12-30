@@ -12,7 +12,7 @@ pub const IDENTIFIER: &str = "com.junkerderprovinz.desktopgooseunleashed";
 const SETTINGS: &str = "settings.json";
 const MEMORY: &str = "memory.json";
 const HISTORY: &str = "history.json";
-/// The history of the panel goes back this many exchanges.
+/// The history of the panel goes back at least this many exchanges, and further where they would tear a talk apart.
 const REMEMBERED: usize = 200;
 
 /// Where a web view keeps what its pages store. The uninstaller on Windows clears this folder when asked to.
@@ -92,7 +92,7 @@ impl Store {
     pub fn remember(&self, exchange: Value) -> io::Result<()> {
         let mut history = self.history();
         history.push(exchange);
-        history.drain(..history.len().saturating_sub(REMEMBERED));
+        shorten(&mut history);
         self.write(HISTORY, &serde_json::to_vec(&history)?)
     }
 
@@ -134,6 +134,21 @@ impl Store {
         }
         drop(out);
         fs::rename(fresh, self.folder.join(file))
+    }
+}
+
+/// Lets go of the talks that rested longest. One that fills the history alone loses its beginning.
+fn shorten(history: &mut Vec<Value>) {
+    // Older versions gave a talk no number, and there every task is one.
+    let number = |exchange: &Value| exchange["talk"].as_f64().or(exchange["at"].as_f64());
+    while history.len() > REMEMBERED {
+        let goes_on = |i: usize| history[i + 1..].iter().any(|later| number(later) == number(&history[i]));
+        let oldest = (0..history.len()).find(|i| !goes_on(*i)).and_then(|i| number(&history[i]));
+        match history.iter().filter(|exchange| number(exchange) != oldest).count() {
+            0 => drop(history.remove(0)),
+            REMEMBERED.. => history.retain(|exchange| number(exchange) != oldest),
+            _ => return,
+        }
     }
 }
 
@@ -214,6 +229,40 @@ mod tests {
         store.forget().unwrap();
         assert!(Store::open(folder.clone()).history().is_empty());
         fs::remove_dir_all(folder).unwrap();
+    }
+
+    fn ats(store: &Store) -> Vec<i64> {
+        store.history().iter().map(|exchange| exchange["at"].as_f64().unwrap() as i64).collect()
+    }
+
+    #[test]
+    fn the_history_lets_go_of_whole_talks_and_keeps_the_ones_that_went_on() {
+        let store = Store::open(folder("talks"));
+        store.remember(json!({ "at": 1. })).unwrap();
+        for at in 2..=4 {
+            store.remember(json!({ "at": at, "talk": 2, "from": null })).unwrap();
+        }
+        for at in 5..=REMEMBERED {
+            store.remember(json!({ "at": at })).unwrap();
+        }
+        store.remember(json!({ "at": 201, "talk": 1 })).unwrap();
+        assert_eq!(ats(&store).len(), REMEMBERED + 1);
+        for at in 202..=203 {
+            store.remember(json!({ "at": at, "talk": 1 })).unwrap();
+        }
+        let kept = ats(&store);
+        assert_eq!((kept.len(), &kept[..3]), (REMEMBERED, &[1, 5, 6][..]));
+        fs::remove_dir_all(store.folder).unwrap();
+    }
+
+    #[test]
+    fn a_talk_that_fills_the_history_alone_loses_its_beginning() {
+        let store = Store::open(folder("endless"));
+        for at in 0..=REMEMBERED {
+            store.remember(json!({ "at": at, "talk": 7 })).unwrap();
+        }
+        assert_eq!((ats(&store).len(), ats(&store)[0]), (REMEMBERED, 1));
+        fs::remove_dir_all(store.folder).unwrap();
     }
 
     #[cfg(unix)]

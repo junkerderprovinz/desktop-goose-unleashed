@@ -39,3 +39,33 @@ test('anything else that has to be kept makes the oldest exchanges go as well', 
   assert.equal(localStorage.getItem('goose-steps'), 'steps');
   assert.deepEqual(book.read(), [{ at: 2 }, { at: 3 }]);
 });
+
+const ats = () => book.read().map(({ at }) => at);
+
+test('the history lets go of whole talks and keeps the ones that went on', () => {
+  room = Infinity;
+  book.clear();
+  remember({ at: 1 });
+  for (const at of [2, 3, 4]) remember({ at, talk: 2, from: null });
+  for (let at = 5; at <= 200; at++) remember({ at });
+  remember({ at: 201, talk: 1 });
+  assert.equal(ats().length, 201);
+  for (const at of [202, 203]) remember({ at, talk: 1 });
+  assert.deepEqual([ats().length, ...ats().slice(0, 3)], [200, 1, 5, 6]);
+});
+
+test('a talk that fills the history alone loses its beginning', () => {
+  book.clear();
+  for (let at = 0; at <= 200; at++) remember({ at, talk: 7 });
+  assert.deepEqual([ats().length, ats()[0]], [200, 1]);
+});
+
+test('a full storage lets go of the talk that rested longest', () => {
+  book.clear();
+  remember({ at: 1 });
+  remember({ at: 2, talk: 2 });
+  remember({ at: 3, talk: 2 });
+  room = JSON.stringify(book.read()).length + 5;
+  remember({ at: 4, talk: 1 });
+  assert.deepEqual(ats(), [1, 4]);
+});
