@@ -526,7 +526,7 @@ impl Play {
             w.open = false;
             w.g.pause = 600.;
             if w.quiet() {
-                w.g.target = Some(w.corner());
+                w.g.target = Some(w.home());
             }
             w.show_panel();
         });

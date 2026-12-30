@@ -577,7 +577,7 @@ mod tests {
             let mut goose = goose(json!({ "mode": "quiet" }));
             goose.input(Input::Pointer(Point::new(400., 300.), Look::Arrow));
             goose.play.with(|w| {
-                w.g.at = w.corner();
+                w.g.at = w.home();
                 w.rng.seed(seed);
             });
             goose.input(Input::Poke("prank:mouse".into()));

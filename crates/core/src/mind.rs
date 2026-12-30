@@ -1,12 +1,16 @@
 //! What moves her: where to go next, how fast, and which idea comes up.
 
+use std::collections::HashMap;
+
 use kurbo::{Point, Size, Vec2};
+use serde::{Deserialize, Serialize};
 
 use crate::figure::{Act, STRIDE};
 use crate::pranks;
 use crate::raccoon;
 use crate::script::next_frame;
 use crate::settings::{Helper, Rate};
+use crate::shell::Effect;
 use crate::stage::Id;
 use crate::world::{Play, World};
 
@@ -63,6 +67,40 @@ enum Idea {
 const CHARGE_MS: f64 = 15_000.;
 const BITE_MS: f64 = 1400.;
 
+const PLACE: &str = "goose-place";
+/// Whoever drops her this near to the corner means the corner.
+const NEAR: f64 = 100.;
+
+/// The place somebody gave her, by its distance to the nearest edges, so it fits a screen of any size.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+pub(crate) struct Perch {
+    right: bool,
+    low: bool,
+    x: f64,
+    y: f64,
+}
+
+impl Perch {
+    pub fn recall(memory: &HashMap<String, String>) -> Option<Self> {
+        memory.get(PLACE).and_then(|text| serde_json::from_str(text).ok())
+    }
+
+    /// `room` is how far the corner of her frame can go.
+    fn of(at: Point, room: Size) -> Self {
+        let (right, low) = (at.x > room.width / 2., at.y > room.height / 2.);
+        let gap = |at: f64, room: f64, far| if far { room - at } else { at };
+        Self { right, low, x: gap(at.x, room.width, right), y: gap(at.y, room.height, low) }
+    }
+
+    fn on(self, room: Size) -> Point {
+        let at = |gap: f64, room: f64, far| {
+            let gap = held(gap, 0., room / 2.);
+            if far { room - gap } else { gap }
+        };
+        Point::new(at(self.x, room.width, self.right), at(self.y, room.height, self.low))
+    }
+}
+
 impl World {
     pub(crate) fn rampage(&self) -> bool {
         self.errand.as_ref().is_some_and(|e| e.rampage)
@@ -98,9 +136,21 @@ impl World {
         Point::new(x, y)
     }
 
-    /// In quiet mode the helper waits in the corner above the taskbar.
-    pub(crate) fn corner(&self) -> Point {
+    /// In quiet mode the helper waits in the corner above the taskbar, unless somebody put her elsewhere.
+    pub(crate) fn home(&self) -> Point {
+        self.perch.map_or(self.corner(), |perch| perch.on(self.size - self.frame()))
+    }
+
+    fn corner(&self) -> Point {
         Point::new(self.size.width - self.width() - 24., self.size.height - self.height() - 56.)
+    }
+
+    /// Makes the place she was dropped at her home.
+    pub(crate) fn settle(&mut self) {
+        let at = self.g.at;
+        self.perch = (at.distance(self.corner()) > NEAR).then(|| Perch::of(at, self.size - self.frame()));
+        self.effects.push(Effect::Keep { key: PLACE, value: serde_json::to_string(&self.perch).unwrap() });
+        self.g.target = Some(self.home());
     }
 
     /// How much longer or shorter than usual she rests.
@@ -247,8 +297,8 @@ pub(crate) fn live(play: &Play) {
             }
             return None;
         }
-        // The corner is home, and only the pranks switched back on get her out of it.
-        let home = w.corner();
+        // Only the pranks switched back on get her away from home.
+        let home = w.home();
         if home.distance(w.g.at) > 4. {
             w.g.target = Some(home);
         } else if w.g.pause <= 0. {
@@ -270,9 +320,9 @@ pub(crate) fn live(play: &Play) {
 
 // How long she stays, and whether something comes to her mind here.
 fn arrive(w: &mut World) -> Option<Idea> {
-    if w.quiet() && w.corner().distance(w.g.at) < 4. {
+    if w.quiet() && w.home().distance(w.g.at) < 4. {
         // From there all of them look at the middle of the screen. The picture Sir Booh stands in looks to the left as it is.
-        w.g.dir = if w.is_booh() { 1. } else { -1. };
+        w.g.dir = if w.is_booh() { w.near_side() } else { -w.near_side() };
     }
     if w.open || w.errand.is_some() {
         return None;
@@ -380,8 +430,8 @@ pub(crate) fn follow(play: &Play, was: (Option<Helper>, crate::settings::Mode)) 
     play.drop_everything();
     let chase = play.with(|w| {
         w.g.pause = 300.;
-        if w.quiet() && !w.open {
-            w.g.target = Some(w.corner());
+        if w.quiet() {
+            w.g.target = (!w.open).then(|| w.home());
         }
         w.wild() && w.settings.allows("chase") && !w.asks()
     });
@@ -394,12 +444,13 @@ pub(crate) fn follow(play: &Play, was: (Option<Helper>, crate::settings::Mode)) 
 mod tests {
     use std::collections::HashMap;
 
+    use kurbo::Rect;
     use serde_json::json;
 
     use super::*;
     use crate::Goose;
-    use crate::goose::tests::{goose, settings};
-    use crate::shell::Input;
+    use crate::goose::tests::{goose, middle, settings, until};
+    use crate::shell::{Effect, Input, Look};
 
     fn minutes(goose: &mut Goose, minutes: usize, mut each: impl FnMut(&Goose)) {
         for _ in 0..minutes * 3750 {
@@ -478,6 +529,137 @@ mod tests {
             assert!(left(&goose) > 0);
             goose.input(Input::Settings(Box::new(settings(change))));
             assert_eq!(left(&goose), 0);
+        }
+    }
+
+    const HELPERS: [&str; 3] = ["goose", "booh", "raccoon"];
+
+    fn at(goose: &Goose) -> Point {
+        goose.play.with(|w| w.g.at)
+    }
+
+    /// Carries her there, as far as the screen goes, and lets her stand around for a while.
+    fn drop_at(goose: &mut Goose, to: Point) -> Vec<Effect> {
+        let from = middle(goose);
+        let way = to - at(goose);
+        goose.input(Input::Press(from));
+        goose.input(Input::Pointer(from + way, Look::Arrow));
+        goose.input(Input::Release(from + way));
+        (0..2000).flat_map(|_| goose.step(16.)).collect()
+    }
+
+    fn kept_places(effects: &[Effect]) -> Vec<&str> {
+        effects
+            .iter()
+            .filter_map(|e| if let Effect::Keep { key: "goose-place", value } = e { Some(value.as_str()) } else { None })
+            .collect()
+    }
+
+    #[test]
+    fn in_quiet_mode_she_stays_where_she_was_put() {
+        for helper in HELPERS {
+            let mut goose = goose(json!({ "helper": helper, "mode": "quiet" }));
+            let place = Point::new(300., 420.);
+            drop_at(&mut goose, place);
+            assert!(at(&goose).distance(place) < 2., "{helper}: {}", at(&goose));
+            goose.input(Input::Menu(crate::shell::MenuAct::Ask));
+            goose.input(Input::Escape);
+            assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.g.arrived)));
+            assert!(at(&goose).distance(place) < 2., "{helper}: {}", at(&goose));
+        }
+    }
+
+    #[test]
+    fn she_goes_back_to_her_place_after_a_restart() {
+        let mut first = goose(json!({ "mode": "quiet" }));
+        let effects = drop_at(&mut first, Point::new(700., 80.));
+        let value = kept_places(&effects).last().expect("a place to keep").to_string();
+        let mut second = crate::goose::tests::goose_with(json!({ "mode": "quiet" }), [("goose-place".into(), value)].into());
+        assert!(until(&mut second, |goose, _| at(goose).distance(Point::new(700., 80.)) < 2.));
+    }
+
+    #[test]
+    fn near_the_corner_she_forgets_her_place() {
+        let mut goose = goose(json!({ "mode": "quiet" }));
+        let corner = goose.play.with(|w| w.corner());
+        drop_at(&mut goose, Point::new(300., 420.));
+        let effects = drop_at(&mut goose, corner - Vec2::new(60., 40.));
+        assert_eq!(kept_places(&effects), ["null"]);
+        assert!(at(&goose).distance(corner) < 2.);
+        drop_at(&mut goose, Point::new(300., 420.));
+        drop_at(&mut goose, Point::new(5000., 5000.));
+        assert!(at(&goose).distance(corner) < 2.);
+    }
+
+    #[test]
+    fn outside_quiet_mode_she_keeps_no_place() {
+        let mut goose = goose(json!({ "mode": "normal" }));
+        assert!(kept_places(&drop_at(&mut goose, Point::new(300., 420.))).is_empty());
+        assert!(at(&goose).distance(Point::new(300., 420.)) > 2.);
+    }
+
+    #[test]
+    fn a_click_does_not_make_a_place_of_where_she_walks() {
+        let mut goose = goose(json!({ "mode": "quiet" }));
+        for _ in 0..2 {
+            let at = middle(&goose);
+            crate::goose::tests::click(&mut goose, at);
+            assert!(kept_places(&goose.step(16.)).is_empty());
+        }
+    }
+
+    #[test]
+    fn her_place_keeps_its_distance_to_the_edges_of_another_screen() {
+        let sizes = [Size::new(1280., 720.), Size::new(3840., 2160.), Size::new(400., 300.), Size::new(1920., 1080.)];
+        for (right, low) in [(false, false), (true, false), (false, true), (true, true)] {
+            let mut goose = goose(json!({ "mode": "quiet" }));
+            let frame = goose.play.with(|w| w.frame());
+            let place = |screen: Size| {
+                let x = if right { screen.width - frame.width - 20. } else { 20. };
+                Point::new(x, if low { screen.height - frame.height - 100. } else { 100. })
+            };
+            // The one in the lower right is too near to the corner to count.
+            let up = Vec2::new(0., if right && low { 90. } else { 0. });
+            drop_at(&mut goose, place(Size::new(1920., 1080.)) - up);
+            for size in sizes {
+                goose.input(Input::Resize(size));
+                let (x, y) = (place(size).x, held(place(size).y - up.y, 0., size.height - frame.height));
+                let middle = (size.height - frame.height) / 2.;
+                let y = if low { y.max(middle) } else { y.min(middle) };
+                assert!(at(&goose).distance(Point::new(x, y)) < 2., "{right} {low} {size}: {}", at(&goose));
+            }
+        }
+    }
+
+    #[test]
+    fn a_place_far_from_every_edge_stays_on_a_smaller_screen() {
+        let mut goose = goose(json!({ "mode": "quiet" }));
+        drop_at(&mut goose, Point::new(860., 450.));
+        goose.input(Input::Resize(Size::new(1024., 600.)));
+        assert!(at(&goose).distance(Point::new(443., 225.)) < 2., "{}", at(&goose));
+    }
+
+    #[test]
+    fn from_every_place_they_look_at_the_middle_and_their_bubble_fits() {
+        let screen = Size::new(1920., 1080.);
+        for helper in HELPERS {
+            for (x, y) in [(0., 0.), (0., 500.), (0., 1080.), (800., 0.), (1000., 1080.), (1920., 0.), (1920., 500.)] {
+                let mut goose = goose(json!({ "helper": helper, "mode": "quiet" }));
+                drop_at(&mut goose, Point::new(x, y));
+                let right = goose.play.with(|w| w.middle() > screen.width / 2.);
+                // The picture Sir Booh stands in looks to the left as it is.
+                let dir = if right == (helper == "booh") { 1. } else { -1. };
+                assert_eq!(goose.play.with(|w| w.g.dir), dir, "{helper} at {x}, {y}");
+                goose.input(Input::Poke("remind".into()));
+                goose.step(16.);
+                let (bubble, frame) = goose.play.with(|w| {
+                    let size = w.bubble.as_ref().unwrap().size;
+                    let at = crate::bubble::seat(w.size, &w.speaker(), size).at;
+                    (Rect::from_origin_size(at, size), Rect::from_origin_size(w.g.at, w.frame()))
+                });
+                assert_eq!(screen.to_rect().intersect(bubble), bubble, "{helper} at {x}, {y}");
+                assert_eq!(bubble.intersect(frame).area(), 0., "{helper} at {x}, {y}");
+            }
         }
     }
 }

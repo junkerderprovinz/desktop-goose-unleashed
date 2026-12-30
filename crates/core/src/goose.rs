@@ -9,7 +9,7 @@ use crate::canvas::{Canvas, Group, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::{self, Habits};
 use crate::ideas::Muse;
-use crate::mind::{self, Program, held, kept};
+use crate::mind::{self, Perch, Program, held, kept};
 use crate::news::News;
 use crate::pranks;
 use crate::reminders::{self, Watch};
@@ -72,6 +72,7 @@ impl Goose {
             answered: None,
             errand: None,
             program: Program::default(),
+            perch: Perch::recall(&memory),
             open: false,
             aside: false,
             full_screen: false,
@@ -278,7 +279,12 @@ impl Goose {
         });
         match dropped {
             Some(Drag::Her { moved, .. }) => {
-                play.with(|w| w.act(Act::Idle, None));
+                play.with(|w| {
+                    w.act(Act::Idle, None);
+                    if moved && w.quiet() {
+                        w.settle();
+                    }
+                });
                 if !moved {
                     if play.with(|w| w.open) {
                         play.close_panel()
@@ -469,7 +475,7 @@ impl World {
 
     /// Takes everything along that would be left behind the edge of a smaller screen.
     fn resize(&mut self, size: Size) {
-        let (was, home, frame) = (self.size, self.corner(), self.frame());
+        let (was, home, frame) = (self.size, self.home(), self.frame());
         self.size = size;
         // Whoever is beyond an edge on some errand stays just as far beyond it.
         let along = |at: f64, room: f64, was: f64, now: f64| {
@@ -484,9 +490,9 @@ impl World {
         let moved = |at: Point, thing: Size| {
             Point::new(along(at.x, thing.width, was.width, size.width), along(at.y, thing.height, was.height, size.height))
         };
-        let (quiet, corner) = (self.quiet(), self.corner());
+        let (quiet, new_home) = (self.quiet(), self.home());
         for at in iter::once(&mut self.g.at).chain(&mut self.g.target) {
-            *at = if quiet && at.distance(home) < 4. { corner } else { moved(*at, frame) };
+            *at = if quiet && at.distance(home) < 4. { new_home } else { moved(*at, frame) };
         }
         for node in self.stage.iter_mut().filter(|n| n.loose) {
             node.at = moved(node.at, node.size);
@@ -712,12 +718,16 @@ pub(crate) mod tests {
     }
 
     pub(crate) fn goose(change: Value) -> Goose {
+        goose_with(change, HashMap::new())
+    }
+
+    pub(crate) fn goose_with(change: Value, memory: HashMap<String, String>) -> Goose {
         Goose::new(Start {
             size: Size::new(1920., 1080.),
             settings: settings(change),
             words: include_str!("../../../src/words/en.json").into(),
             moment: Moment { unix: 1e12, midnight: 1e12 - 43_200_000., minute: 720, weekday: 3, month: 3, day: 14, idle: None },
-            memory: HashMap::new(),
+            memory,
             letters: Box::new(Ruler),
             real_pointer: true,
             moves_windows: true,
@@ -846,7 +856,7 @@ pub(crate) mod tests {
         // The picture Sir Booh stands in looks the other way than hers.
         for (helper, dir) in [("goose", -1.), ("booh", 1.)] {
             let mut goose = goose(json!({ "helper": helper, "mode": "quiet", "pranks": { "chase": false } }));
-            let home = |goose: &Goose| goose.play.with(|w| w.g.at.distance(w.corner()) < 4. && w.g.target.is_none());
+            let home = |goose: &Goose| goose.play.with(|w| w.g.at.distance(w.home()) < 4. && w.g.target.is_none());
             assert!(until(&mut goose, |goose, _| home(goose)));
             assert_eq!(goose.play.with(|w| w.g.dir), dir, "{helper}");
         }
@@ -859,7 +869,7 @@ pub(crate) mod tests {
             goose.input(Input::Poke("remind".into()));
             let asks = |goose: &Goose| goose.play.with(|w| w.answers().next().is_some() && w.g.arrived);
             assert!(until(&mut goose, |goose, _| asks(goose)));
-            assert!(goose.play.with(|w| w.g.at.distance(w.corner())) < 4., "{helper}");
+            assert!(goose.play.with(|w| w.g.at.distance(w.home())) < 4., "{helper}");
             assert_eq!(goose.play.with(|w| w.g.dir), dir, "{helper}");
         }
     }
@@ -1401,11 +1411,11 @@ pub(crate) mod tests {
     #[test]
     fn in_the_quiet_corner_she_stays_in_it_when_the_screen_changes() {
         let mut goose = goose(json!({ "mode": "quiet" }));
-        goose.play.with(|w| w.g.at = w.corner());
+        goose.play.with(|w| w.g.at = w.home());
         goose.input(Input::Menu(MenuAct::Ask));
         for size in [SMALL, Size::new(3840., 2160.)] {
             goose.input(Input::Resize(size));
-            assert_eq!(goose.play.with(|w| w.g.at.distance(w.corner())), 0.);
+            assert_eq!(goose.play.with(|w| w.g.at.distance(w.home())), 0.);
         }
     }
 

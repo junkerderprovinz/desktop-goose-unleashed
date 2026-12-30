@@ -12,7 +12,7 @@ use crate::canvas::{Align, Block, Font, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::Habits;
 use crate::ideas::Muse;
-use crate::mind::{Errand, Program};
+use crate::mind::{Errand, Perch, Program};
 use crate::news::News;
 use crate::pranks::scraps::Card;
 use crate::pranks::wild::Sway;
@@ -52,6 +52,8 @@ pub(crate) struct World {
     pub answered: Option<usize>,
     pub errand: Option<Errand>,
     pub program: Program,
+    /// Where she stays in quiet mode, if that is not the corner.
+    pub perch: Option<Perch>,
     /// Her text field is open.
     pub open: bool,
     /// A film or a game fills the screen, so she keeps out of the way.

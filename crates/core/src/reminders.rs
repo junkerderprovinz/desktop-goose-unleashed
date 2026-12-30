@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::figure::Act;
 use crate::ideas::Muse;
-use crate::mind::held;
+use crate::mind::{Perch, held};
 use crate::news::Item;
 use crate::script::next_frame;
 use crate::settings::{Helper, Settings, minutes_of};
@@ -128,6 +128,7 @@ impl World {
         self.news.recall(memory);
         self.ideas = Muse::new(memory);
         self.habits.recall(memory);
+        self.perch = Perch::recall(memory);
         self.shuffle_papers();
     }
 
@@ -279,7 +280,7 @@ pub(crate) fn insist(play: &Play, text: String, answers: [(String, String); 2], 
         let place = play.with(|w| {
             w.errand.as_mut().unwrap().waiting = true;
             if w.quiet() {
-                return w.corner();
+                return w.home();
             }
             let x = held((w.size.width - w.width()) / 2., 20., w.size.width - w.width() - 20.);
             kurbo::Point::new(x, w.size.height * 0.62)
@@ -308,7 +309,7 @@ pub(crate) fn insist(play: &Play, text: String, answers: [(String, String); 2], 
             if !reply.is_empty() {
                 w.shout(reply.as_str(), 1800.);
             }
-            w.g.target = w.quiet().then(|| w.corner());
+            w.g.target = w.quiet().then(|| w.home());
         });
         then(&me, picked);
     });

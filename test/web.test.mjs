@@ -151,6 +151,17 @@ test('what somebody wants instead of a step goes along with the no', async () =>
   assert.deepEqual(asked.at(-1), { id: '7', ok: false, instead: 'Dust off' });
 });
 
+test('every page keeps the place somebody gave her, and the next one on duty hears of it', async () => {
+  localStorage.setItem('goose-duty', JSON.stringify({ id: 'another', at: Date.now(), hidden: false }));
+  tick();
+  await deed('keep', 'goose-place', '{"x":20}');
+  await deed('keep', 'goose-steps', '{"px":20}');
+  assert.deepEqual([localStorage.getItem('goose-place'), localStorage.getItem('goose-steps')], ['{"x":20}', null]);
+  localStorage.removeItem('goose-duty');
+  tick();
+  assert.deepEqual(said('recall').map(([, memory]) => JSON.parse(memory)['goose-place']), ['{"x":20}']);
+});
+
 test('only the page on duty looks at the clock and keeps what was said', async () => {
   tick();
   await deed('keep', 'goose-told', 'mine');

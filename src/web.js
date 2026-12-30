@@ -50,7 +50,9 @@ const [words] = await Promise.all([learn(), init(), new Promise((resolve) => (sh
 
 // Two pages would both speak up for the same appointment, so only one looks at the clock and keeps what was said.
 let duty = onDuty();
-const memory = () => Object.fromEntries(['goose-told', 'goose-steps', 'goose-news', 'goose-ideas'].map((key) => [key, local.getItem(key)]).filter(([, value]) => value));
+// Any page may be the one where somebody puts her down.
+const PLACE = 'goose-place';
+const memory = () => Object.fromEntries(['goose-told', 'goose-steps', 'goose-news', 'goose-ideas', PLACE].map((key) => [key, local.getItem(key)]).filter(([, value]) => value));
 
 const opening = {
   width: innerWidth,
@@ -153,7 +155,7 @@ const deeds = {
     found.then((ideas) => goose.ideas(JSON.stringify(ideas))).catch((e) => lockedOut(e, 'ideas', () => deeds.ideas(like)));
   },
   openLink: (url) => open(url, '_blank', 'noopener'),
-  keep: (key, value) => duty && keep(key, value),
+  keep: (key, value) => (duty || key === PLACE) && keep(key, value),
   password(text) {
     session.setItem('goose-password', text);
     const again = [...refused.values()];
