@@ -50,11 +50,11 @@ fn views(goose: &mut Goose, ms: f64) -> Vec<PanelView> {
 }
 
 fn write(goose: &mut Goose, text: &str) {
-    goose.input(Input::Brain(Brain::Write(text.into())));
+    goose.input(Input::Brain(1, Brain::Write(text.into())));
 }
 
 fn think(goose: &mut Goose, text: &str) {
-    goose.input(Input::Brain(Brain::Think(text.into())));
+    goose.input(Input::Brain(1, Brain::Think(text.into())));
 }
 
 #[test]
@@ -63,11 +63,11 @@ fn an_answer_grows_while_it_is_written_and_gives_way_to_the_whole_text() {
     write(&mut goose, " It");
     write(&mut goose, " rains.");
     assert_eq!(views(&mut goose, 200.).last().unwrap().draft, "It rains.");
-    goose.input(Input::Brain(Brain::Say("It rains.".into())));
+    goose.input(Input::Brain(1, Brain::Say("It rains.".into())));
     let view = shown(goose.step(16.));
     assert_eq!((&view.draft[..], view.log.len()), ("", 1));
     write(&mut goose, "Take a hat.");
-    goose.input(Input::Brain(Brain::Done(json!({ "text": "Take a hat." }))));
+    goose.input(Input::Brain(1, Brain::Done(json!({ "text": "Take a hat." }))));
     let view = shown(goose.step(16.));
     assert_eq!((&view.draft[..], &view.result[..]), ("", "Take a hat."));
     assert!(views(&mut goose, 200.).is_empty());
@@ -100,9 +100,9 @@ fn thoughts_stay_with_their_answer_in_paragraphs_and_out_of_the_history() {
     think(&mut goose, "Which ");
     think(&mut goose, "room? ");
     assert_eq!(views(&mut goose, 200.).last().unwrap().thoughts, "Which room?");
-    goose.input(Input::Brain(Brain::Step("7".into(), json!({ "title": "Look" }))));
+    goose.input(Input::Brain(1, Brain::Step("7".into(), json!({ "title": "Look" }))));
     think(&mut goose, "This one.");
-    goose.input(Input::Brain(Brain::Done(json!({ "text": "Tidy." }))));
+    goose.input(Input::Brain(1, Brain::Done(json!({ "text": "Tidy." }))));
     let effects = goose.step(16.);
     assert!(!format!("{:?}", effects.iter().find(|e| matches!(e, Effect::Remember(_))).unwrap()).contains("room"));
     assert_eq!(shown(effects).thoughts, "Which room?\n\nThis one.");
@@ -112,7 +112,7 @@ fn thoughts_stay_with_their_answer_in_paragraphs_and_out_of_the_history() {
 
 fn question(action: Value) -> Question {
     let mut goose = at_work();
-    goose.input(Input::Brain(Brain::Confirm("7".into(), action)));
+    goose.input(Input::Brain(1, Brain::Confirm("7".into(), action)));
     shown(goose.step(16.)).confirm.expect("a question in the panel")
 }
 
@@ -124,8 +124,8 @@ fn answers(effects: &[Effect]) -> Vec<(&str, bool)> {
 fn two_questions_at_once_are_asked_one_after_the_other() {
     let ask = |goose: &mut Goose| {
         for (id, title) in [("7", "Edit"), ("8", "Delete")] {
-            goose.input(Input::Brain(Brain::Step(id.into(), json!({ "title": title }))));
-            goose.input(Input::Brain(Brain::Confirm(id.into(), json!({ "title": title }))));
+            goose.input(Input::Brain(1, Brain::Step(id.into(), json!({ "title": title }))));
+            goose.input(Input::Brain(1, Brain::Confirm(id.into(), json!({ "title": title }))));
         }
         assert_eq!(shown(goose.step(16.)).confirm.unwrap().label, "Edit");
     };
@@ -151,7 +151,7 @@ fn the_tray_starts_a_new_task_when_the_last_one_is_done() {
     let mut goose = at_work();
     goose.input(Input::Menu(MenuAct::Ask));
     assert!(goose.panel().is_some() && !goose.step(16.).contains(&Effect::StopTask));
-    goose.input(Input::Brain(Brain::Done(json!({ "text": "Tidy." }))));
+    goose.input(Input::Brain(1, Brain::Done(json!({ "text": "Tidy." }))));
     assert_eq!(shown(goose.step(16.)).phase, "done");
     goose.input(Input::Menu(MenuAct::Ask));
     assert_eq!(shown(goose.step(16.)).phase, "ask");

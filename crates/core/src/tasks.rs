@@ -27,6 +27,13 @@ struct Wish {
     pictures: Vec<Shot>,
 }
 
+/// A word back to a letter that has not arrived yet.
+struct Note {
+    id: Id,
+    letter: Item,
+    text: String,
+}
+
 #[derive(Default)]
 struct Task {
     phase: Phase,
@@ -61,8 +68,9 @@ pub(crate) struct Tasks {
     tried: bool,
     /// The letter on show, and how far the word back has come.
     letter: Option<(Item, &'static str)>,
-    /// What was written back to it.
-    note: String,
+    /// Counts the notes that went back.
+    sent: Id,
+    notes: Vec<Note>,
     /// Somebody is writing an answer to it or to her.
     writes: bool,
     /// When the panel was shown last, and whether something was written since then.
@@ -408,22 +416,33 @@ impl Play {
         self.with(|w| w.act(Act::Honk, Some(2600.)));
     }
 
-    /// The word that goes with a letter arrived, or it did not.
-    pub(crate) fn replied(&self, arrived: bool) {
-        let sent = self.with(|w| {
-            let letter = w.tasks.letter.take_if(|(_, state)| arrived && *state == "sending");
-            if let Some((_, state)) = &mut w.tasks.letter {
-                *state = "failed";
+    /// The word that goes with a letter arrived, or it did not. By then the letter may be closed.
+    pub(crate) fn replied(&self, id: Id, arrived: bool) {
+        let answered = self.with(|w| {
+            let Some(at) = w.tasks.notes.iter().position(|note| note.id == id) else { return false };
+            let Note { letter, text: note, .. } = w.tasks.notes.remove(at);
+            let on_show = w.tasks.letter.take_if(|(shown, _)| *shown == letter).is_some();
+            let now = w.moment.unix;
+            if arrived {
+                let LetterView { from, title, text, .. } = letter.view("sending");
+                w.effects.push(Effect::Remember(Exchange {
+                    at: now,
+                    from: Some(from),
+                    prompt: title,
+                    answer: text,
+                    note,
+                    ..Exchange::default()
+                }));
+                w.settle_news(letter);
+            } else if on_show {
+                w.tasks.letter = Some((letter, "failed"));
                 w.show_panel();
+            } else {
+                w.news.later(letter, now);
             }
-            let Some((item, state)) = letter else { return false };
-            let LetterView { from, title, text, .. } = item.view(state);
-            let note = std::mem::take(&mut w.tasks.note);
-            let at = w.moment.unix;
-            w.effects.push(Effect::Remember(Exchange { at, from: Some(from), prompt: title, answer: text, note, ..Exchange::default() }));
-            true
+            arrived && on_show
         });
-        if sent {
+        if answered {
             self.close_panel();
         }
     }
@@ -431,7 +450,7 @@ impl Play {
     pub(crate) fn close_panel(&self) {
         self.with(|w| {
             // One that was only put away comes back.
-            if let Some((item, _)) = w.tasks.letter.take() {
+            if let Some((item, _)) = w.tasks.letter.take().filter(|(_, state)| *state != "sending") {
                 w.news.later(item, w.moment.unix);
             }
             w.stop_task();
@@ -475,7 +494,7 @@ impl Play {
             if w.settings.brains.is_empty() {
                 w.done(&serde_json::json!({ "problem": "noBrain" }));
             } else {
-                w.effects.push(Effect::Task { prompt: text.into(), pictures: whole, before });
+                w.effects.push(Effect::Task { id: w.tasks.round, prompt: text.into(), pictures: whole, before });
             }
             false
         });
@@ -531,11 +550,14 @@ impl Play {
                 w.show_panel();
             }),
             PanelAct::Read { note } => self.with(|w| {
-                if let Some((item, state)) = w.tasks.letter.as_mut().filter(|(_, state)| *state != "sending") {
-                    *state = "sending";
-                    let item = item.clone();
-                    w.tasks.note.clone_from(&note);
-                    w.write_back(&item, note);
+                if let Some((letter, _)) = w.tasks.letter.take_if(|(_, state)| *state != "sending") {
+                    w.tasks.sent += 1;
+                    let id = w.tasks.sent;
+                    let sent = w.write_back(id, &letter, note.clone());
+                    if sent {
+                        w.tasks.notes.push(Note { id, letter: letter.clone(), text: note });
+                    }
+                    w.tasks.letter = Some((letter, if sent { "sending" } else { "failed" }));
                     w.show_panel();
                 }
             }),

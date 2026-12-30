@@ -214,9 +214,9 @@ impl Shell {
         Ok(())
     }
 
-    /// News from the brain, as the socket brings them.
-    pub fn brain(&mut self, news: &str) -> Result<(), JsError> {
-        self.goose.input(Input::Brain(read::<Brain>(news)?));
+    /// News of a task from the brain, as the socket brings them.
+    pub fn brain(&mut self, task: u32, news: &str) -> Result<(), JsError> {
+        self.goose.input(Input::Brain(task, read::<Brain>(news)?));
         Ok(())
     }
 
@@ -243,8 +243,8 @@ impl Shell {
     }
 
     /// Whether the word that goes with a letter arrived.
-    pub fn replied(&mut self, arrived: bool) {
-        self.goose.input(Input::Replied(arrived));
+    pub fn replied(&mut self, id: u32, arrived: bool) {
+        self.goose.input(Input::Replied(id, arrived));
     }
 
     pub fn poke(&mut self, what: String) {

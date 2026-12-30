@@ -122,9 +122,9 @@ const deeds = {
       noteTroubles(feeds, got.troubles);
     }).catch(() => {});
   },
-  reply(feed, to, note) {
+  reply(id, feed, to, note) {
     const sent = demo ? Promise.resolve() : wish({ wish: 'reply', feed, to, note });
-    sent.then(() => goose.replied(true), () => goose.replied(false));
+    sent.then(() => goose.replied(id, true), () => goose.replied(id, false));
   },
   ideas(like) {
     if (demo) return;
@@ -136,10 +136,10 @@ const deeds = {
   keep: (key, value) => localStorage.setItem(key, value),
   password: (text) => sessionStorage.setItem('goose-password', text),
   remember,
-  task(prompt, pictures, before) {
+  task(id, prompt, pictures, before) {
     const { helper, brains, brain, ask, folder, tools } = settings;
     const order = { prompt, pictures, before, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), ask, folder, tools };
-    task = work(order, (news) => goose.brain(JSON.stringify(news)));
+    task = work(order, (news) => goose.brain(id, JSON.stringify(news)));
   },
   answer: (id, ok) => task.answer(id, ok),
   stopTask: () => task?.stop(),

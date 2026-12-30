@@ -14,8 +14,8 @@ use tokio::task::AbortHandle;
 use crate::desk::{keys, sight};
 use crate::store;
 
-/// Hears the news of a running task.
-pub type Ear = Arc<dyn Fn(News) + Send + Sync>;
+/// Hears the news of a running task, with the number of the task.
+pub type Ear = Arc<dyn Fn(u32, News) + Send + Sync>;
 
 /// None of its functions wait. The news of a task go to the [`Ear`].
 pub struct Brain {
@@ -31,11 +31,12 @@ impl Brain {
     }
 
     /// Starts a task with everything the settings say about it, in place of the one before.
-    pub fn work(&mut self, task: Value) {
+    pub fn work(&mut self, id: u32, task: Value) {
         self.stop();
         let (answers, given) = unbounded_channel();
         let (host, ear) = (self.host.clone(), self.ear.clone());
         let running = self.runtime.spawn(async move {
+            let ear = |news| ear(id, news);
             match serde_json::from_value(task) {
                 Ok(task) => follow(work(task, at_home(&host).await), given, &ear).await,
                 Err(e) => ear(News::Done(json!(Problem::said(e)))),
@@ -113,7 +114,7 @@ async fn at_home(host: &OnceCell<Host>) -> &Host {
     host.get_or_init(async || tokio::task::spawn_blocking(|| sight::offer(desk())).await.expect("looking around never panics")).await
 }
 
-async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ear: &Ear) {
+async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ear: &impl Fn(News)) {
     loop {
         tokio::select! {
             event = job.next() => {

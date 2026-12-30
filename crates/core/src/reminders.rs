@@ -174,9 +174,7 @@ pub(crate) fn look(play: &Play) {
             return None;
         }
         let Some((key, due)) = due else {
-            let item = w.news.next(now)?;
-            w.remember_news();
-            return Some(Due::News(item));
+            return w.news.next(now).map(Due::News);
         };
         w.watch.told.insert(key, now);
         w.watch.told.retain(|_, at| now - *at < 2. * DAY);
@@ -332,10 +330,12 @@ fn bring_news(play: &Play, item: Item) {
         (item.text(teller), [(w.text(first), String::new()), (w.text("later"), String::new())])
     });
     insist(play, text, answers, |play, picked| {
-        play.with(|w| match link {
-            _ if picked == 1 => w.news.later(item, w.moment.unix),
-            Some(link) => w.effects.push(Effect::OpenLink(link)),
-            None => {}
+        play.with(|w| {
+            if picked == 1 {
+                return w.news.later(item, w.moment.unix);
+            }
+            w.settle_news(item);
+            w.effects.extend(link.map(Effect::OpenLink));
         });
     });
 }

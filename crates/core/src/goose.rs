@@ -165,9 +165,11 @@ impl Goose {
                 }
             }
             Input::Panel(act) => play.panel(act),
-            Input::Brain(news) => {
-                play.with(|w| w.news(news));
-                play.carry_on();
+            Input::Brain(task, news) => {
+                if play.with(|w| w.round()) == Some(task) {
+                    play.with(|w| w.news(news));
+                    play.carry_on();
+                }
             }
             Input::Front(window) => play.with(|w| w.in_front = Some(window)),
             Input::Screenshot(there) => play.with(|w| w.screenshot = Some(there)),
@@ -184,7 +186,7 @@ impl Goose {
             Input::Agenda { events, complete } => play.with(|w| w.agenda(events, complete)),
             Input::Feeds(feeds) => play.with(|w| w.hear(feeds)),
             Input::Ideas(ideas) => play.with(|w| w.take_ideas(ideas)),
-            Input::Replied(arrived) => play.replied(arrived),
+            Input::Replied(id, arrived) => play.replied(id, arrived),
             Input::Band(beat) => play.with(|w| w.band = beat),
             Input::Poke(what) => poke(play, &what),
             Input::Molted => reminders::molt(play),
@@ -827,13 +829,17 @@ pub(crate) mod tests {
         letter(&mut goose);
         goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
         let effects = goose.step(16.);
-        let reply =
-            Effect::Reply { feed: json!({ "id": 4, "client": "feed" }), to: "https://example.com/reply/7".into(), note: "Good".into() };
+        let reply = Effect::Reply {
+            id: 1,
+            feed: json!({ "id": 4, "client": "feed" }),
+            to: "https://example.com/reply/7".into(),
+            note: "Good".into(),
+        };
         assert!(effects.contains(&reply));
         assert_eq!(shown(&effects).unwrap().letter.as_ref().unwrap().state, "sending");
         goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
         assert!(!goose.step(16.).contains(&reply));
-        goose.input(Input::Replied(true));
+        goose.input(Input::Replied(1, true));
         assert!(goose.panel().is_none());
         assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_none()));
     }
@@ -843,11 +849,75 @@ pub(crate) mod tests {
         let mut goose = letter_reader();
         letter(&mut goose);
         goose.input(Input::Panel(PanelAct::Read { note: String::new() }));
-        goose.input(Input::Replied(false));
+        goose.input(Input::Replied(1, false));
         let effects = goose.step(16.);
         assert_eq!(shown(&effects).unwrap().letter.as_ref().unwrap().state, "failed");
         goose.input(Input::Panel(PanelAct::Read { note: String::new() }));
         assert!(goose.step(16.).iter().any(|e| matches!(e, Effect::Reply { .. })));
+    }
+
+    /// Another letter from the same feed, a minute later.
+    fn next_letter(goose: &mut Goose) {
+        let letter = Letter { text: "Well?".into(), reply: "https://example.com/reply/8".into() };
+        let notice = Notice { id: "8".into(), title: "A question".into(), letter: Some(letter), ..Notice::default() };
+        goose.input(Input::Feeds(vec![Feed { id: 4.into(), source: "Board".into(), notices: vec![notice], again: 0. }]));
+        goose.input(Input::Clock(Moment { unix: 1e12 + 60_000., minute: 721, ..Moment::default() }));
+        assert_eq!(shown(&goose.step(16.)).unwrap().letter.as_ref().unwrap().title, "A question");
+    }
+
+    fn state(goose: &mut Goose) -> &'static str {
+        goose.play.with(World::show_panel);
+        shown(&goose.step(16.)).unwrap().letter.as_ref().unwrap().state
+    }
+
+    #[test]
+    fn a_word_back_counts_even_if_its_letter_was_closed_before_it_arrived() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
+        goose.input(Input::Panel(PanelAct::Close));
+        goose.input(Input::Replied(1, true));
+        assert_eq!(remembered(&goose.step(16.)).unwrap().note, "Good");
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_none()));
+    }
+
+    #[test]
+    fn a_letter_comes_back_if_its_word_did_not_arrive_after_all() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
+        goose.input(Input::Panel(PanelAct::Close));
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_none()));
+        goose.input(Input::Replied(1, false));
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_some()));
+    }
+
+    #[test]
+    fn every_word_back_belongs_to_its_own_letter() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
+        goose.input(Input::Panel(PanelAct::Close));
+        next_letter(&mut goose);
+        goose.input(Input::Panel(PanelAct::Read { note: "Fine".into() }));
+        goose.input(Input::Replied(1, true));
+        let effects = goose.step(16.);
+        let Exchange { prompt, note, .. } = remembered(&effects).unwrap();
+        assert_eq!((&prompt[..], &note[..]), ("An answer", "Good"));
+        assert_eq!(state(&mut goose), "sending");
+        goose.input(Input::Replied(2, false));
+        assert_eq!(state(&mut goose), "failed");
+    }
+
+    #[test]
+    fn a_letter_whose_feed_is_gone_cannot_be_answered_and_stays_away() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        goose.input(Input::Settings(Box::new(settings(json!({ "mode": "quiet" })))));
+        goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
+        assert_eq!(state(&mut goose), "failed");
+        goose.input(Input::Panel(PanelAct::Close));
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_none()));
     }
 
     #[test]
@@ -948,8 +1018,14 @@ pub(crate) mod tests {
         let shot = Shot { url: "data:image/png;base64,bGFyZ2U=".into(), small: "data:image/jpeg;base64,c21hbGw=".into() };
         goose.input(Input::Panel(PanelAct::Send { text: String::new(), pictures: vec![shot.clone()] }));
         let effects = goose.step(16.);
-        assert!(effects.contains(&Effect::Task { prompt: String::new(), pictures: vec![shot.url], before: vec![] }));
+        assert!(effects.contains(&Effect::Task { id: 1, prompt: String::new(), pictures: vec![shot.url], before: vec![] }));
         assert_eq!(shown(&effects).unwrap().pictures, [shot.small]);
+    }
+
+    /// News of the task she is at.
+    fn hear(goose: &mut Goose, news: Brain) {
+        let task = goose.play.with(|w| w.round()).expect("a task at work");
+        goose.input(Input::Brain(task, news));
     }
 
     /// A goose with a brain, right after it answered "Is it raining?" with "Yes."
@@ -958,7 +1034,7 @@ pub(crate) mod tests {
         goose.play.with(|w| w.tasks.demo = false);
         goose.input(Input::Menu(MenuAct::Ask));
         goose.input(Input::Panel(send("Is it raining?")));
-        goose.input(Input::Brain(Brain::Done(json!({ "text": "Yes." }))));
+        hear(&mut goose, Brain::Done(json!({ "text": "Yes." })));
         goose.step(16.);
         goose
     }
@@ -981,7 +1057,7 @@ pub(crate) mod tests {
         assert_eq!(tasks(&effects), [("And tomorrow?", vec![("Is it raining?", "Yes.")])]);
         let view = shown(&effects).unwrap();
         assert_eq!((view.phase, &view.earlier[0].prompt[..], &view.earlier[0].answer[..]), ("work", "Is it raining?", "Yes."));
-        goose.input(Input::Brain(Brain::Done(json!({ "text": "No." }))));
+        hear(&mut goose, Brain::Done(json!({ "text": "No." })));
         goose.step(16.);
         goose.input(Input::Panel(send("Good")));
         assert_eq!(tasks(&goose.step(16.)), [("Good", vec![("Is it raining?", "Yes."), ("And tomorrow?", "No.")])]);
@@ -1005,7 +1081,7 @@ pub(crate) mod tests {
         let effects = goose.step(16.);
         assert_eq!(tasks(&effects), []);
         assert_eq!(shown(&effects).unwrap().next.as_ref().unwrap().prompt, "In Ulm\nAround noon");
-        goose.input(Input::Brain(Brain::Done(json!({ "text": "No." }))));
+        hear(&mut goose, Brain::Done(json!({ "text": "No." })));
         let effects = goose.step(16.);
         assert_eq!(tasks(&effects), [("In Ulm\nAround noon", vec![("Is it raining?", "Yes."), ("And tomorrow?", "No.")])]);
         let view = shown(&effects).unwrap();
@@ -1014,11 +1090,25 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn what_a_stopped_task_still_says_does_not_count_for_the_next_one() {
+        let mut goose = answered();
+        goose.input(Input::Panel(send("And tomorrow?")));
+        goose.input(Input::Panel(send("In Ulm")));
+        let old = goose.play.with(|w| w.round()).unwrap();
+        goose.input(Input::Panel(PanelAct::Stop));
+        goose.input(Input::Brain(old, Brain::Say("It".into())));
+        goose.input(Input::Brain(old, Brain::Done(json!({ "text": "It rains." }))));
+        let effects = goose.step(16.);
+        let view = shown(&effects).unwrap();
+        assert_eq!((view.phase, &view.prompt[..], view.log.len()), ("work", "In Ulm", 0));
+    }
+
+    #[test]
     fn a_word_during_the_password_is_not_lost() {
         let mut goose = answered();
         goose.input(Input::Panel(send("And tomorrow?")));
         goose.input(Input::Panel(send("In Ulm")));
-        goose.input(Input::Brain(Brain::Locked));
+        hear(&mut goose, Brain::Locked);
         goose.step(16.);
         goose.input(Input::Panel(PanelAct::Password { text: "sesame".into() }));
         let effects = goose.step(16.);
@@ -1044,11 +1134,11 @@ pub(crate) mod tests {
         goose.input(Input::Menu(MenuAct::Ask));
         let pictures = vec![Shot { url: "data:image/png;base64,bGFyZ2U=".into(), small: String::new() }];
         goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures }));
-        goose.input(Input::Brain(Brain::Locked));
+        hear(&mut goose, Brain::Locked);
         goose.step(16.);
         goose.input(Input::Panel(PanelAct::Password { text: "sesame".into() }));
         let again =
-            Effect::Task { prompt: "What is this?".into(), pictures: vec!["data:image/png;base64,bGFyZ2U=".into()], before: vec![] };
+            Effect::Task { id: 2, prompt: "What is this?".into(), pictures: vec!["data:image/png;base64,bGFyZ2U=".into()], before: vec![] };
         assert!(goose.step(16.).contains(&again));
     }
 
@@ -1060,7 +1150,7 @@ pub(crate) mod tests {
         let pictures = vec![Shot { url: "large".into(), small: "small".into() }];
         goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures }));
         assert_eq!(remembered(&goose.step(16.)), None);
-        goose.input(Input::Brain(Brain::Done(json!({ "text": "A pond." }))));
+        hear(&mut goose, Brain::Done(json!({ "text": "A pond." })));
         let exchange = Exchange {
             at: 1e12,
             prompt: "What is this?".into(),
@@ -1077,7 +1167,7 @@ pub(crate) mod tests {
         letter(&mut goose);
         goose.input(Input::Panel(PanelAct::Read { note: "Good".into() }));
         assert_eq!(remembered(&goose.step(16.)), None);
-        goose.input(Input::Replied(true));
+        goose.input(Input::Replied(1, true));
         let effects = goose.step(16.);
         let Exchange { from, prompt, answer, note, .. } = remembered(&effects).unwrap();
         assert_eq!((from.as_deref(), &prompt[..], &answer[..], &note[..]), (Some("Board"), "An answer", "# Is it done?\n\nYes.", "Good"));

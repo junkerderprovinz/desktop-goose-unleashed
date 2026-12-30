@@ -41,11 +41,12 @@ enum News {
     Ask(Kind, Ask),
     Gone(Kind),
     Answer(Kind, u64, Result<Value, String>),
-    Brain(goose_core::Brain),
+    /// What the brain says of the task with this number.
+    Brain(u32, goose_core::Brain),
     /// What was asked for comes along with the answer.
     Agenda(Value, Value),
     Feeds(Value, Value),
-    Replied(Value),
+    Replied(u32, Value),
     Ideas(Value),
     Update(Stand),
     Screenshot(Option<Pixels>),
@@ -89,7 +90,7 @@ pub fn run(store: Store, files: Files, version: Version, config: &Path, place: L
     let mut overlay = Overlay {
         letters: Letters::new(&files),
         speaker: Speaker::new(files.clone()),
-        brain: Brain::new(Arc::new(move |news| hear(News::Brain(news))))?,
+        brain: Brain::new(Arc::new(move |task, news| hear(News::Brain(task, news))))?,
         tell,
         files,
         store,
@@ -212,7 +213,7 @@ impl ApplicationHandler<News> for Overlay {
                 }
             }
             News::Answer(kind, id, answer) => self.order(kind, &Order::Reply { id, answer }),
-            News::Brain(news) => self.input(Input::Brain(news)),
+            News::Brain(task, news) => self.input(Input::Brain(task, news)),
             News::Agenda(asked, answer) => {
                 self.input(agenda(&answer));
                 self.note_troubles(&asked, &answer);
@@ -221,7 +222,7 @@ impl ApplicationHandler<News> for Overlay {
                 self.input(feeds(&answer));
                 self.note_troubles(&asked, &answer);
             }
-            News::Replied(answer) => self.input(Input::Replied(answer.get("result").is_some())),
+            News::Replied(id, answer) => self.input(Input::Replied(id, answer.get("result").is_some())),
             News::Ideas(answer) => {
                 if let Ok(ideas) = read(answer["result"].clone()) {
                     self.input(Input::Ideas(ideas));
@@ -511,10 +512,10 @@ impl Overlay {
                 let tell = self.tell.clone();
                 self.brain.wish(wish, move |answer| tell(News::Feeds(json!(feeds), answer)));
             }
-            Effect::Reply { feed, to, note } => {
+            Effect::Reply { id, feed, to, note } => {
                 let wish = json!({ "wish": "reply", "feed": feed, "to": to, "note": note });
                 let tell = self.tell.clone();
-                self.brain.wish(wish, move |answer| tell(News::Replied(answer)));
+                self.brain.wish(wish, move |answer| tell(News::Replied(id, answer)));
             }
             Effect::Ideas(like) => {
                 let tell = self.tell.clone();
@@ -528,8 +529,8 @@ impl Overlay {
             Effect::Keep { key, value } => complain(self.store.keep(key, value)),
             // Only a server has a password, and only a web page has things lying around.
             Effect::Password(_) | Effect::Haunt => {}
-            Effect::Task { prompt, pictures, before } => {
-                self.brain.work(brain::task(&prompt, &pictures, &before, &self.store.settings()));
+            Effect::Task { id, prompt, pictures, before } => {
+                self.brain.work(id, brain::task(&prompt, &pictures, &before, &self.store.settings()));
             }
             Effect::Remember(exchange) => complain(self.store.remember(json!(exchange))),
             Effect::Answer { id, ok } => self.brain.answer(&id, ok),
