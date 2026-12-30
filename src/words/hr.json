@@ -9,6 +9,7 @@
   "working": "Radim na tome",
   "waiting": "Čekam tebe",
   "confirmTitle": "Smijem li ovo?",
+  "charges": "Većina usluga naplaćuje svaku sliku.",
   "allow": "Da, samo daj",
   "deny": "Bolje ne",
   "allowAll": "Da za sve",
@@ -908,6 +909,7 @@
     "Grep": "Pretražujem datoteke",
     "Bash": "Izvršavam naredbu",
     "PowerShell": "Izvršavam naredbu",
+    "Picture": "Slikam sliku",
     "WebSearch": "Tražim po webu",
     "WebFetch": "Otvaram {url}",
     "knightsight": {

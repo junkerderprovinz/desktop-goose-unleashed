@@ -9,6 +9,7 @@
   "working": "Ben bezig",
   "waiting": "Ik wacht op je",
   "confirmTitle": "Mag ik dit?",
+  "charges": "De meeste diensten rekenen per plaatje.",
   "allow": "Ja, doe maar",
   "deny": "Liever niet",
   "allowAll": "Ja op alles",
@@ -907,6 +908,7 @@
     "Grep": "Bestanden doorzoeken",
     "Bash": "Een opdracht uitvoeren",
     "PowerShell": "Een opdracht uitvoeren",
+    "Picture": "Een plaatje schilderen",
     "WebSearch": "Op het web zoeken",
     "WebFetch": "{url} openen",
     "knightsight": {

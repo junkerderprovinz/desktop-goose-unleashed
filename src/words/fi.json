@@ -9,6 +9,7 @@
   "working": "Työn alla",
   "waiting": "Odotan sinua",
   "confirmTitle": "Saanko tehdä näin?",
+  "charges": "Useimmat palvelut veloittavat jokaisesta kuvasta.",
   "allow": "Joo, anna mennä",
   "deny": "Mieluummin ei",
   "allowAll": "Joo kaikkeen",
@@ -908,6 +909,7 @@
     "Grep": "Pengon tiedostoja",
     "Bash": "Ajan komentoa",
     "PowerShell": "Ajan komentoa",
+    "Picture": "Maalaan kuvaa",
     "WebSearch": "Etsin netistä",
     "WebFetch": "Avaan: {url}",
     "knightsight": {

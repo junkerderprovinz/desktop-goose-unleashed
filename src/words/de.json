@@ -9,6 +9,7 @@
   "working": "Bin dran",
   "waiting": "Ich warte auf dich",
   "confirmTitle": "Darf ich das?",
+  "charges": "Bei den meisten Diensten kostet jedes Bild etwas.",
   "allow": "Ja, mach",
   "deny": "Lieber nicht",
   "allowAll": "Ja zu allem",
@@ -908,6 +909,7 @@
     "Grep": "Durchsuche die Dateien",
     "Bash": "Führe einen Befehl aus",
     "PowerShell": "Führe einen Befehl aus",
+    "Picture": "Male ein Bild",
     "WebSearch": "Suche im Netz",
     "WebFetch": "Öffne {url}",
     "knightsight": {

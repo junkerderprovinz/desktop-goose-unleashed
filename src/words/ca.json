@@ -9,6 +9,7 @@
   "working": "Hi soc",
   "waiting": "T’estic esperant",
   "confirmTitle": "Ho puc fer?",
+  "charges": "La majoria de serveis cobren per cada imatge.",
   "allow": "Sí, endavant",
   "deny": "Millor que no",
   "allowAll": "Sí a tot",
@@ -908,6 +909,7 @@
     "Grep": "Cercant als fitxers",
     "Bash": "Executant una ordre",
     "PowerShell": "Executant una ordre",
+    "Picture": "Pintant un dibuix",
     "WebSearch": "Cercant a la web",
     "WebFetch": "Obrint {url}",
     "knightsight": {

@@ -9,6 +9,7 @@
   "working": "Holder på",
   "waiting": "Venter på deg",
   "confirmTitle": "Får jeg lov til dette?",
+  "charges": "De fleste tjenester tar betalt for hvert bilde.",
   "allow": "Ja, kjør på",
   "deny": "Helst ikke",
   "allowAll": "Ja til alt",
@@ -907,6 +908,7 @@
     "Grep": "Søker i filene",
     "Bash": "Kjører en kommando",
     "PowerShell": "Kjører en kommando",
+    "Picture": "Maler et bilde",
     "WebSearch": "Søker på nettet",
     "WebFetch": "Åpner {url}",
     "knightsight": {

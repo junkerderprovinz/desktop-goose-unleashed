@@ -9,6 +9,7 @@
   "working": "하는 중",
   "waiting": "기다리는 중",
   "confirmTitle": "해도 돼요?",
+  "charges": "대부분의 서비스는 그림 한 장마다 요금을 받아요.",
   "allow": "응, 해",
   "deny": "하지 마",
   "allowAll": "전부 해",
@@ -907,6 +908,7 @@
     "Grep": "파일 검색 중",
     "Bash": "명령 실행 중",
     "PowerShell": "명령 실행 중",
+    "Picture": "그림 그리는 중",
     "WebSearch": "웹 검색 중",
     "WebFetch": "{url} 여는 중",
     "knightsight": {

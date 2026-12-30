@@ -130,6 +130,16 @@ pub struct Shot {
     pub small: String,
 }
 
+/// A picture her brain made.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct Made {
+    /// Its name in the work folder.
+    pub file: String,
+    /// A small one as a data URL. The history goes without it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub url: String,
+}
+
 /// A task with its answer or a letter with the note that went back, as the history of the panel keeps it.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(default)]
@@ -144,6 +154,7 @@ pub struct Exchange {
     pub prompt: String,
     pub pictures: Vec<String>,
     pub answer: String,
+    pub made: Vec<Made>,
     pub failed: bool,
     pub note: String,
 }
@@ -206,6 +217,7 @@ pub enum Entry {
     Say {
         text: String,
     },
+    Picture(Made),
     /// What the user said to a question instead of a yes or no.
     Told {
         text: String,
@@ -217,6 +229,8 @@ pub struct Question {
     pub label: String,
     pub path: Option<String>,
     pub detail: Option<String>,
+    /// What to know before a yes.
+    pub note: Option<String>,
 }
 
 /// News from the brain at work, in the words of the socket: `event` and `args`.
@@ -230,6 +244,7 @@ pub enum Brain {
     Write(#[serde(deserialize_with = "only")] String),
     /// The next piece of what it thinks on the way.
     Think(#[serde(deserialize_with = "only")] String),
+    Picture(#[serde(deserialize_with = "only")] Made),
     /// Wants an [`Effect::Answer`] with the same id.
     Confirm(String, Value),
     /// `text`, or a `problem` with whatever its sentence needs.

@@ -8,16 +8,17 @@ import Grips from './Grips.vue';
 import History from './History.vue';
 import { numberOf } from '../src/talks.js';
 import { gather } from './gather.js';
+import Made from './Made.vue';
 import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
 // view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, talk, earlier, prompt, pictures, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
 // talk = the number of the talk in the history
-// earlier = [{ prompt, pictures, answer, failed }], and next = { prompt, pictures } or null waits for the end of the task
-// log = [{ kind: 'step'|'say'|'told', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
+// earlier = [{ prompt, pictures, answer, made, failed }], and next = { prompt, pictures } or null waits for the end of the task
+// log = [{ kind: 'step'|'say'|'told'|'picture', label, text, status: 'run'|'wait'|'ok'|'skip', unasked, file, url }]
 // draft = what there is of the answer so far, and thoughts = what the brain says to itself on the way
-// confirm = { label, path, detail } or null
+// confirm = { label, path, detail, note } or null
 // letter = { from, title, text, state: 'open'|'sending'|'failed' } or null
 // book = { read, clear } keeps the history
 // zoom() = pixels of the screen for each pixel of the page
@@ -145,9 +146,19 @@ watch([() => JSON.stringify(props.view), () => talk.value, () => past.value], ([
   const grows = grew || Boolean(props.view.draft);
   grew = Boolean(props.view.draft);
   if (!before && grows && !props.view.confirm && el.scrollTop !== left) return;
-  el.scrollTop = el.querySelector('.result, .draft')?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
-  left = el.scrollTop;
+  settle();
 }, { flush: 'post' });
+
+// A picture that was made belongs to the answer, so that begins there.
+function settle() {
+  const el = talk.value;
+  const start = el.querySelector(props.view.phase === 'done' ? '.log .made, .result' : '.draft');
+  el.scrollTop = start?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
+  left = el.scrollTop;
+}
+// Until a picture is loaded it takes no room.
+const grown = (e) => e.target.closest('.log .made') && talk.value.scrollTop === left && settle();
+
 // Pulled small, the panel has no room for the pictures and the field at once.
 watch([() => pictures.value.length, mishap], ([many, wrong]) => {
   if (wrong) talk.value.querySelector('.err')?.scrollIntoView({ block: 'nearest' });
@@ -157,7 +168,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
 
 <template>
   <svg><path :d="outline" /></svg>
-  <div ref="talk" :class="['talk', view.phase, look.class]" :style="look.style">
+  <div ref="talk" :class="['talk', view.phase, look.class]" :style="look.style" @load.capture="grown">
     <header>
       <span v-if="past" class="title">{{ t('history.title') }}</span>
       <span v-else-if="view.phase === 'lock'" class="title">{{ t('password') }}</span>
@@ -206,6 +217,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       <section v-for="(exchange, i) in view.earlier" :key="i" class="earlier">
         <h2 v-if="exchange.prompt">{{ exchange.prompt }}</h2>
         <Shots v-if="exchange.pictures.length" :pictures="exchange.pictures" />
+        <Made v-for="made in exchange.made" :key="made.file" :made="made" />
         <Said :text="exchange.answer" :plain="exchange.failed" :class="{ err: exchange.failed }" @link="follow" />
       </section>
       <h2 v-if="view.prompt">{{ view.prompt }}</h2>
@@ -220,6 +232,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <template v-for="(entry, i) in view.log" :key="i">
           <Said v-if="entry.kind === 'say'" :text="entry.text" @link="follow" />
           <h2 v-else-if="entry.kind === 'told'">{{ entry.text }}</h2>
+          <Made v-else-if="entry.kind === 'picture'" :made="entry" />
           <ol v-else class="steps">
             <li :class="entry.status">
               <i><span v-if="entry.status === 'run'" class="spin"></span><template v-else>{{ MARKS[entry.status] }}</template></i>
@@ -235,6 +248,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <p>{{ view.confirm.label }}</p>
         <p v-if="view.confirm.path" class="path">{{ view.confirm.path }}</p>
         <pre v-if="view.confirm.detail">{{ view.confirm.detail }}</pre>
+        <p v-if="view.confirm.note">{{ view.confirm.note }}</p>
         <div class="row end">
           <Act glyph="Reject" :text="t('deny')" @click="say('deny')" />
           <Act glyph="StopAsking" :text="t('allowAll')" @click="say('trust')" />

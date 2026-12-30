@@ -9,6 +9,7 @@
   "working": "Robi się",
   "waiting": "Czekam na ciebie",
   "confirmTitle": "Mogę to zrobić?",
+  "charges": "Większość usług pobiera opłatę za każdy obrazek.",
   "allow": "Tak, działaj",
   "deny": "Lepiej nie",
   "allowAll": "Tak na wszystko",
@@ -908,6 +909,7 @@
     "Grep": "Przeszukuję pliki",
     "Bash": "Uruchamiam polecenie",
     "PowerShell": "Uruchamiam polecenie",
+    "Picture": "Maluję obrazek",
     "WebSearch": "Szukam w sieci",
     "WebFetch": "Otwieram {url}",
     "knightsight": {

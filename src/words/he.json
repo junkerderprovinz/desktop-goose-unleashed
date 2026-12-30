@@ -9,6 +9,7 @@
   "working": "על זה",
   "waiting": "מחכה לך",
   "confirmTitle": "מותר לי?",
+  "charges": "רוב השירותים גובים תשלום על כל תמונה.",
   "allow": "כן, קדימה",
   "deny": "עדיף שלא",
   "allowAll": "כן להכול",
@@ -907,6 +908,7 @@
     "Grep": "חיפוש בקבצים",
     "Bash": "הרצת פקודה",
     "PowerShell": "הרצת פקודה",
+    "Picture": "ציור תמונה",
     "WebSearch": "חיפוש ברשת",
     "WebFetch": "פתיחת {url}",
     "knightsight": {

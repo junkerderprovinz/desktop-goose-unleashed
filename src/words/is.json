@@ -9,6 +9,7 @@
   "working": "Í vinnslu",
   "waiting": "Bíð eftir þér",
   "confirmTitle": "Má ég þetta?",
+  "charges": "Flestar þjónustur rukka fyrir hverja mynd.",
   "allow": "Já, gerðu það",
   "deny": "Helst ekki",
   "allowAll": "Já við öllu",
@@ -907,6 +908,7 @@
     "Grep": "Leita í skránum",
     "Bash": "Keyri skipun",
     "PowerShell": "Keyri skipun",
+    "Picture": "Mála mynd",
     "WebSearch": "Leita á netinu",
     "WebFetch": "Opna {url}",
     "knightsight": {

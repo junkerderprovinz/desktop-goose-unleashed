@@ -9,6 +9,7 @@
   "working": "On it",
   "waiting": "Waiting for you",
   "confirmTitle": "May I do this?",
+  "charges": "Most services charge for each picture.",
   "allow": "Yes, go ahead",
   "deny": "Better not",
   "allowAll": "Yes to all",
@@ -907,6 +908,7 @@
     "Grep": "Searching the files",
     "Bash": "Running a command",
     "PowerShell": "Running a command",
+    "Picture": "Painting a picture",
     "WebSearch": "Searching the web",
     "WebFetch": "Opening {url}",
     "knightsight": {

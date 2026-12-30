@@ -9,6 +9,7 @@
   "working": "Darau",
   "waiting": "Laukiu tavęs",
   "confirmTitle": "Ar galiu?",
+  "charges": "Dauguma paslaugų ima mokestį už kiekvieną paveikslėlį.",
   "allow": "Taip, pirmyn",
   "deny": "Geriau ne",
   "allowAll": "Taip viskam",
@@ -908,6 +909,7 @@
     "Grep": "Naršau failus",
     "Bash": "Vykdau komandą",
     "PowerShell": "Vykdau komandą",
+    "Picture": "Piešiu paveikslėlį",
     "WebSearch": "Ieškau internete",
     "WebFetch": "Atidarau: {url}",
     "knightsight": {

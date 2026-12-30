@@ -9,6 +9,7 @@
   "working": "Už to robím",
   "waiting": "Čakám na teba",
   "confirmTitle": "Smiem to urobiť?",
+  "charges": "Väčšina služieb si účtuje každý obrázok.",
   "allow": "Áno, do toho",
   "deny": "Radšej nie",
   "allowAll": "Áno všetkému",
@@ -908,6 +909,7 @@
     "Grep": "Prehľadávam súbory",
     "Bash": "Spúšťam príkaz",
     "PowerShell": "Spúšťam príkaz",
+    "Picture": "Maľujem obrázok",
     "WebSearch": "Hľadám na webe",
     "WebFetch": "Otváram {url}",
     "knightsight": {

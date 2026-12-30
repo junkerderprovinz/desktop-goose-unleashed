@@ -159,6 +159,32 @@ test('what can be done with an answer stands in one line with the button that se
   assert.deepEqual(line(), [['Stop', true], ['Send', true]]);
 });
 
+const made = { file: 'goose.png', url: 'data:image/png;base64,AA==' };
+
+test('a picture she made stands in the talk with its name', async () => {
+  const log = [step({ label: 'Painting a picture' }), { kind: 'picture', ...made }];
+  const { find, show } = await panel({ ...work, log });
+  assert.deepEqual([find('.log .made img').src, find('.log .made img').alt], [made.url, 'goose.png']);
+  assert.equal(find('.log .made figcaption').textContent, 'goose.png');
+  await show({ view: { ...work, earlier: [{ prompt: 'A goose', pictures: [], answer: 'There.', made: [made], failed: false }] } });
+  assert.equal(find('.earlier .made img').src, made.url);
+});
+
+test('the history names a picture she made without showing it', async () => {
+  const { find } = await panel(ask, [{ at: 0, from: null, prompt: 'A goose', pictures: [], answer: 'There.', made: [{ file: 'goose.png' }], failed: false, note: '' }]);
+  find('.clock').click();
+  await until(() => find('.history'));
+  find('.history .fold').click();
+  await until(() => find('.history .made'));
+  assert.equal(find('.history .made').textContent, 'goose.png');
+  assert.equal(find('.history img'), null);
+});
+
+test('a question about a picture says that it can cost something', async () => {
+  const { find } = await panel({ ...work, confirm: { label: 'Painting a picture', detail: 'A goose', note: 'Most services charge for each picture.' } });
+  assert.match(find('.confirm').textContent, /A goose.*Most services charge/);
+});
+
 test('dots hop from the moment a task is sent until something else moves or the answer is there', async () => {
   const { find, show } = await panel(ask);
   assert.equal(find('.dots'), null);
@@ -628,6 +654,24 @@ test('a growing answer stays at its first line until somebody scrolls, but a que
   assert.equal(box.scrollTop, 420);
   await show({ view: { ...work, confirm: { label: 'Delete a.txt' } } });
   assert.equal(box.scrollTop, 900);
+  Object.defineProperty(prototype, 'offsetTop', before);
+});
+
+test('an answer with a picture begins at the picture, also once that has its size', async () => {
+  const { find, show } = await panel(work);
+  const box = find('.talk');
+  const { prototype } = page.HTMLElement;
+  const before = Object.getOwnPropertyDescriptor(prototype, 'offsetTop');
+  let above = 100;
+  Object.defineProperty(prototype, 'offsetTop', { configurable: true, get() { return this.className === 'made' ? above : 700; } });
+  await show({ view: { ...work, phase: 'done', result: 'There.', log: [{ kind: 'picture', ...made }] } });
+  assert.equal(box.scrollTop, 100);
+  above = 200;
+  find('.made img').dispatchEvent(new page.Event('load'));
+  assert.equal(box.scrollTop, 200);
+  box.scrollTop = 50;
+  find('.made img').dispatchEvent(new page.Event('load'));
+  assert.equal(box.scrollTop, 50);
   Object.defineProperty(prototype, 'offsetTop', before);
 });
 

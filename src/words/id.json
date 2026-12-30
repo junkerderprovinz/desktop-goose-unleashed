@@ -9,6 +9,7 @@
   "working": "Lagi dikerjakan",
   "waiting": "Menunggu kamu",
   "confirmTitle": "Boleh kulakukan?",
+  "charges": "Kebanyakan layanan menagih setiap gambar.",
   "allow": "Ya, lanjut",
   "deny": "Jangan deh",
   "allowAll": "Ya untuk semua",
@@ -908,6 +909,7 @@
     "Grep": "Mencari di file",
     "Bash": "Menjalankan perintah",
     "PowerShell": "Menjalankan perintah",
+    "Picture": "Melukis gambar",
     "WebSearch": "Mencari di web",
     "WebFetch": "Membuka {url}",
     "knightsight": {

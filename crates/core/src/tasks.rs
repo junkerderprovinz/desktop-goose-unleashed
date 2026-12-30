@@ -99,10 +99,17 @@ impl Task {
             prompt: words.join("\n"),
             pictures: small(&self.pictures),
             answer: self.result.clone(),
+            made: self.log.iter().filter_map(|entry| if let Entry::Picture(made) = entry { Some(made.clone()) } else { None }).collect(),
             failed: self.failed,
             ..Exchange::default()
         }
     }
+}
+
+/// What a brain is told about an earlier task. It can only find a picture again by its name.
+fn round(exchange: &Exchange) -> Round {
+    let made = exchange.made.iter().map(|made| format!("\n[You made the picture {}]", made.file));
+    Round { prompt: exchange.prompt.clone(), answer: iter::once(exchange.answer.clone()).chain(made).collect() }
 }
 
 fn small(pictures: &[Shot]) -> Vec<String> {
@@ -188,20 +195,20 @@ impl World {
             let given = said.as_deref().and_then(|said| serde_json::from_str(said).ok());
             let input: Option<&Value> = given.as_ref().or(action.get("input"));
             let detail = input.map_or(said.clone(), |input| ["text", "keys"].into_iter().find_map(|key| text(&input[key])));
-            return Question { label, path: None, detail };
+            return Question { label, detail, ..Question::default() };
         }
         let other = |tool: &str| self.words.text("tool.other", &[("tool", tool)]);
         let Some(tool) = action["tool"].as_str().filter(|t| !t.is_empty()) else {
             let path = text(&action["path"]);
             let title = text(&action["title"]).filter(|t| !t.is_empty());
             let label = title.unwrap_or_else(|| other(base(path.as_deref().unwrap_or_default())));
-            return Question { label, path, detail: text(&action["detail"]) };
+            return Question { label, path, detail: text(&action["detail"]), note: None };
         };
         let input = &action["input"];
         let path = text(&input["file_path"]).or_else(|| text(&input["path"]));
         let known = format!("tool.{tool}");
         if tool == "other" || !self.words.known(&known) {
-            return Question { label: other(tool), path, detail: serde_json::to_string_pretty(input).ok() };
+            return Question { label: other(tool), path, detail: serde_json::to_string_pretty(input).ok(), note: None };
         }
         let url = input["url"].as_str().unwrap_or_default();
         let host = url.split_once("://").map_or(url, |(_, rest)| rest).split('/').next().unwrap_or_default();
@@ -212,8 +219,9 @@ impl World {
         };
         let edit = [marked("old_string", "-"), marked("new_string", "+")].concat().join("\n");
         let edit = Some(edit).filter(|edit| !edit.is_empty());
-        let rest = || ["pattern", "query", "url"].into_iter().find_map(|key| text(&input[key]));
-        Question { label, path, detail: text(&input["command"]).or(content).or(edit).or_else(rest) }
+        let rest = || ["pattern", "query", "url", "prompt"].into_iter().find_map(|key| text(&input[key]));
+        let note = (tool == "Picture").then(|| self.text("charges"));
+        Question { label, path, detail: text(&input["command"]).or(content).or(edit).or_else(rest), note }
     }
 
     /// Tells the shell what the panel shows.
@@ -306,7 +314,8 @@ impl World {
         }
         (task.phase, task.result, task.failed) = (Phase::Done, result, failed);
         task.confirm.clear();
-        let exchange = task.exchange(self.moment.unix);
+        let mut exchange = task.exchange(self.moment.unix);
+        exchange.made.iter_mut().for_each(|made| made.url.clear());
         self.effects.push(Effect::Remember(exchange));
         self.act(if failed { Act::Idle } else { Act::Honk }, Some(700.));
         if failed {
@@ -420,6 +429,7 @@ impl World {
                 task.draft.clear();
                 task.log.push(Entry::Say { text });
             }
+            Brain::Picture(made) => self.tasks.now.as_mut().unwrap().log.push(Entry::Picture(made)),
             Brain::Confirm(id, action) => return self.confirm(id, &action),
             Brain::Done(end) => return self.done(&end),
             Brain::Locked => self.tasks.now.as_mut().unwrap().phase = Phase::Lock,
@@ -547,7 +557,7 @@ impl Play {
                 last.earlier.push(last.exchange(w.moment.unix));
             }
             let whole = pictures.iter().map(|picture| picture.url.clone()).collect();
-            let before = last.earlier.iter().map(|e| Round { prompt: e.prompt.clone(), answer: e.answer.clone() }).collect();
+            let before = last.earlier.iter().map(round).collect();
             w.tasks.now = Some(Task {
                 phase: Phase::Work,
                 talk: last.talk.or(Some(w.moment.unix)),
@@ -670,6 +680,7 @@ impl World {
             prompt: last.prompt,
             pictures: last.pictures.into_iter().map(|small| Shot { small, ..Shot::default() }).collect(),
             result: last.answer,
+            log: last.made.into_iter().map(Entry::Picture).collect(),
             failed: last.failed,
             ..Task::default()
         });

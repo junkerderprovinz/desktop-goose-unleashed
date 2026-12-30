@@ -9,6 +9,7 @@
   "working": "Daru",
   "waiting": "Gaidu tevi",
   "confirmTitle": "Vai drīkstu?",
+  "charges": "Lielākā daļa pakalpojumu prasa maksu par katru attēlu.",
   "allow": "Jā, aiziet",
   "deny": "Labāk ne",
   "allowAll": "Jā visam",
@@ -908,6 +909,7 @@
     "Grep": "Rakņājos failos",
     "Bash": "Izpildu komandu",
     "PowerShell": "Izpildu komandu",
+    "Picture": "Gleznoju attēlu",
     "WebSearch": "Meklēju tīmeklī",
     "WebFetch": "Atveru: {url}",
     "knightsight": {

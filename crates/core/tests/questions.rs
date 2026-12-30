@@ -294,6 +294,53 @@ fn it_shows_everything_an_unknown_tool_gets() {
 }
 
 #[test]
+fn before_a_picture_it_shows_the_wish_and_that_it_can_cost_something() {
+    let asked = question(json!({ "tool": "Picture", "input": { "prompt": "A goose in the rain" } }));
+    assert_eq!((asked.label.as_str(), asked.detail.as_deref()), ("Painting a picture", Some("A goose in the rain")));
+    assert_eq!(asked.note.as_deref(), Some("Most services charge for each picture."));
+    assert_eq!(question(json!({ "tool": "Bash", "input": { "command": "ls" } })).note, None);
+}
+
+#[test]
+fn a_picture_is_shown_and_only_its_name_goes_into_the_history_and_back_to_the_brain() {
+    let mut goose = at_work();
+    let url = "data:image/png;base64,AA==";
+    let news = json!({ "event": "picture", "args": [{ "file": "goose.png", "url": url }] });
+    goose.input(Input::Brain(1, serde_json::from_value(news).unwrap()));
+    let log = shown(goose.step(16.)).log;
+    assert_eq!(json!(log), json!([{ "kind": "picture", "file": "goose.png", "url": url }]));
+
+    let effects = finish(&mut goose, "There.");
+    let kept = effects.iter().find_map(|effect| if let Effect::Remember(exchange) = effect { Some(json!(exchange.made)) } else { None });
+    assert_eq!(kept, Some(json!([{ "file": "goose.png" }])));
+
+    let effects = send(&mut goose, "Another one");
+    let before = effects.iter().find_map(|effect| if let Effect::Task { before, .. } = effect { Some(before) } else { None });
+    assert_eq!(before.unwrap()[0].answer, "There.\n[You made the picture goose.png]");
+    assert_eq!(json!(shown(effects).earlier[0].made), json!([{ "file": "goose.png", "url": url }]));
+}
+
+#[test]
+fn a_talk_from_the_history_still_knows_which_pictures_were_made() {
+    let mut goose = at_work();
+    finish(&mut goose, "Done.");
+    let rounds = json!([
+        { "at": 1, "prompt": "A goose", "answer": "There.", "made": [{ "file": "goose.png" }] },
+        { "at": 2, "talk": 1, "prompt": "A swan", "answer": "Fine.", "made": [{ "file": "swan.png" }] },
+    ]);
+    goose.input(Input::Panel(serde_json::from_value(json!({ "act": "resume", "talk": 1, "rounds": rounds })).unwrap()));
+    let view = shown(goose.step(16.));
+    assert_eq!(
+        (json!(view.earlier[0].made), json!(view.log)),
+        (json!([{ "file": "goose.png" }]), json!([{ "kind": "picture", "file": "swan.png" }]))
+    );
+
+    let effects = send(&mut goose, "Both in one");
+    let before = effects.iter().find_map(|effect| if let Effect::Task { before, .. } = effect { Some(before) } else { None }).unwrap();
+    assert!(before[0].answer.contains("goose.png") && before[1].answer.contains("swan.png"));
+}
+
+#[test]
 fn what_she_does_in_a_window_is_said_in_words_whichever_way_the_brain_names_it() {
     let input = json!({ "text": "milk", "look": true });
     let typing = question(json!({ "tool": "mcp__knightsight__type", "input": input }));

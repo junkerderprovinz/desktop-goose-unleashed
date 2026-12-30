@@ -9,6 +9,7 @@
   "working": "Csinálom",
   "waiting": "Rád várok",
   "confirmTitle": "Szabad?",
+  "charges": "A legtöbb szolgáltatás minden képért pénzt kér.",
   "allow": "Igen, mehet",
   "deny": "Inkább ne",
   "allowAll": "Igen mindenre",
@@ -908,6 +909,7 @@
     "Grep": "Turkálok a fájlokban",
     "Bash": "Parancsot futtatok",
     "PowerShell": "Parancsot futtatok",
+    "Picture": "Képet festek",
     "WebSearch": "Keresek a neten",
     "WebFetch": "Megnyitom: {url}",
     "knightsight": {

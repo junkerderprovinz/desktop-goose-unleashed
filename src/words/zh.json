@@ -9,6 +9,7 @@
   "working": "在办了",
   "waiting": "就等你了",
   "confirmTitle": "我能这么干吗？",
+  "charges": "大多数服务按张收费。",
   "allow": "行，干吧",
   "deny": "还是算了",
   "allowAll": "全都行",
@@ -907,6 +908,7 @@
     "Grep": "正在搜文件",
     "Bash": "正在运行命令",
     "PowerShell": "正在运行命令",
+    "Picture": "正在画画",
     "WebSearch": "正在上网搜",
     "WebFetch": "正在打开{url}",
     "knightsight": {

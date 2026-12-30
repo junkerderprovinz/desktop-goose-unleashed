@@ -336,6 +336,17 @@ html, body {
   border-radius: 10px;
 }
 
+.made { margin: 0 0 10px; }
+.made img {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 360px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.made figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+
 .panel .shots button {
   position: absolute;
   top: 2px;

@@ -9,6 +9,7 @@
   "working": "Bakıyorum",
   "waiting": "Seni bekliyorum",
   "confirmTitle": "Bunu yapabilir miyim?",
+  "charges": "Çoğu hizmet her resim için ücret alır.",
   "allow": "Evet, yap",
   "deny": "Yapma",
   "allowAll": "Hepsine evet",
@@ -908,6 +909,7 @@
     "Grep": "Dosyalarda aranıyor",
     "Bash": "Komut çalıştırılıyor",
     "PowerShell": "Komut çalıştırılıyor",
+    "Picture": "Resim yapılıyor",
     "WebSearch": "İnternette aranıyor",
     "WebFetch": "{url} açılıyor",
     "knightsight": {

@@ -36,6 +36,8 @@ const defaults = {
   nightHours: ['22:00', '07:00'],
   brains: [{ id: 1, client: 'claude-code', command: 'claude' }],
   brain: 1,
+  // What makes her pictures, with the fields of a brain.
+  painter: null,
   ask: 'always',
   folder: 'goose-work',
   tools: [],

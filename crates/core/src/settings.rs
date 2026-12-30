@@ -71,6 +71,8 @@ pub struct Settings {
     pub night_hours: [String; 2],
     pub brains: Vec<Value>,
     pub brain: Value,
+    /// What makes her pictures, if she has something for that.
+    pub painter: Option<Value>,
     pub ask: String,
     pub folder: String,
     pub tools: Vec<Value>,
@@ -113,6 +115,7 @@ impl Default for Settings {
             night_hours: ["22:00".into(), "07:00".into()],
             brains: vec![json!({ "id": 1, "client": "claude-code", "command": "claude" })],
             brain: 1.into(),
+            painter: None,
             ask: "always".into(),
             folder: "goose-work".into(),
             tools: vec![],

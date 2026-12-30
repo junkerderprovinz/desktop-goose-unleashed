@@ -155,6 +155,7 @@ pub fn task(prompt: &str, pictures: &[String], before: &[Round], settings: &Sett
         "helper": helper,
         "name": settings.name(helper),
         "brain": thinker(settings),
+        "painter": settings.painter,
         "ask": settings.ask,
         "folder": settings.folder,
         "tools": settings.tools,
@@ -187,10 +188,12 @@ mod tests {
             "names": { "goose": "Gerda", "booh": "" },
             "brains": [{ "id": 1, "client": "gemini" }, { "id": 2, "client": "codex" }],
             "brain": 2,
+            "painter": { "id": 3, "client": "openai" },
         });
         let task =
             task("Tidy up", &[], &[Round { prompt: "Hello".into(), answer: "Honk".into() }], &serde_json::from_value(settings).unwrap());
         assert_eq!((&task["prompt"], &task["name"], &task["brain"]["client"]), (&json!("Tidy up"), &json!("Sir Booh"), &json!("codex")));
+        assert_eq!(task["painter"]["client"], "openai");
         assert_eq!(task["before"], json!([{ "prompt": "Hello", "answer": "Honk" }]));
         assert_eq!((&task["ask"], &task["tools"], &task["sight"]), (&json!("always"), &json!([]), &json!(true)));
     }

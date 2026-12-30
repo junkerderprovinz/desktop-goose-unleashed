@@ -9,6 +9,7 @@
   "working": "やってる",
   "waiting": "きみ待ち",
   "confirmTitle": "やってもいい？",
+  "charges": "ほとんどのサービスは1枚ごとに料金がかかります。",
   "allow": "いいよ",
   "deny": "やめとく",
   "allowAll": "全部いいよ",
@@ -907,6 +908,7 @@
     "Grep": "ファイルを検索中",
     "Bash": "コマンド実行中",
     "PowerShell": "コマンド実行中",
+    "Picture": "絵を描いています",
     "WebSearch": "ウェブ検索中",
     "WebFetch": "{url}を開いてる",
     "knightsight": {

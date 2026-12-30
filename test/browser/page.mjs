@@ -415,6 +415,17 @@ everywhere('a word without an end breaks instead of widening the bubble', async 
   assert.equal(inside, room);
 });
 
+everywhere('a picture she made is no wider than the bubble', async (browser) => {
+  const { ask, frame, set } = await open(browser, 'http://goose.test/');
+  await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+  const url = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="900"/>';
+  const log = [{ kind: 'picture', file: 'goose.png', url }];
+  await ask('panel', { ...question, phase: 'done', prompt: 'A goose', earlier: [], log, result: 'There.' });
+  await frame.locator('.made img').evaluate((img) => img.decode());
+  const [inside, room] = await frame.locator('.talk').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+  assert.equal(inside, room);
+});
+
 everywhere('a command reads from left to right in Arabic as well', async (browser) => {
   const { ask, frame, set } = await open(browser, 'http://goose.test/', { saved: { ...settings, language: 'ar' } });
   await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });

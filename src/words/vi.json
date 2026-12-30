@@ -9,6 +9,7 @@
   "working": "Đang làm",
   "waiting": "Đang chờ bạn",
   "confirmTitle": "Cho làm chứ?",
+  "charges": "Hầu hết dịch vụ tính tiền từng bức tranh.",
   "allow": "Ừ, làm đi",
   "deny": "Thôi đừng",
   "allowAll": "Ừ hết",
@@ -907,6 +908,7 @@
     "Grep": "Đang tìm trong file",
     "Bash": "Đang chạy lệnh",
     "PowerShell": "Đang chạy lệnh",
+    "Picture": "Đang vẽ tranh",
     "WebSearch": "Đang tìm trên mạng",
     "WebFetch": "Đang mở {url}",
     "knightsight": {

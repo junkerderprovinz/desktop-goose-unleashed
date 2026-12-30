@@ -9,6 +9,7 @@
   "working": "Horretan nabil",
   "waiting": "Zure zain",
   "confirmTitle": "Egin dezaket?",
+  "charges": "Zerbitzu gehienek irudi bakoitza kobratzen dute.",
   "allow": "Bai, egin",
   "deny": "Hobe ez",
   "allowAll": "Bai denari",
@@ -908,6 +909,7 @@
     "Grep": "Fitxategietan bilatzen",
     "Bash": "Komando bat exekutatzen",
     "PowerShell": "Komando bat exekutatzen",
+    "Picture": "Irudi bat margotzen",
     "WebSearch": "Sarean bilatzen",
     "WebFetch": "{url} irekitzen",
     "knightsight": {

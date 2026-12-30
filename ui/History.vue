@@ -4,11 +4,12 @@ import { CONFIRM_ARMED_MS, confirmPress } from '@glimstone/core';
 import { spoken } from '../src/store.js';
 import { numberOf, talks } from '../src/talks.js';
 import Act from './Act.vue';
+import Made from './Made.vue';
 import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
-// history = [{ at, talk, from, prompt, pictures, answer, failed, note }], where only a letter comes from somebody
+// history = [{ at, talk, from, prompt, pictures, answer, made, failed, note }], where only a letter comes from somebody
 // talk = the number of the one in the bubble, and busy = what she is at while no other can take its place
 const props = defineProps({ history: { type: Array, required: true }, talk: Number, busy: [String, Boolean] });
 const emit = defineEmits(['link', 'forget', 'resume']);
@@ -77,6 +78,7 @@ function keep(e) {
           <template v-for="(round, n) in unfolded.has(rounds) ? rounds : []" :key="n">
             <h2 v-if="n && round.prompt">{{ round.prompt }}</h2>
             <Shots v-if="round.pictures.length" :pictures="round.pictures" />
+            <Made v-for="made in round.made" :key="made.file" :made="made" />
             <Said :text="round.answer" :plain="round.failed" :class="{ err: round.failed }" @link="emit('link', $event)" />
           </template>
         </template>

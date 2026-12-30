@@ -9,6 +9,7 @@
   "working": "Käsil",
   "waiting": "Ootan sind",
   "confirmTitle": "Kas tohib?",
+  "charges": "Enamik teenuseid võtab iga pildi eest raha.",
   "allow": "Jah, lase käia",
   "deny": "Pigem mitte",
   "allowAll": "Jah kõigele",
@@ -908,6 +909,7 @@
     "Grep": "Tuhnin failides",
     "Bash": "Käivitan käsku",
     "PowerShell": "Käivitan käsku",
+    "Picture": "Maalin pilti",
     "WebSearch": "Otsin veebist",
     "WebFetch": "Avan: {url}",
     "knightsight": {

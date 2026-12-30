@@ -9,6 +9,7 @@
   "working": "Mă ocup",
   "waiting": "Te aștept",
   "confirmTitle": "Am voie?",
+  "charges": "Majoritatea serviciilor cer bani pentru fiecare imagine.",
   "allow": "Da, dă-i drumul",
   "deny": "Mai bine nu",
   "allowAll": "Da la toate",
@@ -907,6 +908,7 @@
     "Grep": "Caut prin fișiere",
     "Bash": "Rulez o comandă",
     "PowerShell": "Rulez o comandă",
+    "Picture": "Pictez o imagine",
     "WebSearch": "Caut pe web",
     "WebFetch": "Deschid {url}",
     "knightsight": {
