@@ -12,11 +12,15 @@ class Reader extends Tokenizer {
   lheading() {}
 }
 
-const TAGS = { paragraph: 'p', blockquote: 'blockquote', list_item: 'li', strong: 'strong', em: 'em', del: 'del' };
+const TAGS = { paragraph: 'p', blockquote: 'blockquote', strong: 'strong', em: 'em', del: 'del' };
+
+/** Quotes in quotes by the thousand are more than the stack holds. */
+const DEEPEST = 100;
 
 /** Everything goes in as text, and what has no tag here, HTML above all, stays the way it was written. */
-function draw(tokens, open) {
-  const inner = (token) => draw(token.tokens, open);
+function draw(tokens, open, depth = 0) {
+  if (depth > DEEPEST) throw new RangeError('nested too deep');
+  const inner = (token) => draw(token.tokens, open, depth + 1);
   const cell = (tag) => (token) => h(tag, { style: { textAlign: token.align } }, inner(token));
   const row = (tag, cells) => h('tr', cells.map(cell(tag)));
   return tokens.filter((token) => token.type !== 'space').map((token) => {
@@ -24,7 +28,8 @@ function draw(tokens, open) {
       case 'text': return token.tokens ? inner(token) : token.text;
       case 'escape': return token.text;
       case 'heading': return h(`h${Math.min(token.depth + 1, 4)}`, inner(token));
-      case 'list': return h(token.ordered ? 'ol' : 'ul', { start: token.start || null }, draw(token.items, open));
+      case 'list': return h(token.ordered ? 'ol' : 'ul', { start: token.start || null }, draw(token.items, open, depth + 1));
+      case 'list_item': return h('li', { class: token.task ? 'task' : null }, inner(token));
       case 'checkbox': return token.checked ? '☑ ' : '☐ ';
       case 'code': return h('pre', token.text);
       case 'codespan': return h('code', token.text);
@@ -34,7 +39,7 @@ function draw(tokens, open) {
       case 'link':
       case 'image': {
         // A picture from the web would tell its server that somebody reads this.
-        const words = token.type === 'link' ? draw(token.tokens) : token.text || token.href;
+        const words = token.type === 'link' ? draw(token.tokens, null, depth + 1) : token.text || token.href;
         if (!open) return words;
         if (!/^https?:\/\//.test(token.href)) return token.raw;
         const click = (e) => {
@@ -54,7 +59,6 @@ export default function Said({ text, plain }, { emit }) {
     const tokens = new Lexer({ gfm: true, breaks: true, tokenizer: new Reader() }).lex(text);
     return h('div', { class: 'said' }, draw(tokens, (url) => emit('link', url)));
   } catch {
-    // Quotes in quotes by the thousand are more than the stack holds.
     return h('p', { class: 'said' }, text);
   }
 }

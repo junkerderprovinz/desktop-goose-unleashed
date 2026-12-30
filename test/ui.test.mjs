@@ -260,7 +260,7 @@ test('an answer shows its headings, lists, code and emphasis', async () => {
     find('.result').innerHTML,
     '<h2>Tidy</h2><p>Moved <strong>two</strong> files, <em>not</em> <del>three</del>:</p>' +
       '<ol start="1"><li><code>a.txt</code></li><li>b<ul><li>c</li></ul></li></ol>' +
-      '<pre>ls &lt;dir&gt;</pre><ul><li>☑ done</li><li>☐ open</li></ul>',
+      '<pre>ls &lt;dir&gt;</pre><ul><li class="task">☑ done</li><li class="task">☐ open</li></ul>',
   );
 });
 
@@ -303,9 +303,11 @@ test('a line above a list that has only begun is no heading', async () => {
 });
 
 test('an answer that is nested without end is shown as it is', async () => {
-  const text = `${'>'.repeat(20000)}a`;
-  const { find } = await answer(text);
-  assert.equal(find('.result').textContent, text);
+  for (const deep of [1000, 20000]) {
+    const text = `${'>'.repeat(deep)}a`;
+    const { find } = await answer(text);
+    assert.equal(find('.result').textContent, text);
+  }
 });
 
 test('what went wrong is shown word for word', async () => {

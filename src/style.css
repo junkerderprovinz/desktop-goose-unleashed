@@ -482,10 +482,11 @@ html, body {
 /* An answer need not be in the language of the bubble. */
 .said, .panel h2, .said :is(p, li, h3, h4, th, td) { unicode-bidi: plaintext; }
 
-.said :is(p, ul, ol, pre, blockquote, .table) { margin: 0 0 10px; }
+.said :is(p, ul, ol, pre, blockquote) { margin: 0 0 10px; }
 .said li :is(p, ul, ol, pre) { margin-bottom: 4px; }
 .said li + li { margin-top: 2px; }
 .said :is(ul, ol) { padding-inline-start: 22px; }
+.said .task { margin-inline-start: -18px; list-style: none; }
 .panel .said :is(h2, h3, h4) { margin: 16px 0 4px; font-size: 15px; }
 .panel .said > :first-child { margin-top: 0; }
 .panel .said > :last-child { margin-bottom: 0; }
@@ -501,7 +502,7 @@ html, body {
 }
 
 /* Breaking inside of words would leave a wide table with columns of single letters. */
-.said .table { overflow-x: auto; overflow-wrap: break-word; }
+.said .table { margin-bottom: 10px; overflow-x: auto; overflow-wrap: break-word; }
 .said table { border-collapse: collapse; font-size: 14px; }
 .said :is(th, td) { padding: 4px 10px; border: 1px solid var(--line); text-align: start; vertical-align: top; }
 
