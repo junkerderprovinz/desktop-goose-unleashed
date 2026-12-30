@@ -24,6 +24,7 @@
   "stop": "Stopp",
   "close": "Stäng",
   "resize": "Dra för att ändra storleken. Ett dubbelklick återställer den.",
+  "fit": "Anpassa storleken automatiskt igen",
   "letter": {
     "note": "Skriv en hälsning tillbaka",
     "read": "Läst",

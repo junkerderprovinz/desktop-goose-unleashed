@@ -24,6 +24,7 @@
   "stop": "Állj",
   "close": "Bezárás",
   "resize": "Húzd a méret módosításához. Dupla kattintásra visszaáll.",
+  "fit": "Méret újra automatikusan",
   "letter": {
     "note": "Írj vissza pár sort",
     "read": "Elolvastam",

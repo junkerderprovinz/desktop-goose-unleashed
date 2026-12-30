@@ -24,6 +24,7 @@
   "stop": "Stop",
   "close": "Închide",
   "resize": "Trage ca să schimbi mărimea. Un dublu clic o readuce la loc.",
+  "fit": "Potrivește din nou mărimea automat",
   "letter": {
     "note": "Scrie o notă înapoi",
     "read": "Citit",

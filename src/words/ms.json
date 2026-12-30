@@ -24,6 +24,7 @@
   "stop": "Henti",
   "close": "Tutup",
   "resize": "Tarik untuk menukar saiz. Klik dua kali mengembalikannya.",
+  "fit": "Laraskan saiz secara automatik semula",
   "letter": {
     "note": "Tulis nota balasan",
     "read": "Sudah dibaca",

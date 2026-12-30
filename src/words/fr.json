@@ -24,6 +24,7 @@
   "stop": "Stop",
   "close": "Fermer",
   "resize": "Tire pour changer la taille. Un double-clic la remet comme avant.",
+  "fit": "Ajuster de nouveau la taille automatiquement",
   "letter": {
     "note": "Réponds par un petit mot",
     "read": "Lu",

@@ -24,6 +24,7 @@
   "stop": "Stopp",
   "close": "Schließen",
   "resize": "Zieh, um die Größe zu ändern. Ein Doppelklick setzt sie zurück.",
+  "fit": "Größe wieder automatisch anpassen",
   "letter": {
     "note": "Schreib eine Notiz zurück",
     "read": "Gelesen",

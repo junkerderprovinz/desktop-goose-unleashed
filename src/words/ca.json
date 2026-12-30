@@ -24,6 +24,7 @@
   "stop": "Atura",
   "close": "Tanca",
   "resize": "Estira per canviar la mida. Un doble clic la torna com estava.",
+  "fit": "Torna a ajustar la mida automàticament",
   "letter": {
     "note": "Respon amb una nota",
     "read": "Llegit",

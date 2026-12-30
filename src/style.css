@@ -262,10 +262,10 @@ html, body {
   color: var(--muted);
 }
 
-.panel button.clock { padding: 4px; background: none; color: var(--muted); }
-.panel button.clock[aria-pressed="true"] { background: #ece9e2; color: #23211d; }
-.panel .clock svg { position: static; display: block; width: 16px; height: 16px; }
-.panel .clock path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.panel button.small { padding: 4px; background: none; color: var(--muted); }
+.panel button.small[aria-pressed="true"] { background: #ece9e2; color: #23211d; }
+.panel .small svg { position: static; display: block; width: 16px; height: 16px; }
+.panel .small path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 
 .panel form {
   display: flex;

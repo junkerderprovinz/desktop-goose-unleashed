@@ -24,6 +24,7 @@
   "stop": "Stopp",
   "close": "Lukk",
   "resize": "Dra for å endre størrelsen. Et dobbeltklikk setter den tilbake.",
+  "fit": "Tilpass størrelsen automatisk igjen",
   "letter": {
     "note": "Skriv en beskjed tilbake",
     "read": "Lest",

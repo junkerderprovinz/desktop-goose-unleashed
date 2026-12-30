@@ -24,6 +24,7 @@
   "stop": "Gelditu",
   "close": "Itxi",
   "resize": "Tiratu tamaina aldatzeko. Klik bikoitzak lehengora itzultzen du.",
+  "fit": "Egokitu tamaina berriro automatikoki",
   "letter": {
     "note": "Idatzi ohar bat erantzuteko",
     "read": "Irakurrita",

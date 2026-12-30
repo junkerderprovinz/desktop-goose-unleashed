@@ -24,6 +24,7 @@
   "stop": "Seis",
   "close": "Sulje",
   "resize": "Muuta kokoa vetämällä. Kaksoisnapsautus palauttaa sen.",
+  "fit": "Sovita koko taas automaattisesti",
   "letter": {
     "note": "Kirjoita viesti takaisin",
     "read": "Luettu",

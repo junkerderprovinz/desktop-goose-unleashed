@@ -24,6 +24,7 @@
   "stop": "Stop",
   "close": "Close",
   "resize": "Pull to change the size. A double-click sets it back.",
+  "fit": "Fit the size to the text again",
   "letter": {
     "note": "Write a note back",
     "read": "Read",

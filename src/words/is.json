@@ -24,6 +24,7 @@
   "stop": "Stopp",
   "close": "Loka",
   "resize": "Togaðu til að breyta stærðinni. Tvísmellur setur hana til baka.",
+  "fit": "Laga stærðina aftur sjálfkrafa",
   "letter": {
     "note": "Skrifaðu skilaboð til baka",
     "read": "Lesið",

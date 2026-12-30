@@ -24,6 +24,7 @@
   "stop": "Parar",
   "close": "Fechar",
   "resize": "Puxa para mudar o tamanho. Um duplo clique repõe-no.",
+  "fit": "Voltar a ajustar o tamanho automaticamente",
   "letter": {
     "note": "Responde com uma nota",
     "read": "Lido",

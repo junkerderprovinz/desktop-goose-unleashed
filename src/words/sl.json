@@ -24,6 +24,7 @@
   "stop": "Stoj",
   "close": "Zapri",
   "resize": "Povleci, da spremeniš velikost. Dvojni klik jo povrne.",
+  "fit": "Spet samodejno prilagodi velikost",
   "letter": {
     "note": "Napiši sporočilo nazaj",
     "read": "Prebrano",

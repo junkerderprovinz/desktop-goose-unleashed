@@ -24,6 +24,7 @@
   "stop": "Stop",
   "close": "Sluiten",
   "resize": "Trek om de grootte te veranderen. Dubbelklikken zet hem terug.",
+  "fit": "Grootte weer automatisch aanpassen",
   "letter": {
     "note": "Schrijf een berichtje terug",
     "read": "Gelezen",

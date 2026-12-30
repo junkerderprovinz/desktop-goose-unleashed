@@ -96,6 +96,15 @@ function keepSize() {
   say('keep', { settings: { bubble: most.value ? [most.value] : [] } });
 }
 
+const pulled = computed(() => Boolean(most.value) || size.value.some(Boolean));
+
+// The button goes away with the click, and the keyboard would be left without a place.
+function fit() {
+  size.value = [];
+  keepSize();
+  (talk.value.querySelector('textarea, input[type="password"]') ?? clock.value).focus({ preventScroll: true });
+}
+
 // The next question comes up right under the pointer, where a double click or a key held down would answer it unread.
 function takeOnce(e) {
   if (e.detail < 2 && !e.repeat) return;
@@ -155,7 +164,10 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       <span v-else-if="view.phase === 'ask'" class="title"><small>{{ view.name }}</small>{{ t('ask') }}</span>
       <span v-else-if="view.phase === 'letter'" class="title"><small>{{ view.letter.from }}</small>{{ view.letter.title }}</span>
       <span v-else class="title"><span :class="['state', heading.look]">{{ heading.text }}</span></span>
-      <button v-if="['ask', 'work', 'done'].includes(view.phase)" ref="clock" class="clock" type="button" :aria-label="t('history.title')" :title="t('history.title')" :aria-pressed="Boolean(past)" @click="turnBack">
+      <button v-if="pulled" class="small fit" type="button" :aria-label="t('fit')" :title="t('fit')" @click="fit">
+        <svg viewBox="0 0 16 16"><path d="M6 2.5V6H2.5M10 2.5V6h3.5M6 13.5V10H2.5M10 13.5V10h3.5" /></svg>
+      </button>
+      <button v-if="['ask', 'work', 'done'].includes(view.phase)" ref="clock" class="small clock" type="button" :aria-label="t('history.title')" :title="t('history.title')" :aria-pressed="Boolean(past)" @click="turnBack">
         <svg viewBox="0 0 16 16"><path d="M2.5 3v3h3M2.8 6A5.6 5.6 0 1 1 2.4 8.6M8 5v3.2l2.2 1.4" /></svg>
       </button>
       <button class="x" :aria-label="t('close')" @click="say('close')">×</button>

@@ -15,6 +15,7 @@ const { fetch: load } = globalThis;
 globalThis.fetch = async (url) => (String(url).startsWith('blob:') ? load(url) : new Response(await readFile(url)));
 localStorage.setItem('goose-settings', JSON.stringify({ language: 'en' }));
 const { mountMenu, mountPanel, mountPicker } = await import('../src/ui/ui.js');
+const { change } = await import('../src/store.js');
 
 // happy-dom paints nothing, so a file names the sides of its picture and a canvas tells what became of it.
 globalThis.Image = class {
@@ -124,7 +125,6 @@ test('the panel changes its language as soon as the words are there', async () =
   const { fetch } = globalThis;
   const arrives = Promise.withResolvers();
   globalThis.fetch = async (url) => (await arrives.promise, fetch(url));
-  const { change } = await import('../src/store.js');
   change({ language: 'de' });
   await nextTick();
   assert.equal(find('.state').textContent, 'On it');
@@ -569,6 +569,34 @@ test('a bubble that was pulled keeps that size only until it shows something els
   assert.deepEqual(acts.at(-1), { act: 'keep', settings: { bubble: [450] } });
   await show({ view: { ...work, phase: 'done', result: 'Tidy.' }, grip: [1, 1] });
   assert.deepEqual(size(), ['450px', '', '290px']);
+});
+
+test('a bubble somebody pulled has a button that fits it to its text again', async () => {
+  const { acts, find } = await open(mountPanel, { view: ask, grip: [1, 1] }, shelf());
+  const box = find('.talk');
+  layOut(box);
+  assert.equal(find('.fit'), null);
+  find('.corner').dispatchEvent(new page.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  await nextTick();
+  assert.equal(box.style.getPropertyValue('--wide'), '384px');
+  find('.fit').click();
+  await nextTick();
+  assert.deepEqual(['--most', '--wide', '--high'].map((name) => box.style.getPropertyValue(name)), ['', '', '']);
+  assert.deepEqual(acts.at(-1), { act: 'keep', settings: { bubble: [] } });
+  assert.equal(find('.fit'), null);
+  assert.equal(page.document.activeElement, find('textarea'));
+});
+
+test('a width kept from before can be given up from the history too', async () => {
+  change({ bubble: [420] });
+  const { find } = await panel(ask, talks);
+  change({ bubble: [] });
+  find('.clock').click();
+  await until(() => find('.history'));
+  find('.fit').click();
+  await nextTick();
+  assert.equal(find('.talk').style.getPropertyValue('--most'), '');
+  assert.equal(page.document.activeElement, find('.clock'));
 });
 
 test('an answer can be read while it is being written, and the dots keep hopping below it', async () => {

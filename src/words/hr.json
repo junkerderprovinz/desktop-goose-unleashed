@@ -24,6 +24,7 @@
   "stop": "Stani",
   "close": "Zatvori",
   "resize": "Povuci za promjenu veličine. Dvostruki klik vraća je natrag.",
+  "fit": "Ponovno automatski prilagodi veličinu",
   "letter": {
     "note": "Napiši poruku natrag",
     "read": "Pročitano",

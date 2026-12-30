@@ -24,6 +24,7 @@
   "stop": "Dừng",
   "close": "Đóng",
   "resize": "Kéo để đổi kích thước. Nhấp đúp để trả về như cũ.",
+  "fit": "Tự động chỉnh lại kích thước",
   "letter": {
     "note": "Viết ghi chú trả lời",
     "read": "Đã đọc",

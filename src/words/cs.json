@@ -24,6 +24,7 @@
   "stop": "Stop",
   "close": "Zavřít",
   "resize": "Tažením změníš velikost. Dvojklik ji vrátí zpět.",
+  "fit": "Znovu přizpůsobit velikost automaticky",
   "letter": {
     "note": "Napiš zpátky vzkaz",
     "read": "Přečteno",

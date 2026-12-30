@@ -24,6 +24,7 @@
   "stop": "Durdur",
   "close": "Kapat",
   "resize": "Boyutu değiştirmek için çek. Çift tıklama eski haline getirir.",
+  "fit": "Boyutu yeniden otomatik ayarla",
   "letter": {
     "note": "Geriye bir not yaz",
     "read": "Okundu",
