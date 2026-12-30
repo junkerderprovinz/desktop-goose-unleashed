@@ -28,7 +28,7 @@ use crate::paint::{Letters, Pixels};
 use crate::sound::Speaker;
 use crate::stage::Stage;
 use crate::store::{self, Store};
-use crate::web::{Ask, Heard, Kind, Order, Pane, Program};
+use crate::web::{Ask, Heard, Kind, Order, Pane, Program, let_go};
 use crate::words::Words;
 
 /// The desktop needs a frame to take the goose out of its picture.
@@ -39,7 +39,7 @@ const PATIENCE: Duration = Duration::from_secs(90);
 /// What the other threads have to say.
 enum News {
     Ask(Kind, Ask),
-    Gone(Kind),
+    Gone(Kind, u32),
     Answer(Kind, u64, Result<Value, String>),
     Brain(goose_core::Brain),
     /// What was asked for comes along with the answer.
@@ -202,25 +202,26 @@ impl ApplicationHandler<News> for Overlay {
     fn user_event(&mut self, _: &ActiveEventLoop, news: News) {
         match news {
             News::Ask(kind, ask) => self.asked(kind, ask),
-            News::Gone(kind) => {
-                self.panes.remove(&kind);
-                match kind {
-                    Kind::Handover => self.begin(),
-                    // The system closed it, so the page never said so.
-                    Kind::Panel if self.view.is_some() => self.input(Input::Panel(PanelAct::Close)),
-                    _ => {}
-                }
-            }
+            News::Gone(kind, pid) => match (kind, let_go(&mut self.panes, kind, pid)) {
+                (Kind::Handover, _) => self.begin(),
+                // The system closed it, so the page never said so.
+                (Kind::Panel, Some(_)) if self.view.is_some() => self.input(Input::Panel(PanelAct::Close)),
+                (Kind::Settings, Some(pane)) if pane.called => self.open_settings(),
+                _ => {}
+            },
             News::Answer(kind, id, answer) => self.order(kind, &Order::Reply { id, answer }),
             News::Brain(news) => self.input(Input::Brain(news)),
-            News::Agenda(asked, answer) => {
+            // One about other calendars than there are by now comes too late.
+            News::Agenda(asked, answer) if asked == self.store.saved()["calendars"] => {
                 self.input(agenda(&answer));
                 self.note_troubles(&asked, &answer);
             }
-            News::Feeds(asked, answer) => {
+            News::Agenda(..) => {}
+            News::Feeds(asked, answer) if are_among(&asked, &self.store.saved()["feeds"]) => {
                 self.input(feeds(&answer));
                 self.note_troubles(&asked, &answer);
             }
+            News::Feeds(..) => {}
             News::Replied(answer) => self.input(Input::Replied(answer.get("result").is_some())),
             News::Ideas(answer) => {
                 if let Ok(ideas) = read(answer["result"].clone()) {
@@ -494,7 +495,9 @@ impl Overlay {
             Effect::StepAside(aside) => {
                 stage.step_aside(aside);
                 if aside {
-                    self.hide(Kind::Panel);
+                    if let Some(pane) = self.panes.get_mut(&Kind::Panel) {
+                        pane.step_aside();
+                    }
                     self.hide(Kind::Menu);
                 } else {
                     self.show_panel(true);
@@ -593,7 +596,7 @@ impl Overlay {
             let tell = self.tell.clone();
             let ear = move |heard| match heard {
                 Heard::Ask(ask) => tell(News::Ask(kind, ask)),
-                Heard::Gone => tell(News::Gone(kind)),
+                Heard::Gone(pid) => tell(News::Gone(kind, pid)),
             };
             match Pane::open(&self.program, kind, title, self.store.saved(), ear) {
                 Ok(pane) => drop(self.panes.insert(kind, pane)),
@@ -665,7 +668,7 @@ impl Overlay {
         for (kind, pane) in &mut self.panes {
             let Some(size) = pane.size else { continue };
             let at = match kind {
-                Kind::Panel => seat.as_ref().map(|seat| seat.at),
+                Kind::Panel => seat.as_ref().filter(|_| !stage.is_aside()).map(|seat| seat.at),
                 Kind::Menu => Some(beside(self.menu, size, room)),
                 Kind::Picker => Some(((room - size).to_vec2() / 2.).to_point()),
                 Kind::Settings | Kind::Handover => None,
@@ -695,9 +698,18 @@ impl Overlay {
                 }
                 Ok(Value::Null)
             }
+            "came" => {
+                if let Some(pane) = self.panes.get_mut(&kind) {
+                    pane.called = false;
+                }
+                Ok(Value::Null)
+            }
             "act" => self.act(kind, args),
             "escape" => {
-                self.input(Input::Escape);
+                // The one for the menu is not meant for the panel behind it.
+                if kind != Kind::Menu {
+                    self.input(Input::Escape);
+                }
                 self.left(kind);
                 Ok(Value::Null)
             }
@@ -862,6 +874,12 @@ fn feeds(answer: &Value) -> Input {
     Input::Feeds(read(answer["result"]["feeds"].clone()).unwrap_or_default())
 }
 
+/// Whether nobody has taken away or changed one of these feeds since they were asked.
+fn are_among(asked: &Value, feeds: &Value) -> bool {
+    let feeds = feeds.as_array().map(Vec::as_slice).unwrap_or_default();
+    asked.as_array().is_some_and(|asked| asked.iter().all(|feed| feeds.contains(feed)))
+}
+
 /// Where a box opened at a point fits onto the screen.
 fn beside(at: Point, size: Size, room: Size) -> Point {
     let fit = |at: f64, size: f64, room: f64| at.min(room - size - 4.).max(4.);
@@ -906,5 +924,14 @@ mod tests {
         let answer = json!({ "result": { "feeds": [{ "id": 4, "source": "Pond", "notices": [notice] }], "troubles": [] } });
         assert!(matches!(feeds(&answer), Input::Feeds(found) if found[0].id == 4 && found[0].notices[0].title == "Bread"));
         assert!(matches!(feeds(&json!({ "problem": "noServer" })), Input::Feeds(found) if found.is_empty()));
+    }
+
+    #[test]
+    fn a_feed_with_another_address_waits_for_an_answer_of_its_own() {
+        let feed = |url| json!({ "id": 1, "url": url });
+        let other = json!({ "id": 2, "url": "https://pond.example" });
+        assert!(are_among(&json!([feed("https://a.example")]), &json!([other, feed("https://a.example")])));
+        assert!(!are_among(&json!([other, feed("https://a.example")]), &json!([other, feed("https://b.example")])));
+        assert!(!are_among(&json!([other]), &Value::Null));
     }
 }

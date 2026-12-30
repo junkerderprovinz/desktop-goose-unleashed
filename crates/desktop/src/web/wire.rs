@@ -32,13 +32,14 @@ impl Kind {
     }
 }
 
-/// A place on the desktop in pixels.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+/// A place on the desktop in pixels, and how many of them a pixel of the page takes.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
 pub struct Place {
     pub x: i32,
     pub y: i32,
     pub width: u32,
     pub height: u32,
+    pub scale: f64,
 }
 
 /// From the goose to a window.
@@ -92,7 +93,7 @@ mod tests {
     fn every_order_fits_on_a_line() {
         let orders = [
             Order::Open { title: "Settings".into(), settings: json!({ "note": "two\nlines" }) },
-            Order::Place { at: Place { x: -5, y: 7, width: 440, height: 300 }, focus: true },
+            Order::Place { at: Place { x: -5, y: 7, width: 440, height: 300, scale: 1.25 }, focus: true },
             Order::LetThrough(true),
             Order::Hide,
             Order::Front,
