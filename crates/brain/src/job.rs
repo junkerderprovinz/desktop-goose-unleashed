@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
 use serde::{Serialize, Serializer};
@@ -80,7 +80,8 @@ pub struct Job {
     task: AbortHandle,
 }
 
-type Answers = Arc<Mutex<HashMap<String, oneshot::Sender<bool>>>>;
+/// Who waits for an answer about which step. An agent can ask about the same one again before it has the first.
+type Answers = Arc<Mutex<HashMap<String, VecDeque<oneshot::Sender<bool>>>>>;
 
 impl Job {
     pub(crate) fn start<F>(free: bool, work: impl FnOnce(Ui) -> F) -> Self
@@ -102,9 +103,9 @@ impl Job {
         self.events.recv().await
     }
 
-    /// Answers the question about a step.
+    /// Answers the oldest question about a step.
     pub fn answer(&self, id: &str, ok: bool) {
-        if let Some(waiting) = self.answers.lock().unwrap().remove(id) {
+        if let Some(waiting) = self.answers.lock().unwrap().get_mut(id).and_then(VecDeque::pop_front) {
             let _ = waiting.send(ok);
         }
     }
@@ -167,8 +168,27 @@ impl Ui {
             return true;
         }
         let (answer, waiting) = oneshot::channel();
-        self.answers.lock().unwrap().insert(id.clone(), answer);
+        self.answers.lock().unwrap().entry(id.clone()).or_default().push_back(answer);
         self.tell(Event::Confirm(id, action));
         waiting.await.unwrap_or(false)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn questions_about_the_same_step_are_answered_in_their_order() {
+        let mut job = Job::start(false, |ui| async move {
+            let ask = || ui.confirm("a".into(), Action::Tool { tool: "Bash".into(), input: Value::Null });
+            let (first, second) = tokio::join!(ask(), ask());
+            Ok(format!("{first} {second}"))
+        });
+        job.next().await;
+        job.next().await;
+        job.answer("a", true);
+        job.answer("a", false);
+        assert_eq!(job.next().await, Some(Event::Done(Ok("true false".into()))));
     }
 }
