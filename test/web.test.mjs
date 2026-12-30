@@ -161,12 +161,15 @@ test('only the page on duty looks at the clock and keeps what was said', async (
 });
 
 test('a picture that did not arrive is reported as missed', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const waits = [];
+  t.mock.method(globalThis, 'setTimeout', (fn, ms) => void waits.push([fn, ms]));
   const { draw } = Shell.prototype;
   Shell.prototype.draw = () => ['props/nothing'];
   frame(0);
   Shell.prototype.draw = draw;
-  for (let i = 0; i < 50; i++) await new Promise(setImmediate);
-  t.mock.timers.tick(5000);
+  while (!waits.length) await new Promise(setImmediate);
+  const [[again, ms]] = waits;
+  assert.deepEqual([said('missed'), ms], [[], 5000]);
+  again();
   assert.deepEqual(said('missed'), [['missed', 'props/nothing']]);
 });
