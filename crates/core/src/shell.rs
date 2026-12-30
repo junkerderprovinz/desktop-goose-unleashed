@@ -1,5 +1,7 @@
 //! What goes back and forth between the goose and the shell around her.
 
+use std::collections::HashMap;
+
 use kurbo::{Point, Rect, Size, Vec2};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
@@ -334,6 +336,12 @@ pub enum Input {
     Ideas(Ideas),
     /// How far the band has come, on every frame it plays.
     Band(Option<Beat>),
+    /// Only the time, for a page that leaves the reminders and the news to another one.
+    Time(Moment),
+    /// What another page has kept since this one was opened, by the keys of [`Effect::Keep`].
+    Memory(HashMap<String, String>),
+    /// The password is missing, so the calendars, the feeds or the brain cannot be read.
+    Locked,
     /// The settings window wants to see something: `honk`, `remind` or `prank:` and a name.
     Poke(String),
     /// A new version waits for a restart.

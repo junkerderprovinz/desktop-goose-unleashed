@@ -12,13 +12,14 @@ window.robbed = false;
 window.seat = undefined;
 window.sway = undefined;
 window.cursor = 'grab';
-const quiet = ['constructor', 'clock', 'pointer', 'settings', 'resize', 'memes', 'picture'];
+const quiet = ['constructor', 'fonts', 'pointer', 'settings', 'resize', 'memes', 'picture'];
 export class Shell {
   constructor(canvas, opening) {
     window.opening = JSON.parse(opening);
     return new Proxy(this, { get: (shell, name) => shell[name] ?? ((...args) => quiet.includes(name) || window.told.push([name, ...args])) });
   }
   pointer(...at) { window.pointer = at; }
+  clock(duty) { window.duty = duty; }
   calm(calm) { window.calm = calm; }
   dark(dark) { window.dark = dark; }
   step() { return window.deeds.length ? JSON.stringify(window.deeds.splice(0)) : undefined; }
@@ -382,6 +383,72 @@ everywhere('the bubble is as large as what it shows', async (browser) => {
   await frame.locator('.result').waitFor();
   assert.equal(await frame.locator('.talk').evaluate((el) => el.offsetWidth), 420);
   await page.close();
+});
+
+everywhere('a word without an end breaks instead of widening the bubble', async (browser) => {
+  const { ask, frame, set } = await open(browser, 'http://goose.test/');
+  await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+  const word = 'C:\\'.padEnd(200, 'Honk');
+  const log = [{ kind: 'step', label: word, status: 'ok' }, { kind: 'say', text: word }];
+  await ask('panel', { ...question, phase: 'done', prompt: word, earlier: [], log, result: word });
+  await frame.locator('.result').waitFor();
+  const [inside, room] = await frame.locator('.talk').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+  assert.equal(inside, room);
+});
+
+everywhere('a command reads from left to right in Arabic as well', async (browser) => {
+  const { ask, frame, set } = await open(browser, 'http://goose.test/', { saved: { ...settings, language: 'ar' } });
+  await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+  await ask('panel', { ...question, phase: 'work', prompt: 'Tidy up', earlier: [], confirm: { label: 'Bash', path: '/etc/', detail: './build/' } });
+  await frame.locator('.confirm').waitFor();
+  for (const selector of ['.path', 'pre']) {
+    const [first, last] = await frame.locator(`.confirm ${selector}`).evaluate(({ firstChild: text }) =>
+      [0, text.length - 1].map((at) => {
+        const range = document.createRange();
+        range.setStart(text, at);
+        range.setEnd(text, at + 1);
+        return range.getBoundingClientRect().x;
+      }),
+    );
+    assert.ok(first < last, `${selector}: ${first} ${last}`);
+  }
+});
+
+everywhere('every alphabet has its letters in her own typeface', async (browser) => {
+  for (const [language, letter] of [['pl', 'ł'], ['ru', 'ж'], ['el', 'ω'], ['vi', 'ữ']]) {
+    const { frame, page } = await open(browser, 'http://goose.test/', { saved: { ...settings, language } });
+    const there = await frame.evaluate((letter) => {
+      const wide = (font) => {
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.font = `40px ${font}`;
+        return ctx.measureText(letter).width;
+      };
+      return ['serif', 'monospace'].map((other) => wide(`"IBM Plex Sans Variable", ${other}`));
+    }, letter);
+    assert.equal(there[0], there[1], language);
+    await page.context().close();
+  }
+});
+
+everywhere('of two pages only one looks after the appointments', async (browser) => {
+  const { page } = await open(browser, 'http://goose.test/');
+  const other = await page.context().newPage();
+  await other.goto('http://goose.test/');
+  const duty = (of) => of.waitForFunction(() => window.duty !== undefined).then(() => of.evaluate(() => window.duty));
+  assert.deepEqual([await duty(page), await duty(other)], [true, false]);
+  await page.goto('about:blank');
+  await other.waitForFunction(() => window.duty);
+});
+
+everywhere('Escape puts away the menu before the bubble', async (browser) => {
+  const { page, frame, told, ask } = await open(browser, 'http://goose.test/');
+  await ask('menu', { x: 150, y: 140, name: 'Lady Honk', acts: ['tidy'] });
+  await frame.locator('.menu').waitFor();
+  await page.keyboard.press('Escape');
+  await frame.locator('.menu').waitFor({ state: 'hidden' });
+  assert.deepEqual(await told(), []);
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await told(), [['escape']]);
 });
 
 everywhere('the field grows with what is typed', async (browser, name) => {

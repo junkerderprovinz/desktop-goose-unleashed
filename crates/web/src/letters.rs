@@ -69,6 +69,11 @@ impl Letters {
         desk.known.insert(key, layout.clone());
         layout
     }
+
+    /// Letters that came in late are wider or narrower than the ones that stood in for them.
+    pub fn measure_anew(&self) {
+        self.0.borrow_mut().known.clear();
+    }
 }
 
 impl Typesetter for Letters {

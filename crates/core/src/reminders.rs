@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 use crate::figure::Act;
+use crate::ideas::Muse;
 use crate::mind::held;
 use crate::news::Item;
 use crate::script::next_frame;
@@ -58,8 +59,13 @@ pub(crate) struct Watch {
 
 impl Watch {
     pub fn new(now: f64, pointer: kurbo::Point, memory: &HashMap<String, String>) -> Self {
-        let told = memory.get(TOLD).and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default();
-        Self { since: now, sitting: now, moved: now, pointer, told, ..Self::default() }
+        let mut watch = Self { since: now, sitting: now, moved: now, pointer, ..Self::default() };
+        watch.recall(memory);
+        watch
+    }
+
+    fn recall(&mut self, memory: &HashMap<String, String>) {
+        self.told = memory.get(TOLD).and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default();
     }
 
     /// The first thing worth a word right now, with the key it goes by in `told`.
@@ -91,6 +97,15 @@ impl Watch {
 }
 
 impl World {
+    /// Takes over from another page, which has said and counted things in the meantime.
+    pub(crate) fn recall(&mut self, memory: &HashMap<String, String>) {
+        self.watch.recall(memory);
+        self.news.recall(memory);
+        self.ideas = Muse::new(memory);
+        self.habits.recall(memory);
+        self.shuffle_papers();
+    }
+
     /// Appointments came in.
     pub(crate) fn agenda(&mut self, events: Vec<Event>, complete: bool) {
         // A calendar out of reach for a moment must not make her forget the day.
@@ -134,7 +149,7 @@ impl World {
     }
 
     /// Whether a question has to wait. An appointment waits for fewer things than the rest.
-    fn engaged(&self, urgent: bool) -> bool {
+    pub(crate) fn engaged(&self, urgent: bool) -> bool {
         let asks = self.bubble.as_ref().is_some_and(|b| if urgent { b.urgent } else { b.asks() });
         let open = self.open && !(urgent && self.reads());
         let taken = asks || self.errand.as_ref().is_some_and(|e| e.held.is_some() || (e.waiting && !urgent));
@@ -518,6 +533,19 @@ mod tests {
         plan(&mut goose, vec![event("Dentist", 60.)]);
         clock(&mut goose, 2.);
         assert!(brings(&goose));
+    }
+
+    #[test]
+    fn a_page_that_takes_over_repeats_nothing() {
+        let mut goose = reader();
+        let dentist = event("Dentist", 5.);
+        let told = json!({ format!("event {}", dentist.id): noon(1.).unix }).to_string();
+        plan(&mut goose, vec![dentist, event("Hairdresser", 6.)]);
+        goose.input(Input::Time(noon(1.)));
+        assert_eq!(asked(&goose), "");
+        goose.input(Input::Memory([(TOLD.into(), told)].into()));
+        clock(&mut goose, 2.);
+        assert!(asked(&goose).contains("Hairdresser"));
     }
 
     #[test]

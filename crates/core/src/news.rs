@@ -64,8 +64,18 @@ pub(crate) struct News {
 
 impl News {
     pub fn new(memory: &HashMap<String, String>) -> Self {
-        let known = memory.get(NEWS).and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default();
-        Self { known, ..Self::default() }
+        let mut news = Self::default();
+        news.recall(memory);
+        news
+    }
+
+    /// Drops what somebody else has said by now, but not what was put off here.
+    pub fn recall(&mut self, memory: &HashMap<String, String>) {
+        let known: BTreeMap<_, Vec<String>> = memory.get(NEWS).and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default();
+        let before = std::mem::replace(&mut self.known, known);
+        let knows = |known: &BTreeMap<String, Vec<String>>, w: &Item| known.get(&w.feed).is_some_and(|ids| ids.contains(&w.notice.id));
+        self.waiting.retain(|w| knows(&before, w) || !knows(&self.known, w));
+        self.kept.clear();
     }
 
     fn take(&mut self, feed: Feed, now: f64) {
@@ -219,6 +229,18 @@ mod tests {
         let mut news = News::new(&memory);
         news.take(feed(&["c", "b", "a"]), 2.);
         assert_eq!(said(&mut news, 2.), ["c"]);
+    }
+
+    #[test]
+    fn what_another_page_has_said_is_no_news_but_what_was_put_off_here_comes_back() {
+        let mut news = News::default();
+        news.take(feed(&[]), 0.);
+        news.take(feed(&["c", "b", "a"]), 0.);
+        let first = news.next(0.).unwrap();
+        news.later(first, 0.);
+        let known = serde_json::json!({ "1": ["a", "b"] }).to_string();
+        news.recall(&[(NEWS.to_string(), known)].into());
+        assert_eq!(said(&mut news, LATER), ["c", "a"]);
     }
 
     #[test]

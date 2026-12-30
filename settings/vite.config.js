@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
@@ -14,7 +14,7 @@ const versions = {
 };
 
 // The page loads the result as a module, so the names stay fixed and the export stays. Page and
-// settings keep one vocabulary, so those words are loaded from beside the result.
+// settings keep one vocabulary and one storage, so those are loaded from beside the result.
 export default defineConfig({
   root: import.meta.dirname,
   base: './',
@@ -27,8 +27,8 @@ export default defineConfig({
     rollupOptions: {
       input: 'main.js',
       preserveEntrySignatures: 'strict',
-      external: (id) => id.endsWith('src/i18n.js'),
-      output: { entryFileNames: 'settings.js', assetFileNames: '[name][extname]', paths: () => '../i18n.js' },
+      external: /src[\\/](i18n|storage)\.js$/,
+      output: { entryFileNames: 'settings.js', assetFileNames: '[name][extname]', paths: (id) => `../${basename(id)}` },
     },
   },
 });

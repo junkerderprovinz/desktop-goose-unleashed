@@ -59,6 +59,8 @@ pub(crate) struct Tasks {
     said: Option<bool>,
     /// A password was tried before.
     tried: bool,
+    /// She has asked for the password without a task, and whoever closed that knows why nothing comes.
+    begged: bool,
     /// The letter on show, and how far the word back has come.
     letter: Option<(Item, &'static str)>,
     /// What was written back to it.
@@ -402,6 +404,19 @@ impl Play {
         });
     }
 
+    /// Asks for the password although nobody gave her a task.
+    pub(crate) fn ask_password(&self) {
+        if self.with(|w| w.tasks.begged || w.engaged(false)) {
+            return;
+        }
+        self.open_panel();
+        self.with(|w| {
+            w.tasks.begged = true;
+            w.tasks.now = Some(Task { phase: Phase::Lock, ..Task::default() });
+            w.show_panel();
+        });
+    }
+
     pub(crate) fn open_letter(&self, item: Item) {
         self.with(|w| w.tasks.letter = Some((item, "open")));
         self.open_panel();
@@ -500,10 +515,13 @@ impl Play {
             PanelAct::Send { text, pictures } => self.send(&text, pictures),
             PanelAct::Password { text } => {
                 let (prompt, pictures) = self.with(|w| {
-                    w.tasks.tried = true;
+                    (w.tasks.tried, w.tasks.begged) = (true, false);
                     w.effects.push(Effect::Password(text));
                     w.tasks.now.as_ref().map(|task| (task.prompt.clone(), task.pictures.clone())).unwrap_or_default()
                 });
+                if prompt.is_empty() && pictures.is_empty() {
+                    return self.close_panel();
+                }
                 self.send(&prompt, pictures);
             }
             PanelAct::Example { i } => {

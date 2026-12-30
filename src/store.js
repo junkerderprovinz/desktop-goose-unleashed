@@ -1,5 +1,8 @@
 // The settings, shared by every page of hers. All run on the same origin, so localStorage
 // holds them and a channel tells the others about a change.
+import { keep } from './book.js';
+import { channel as open, local } from './storage.js';
+
 const KEY = 'goose-settings';
 
 // The nonsense each helper is capable of, in the order the settings show it.
@@ -75,13 +78,13 @@ function pranksOf({ mode, pranks, loud }) {
 }
 
 function load() {
-  const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
+  const saved = JSON.parse(local.getItem(KEY)) ?? {};
   return { ...defaults, ...saved, ...pranksOf(saved), hats: { ...defaults.hats, ...saved.hats }, names: { ...defaults.names, ...saved.names } };
 }
 
 export let settings = load();
 
-const channel = new BroadcastChannel('goose');
+const channel = open();
 const listeners = new Set();
 const pokes = new Set();
 
@@ -98,7 +101,7 @@ function reload() {
 export const nameOf = (helper = settings.helper) => settings.names[helper] || NAMES[helper];
 
 export function change(patch) {
-  localStorage.setItem(KEY, JSON.stringify({ ...settings, ...patch }));
+  keep(KEY, JSON.stringify({ ...settings, ...patch }));
   channel.postMessage('changed');
   reload();
 }
@@ -125,9 +128,9 @@ export function onPoke(fn) {
 }
 
 const HONKS = 'goose-honks';
-export const ownHonks = () => JSON.parse(localStorage.getItem(HONKS)) ?? [];
+export const ownHonks = () => JSON.parse(local.getItem(HONKS)) ?? [];
 export function setOwnHonks(dataUrls) {
-  localStorage.setItem(HONKS, JSON.stringify(dataUrls));
+  keep(HONKS, JSON.stringify(dataUrls));
   poke('honks');
 }
 
@@ -159,7 +162,7 @@ export const MEMES_DUE = 'goose-memes-due';
 
 async function restack(helper, work) {
   await shelf(helper, 'readwrite', work);
-  localStorage.setItem(MEMES_DUE, Date.now());
+  keep(MEMES_DUE, Date.now());
   poke('memes');
 }
 export const addMemes = (helper, files) => restack(helper, (s) => files.forEach((f) => s.add(f)));

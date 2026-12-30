@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { WebSocketServer } from 'ws';
-import { wish, work } from '../src/socket.js';
+
+let secret;
+globalThis.sessionStorage = { getItem: () => secret };
+const { wish, work } = await import('../src/socket.js');
 
 // Answers like the server does. `serve` gets the wish and the socket it came on.
 async function server(t, serve) {
@@ -19,7 +22,7 @@ async function server(t, serve) {
   );
 }
 
-const know = (password) => (globalThis.sessionStorage = { getItem: () => password });
+const know = (password) => (secret = password);
 
 // Follows a task to its end, and does with the news what `on` says.
 function follow(task, on = () => {}) {

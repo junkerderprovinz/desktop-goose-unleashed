@@ -40,8 +40,13 @@ pub(crate) struct Habits {
 
 impl Habits {
     pub fn new(at: Point, pointer: Point, memory: &std::collections::HashMap<String, String>) -> Self {
-        let steps = memory.get(STEPS).and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default();
-        Self { steps, last: at, saved: 0., pointer, still: 0., knocked: false }
+        let mut habits = Self { steps: Steps::default(), last: at, saved: 0., pointer, still: 0., knocked: false };
+        habits.recall(memory);
+        habits
+    }
+
+    pub fn recall(&mut self, memory: &std::collections::HashMap<String, String>) {
+        self.steps = memory.get(STEPS).and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default();
     }
 }
 

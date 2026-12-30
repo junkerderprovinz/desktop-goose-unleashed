@@ -4,9 +4,10 @@ import { Window } from 'happy-dom';
 
 const page = new Window({ url: 'http://localhost/' });
 Object.assign(globalThis, { document: page.document, localStorage: page.localStorage });
-globalThis.BroadcastChannel = class {
+class Channel {
   postMessage() {}
-};
+}
+globalThis.BroadcastChannel = Channel;
 
 let round = 0;
 /** The settings as a page finds them that opens after `saved` was written. */
@@ -38,4 +39,31 @@ test('a prank somebody wants in quiet mode stays on', async () => {
 test('outside quiet mode a new prank is on', async () => {
   const { settings } = await open({ mode: 'normal', pranks: { ball: false } });
   assert.deepEqual([settings.pranks.safe, settings.pranks.ball], [true, false]);
+});
+
+test('a browser that keeps nothing for the page still lets it start and hear the settings', async (t) => {
+  const refuse = () => {
+    throw new page.DOMException('The operation is insecure.', 'SecurityError');
+  };
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: refuse });
+  globalThis.BroadcastChannel = function () {
+    refuse();
+  };
+  t.after(() => {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: page.localStorage });
+    globalThis.BroadcastChannel = Channel;
+  });
+  const { local, channel } = await import('../src/storage.js?refused');
+  assert.equal(local.getItem('goose-settings'), null);
+  local.setItem('goose-settings', '{}');
+  assert.equal(local.getItem('goose-settings'), '{}');
+  local.removeItem('goose-settings');
+  assert.equal(local.getItem('goose-settings'), null);
+  const heard = [];
+  const [settings, goose] = [channel(), channel()];
+  settings.onmessage = () => assert.fail('it heard itself');
+  goose.onmessage = ({ data }) => heard.push(data);
+  settings.postMessage('changed');
+  await Promise.resolve();
+  assert.deepEqual(heard, ['changed']);
 });

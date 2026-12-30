@@ -1,10 +1,12 @@
 // The goose in a browser. She is built from crates/web, and this passes on what happens on the page and does what she asks for.
 import init, { Shell } from './wasm/goose.js';
-import { mountMenu, mountPanel, mountPicker } from './ui/ui.js';
-import { book, remember } from './book.js';
-import { t } from './i18n.js';
-import { wish, work } from './socket.js';
+import { mountMenu, mountPanel, mountPicker, picksWord } from './ui/ui.js';
+import { book, keep, remember } from './book.js';
+import { onDuty } from './duty.js';
+import { onWords, t } from './i18n.js';
+import { Locked, wish, work } from './socket.js';
 import { speaker } from './speaker.js';
+import { local, session } from './storage.js';
 import { HELPERS, change, direction, nameOf, onChange, onPoke, ownHonks, ownMemes, settings, showTheme, spoken } from './store.js';
 
 // Laid over somebody else's page by overlay.js.
@@ -13,9 +15,10 @@ const demo = !('agent' in document.body.dataset);
 const page = document.documentElement;
 const reach = document.getElementById('reach');
 const desktop = document.getElementById('backdrop');
-const memory = ['goose-told', 'goose-steps', 'goose-news'];
 // Memes are shown 420 pixels wide, which this covers on the sharpest screens.
 const MEME = 1260;
+// How long after a picture did not arrive it is asked for again, in milliseconds.
+const AGAIN = 5000;
 
 const between = (lo, hi) => lo + Math.random() * (hi - lo);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -36,27 +39,33 @@ const picker = mountPicker(pickerEl, ({ helper }) => {
 
 const vocabulary = async (lang) => (await fetch(`words/${lang}.json`)).text();
 
-const [words] = await Promise.all([
-  vocabulary(spoken()),
-  init(),
-  new Promise((resolve) => (shadow.firstChild.onload = resolve)),
-  ...['"IBM Plex Sans Variable"', '"Sedgwick Ave Display"'].map((family) => document.fonts.load(`20px ${family}`)),
-]);
+// The letters of each alphabet come in a file of their own.
+async function learn() {
+  const words = await vocabulary(spoken());
+  await Promise.all(['"IBM Plex Sans Variable"', '"Sedgwick Ave Display"'].map((family) => document.fonts.load(`20px ${family}`, words)));
+  return words;
+}
 
-const kept = memory.map((key) => [key, localStorage.getItem(key)]).filter(([, value]) => value);
+const [words] = await Promise.all([learn(), init(), new Promise((resolve) => (shadow.firstChild.onload = resolve))]);
+
+// Two pages would both speak up for the same appointment, so only one looks at the clock and keeps what was said.
+let duty = onDuty();
+const memory = () => Object.fromEntries(['goose-told', 'goose-steps', 'goose-news', 'goose-ideas'].map((key) => [key, local.getItem(key)]).filter(([, value]) => value));
+
 const opening = {
   width: innerWidth,
   height: innerHeight,
   scale: devicePixelRatio,
   settings,
   words,
-  memory: Object.fromEntries(kept),
+  memory: memory(),
   demo,
   seed: Math.random(),
 };
 const goose = new Shell(document.getElementById('sheet'), JSON.stringify(opening));
 
 const sound = speaker(ownHonks);
+sound.hide(document.hidden);
 let view = null;
 let outline = '';
 let grip = [1, 1];
@@ -64,6 +73,14 @@ let task = null;
 let agendaRead = Promise.resolve();
 
 const pretendWindow = () => (guest ? null : desktop.querySelector('.window:not(.settings)'));
+
+// The wishes that were refused for want of the password, to be made again once there is one.
+const refused = new Map();
+function lockedOut(error, name, again) {
+  if (!(error instanceof Locked)) return;
+  refused.set(name, again);
+  goose.locked();
+}
 
 const deeds = {
   ...sound,
@@ -112,7 +129,10 @@ const deeds = {
       if (got) noteTroubles(calendars, got.troubles);
       return got;
     };
-    agendaRead = agendaRead.then(read).catch(() => null).then((got) => goose.agenda(JSON.stringify(got?.events ?? []), got?.troubles.length === 0));
+    agendaRead = agendaRead.then(read).catch((e) => {
+      lockedOut(e, 'agenda', () => deeds.agenda(from, to));
+      return null;
+    }).then((got) => goose.agenda(JSON.stringify(got?.events ?? []), got?.troubles.length === 0));
   },
   feeds(feeds) {
     if (demo) return;
@@ -120,7 +140,7 @@ const deeds = {
     found.then((got) => {
       goose.feeds(JSON.stringify(got.feeds));
       noteTroubles(feeds, got.troubles);
-    }).catch(() => {});
+    }).catch((e) => lockedOut(e, 'feeds', () => deeds.feeds(feeds)));
   },
   reply(feed, to, note) {
     const sent = demo ? Promise.resolve() : wish({ wish: 'reply', feed, to, note });
@@ -130,11 +150,16 @@ const deeds = {
     if (demo) return;
     const { brains, brain, folder } = settings;
     const found = wish({ wish: 'ideas', brain: brains.find((b) => b.id === brain), folder, like });
-    found.then((ideas) => goose.ideas(JSON.stringify(ideas))).catch(() => {});
+    found.then((ideas) => goose.ideas(JSON.stringify(ideas))).catch((e) => lockedOut(e, 'ideas', () => deeds.ideas(like)));
   },
   openLink: (url) => open(url, '_blank', 'noopener'),
-  keep: (key, value) => localStorage.setItem(key, value),
-  password: (text) => sessionStorage.setItem('goose-password', text),
+  keep: (key, value) => duty && keep(key, value),
+  password(text) {
+    session.setItem('goose-password', text);
+    const again = [...refused.values()];
+    refused.clear();
+    again.forEach((ask) => ask());
+  },
   remember,
   task(prompt, pictures, before) {
     const { helper, brains, brain, ask, folder, tools } = settings;
@@ -165,12 +190,17 @@ async function openSettings() {
   const el = document.createElement('div');
   el.className = 'window settings';
   el.innerHTML = '<div class="bar"><span></span><button>×</button></div><div id="settings"></div>';
-  el.querySelector('span').textContent = t('settings');
-  el.querySelector('button').ariaLabel = t('close');
+  const label = () => {
+    el.querySelector('span').textContent = t('settings');
+    el.querySelector('button').ariaLabel = t('close');
+  };
+  label();
+  const forget = onWords(label);
   desktop.querySelector('.taskbar').before(el);
   const unmount = mount(el.lastChild);
   el.querySelector('button').addEventListener('click', () => {
     unmount();
+    forget();
     css.remove();
     el.remove();
     bringMemes();
@@ -193,8 +223,12 @@ async function bringMemes() {
 }
 
 async function bringPicture(name) {
-  const file = await fetch(`${name}.webp`);
-  if (file.ok) goose.picture(name, await createImageBitmap(await file.blob()));
+  try {
+    const file = await fetch(`${name}.webp`);
+    goose.picture(name, await createImageBitmap(await file.blob()));
+  } catch {
+    setTimeout(() => goose.missed(name), AGAIN);
+  }
 }
 
 let known = {};
@@ -213,7 +247,7 @@ async function follow() {
   if (lang === spoken()) goose.words(text);
 }
 onChange(follow);
-onPoke((what) => goose.poke(what));
+onPoke((what) => (what === 'honks' ? sound.hush() : goose.poke(what)));
 
 let over = null;
 let cursor = '';
@@ -261,9 +295,9 @@ reach.addEventListener('contextmenu', (e) => {
   goose.rightClick(e.clientX, e.clientY);
 });
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  menu.show(null);
-  goose.escape();
+  if (e.key !== 'Escape' || e.defaultPrevented || picksWord(e)) return;
+  if (!menuEl.hidden) return void menu.show(null);
+  if (!document.querySelector('.window.settings') || panelEl.contains(e.composedPath()[0])) goose.escape();
 });
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, sound.wake, true);
 
@@ -369,6 +403,8 @@ function pass(ms) {
 
 let last = performance.now();
 function tick(now) {
+  // First of all, so that nothing that goes wrong below stops her for good.
+  requestAnimationFrame(tick);
   pass(clamp(now - last, 0, 50));
   last = now;
   goose.draw().forEach(bringPicture);
@@ -381,7 +417,6 @@ function tick(now) {
   reach.style.cursor = goose.cursor();
   page.classList.toggle('robbed', goose.robbed());
   if (guest) tellHits(now, boxes);
-  requestAnimationFrame(tick);
 }
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -391,10 +426,17 @@ const dark = matchMedia('(prefers-color-scheme: dark)');
 dark.addEventListener('change', () => goose.dark(dark.matches));
 goose.dark(dark.matches);
 addEventListener('resize', () => goose.resize(innerWidth, innerHeight, devicePixelRatio));
-document.addEventListener('visibilitychange', () => document.hidden || bringMemes());
+document.addEventListener('visibilitychange', () => {
+  sound.hide(document.hidden);
+  if (!document.hidden) bringMemes();
+});
+document.fonts.addEventListener('loadingdone', () => goose.fonts());
 // Out of sight she stands still, but a reminder comes through all the same.
 setInterval(() => {
-  goose.clock();
+  const was = duty;
+  duty = onDuty();
+  if (duty && !was) goose.recall(JSON.stringify(memory()));
+  goose.clock(duty);
   if (document.hidden) pass(0);
 }, 1000);
 
