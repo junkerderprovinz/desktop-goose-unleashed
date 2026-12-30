@@ -20,6 +20,7 @@
   "newTask": "Yeni görev",
   "writeBack": "Cevap yaz",
   "sayInstead": "Ya da yerine ne yapacağımı yaz",
+  "attach": "Fotoğraf veya dosya ekle",
   "next": "Sırada",
   "thoughts": "Düşünceler",
   "stop": "Durdur",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Resmin",
     "remove": "Resmi çıkar",
-    "most": "Dörtten fazla resim taşıyamam.",
-    "broken": "Bu, resim olarak açılmıyor."
+    "most": "Dörtten fazla resim taşıyamam. Diğerleri dosya olarak geliyor."
+  },
+  "file": {
+    "remove": "{name} çıkar",
+    "most": "Aynı anda sekizden fazla şey taşıyamam.",
+    "large": "{name} 20 MB’den büyük. Bana çok ağır.",
+    "heavy": "{name} ile 50 MB’yi geçiyor. Önce diğerlerini gönder.",
+    "broken": "{name} okunamıyor."
   },
   "history": {
     "title": "Geçmiş",
@@ -898,6 +905,7 @@
     "noFeed": "O adreste akış yok.",
     "toolGone": "Alet çantasındaki {name} cevap vermiyor.",
     "noPictures": "{name} resimlere bakamıyor. Resimsiz dene.",
+    "notKept": "{file} çalışma klasörüne kaydedilemedi: {text}",
     "tooLong": "Elli turdur bununla uğraşıyorum. Daha küçük bir görev ver.",
     "noServer": "Sunucum cevap vermiyor."
   },

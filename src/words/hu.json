@@ -20,6 +20,7 @@
   "newTask": "Új feladat",
   "writeBack": "Válaszolj",
   "sayInstead": "Vagy írd meg, mit csináljak helyette",
+  "attach": "Fotók vagy fájlok csatolása",
   "next": "Ez jön",
   "thoughts": "Gondolatok",
   "stop": "Állj",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "A képed",
     "remove": "Kép eltávolítása",
-    "most": "Négy képnél többet nem bírok el.",
-    "broken": "Ezt nem lehet képként megnyitni."
+    "most": "Négy képnél többet nem bírok el. A többi fájlként jön velem."
+  },
+  "file": {
+    "remove": "{name} eltávolítása",
+    "most": "Nyolc dolognál többet nem bírok el egyszerre.",
+    "large": "{name} nagyobb, mint 20 MB. Ez nekem túl nehéz.",
+    "heavy": "{name} fájllal együtt több mint 50 MB lenne. Küldd el előbb a többit.",
+    "broken": "Nem tudom elolvasni ezt: {name}."
   },
   "history": {
     "title": "Előzmények",
@@ -898,6 +905,7 @@
     "noFeed": "Ezen a címen nincs hírfolyam.",
     "toolGone": "{name} nem felel a szerszámosládából.",
     "noPictures": "{name} nem tud képeket nézni. Próbáld kép nélkül.",
+    "notKept": "{file} mentése a munkamappába nem sikerült: {text}",
     "tooLong": "Ötven köre küzdök ezzel. Próbálj kisebb feladatot.",
     "noServer": "Nem felel a szerverem."
   },

@@ -4,12 +4,14 @@ import { CONFIRM_ARMED_MS, confirmPress } from '@glimstone/core';
 import { spoken } from '../src/store.js';
 import { numberOf, talks } from '../src/talks.js';
 import Act from './Act.vue';
+import Files from './Files.vue';
 import Made from './Made.vue';
 import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
-// history = [{ at, talk, from, prompt, pictures, answer, made, failed, note }], where only a letter comes from somebody
+// history = [{ at, talk, from, prompt, pictures, files, answer, made, failed, note }], where only a letter comes from somebody
+// and what is older than the files has none
 // talk = the number of the one in the bubble, and busy = what she is at while no other can take its place
 const props = defineProps({ history: { type: Array, required: true }, talk: Number, busy: [String, Boolean] });
 const emit = defineEmits(['link', 'forget', 'resume']);
@@ -68,16 +70,17 @@ function keep(e) {
               <small>{{ format.format(rounds.at(-1).at) }} · {{ t('history.rounds', { count: number.format(rounds.length) }) }}</small>
               <h2>
                 <button class="fold" type="button" :aria-expanded="unfolded.has(rounds)" @click="turn(rounds)">
-                  <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></svg><span>{{ rounds[0].prompt || t('picture.yours') }}</span>
+                  <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></svg><span>{{ rounds[0].prompt || rounds[0].files?.join(', ') || t('picture.yours') }}</span>
                 </button>
               </h2>
             </div>
             <Act glyph="Resume" :text="t('history.resume')" type="button" :disabled="waits(rounds)" :title="waits(rounds) ? busy : null" @click="emit('resume', rounds)" />
           </div>
-          <Shots v-if="!unfolded.has(rounds) && !rounds[0].prompt" :pictures="rounds[0].pictures" />
+          <Shots v-if="!unfolded.has(rounds) && !rounds[0].prompt && rounds[0].pictures.length" :pictures="rounds[0].pictures" />
           <template v-for="(round, n) in unfolded.has(rounds) ? rounds : []" :key="n">
             <h2 v-if="n && round.prompt">{{ round.prompt }}</h2>
             <Shots v-if="round.pictures.length" :pictures="round.pictures" />
+            <Files v-if="round.files?.length" :names="round.files" />
             <Made v-for="made in round.made" :key="made.file" :made="made" />
             <Said :text="round.answer" :plain="round.failed" :class="{ err: round.failed }" @link="emit('link', $event)" />
           </template>

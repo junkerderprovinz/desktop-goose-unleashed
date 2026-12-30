@@ -20,6 +20,7 @@
   "newTask": "Nova tarefa",
   "writeBack": "Responde",
   "sayInstead": "Ou diz o que faço em vez disso",
+  "attach": "Anexar fotos ou ficheiros",
   "next": "A seguir",
   "thoughts": "Pensamentos",
   "stop": "Parar",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "A tua imagem",
     "remove": "Tirar a imagem",
-    "most": "Não consigo carregar mais do que quatro imagens.",
-    "broken": "Isso não abre como imagem."
+    "most": "Não consigo carregar mais do que quatro imagens. As outras vão como ficheiros."
+  },
+  "file": {
+    "remove": "Tirar {name}",
+    "most": "Não consigo carregar mais do que oito coisas de uma vez.",
+    "large": "{name} passa dos 20 MB. É pesado demais para mim.",
+    "heavy": "Com {name} já são mais de 50 MB. Envia primeiro o resto.",
+    "broken": "Não consigo ler {name}."
   },
   "history": {
     "title": "Histórico",
@@ -897,6 +904,7 @@
     "noFeed": "Não há nenhum feed nesse endereço.",
     "toolGone": "{name}, da caixa de ferramentas, não responde.",
     "noPictures": "{name} não consegue ver imagens. Tenta sem elas.",
+    "notKept": "Não foi possível guardar {file} na pasta de trabalho: {text}",
     "tooLong": "Já vou em cinquenta voltas. Experimenta uma tarefa mais pequena.",
     "noServer": "O meu servidor não responde."
   },

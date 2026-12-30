@@ -20,6 +20,7 @@
   "newTask": "新任务",
   "writeBack": "写个回复",
   "sayInstead": "或者告诉我改做什么",
+  "attach": "添加照片或文件",
   "next": "接下来",
   "thoughts": "思考过程",
   "stop": "停",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "你的图片",
     "remove": "移除图片",
-    "most": "我最多只能背四张图片。",
-    "broken": "这个没法当图片打开。"
+    "most": "我最多只能背四张图片。其余的当文件带上。"
+  },
+  "file": {
+    "remove": "移除 {name}",
+    "most": "我一次最多只能背八样东西。",
+    "large": "{name} 超过 20 MB，对我来说太重了。",
+    "heavy": "加上 {name} 就超过 50 MB 了。先把其他的发过来。",
+    "broken": "我读不了 {name}。"
   },
   "history": {
     "title": "历史记录",
@@ -897,6 +904,7 @@
     "noFeed": "这个地址上没有订阅源。",
     "toolGone": "工具箱里的{name}没反应。",
     "noPictures": "{name}看不了图片。去掉图片再试试。",
+    "notKept": "{file} 没能存进工作文件夹：{text}",
     "tooLong": "我已经折腾五十轮了。换个小点的任务。",
     "noServer": "我的服务器没反应。"
   },

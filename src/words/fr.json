@@ -20,6 +20,7 @@
   "newTask": "Nouvelle tâche",
   "writeBack": "Réponds",
   "sayInstead": "Ou dis ce que je dois faire à la place",
+  "attach": "Joindre des photos ou des fichiers",
   "next": "À suivre",
   "thoughts": "Réflexions",
   "stop": "Stop",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Ton image",
     "remove": "Retirer l’image",
-    "most": "Je ne peux pas porter plus de quatre images.",
-    "broken": "Ça ne s’ouvre pas comme une image."
+    "most": "Je ne peux pas porter plus de quatre images. Les autres viennent comme fichiers."
+  },
+  "file": {
+    "remove": "Retirer {name}",
+    "most": "Je ne peux pas porter plus de huit choses à la fois.",
+    "large": "{name} dépasse 20 Mo. C’est trop lourd pour moi.",
+    "heavy": "Avec {name}, on dépasse 50 Mo. Envoie d’abord les autres.",
+    "broken": "Je n’arrive pas à lire {name}."
   },
   "history": {
     "title": "Historique",
@@ -897,6 +904,7 @@
     "noFeed": "Pas de flux à cette adresse.",
     "toolGone": "{name}, dans la boîte à outils, ne répond pas.",
     "noPictures": "{name} ne sait pas regarder les images. Réessaie sans.",
+    "notKept": "Impossible d’enregistrer {file} dans le dossier de travail : {text}",
     "tooLong": "J’en suis à cinquante tours. Essaie une tâche plus petite.",
     "noServer": "Mon serveur ne répond pas."
   },

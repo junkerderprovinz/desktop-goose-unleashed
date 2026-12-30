@@ -20,6 +20,7 @@
   "newTask": "Ny uppgift",
   "writeBack": "Skriv tillbaka",
   "sayInstead": "Eller säg vad jag ska göra i stället",
+  "attach": "Bifoga bilder eller filer",
   "next": "Näst på tur",
   "thoughts": "Tankar",
   "stop": "Stopp",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Din bild",
     "remove": "Ta bort bilden",
-    "most": "Fler än fyra bilder orkar jag inte bära.",
-    "broken": "Det går inte att öppna som en bild."
+    "most": "Fler än fyra bilder orkar jag inte bära. De andra följer med som filer."
+  },
+  "file": {
+    "remove": "Ta bort {name}",
+    "most": "Fler än åtta saker på en gång orkar jag inte bära.",
+    "large": "{name} är över 20 MB. Det är för tungt för mig.",
+    "heavy": "Med {name} blir det över 50 MB. Skicka de andra först.",
+    "broken": "Jag kan inte läsa {name}."
   },
   "history": {
     "title": "Historik",
@@ -897,6 +904,7 @@
     "noFeed": "Det finns inget flöde på den adressen.",
     "toolGone": "{name} i verktygslådan svarar inte.",
     "noPictures": "{name} kan inte titta på bilder. Försök utan.",
+    "notKept": "{file} gick inte att spara i arbetsmappen: {text}",
     "tooLong": "Jag har hållit på i femtio varv. Prova en mindre uppgift.",
     "noServer": "Min server svarar inte."
   },

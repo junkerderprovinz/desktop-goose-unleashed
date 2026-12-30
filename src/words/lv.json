@@ -20,6 +20,7 @@
   "newTask": "Jauns uzdevums",
   "writeBack": "Atbildi",
   "sayInstead": "Vai pasaki, ko darīt tā vietā",
+  "attach": "Pievienot fotoattēlus vai failus",
   "next": "Nākamais",
   "thoughts": "Domas",
   "stop": "Apturēt",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Tavs attēls",
     "remove": "Noņemt attēlu",
-    "most": "Vairāk par četriem attēliem es nevaru panest.",
-    "broken": "To nevar atvērt kā attēlu."
+    "most": "Vairāk par četriem attēliem es nevaru panest. Pārējie nāk līdzi kā faili."
+  },
+  "file": {
+    "remove": "Noņemt {name}",
+    "most": "Vairāk par astoņām lietām reizē es nevaru panest.",
+    "large": "{name} pārsniedz 20 MB. Tas man ir par smagu.",
+    "heavy": "Ar {name} sanāk vairāk nekā 50 MB. Vispirms nosūti pārējos.",
+    "broken": "Es nevaru izlasīt {name}."
   },
   "history": {
     "title": "Vēsture",
@@ -898,6 +905,7 @@
     "noFeed": "Šajā adresē nav plūsmas.",
     "toolGone": "{name} no instrumentu kastes neatbild.",
     "noPictures": "{name} neprot skatīties attēlus. Pamēģini bez tiem.",
+    "notKept": "Neizdevās saglabāt {file} darba mapē: {text}",
     "tooLong": "Mokos ar šo jau piecdesmit apļus. Pamēģini mazāku uzdevumu.",
     "noServer": "Mans serveris neatbild."
   },

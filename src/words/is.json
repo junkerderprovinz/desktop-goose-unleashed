@@ -20,6 +20,7 @@
   "newTask": "Nýtt verk",
   "writeBack": "Svaraðu",
   "sayInstead": "Eða segðu hvað ég á að gera í staðinn",
+  "attach": "Hengja við myndir eða skrár",
   "next": "Næst",
   "thoughts": "Hugsanir",
   "stop": "Stopp",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Myndin þín",
     "remove": "Fjarlægja mynd",
-    "most": "Ég get ekki borið fleiri en fjórar myndir.",
-    "broken": "Þetta opnast ekki sem mynd."
+    "most": "Ég get ekki borið fleiri en fjórar myndir. Hinar koma með sem skrár."
+  },
+  "file": {
+    "remove": "Fjarlægja {name}",
+    "most": "Ég get ekki borið fleiri en átta hluti í einu.",
+    "large": "{name} er yfir 20 MB. Það er of þungt fyrir mig.",
+    "heavy": "Með {name} verður þetta yfir 50 MB. Sendu hitt fyrst.",
+    "broken": "Ég get ekki lesið {name}."
   },
   "history": {
     "title": "Saga",
@@ -897,6 +904,7 @@
     "noFeed": "Það er ekkert streymi á þessu vistfangi.",
     "toolGone": "{name} úr verkfærakistunni svarar ekki.",
     "noPictures": "{name} getur ekki skoðað myndir. Prófaðu án þeirra.",
+    "notKept": "Ekki tókst að vista {file} í vinnumöppunni: {text}",
     "tooLong": "Ég er búin að vera fimmtíu umferðir að þessu. Prófaðu minna verk.",
     "noServer": "Þjónninn minn svarar ekki."
   },

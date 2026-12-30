@@ -20,6 +20,7 @@
   "newTask": "Nový úkol",
   "writeBack": "Odpověz",
   "sayInstead": "Nebo napiš, co mám udělat místo toho",
+  "attach": "Přiložit fotky nebo soubory",
   "next": "Další na řadě",
   "thoughts": "Myšlenky",
   "stop": "Stop",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Tvůj obrázek",
     "remove": "Odebrat obrázek",
-    "most": "Víc než čtyři obrázky neunesu.",
-    "broken": "Tohle se jako obrázek otevřít nedá."
+    "most": "Víc než čtyři obrázky neunesu. Ostatní jdou s sebou jako soubory."
+  },
+  "file": {
+    "remove": "Odebrat {name}",
+    "most": "Víc než osm věcí najednou neunesu.",
+    "large": "{name} má přes 20 MB. To je na mě moc těžké.",
+    "heavy": "S {name} je to přes 50 MB. Pošli nejdřív ty ostatní.",
+    "broken": "{name} se mi nedaří přečíst."
   },
   "history": {
     "title": "Historie",
@@ -898,6 +905,7 @@
     "noFeed": "Na té adrese žádný kanál není.",
     "toolGone": "{name} z brašny s nářadím neodpovídá.",
     "noPictures": "{name} se na obrázky dívat neumí. Zkus to bez nich.",
+    "notKept": "{file} se nepodařilo uložit do pracovní složky: {text}",
     "tooLong": "Tohle už je padesáté kolo. Zkus menší úkol.",
     "noServer": "Můj server neodpovídá."
   },

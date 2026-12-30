@@ -1,7 +1,12 @@
 import { onMounted, onUnmounted, ref, shallowRef } from 'vue';
 import { redraw } from '../src/redraw.js';
 
-const MOST = 4;
+// How many go along at once, and how many of them as pictures.
+const MOST = 8;
+const PICTURES = 4;
+const LARGEST = 20 * 2 ** 20;
+// In base64, which is a third longer. The server takes 100 MB in one piece, and the pictures need some of it.
+const TOGETHER = (50 * 2 ** 20 * 4) / 3;
 // No brain looks any closer than this.
 const LONGEST = 2000;
 const SMALL = 240;
@@ -19,6 +24,17 @@ function jpeg(canvas) {
   return canvas.toDataURL('image/jpeg', 0.88);
 }
 
+const base64 = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    // Nothing at all has no comma in some browsers.
+    reader.onload = () => resolve(reader.result.split(',')[1] ?? '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+
+const weigh = (files) => files.reduce((sum, { data }) => sum + data.length, 0);
+
 // The one for the brain and a small one for the panel. A file that is no picture fails.
 async function pack(file) {
   const [whole, small] = await redraw(file, within(LONGEST), within(SMALL));
@@ -26,25 +42,48 @@ async function pack(file) {
   return { url: png?.length < HEAVY ? png : jpeg(whole), small: jpeg(small) };
 }
 
-/** The pictures that are pasted or dropped while `open` says yes, and what went wrong with them. */
-export function gather(open) {
+/**
+ * The pictures and files that are picked, pasted or dropped while `open` says yes, and what went wrong with them.
+ * `next` returns what was sent already and still waits for its turn.
+ */
+export function gather(open, next) {
   const pictures = shallowRef([]);
+  const files = shallowRef([]);
+  const piles = { pictures, files };
   const packing = ref(0);
-  const mishap = ref('');
+  // Whether the dialog of the system is open.
+  const picking = ref(false);
+  const mishap = shallowRef(null);
   const over = ref(false);
+  let sent = 0;
 
-  async function take(files) {
-    const room = MOST - pictures.value.length - packing.value;
-    mishap.value = files.length > room ? 'picture.most' : '';
-    const taken = files.slice(0, room);
+  const weight = () => (next() ? sent : 0) + weigh(files.value);
+  const crowded = () => pictures.value.length + (next()?.pictures.length ?? 0) >= PICTURES;
+
+  // What cannot be a picture goes along as a file.
+  async function stow(file) {
+    const { name, type } = file;
+    if ((!type || type.startsWith('image/')) && !crowded()) {
+      const picture = await pack(file).catch(() => null);
+      if (picture && !crowded()) return void (pictures.value = [...pictures.value, picture]);
+    }
+    if (file.size > LARGEST) return { key: 'file.large', name };
+    const data = await base64(file).catch(() => null);
+    if (data === null) return { key: 'file.broken', name };
+    if (weight() + data.length > TOGETHER) return { key: 'file.heavy', name };
+    files.value = [...files.value, { name, kind: type, data }];
+    return type.startsWith('image/') && crowded() ? { key: 'picture.most' } : null;
+  }
+
+  async function take(found) {
+    const waiting = next();
+    const there = pictures.value.length + files.value.length + (waiting ? waiting.pictures.length + waiting.files.length : 0);
+    const room = Math.max(0, MOST - there - packing.value);
+    mishap.value = found.length > room ? { key: 'file.most' } : null;
+    const taken = found.slice(0, room);
     packing.value += taken.length;
     for (const file of taken) {
-      try {
-        const picture = await pack(file);
-        pictures.value = [...pictures.value, picture];
-      } catch {
-        mishap.value = 'picture.broken';
-      }
+      mishap.value = (await stow(file)) ?? mishap.value;
       packing.value--;
     }
   }
@@ -75,15 +114,25 @@ export function gather(open) {
   onMounted(() => Object.entries(ears).forEach(([type, hear]) => window.addEventListener(type, hear)));
   onUnmounted(() => Object.entries(ears).forEach(([type, hear]) => window.removeEventListener(type, hear)));
 
-  function drop(i) {
-    pictures.value = pictures.value.filter((_, at) => at !== i);
-    mishap.value = '';
+  function drop(pile, i) {
+    piles[pile].value = piles[pile].value.filter((_, at) => at !== i);
+    mishap.value = null;
   }
 
   function clear() {
     pictures.value = [];
-    mishap.value = '';
+    files.value = [];
+    mishap.value = null;
+    picking.value = false;
   }
 
-  return { pictures, packing, mishap, over, drop, clear };
+  /** Everything, for a wish that is sent. */
+  function handOver() {
+    sent = weight();
+    const all = Object.entries(piles).map(([name, pile]) => [name, pile.value]).filter(([, pile]) => pile.length);
+    clear();
+    return Object.fromEntries(all);
+  }
+
+  return { pictures, files, packing, picking, mishap, over, take, drop, clear, handOver };
 }

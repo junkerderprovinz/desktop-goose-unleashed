@@ -529,6 +529,45 @@ everywhere('a picture dropped beside the bubble goes along, scaled down for the 
   assert.deepEqual(errors, []);
 });
 
+everywhere('what is picked with the clip goes along as it is', async (browser) => {
+  const { page, frame, told, ask, set, errors } = await open(browser, 'http://goose.test/');
+  await ask('panel', question);
+  await set({ seat: [300, 200, 'M0 0H360V200H0Z', 1, 1] });
+  await frame.locator('.panel textarea').fill('Read it');
+  const [dialog] = await Promise.all([page.waitForEvent('filechooser'), frame.locator('.clip').click()]);
+  assert.ok(dialog.isMultiple());
+  await dialog.setFiles([
+    { name: 'list.txt', mimeType: 'text/plain', buffer: Buffer.from('milk') },
+    { name: 'nothing.bin', mimeType: 'application/octet-stream', buffer: Buffer.from('') },
+  ]);
+  await frame.locator('.files li').nth(1).waitFor();
+  await page.keyboard.press('Enter');
+  const [, json] = (await told()).find(([name]) => name === 'panel');
+  assert.deepEqual(JSON.parse(json), {
+    act: 'send',
+    text: 'Read it',
+    files: [{ name: 'list.txt', kind: 'text/plain', data: 'bWlsaw==' }, { name: 'nothing.bin', kind: 'application/octet-stream', data: '' }],
+  });
+  assert.deepEqual(errors, []);
+});
+
+everywhere('the buttons below the field stay in one line in the smallest bubble', async (browser) => {
+  const talk = { phase: 'done', prompt: 'Tidy up', log: [], confirm: null, result: 'Done.', files: [`${'long '.repeat(30)}.txt`] };
+  for (const language of ['nl', 'ru', 'fi', 'ar']) {
+    const { frame, ask, set, page } = await open(browser, 'http://goose.test/', { saved: { ...settings, language, bubble: [280] } });
+    await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+    for (const view of [question, talk, { ...talk, phase: 'work', result: '' }]) {
+      await ask('panel', view);
+      await frame.locator(`.talk.${view.phase}`).waitFor();
+      const [inside, room] = await frame.locator('.talk').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+      assert.equal(inside, room, `${language} ${view.phase}`);
+      const tops = await frame.locator('.talk form .act').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
+      assert.equal(new Set(tops).size, 1, `${language} ${view.phase}`);
+    }
+    await page.context().close();
+  }
+});
+
 everywhere('what was said stays on the page until a second press empties the history', async (browser) => {
   const { page, frame, ask, set } = await open(browser, 'http://goose.test/');
   await ask('remember', { at: 1e12, from: null, prompt: 'Tidy up', pictures: [], answer: 'All tidy.', failed: false, note: '' });

@@ -20,6 +20,7 @@
   "newTask": "Ny opgave",
   "writeBack": "Skriv tilbage",
   "sayInstead": "Eller skriv, hvad jeg skal gøre i stedet",
+  "attach": "Vedhæft billeder eller filer",
   "next": "Det næste",
   "thoughts": "Tanker",
   "stop": "Stop",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Dit billede",
     "remove": "Fjern billedet",
-    "most": "Jeg kan ikke bære mere end fire billeder.",
-    "broken": "Det kan jeg ikke åbne som et billede."
+    "most": "Jeg kan ikke bære mere end fire billeder. De andre kommer med som filer."
+  },
+  "file": {
+    "remove": "Fjern {name}",
+    "most": "Jeg kan ikke bære mere end otte ting ad gangen.",
+    "large": "{name} fylder over 20 MB. Det er for tungt for mig.",
+    "heavy": "Med {name} bliver det over 50 MB. Send de andre først.",
+    "broken": "Jeg kan ikke læse {name}."
   },
   "history": {
     "title": "Historik",
@@ -897,6 +904,7 @@
     "noFeed": "Der er intet feed på den adresse.",
     "toolGone": "{name} fra værktøjskassen svarer ikke.",
     "noPictures": "{name} kan ikke se på billeder. Prøv igen uden.",
+    "notKept": "{file} kunne ikke gemmes i arbejdsmappen: {text}",
     "tooLong": "Jeg har været i gang i halvtreds runder. Prøv en mindre opgave.",
     "noServer": "Min server svarer ikke."
   },

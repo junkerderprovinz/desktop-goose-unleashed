@@ -20,6 +20,7 @@
   "newTask": "Uus ülesanne",
   "writeBack": "Kirjuta vastu",
   "sayInstead": "Või ütle, mida selle asemel teha",
+  "attach": "Lisa fotosid või faile",
   "next": "Järgmisena",
   "thoughts": "Mõtted",
   "stop": "Stopp",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Sinu pilt",
     "remove": "Eemalda pilt",
-    "most": "Üle nelja pildi ma kanda ei jaksa.",
-    "broken": "Seda ei saa pildina avada."
+    "most": "Üle nelja pildi ma kanda ei jaksa. Teised tulevad kaasa failidena."
+  },
+  "file": {
+    "remove": "Eemalda {name}",
+    "most": "Üle kaheksa asja korraga ma kanda ei jaksa.",
+    "large": "{name} on üle 20 MB. See on mulle liiga raske.",
+    "heavy": "Koos failiga {name} saab üle 50 MB. Saada teised enne ära.",
+    "broken": "Ma ei saa faili {name} lugeda."
   },
   "history": {
     "title": "Ajalugu",
@@ -898,6 +905,7 @@
     "noFeed": "Sellel aadressil pole voogu.",
     "toolGone": "Tööriistakasti {name} ei vasta.",
     "noPictures": "{name} ei oska pilte vaadata. Proovi ilma.",
+    "notKept": "Faili {file} ei õnnestunud töökausta salvestada: {text}",
     "tooLong": "Olen sellega viiskümmend ringi rabelenud. Proovi väiksemat ülesannet.",
     "noServer": "Mu server ei vasta."
   },

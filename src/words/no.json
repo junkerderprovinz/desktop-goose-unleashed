@@ -20,6 +20,7 @@
   "newTask": "Ny oppgave",
   "writeBack": "Skriv tilbake",
   "sayInstead": "Eller si hva jeg skal gjøre i stedet",
+  "attach": "Legg ved bilder eller filer",
   "next": "Neste",
   "thoughts": "Tanker",
   "stop": "Stopp",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Bildet ditt",
     "remove": "Fjern bildet",
-    "most": "Mer enn fire bilder klarer jeg ikke å bære.",
-    "broken": "Det lar seg ikke åpne som et bilde."
+    "most": "Mer enn fire bilder klarer jeg ikke å bære. De andre blir med som filer."
+  },
+  "file": {
+    "remove": "Fjern {name}",
+    "most": "Mer enn åtte ting om gangen klarer jeg ikke å bære.",
+    "large": "{name} er over 20 MB. Det er for tungt for meg.",
+    "heavy": "Med {name} blir det over 50 MB. Send de andre først.",
+    "broken": "Jeg kan ikke lese {name}."
   },
   "history": {
     "title": "Historikk",
@@ -897,6 +904,7 @@
     "noFeed": "Det er ingen feed på den adressen.",
     "toolGone": "{name} fra verktøykassa svarer ikke.",
     "noPictures": "{name} kan ikke se på bilder. Prøv igjen uten.",
+    "notKept": "{file} kunne ikke lagres i arbeidsmappa: {text}",
     "tooLong": "Jeg har holdt på i femti runder. Prøv en mindre oppgave.",
     "noServer": "Serveren min svarer ikke."
   },

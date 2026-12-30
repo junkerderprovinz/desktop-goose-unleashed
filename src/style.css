@@ -274,19 +274,29 @@ html, body {
 }
 
 .panel form button { white-space: nowrap; }
-.panel form:not(.note, .stacked) .row { margin: 0; }
+.panel .clip { padding-inline: 11px; }
+.panel .clip span { display: none; }
+.panel form:not(.note, .stacked) .row { margin: 0; margin-inline-start: auto; }
+/* A small bubble with a long word on the button has the field in a line of its own. */
+.panel .ask form { flex-wrap: wrap; }
+.panel .ask textarea { flex: 1 1 110px; min-width: 0; }
 
-/* Pulled small, the bubble has room for one word beside the other two glyphs. */
+/* Pulled small, the bubble has room for one word beside the other glyphs, or for two if there is only the clip. */
 .panel form.stacked { flex-direction: column; align-items: stretch; gap: 0; container-type: inline-size; }
 .panel :is(.stacked, .confirm) button { padding-inline: 11px; }
 @container (max-width: 365px) {
-  .stacked .act:not(.primary, :only-child, :nth-last-child(2):first-child) span {
+  .stacked .act:not(.primary, .clip + :nth-last-child(2)) span {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+@container (max-width: 300px) {
+  .stacked .act:not(.primary) span { display: none; }
+  .stacked .row { gap: 6px; }
+  .panel .stacked button { padding-inline: 8px; }
 }
 
 .panel :is(textarea, input) {
@@ -361,6 +371,44 @@ html, body {
   line-height: 1;
 }
 .panel .shots button:hover { filter: none; background: #4a463e; }
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.files li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.panel .files svg { position: static; flex: none; width: 12px; height: 12px; }
+.panel .files path { fill: currentColor; stroke: none; }
+.files bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.panel .files button {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-inline-end: -7px;
+  padding: 0;
+  background: none;
+  font-size: 15px;
+  line-height: 1;
+}
+.panel .files button:hover { filter: none; background: #ece9e2; }
 
 .history {
   list-style: none;

@@ -20,6 +20,7 @@
   "newTask": "Tugas baru",
   "writeBack": "Tulis balasan",
   "sayInstead": "Atau bilang apa gantinya",
+  "attach": "Lampirkan foto atau file",
   "next": "Berikutnya",
   "thoughts": "Pemikiran",
   "stop": "Stop",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Gambarmu",
     "remove": "Buang gambar",
-    "most": "Aku cuma kuat membawa empat gambar.",
-    "broken": "Itu tidak bisa dibuka sebagai gambar."
+    "most": "Aku cuma kuat membawa empat gambar. Yang lain ikut sebagai file."
+  },
+  "file": {
+    "remove": "Buang {name}",
+    "most": "Aku cuma kuat membawa delapan barang sekaligus.",
+    "large": "{name} lebih dari 20 MB. Itu terlalu berat buatku.",
+    "heavy": "Dengan {name} jadinya lebih dari 50 MB. Kirim yang lain dulu.",
+    "broken": "Aku tidak bisa membaca {name}."
   },
   "history": {
     "title": "Riwayat",
@@ -898,6 +905,7 @@
     "noFeed": "Tidak ada feed di alamat itu.",
     "toolGone": "{name} dari kotak alat tidak menjawab.",
     "noPictures": "{name} tidak bisa melihat gambar. Coba lagi tanpa gambar.",
+    "notKept": "{file} tidak bisa disimpan di folder kerja: {text}",
     "tooLong": "Aku sudah lima puluh putaran. Coba tugas yang lebih kecil.",
     "noServer": "Serverku tidak menjawab."
   },

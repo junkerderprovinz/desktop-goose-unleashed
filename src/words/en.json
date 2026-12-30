@@ -20,6 +20,7 @@
   "newTask": "New task",
   "writeBack": "Write back",
   "sayInstead": "Or say what to do instead",
+  "attach": "Attach photos or files",
   "next": "Up next",
   "thoughts": "Thoughts",
   "stop": "Stop",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Your picture",
     "remove": "Remove picture",
-    "most": "Four pictures are all I can carry.",
-    "broken": "I cannot open that as a picture."
+    "most": "Four pictures are all I can carry. The others come along as files."
+  },
+  "file": {
+    "remove": "Remove {name}",
+    "most": "Eight things at once are all I can carry.",
+    "large": "{name} is over 20 MB. That is too heavy for me.",
+    "heavy": "With {name} that makes over 50 MB. Send the others first.",
+    "broken": "I cannot read {name}."
   },
   "history": {
     "title": "History",
@@ -897,6 +904,7 @@
     "noFeed": "There is no feed at that address.",
     "toolGone": "{name} from the toolbox does not answer.",
     "noPictures": "{name} cannot look at pictures. Try again without one.",
+    "notKept": "{file} could not be saved in the work folder: {text}",
     "tooLong": "I have been at this for fifty rounds. Try a smaller task.",
     "noServer": "My server does not answer."
   },

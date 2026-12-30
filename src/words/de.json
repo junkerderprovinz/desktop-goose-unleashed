@@ -20,6 +20,7 @@
   "newTask": "Neue Aufgabe",
   "writeBack": "Antworten",
   "sayInstead": "Oder sag, was ich stattdessen tun soll",
+  "attach": "Fotos oder Dateien anhängen",
   "next": "Kommt als Nächstes",
   "thoughts": "Gedanken",
   "stop": "Stopp",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Dein Bild",
     "remove": "Bild entfernen",
-    "most": "Mehr als vier Bilder kann ich nicht tragen.",
-    "broken": "Das lässt sich nicht als Bild öffnen."
+    "most": "Mehr als vier Bilder kann ich nicht tragen. Die anderen kommen als Dateien mit."
+  },
+  "file": {
+    "remove": "{name} entfernen",
+    "most": "Mehr als acht Sachen auf einmal kann ich nicht tragen.",
+    "large": "{name} hat über 20 MB. Das ist mir zu schwer.",
+    "heavy": "Mit {name} werden es über 50 MB. Schick die anderen zuerst.",
+    "broken": "{name} kann ich nicht lesen."
   },
   "history": {
     "title": "Verlauf",
@@ -898,6 +905,7 @@
     "noFeed": "Unter dieser Adresse liegt kein Feed.",
     "toolGone": "{name} aus der Werkzeugkiste meldet sich nicht.",
     "noPictures": "{name} kann keine Bilder ansehen. Versuch es ohne.",
+    "notKept": "{file} ließ sich nicht im Arbeitsordner speichern: {text}",
     "tooLong": "Ich bin schon fünfzig Runden dran. Gib mir eine kleinere Aufgabe.",
     "noServer": "Mein Server meldet sich nicht."
   },

@@ -20,6 +20,7 @@
   "newTask": "Nowe zadanie",
   "writeBack": "Odpisz",
   "sayInstead": "Albo napisz, co mam zrobić zamiast tego",
+  "attach": "Dołącz zdjęcia lub pliki",
   "next": "Następne",
   "thoughts": "Myśli",
   "stop": "Stop",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Twój obrazek",
     "remove": "Usuń obrazek",
-    "most": "Więcej niż czterech obrazków nie uniosę.",
-    "broken": "Tego nie da się otworzyć jako obrazka."
+    "most": "Więcej niż czterech obrazków nie uniosę. Pozostałe idą jako pliki."
+  },
+  "file": {
+    "remove": "Usuń {name}",
+    "most": "Więcej niż ośmiu rzeczy naraz nie uniosę.",
+    "large": "{name} ma ponad 20 MB. To dla mnie za ciężkie.",
+    "heavy": "Z {name} wychodzi ponad 50 MB. Wyślij najpierw pozostałe.",
+    "broken": "Nie mogę odczytać {name}."
   },
   "history": {
     "title": "Historia",
@@ -898,6 +905,7 @@
     "noFeed": "Pod tym adresem nie ma kanału.",
     "toolGone": "{name} z przybornika nie odpowiada.",
     "noPictures": "{name} nie umie oglądać obrazków. Spróbuj bez nich.",
+    "notKept": "Nie udało się zapisać {file} w folderze roboczym: {text}",
     "tooLong": "To już pięćdziesiąta runda. Daj mi mniejsze zadanie.",
     "noServer": "Mój serwer nie odpowiada."
   },

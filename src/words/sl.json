@@ -20,6 +20,7 @@
   "newTask": "Nova naloga",
   "writeBack": "Odgovori",
   "sayInstead": "Ali povej, kaj naj naredim namesto tega",
+  "attach": "Priloži fotografije ali datoteke",
   "next": "Naslednje",
   "thoughts": "Misli",
   "stop": "Stoj",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Tvoja slika",
     "remove": "Odstrani sliko",
-    "most": "Več kot štirih slik ne morem nositi.",
-    "broken": "Tega ni mogoče odpreti kot sliko."
+    "most": "Več kot štirih slik ne morem nositi. Druge gredo zraven kot datoteke."
+  },
+  "file": {
+    "remove": "Odstrani {name}",
+    "most": "Več kot osem stvari naenkrat ne morem nositi.",
+    "large": "{name} ima več kot 20 MB. To je zame pretežko.",
+    "heavy": "Z {name} je to več kot 50 MB. Najprej pošlji druge.",
+    "broken": "Ne morem prebrati {name}."
   },
   "history": {
     "title": "Zgodovina",
@@ -898,6 +905,7 @@
     "noFeed": "Na tem naslovu ni vira.",
     "toolGone": "{name} iz zaboja z orodjem se ne oglasi.",
     "noPictures": "{name} ne zna gledati slik. Poskusi brez njih.",
+    "notKept": "{file} ni bilo mogoče shraniti v delovno mapo: {text}",
     "tooLong": "To je že petdeseti krog. Daj mi manjšo nalogo.",
     "noServer": "Moj strežnik se ne oglasi."
   },

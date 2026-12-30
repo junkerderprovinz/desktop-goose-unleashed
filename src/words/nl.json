@@ -20,6 +20,7 @@
   "newTask": "Nieuwe taak",
   "writeBack": "Schrijf terug",
   "sayInstead": "Of zeg wat ik in plaats daarvan moet doen",
+  "attach": "Foto’s of bestanden toevoegen",
   "next": "Hierna",
   "thoughts": "Gedachten",
   "stop": "Stop",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Jouw afbeelding",
     "remove": "Afbeelding weghalen",
-    "most": "Meer dan vier afbeeldingen kan ik niet dragen.",
-    "broken": "Dat kan ik niet als afbeelding openen."
+    "most": "Meer dan vier afbeeldingen kan ik niet dragen. De andere gaan mee als bestand."
+  },
+  "file": {
+    "remove": "{name} weghalen",
+    "most": "Meer dan acht dingen tegelijk kan ik niet dragen.",
+    "large": "{name} is groter dan 20 MB. Dat is me te zwaar.",
+    "heavy": "Met {name} erbij is het meer dan 50 MB. Stuur eerst de andere.",
+    "broken": "Ik kan {name} niet lezen."
   },
   "history": {
     "title": "Geschiedenis",
@@ -897,6 +904,7 @@
     "noFeed": "Op dat adres staat geen feed.",
     "toolGone": "{name} uit de gereedschapskist geeft geen antwoord.",
     "noPictures": "{name} kan geen afbeeldingen bekijken. Probeer het zonder.",
+    "notKept": "{file} kon niet in de werkmap worden opgeslagen: {text}",
     "tooLong": "Ik ben al vijftig rondes bezig. Probeer een kleinere taak.",
     "noServer": "Mijn server geeft geen antwoord."
   },

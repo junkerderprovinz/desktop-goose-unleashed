@@ -4,6 +4,7 @@ import { settings } from '../src/store.js';
 import Act from './Act.vue';
 import { sendOnEnter } from './enter.js';
 import Field from './Field.vue';
+import Files from './Files.vue';
 import Grips from './Grips.vue';
 import History from './History.vue';
 import { numberOf } from '../src/talks.js';
@@ -13,9 +14,10 @@ import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
-// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, talk, earlier, prompt, pictures, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
+// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, talk, earlier, prompt, pictures, files, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
 // talk = the number of the talk in the history
-// earlier = [{ prompt, pictures, answer, made, failed }], and next = { prompt, pictures } or null waits for the end of the task
+// earlier = [{ prompt, pictures, files, answer, made, failed }], and next = { prompt, pictures, files } or null waits for the
+// end of the task. Of the files these are the names
 // log = [{ kind: 'step'|'say'|'told'|'picture', label, text, status: 'run'|'wait'|'ok'|'skip', unasked, file, url }]
 // draft = what there is of the answer so far, and thoughts = what the brain says to itself on the way
 // confirm = { label, path, detail, note } or null
@@ -66,8 +68,8 @@ function resume(rounds) {
 }
 
 const talks = () => ['work', 'done'].includes(props.view.phase);
-const loot = gather(() => (props.view.phase === 'ask' || talks()) && !past.value);
-const { pictures, packing, mishap } = loot;
+const loot = gather(() => (props.view.phase === 'ask' || talks()) && !past.value, () => props.view.next);
+const { pictures, files, packing, picking, mishap } = loot;
 
 // The history puts the field away, and what is in there has to be there again afterwards.
 const draft = ref('');
@@ -76,7 +78,6 @@ const note = ref('');
 function send(wish) {
   say('send', wish);
   draft.value = '';
-  loot.clear();
 }
 const unlock = (e) => say('password', { text: new FormData(e.target).get('password') });
 
@@ -131,7 +132,8 @@ watch(() => props.view.phase, (phase, before) => {
 });
 // Whoever looks something up still has to see the question or the answer that comes in.
 watch([() => props.view.phase, () => Boolean(props.view.confirm), () => props.view.talk], () => (past.value = null));
-const writes = () => (talks() ? Boolean(draft.value || pictures.value.length) : note.value !== '');
+// She stays as long as something is not sent yet, or is still being picked.
+const writes = () => (talks() ? Boolean(draft.value || pictures.value.length || files.value.length || picking.value) : note.value !== '');
 watch(writes, (on) => (talks() || props.view.phase === 'letter') && say('writes', { on }));
 
 // The steps are followed to the last one, but an answer is read from its first line. Whoever scrolls away from one that
@@ -159,8 +161,8 @@ function settle() {
 // Until a picture is loaded it takes no room.
 const grown = (e) => e.target.closest('.log .made') && talk.value.scrollTop === left && settle();
 
-// Pulled small, the panel has no room for the pictures and the field at once.
-watch([() => pictures.value.length, mishap], ([many, wrong]) => {
+// Pulled small, the panel has no room for what comes along and the field at once.
+watch([() => pictures.value.length + files.value.length, mishap], ([many, wrong]) => {
   if (wrong) talk.value.querySelector('.err')?.scrollIntoView({ block: 'nearest' });
   else if (many) talk.value.scrollTop = talks() ? talk.value.scrollHeight : 0;
 }, { flush: 'post' });
@@ -188,7 +190,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
 
     <template v-else-if="view.phase === 'lock'">
       <form @submit.prevent="unlock">
-        <input v-focus="Boolean(view.prompt || view.pictures?.length)" type="password" name="password" :aria-label="t('password')" />
+        <input v-focus="Boolean(view.prompt || view.pictures?.length || view.files?.length)" type="password" name="password" :aria-label="t('password')" />
         <Act glyph="SendTest" :text="t('send')" class="primary" type="submit" />
       </form>
       <p v-if="view.wrongPassword" class="said err">{{ t('wrongPassword') }}</p>
@@ -196,7 +198,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
 
     <template v-else-if="view.phase === 'ask'">
       <Field v-model="draft" :loot="loot" :label="t('ask')" :button="t('send')" @send="send" />
-      <div v-if="!pictures.length && !packing" class="chips">
+      <div v-if="!pictures.length && !files.length && !packing" class="chips">
         <button v-for="(example, i) in view.examples" :key="i" type="button" @click="say('example', { i })">{{ example }}</button>
       </div>
       <p v-if="view.demo" class="demo">{{ t('demo') }}</p>
@@ -217,11 +219,13 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       <section v-for="(exchange, i) in view.earlier" :key="i" class="earlier">
         <h2 v-if="exchange.prompt">{{ exchange.prompt }}</h2>
         <Shots v-if="exchange.pictures.length" :pictures="exchange.pictures" />
+        <Files v-if="exchange.files?.length" :names="exchange.files" />
         <Made v-for="made in exchange.made" :key="made.file" :made="made" />
         <Said :text="exchange.answer" :plain="exchange.failed" :class="{ err: exchange.failed }" @link="follow" />
       </section>
       <h2 v-if="view.prompt">{{ view.prompt }}</h2>
       <Shots v-if="view.pictures?.length" :pictures="view.pictures" />
+      <Files v-if="view.files?.length" :names="view.files" />
       <div v-if="view.thoughts" class="thoughts">
         <button class="fold" type="button" :aria-expanded="open" @click="unfold">
           <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></svg>{{ t('thoughts') }}
@@ -260,10 +264,11 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <small>{{ t('next') }}</small>
         <h2 v-if="view.next.prompt">{{ view.next.prompt }}</h2>
         <Shots v-if="view.next.pictures.length" :pictures="view.next.pictures" />
+        <Files v-if="view.next.files.length" :names="view.next.files" />
       </section>
       <div class="reply">
         <Field v-model="draft" hint :rows="1" :loot="loot" :label="t(view.confirm ? 'sayInstead' : 'writeBack')" :button="t('letter.send')" @send="send">
-          <Act v-if="view.phase === 'work'" glyph="Stop" :text="t('stop')" type="button" @click="say('stop')" />
+          <Act v-if="view.phase === 'work'" glyph="Stop" :text="t('stop')" :title="t('stop')" type="button" @click="say('stop')" />
           <template v-else>
             <Act glyph="Add" :text="t('newTask')" :title="t('newTask')" type="button" @click="say('new')" />
             <Act glyph="Close" :text="t('close')" :title="t('close')" type="button" @click="say('close')" />

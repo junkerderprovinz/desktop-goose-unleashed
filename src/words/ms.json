@@ -20,6 +20,7 @@
   "newTask": "Tugas baru",
   "writeBack": "Tulis balasan",
   "sayInstead": "Atau tulis apa yang patut saya buat sebagai ganti",
+  "attach": "Lampirkan foto atau fail",
   "next": "Seterusnya",
   "thoughts": "Fikiran",
   "stop": "Henti",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Gambar awak",
     "remove": "Buang gambar",
-    "most": "Saya larat bawa empat gambar saja.",
-    "broken": "Itu tak boleh dibuka sebagai gambar."
+    "most": "Saya larat bawa empat gambar saja. Yang lain ikut sebagai fail."
+  },
+  "file": {
+    "remove": "Buang {name}",
+    "most": "Saya larat bawa lapan benda saja sekali jalan.",
+    "large": "{name} lebih daripada 20 MB. Berat sangat untuk saya.",
+    "heavy": "Dengan {name} jadi lebih daripada 50 MB. Hantar yang lain dulu.",
+    "broken": "Saya tak boleh baca {name}."
   },
   "history": {
     "title": "Sejarah",
@@ -897,6 +904,7 @@
     "noFeed": "Tak ada suapan di alamat itu.",
     "toolGone": "{name} dari kotak alat tak menjawab.",
     "noPictures": "{name} tak boleh tengok gambar. Cuba lagi tanpa gambar.",
+    "notKept": "{file} tak dapat disimpan dalam folder kerja: {text}",
     "tooLong": "Dah lima puluh pusingan saya buat benda ni. Cuba tugas lebih kecil.",
     "noServer": "Pelayan saya tak menjawab."
   },

@@ -20,6 +20,7 @@
   "newTask": "Uusi tehtävä",
   "writeBack": "Vastaa",
   "sayInstead": "Tai kerro, mitä teen sen sijaan",
+  "attach": "Liitä kuvia tai tiedostoja",
   "next": "Seuraavaksi",
   "thoughts": "Ajatukset",
   "stop": "Seis",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Kuvasi",
     "remove": "Poista kuva",
-    "most": "Neljää kuvaa enempää en jaksa kantaa.",
-    "broken": "Tuo ei aukea kuvana."
+    "most": "Neljää kuvaa enempää en jaksa kantaa. Muut tulevat mukaan tiedostoina."
+  },
+  "file": {
+    "remove": "Poista {name}",
+    "most": "Kahdeksaa asiaa enempää en jaksa kantaa kerralla.",
+    "large": "{name} on yli 20 Mt. Se on minulle liian painava.",
+    "heavy": "Tiedoston {name} kanssa tulee yli 50 Mt. Lähetä muut ensin.",
+    "broken": "En pysty lukemaan tiedostoa {name}."
   },
   "history": {
     "title": "Historia",
@@ -898,6 +905,7 @@
     "noFeed": "Tuossa osoitteessa ei ole syötettä.",
     "toolGone": "Työkalupakin {name} ei vastaa.",
     "noPictures": "{name} ei osaa katsoa kuvia. Kokeile ilman.",
+    "notKept": "Tiedostoa {file} ei voitu tallentaa työkansioon: {text}",
     "tooLong": "Olen vääntänyt tätä viisikymmentä kierrosta. Kokeile pienempää tehtävää.",
     "noServer": "Palvelimeni ei vastaa."
   },

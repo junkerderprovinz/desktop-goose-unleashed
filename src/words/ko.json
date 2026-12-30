@@ -20,6 +20,7 @@
   "newTask": "새 작업",
   "writeBack": "답장 쓰기",
   "sayInstead": "아니면 대신 할 일을 적어 줘요",
+  "attach": "사진이나 파일 첨부",
   "next": "다음 차례",
   "thoughts": "생각",
   "stop": "중지",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "네 그림",
     "remove": "그림 빼기",
-    "most": "그림은 네 장까지만 들 수 있어.",
-    "broken": "그건 그림으로 열 수 없어."
+    "most": "그림은 네 장까지만 들 수 있어. 나머지는 파일로 가져갈게."
+  },
+  "file": {
+    "remove": "{name} 빼기",
+    "most": "한 번에 여덟 개까지만 들 수 있어.",
+    "large": "{name} 크기가 20MB를 넘어. 나한테는 너무 무거워.",
+    "heavy": "{name}까지 더하면 50MB를 넘어. 다른 것부터 보내 줘.",
+    "broken": "{name} 파일은 읽을 수가 없어."
   },
   "history": {
     "title": "기록",
@@ -897,6 +904,7 @@
     "noFeed": "그 주소엔 피드가 없어.",
     "toolGone": "도구 상자의 {name}, 대답이 없어.",
     "noPictures": "{name} 쪽은 그림을 못 봐. 그림 없이 다시 해 봐.",
+    "notKept": "작업 폴더에 {file} 저장 실패: {text}",
     "tooLong": "벌써 50바퀴째야. 더 작은 일을 시켜.",
     "noServer": "내 서버가 대답을 안 해."
   },

@@ -20,6 +20,7 @@
   "newTask": "Việc mới",
   "writeBack": "Viết trả lời",
   "sayInstead": "Hoặc bảo làm gì thay vào đó",
+  "attach": "Đính kèm ảnh hoặc tệp",
   "next": "Tiếp theo",
   "thoughts": "Suy nghĩ",
   "stop": "Dừng",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Ảnh của bạn",
     "remove": "Bỏ ảnh",
-    "most": "Ta chỉ mang nổi bốn tấm ảnh.",
-    "broken": "Cái đó không mở được dưới dạng ảnh."
+    "most": "Ta chỉ mang nổi bốn tấm ảnh. Mấy tấm còn lại đi kèm dưới dạng tệp."
+  },
+  "file": {
+    "remove": "Bỏ {name}",
+    "most": "Ta chỉ mang nổi tám thứ một lần.",
+    "large": "{name} lớn hơn 20 MB. Nặng quá, ta không mang nổi.",
+    "heavy": "Thêm {name} là hơn 50 MB. Gửi mấy cái kia trước đi.",
+    "broken": "Ta không đọc được {name}."
   },
   "history": {
     "title": "Lịch sử",
@@ -897,6 +904,7 @@
     "noFeed": "Địa chỉ đó không có nguồn tin.",
     "toolGone": "{name} trong hộp đồ nghề không trả lời.",
     "noPictures": "{name} không xem được ảnh. Thử lại mà không kèm ảnh.",
+    "notKept": "Không lưu được {file} vào thư mục làm việc: {text}",
     "tooLong": "Ta làm năm mươi vòng rồi. Giao việc nhỏ hơn đi.",
     "noServer": "Máy chủ của ta không trả lời."
   },

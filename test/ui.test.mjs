@@ -32,7 +32,16 @@ page.document.createElement = (name, ...more) => {
   canvas.toDataURL = (type) => `data:${type};${Math.trunc(canvas.width)}x${Math.trunc(canvas.height)}`;
   return canvas;
 };
+// The one of happy-dom knows only files of its own.
+globalThis.FileReader = class {
+  async readAsDataURL(file) {
+    this.result = `data:${file.type};base64,${Buffer.from(await file.arrayBuffer()).toString('base64')}`;
+    this.onload();
+  }
+};
 const image = (sides, type = 'image/png') => new File([sides], 'shot', { type });
+const file = (name, contents = 'milk', type = '') => new File([contents], name, { type });
+const parcel = (name, contents = 'milk', kind = '') => ({ name, kind, data: btoa(contents) });
 
 async function until(done) {
   for (let i = 0; i < 100 && !done(); i++) await new Promise((resolve) => setTimeout(resolve, 5));
@@ -151,12 +160,12 @@ test('the log tells how each step went', async () => {
 test('what can be done with an answer stands in one line with the button that sends, each with its glyph', async () => {
   const { acts, el, press, show } = await panel({ ...work, phase: 'done', result: 'All tidy.' });
   const line = () => [...el.querySelectorAll('form .row > button')].map((b) => [b.textContent, Boolean(b.querySelector('svg path'))]);
-  assert.deepEqual(line(), [['New task', true], ['Close', true], ['Send', true]]);
+  assert.deepEqual(line(), [['Attach photos or files', true], ['New task', true], ['Close', true], ['Send', true]]);
   press('New task');
   press('Close');
   assert.deepEqual(acts, [{ act: 'new' }, { act: 'close' }]);
   await show({ view: work });
-  assert.deepEqual(line(), [['Stop', true], ['Send', true]]);
+  assert.deepEqual(line(), [['Attach photos or files', true], ['Stop', true], ['Send', true]]);
 });
 
 const made = { file: 'goose.png', url: 'data:image/png;base64,AA==' };
@@ -277,7 +286,7 @@ test('what is being written stays there when she finishes in the meantime', asyn
 
 test('the talk so far stands above the task, and what waits stands below it', async () => {
   const earlier = [{ prompt: 'Is it raining?', pictures: [], answer: 'Yes.', failed: false }];
-  const { el, find, show } = await panel({ ...work, earlier, next: { prompt: 'The shed too', pictures: [] } });
+  const { el, find, show } = await panel({ ...work, earlier, next: { prompt: 'The shed too', pictures: [], files: [] } });
   assert.deepEqual([...el.querySelectorAll('.talk h2')].map((h) => h.textContent), ['Is it raining?', 'Tidy up', 'The shed too']);
   assert.equal(find('.earlier .said').textContent, 'Yes.');
   assert.equal(find('.next small').textContent, 'Up next');
@@ -399,6 +408,16 @@ test('a talk in the history unfolds to everything that was said in it', async ()
   await nextTick();
   assert.equal(row.querySelector('.fold').getAttribute('aria-expanded'), 'true');
   assert.deepEqual([...row.querySelectorAll('h2, .said strong')].map((el) => el.textContent), ['Question 1', 'Answer 1', 'Question 4', 'Answer 4']);
+});
+
+test('a talk that began with files alone goes by their names', async () => {
+  const { rows: [row], find } = await history(ask, [said(1, { prompt: '', files: ['a.pdf', 'b.txt'] })]);
+  assert.equal(row.querySelector('h2').textContent, 'a.pdf, b.txt');
+  assert.equal(row.querySelector('.shots'), null);
+  row.querySelector('.fold').click();
+  await nextTick();
+  assert.deepEqual([...row.querySelectorAll('.files li')].map((li) => li.title), ['a.pdf', 'b.txt']);
+  assert.equal(find('.files button'), null);
 });
 
 test('a talk that began with a picture alone shows it', async () => {
@@ -745,14 +764,117 @@ test('a picture can be taken out again', async () => {
   await show(null);
 });
 
-test('four pictures are enough, and a file that is no picture is turned down', async () => {
+const chips = (el) => [...el.querySelectorAll('.files li')];
+/** Picks files in the dialog of the system, or closes it without any. */
+function choose(find, files) {
+  const dialog = find('input[type=file]');
+  Object.defineProperty(dialog, 'files', { value: files, configurable: true });
+  dialog.dispatchEvent(new page.Event(files.length ? 'change' : 'cancel'));
+}
+
+test('the clip opens the dialog of the system, and what is picked goes along with the task', async () => {
+  const { acts, el, find, press, show } = await panel(ask);
+  const clip = find('.clip');
+  assert.deepEqual([clip.type, clip.title, clip.getAttribute('aria-label')], ['button', 'Attach photos or files', 'Attach photos or files']);
+  let opened = 0;
+  find('input[type=file]').click = () => opened++;
+  clip.click();
+  assert.equal(opened, 1);
+  choose(find, [file('list.txt'), image('10x10'), file('report.pdf', 'pages', 'application/pdf')]);
+  assert.equal(page.document.activeElement, find('textarea'));
+  await until(() => chips(el).length === 2 && find('.shots img'));
+  assert.equal(find('.chips'), null);
+  press('Go');
+  assert.deepEqual(acts.filter(({ act }) => act === 'send'), [{
+    act: 'send',
+    text: '',
+    pictures: [{ url: 'data:image/png;10x10', small: 'data:image/jpeg;10x10' }],
+    files: [parcel('list.txt'), parcel('report.pdf', 'pages', 'application/pdf')],
+  }]);
+  await nextTick();
+  assert.equal(find('.files'), null);
+  await show(null);
+});
+
+test('she stays while the dialog is open and as long as a file is not sent', async () => {
+  const { acts, el, find, show } = await panel({ ...work, phase: 'done', result: 'Done.' });
+  const writes = async () => (await nextTick(), acts.at(-1));
+  find('input[type=file]').click = () => {};
+  find('.clip').click();
+  assert.deepEqual(await writes(), { act: 'writes', on: true });
+  choose(find, []);
+  assert.deepEqual(await writes(), { act: 'writes', on: false });
+  hand('drop', [file('list.txt')]);
+  await until(() => chips(el).length);
+  assert.deepEqual(await writes(), { act: 'writes', on: true });
+  await show(null);
+});
+
+test('a file has its whole name as a title and can be taken out again', async () => {
+  const { acts, el, find, press, show } = await panel(ask);
+  const long = 'The minutes of the meeting by the pond, second draft.docx';
+  hand('paste', [file(long), file('empty.txt', '')]);
+  await until(() => chips(el).length === 2);
+  const [first] = chips(el);
+  assert.deepEqual([first.title, first.querySelector('bdi').textContent], [long, 'The minutes of the…draft.docx']);
+  assert.equal(first.querySelector('button').getAttribute('aria-label'), `Remove ${long}`);
+  first.querySelector('button').click();
+  await nextTick();
+  assert.equal(page.document.activeElement, find('textarea'));
+  press('Go');
+  assert.deepEqual(acts[0].files, [parcel('empty.txt', '')]);
+  await show(null);
+});
+
+test('files show with what was said, now, before and up next', async () => {
+  const earlier = [{ prompt: 'Look', pictures: [], files: ['a.txt'], answer: 'Yes.', failed: false }];
+  const { el, show } = await panel({ ...work, earlier, files: ['b.txt'], next: { prompt: '', pictures: [], files: ['c.txt'] } });
+  assert.deepEqual(chips(el).map((li) => li.title), ['a.txt', 'b.txt', 'c.txt']);
+  assert.equal(el.querySelector('.files button'), null);
+  await show(null);
+});
+
+test('a picture nobody can open and one too many go along as files', async () => {
   const { el, find, show } = await panel(ask);
-  hand('drop', [image('text', 'application/pdf')]);
-  await until(() => find('.err'));
-  assert.match(find('.err').textContent, /cannot open that/);
+  hand('drop', [image('raw', 'image/tiff')]);
+  await until(() => chips(el).length === 1);
+  assert.equal(find('.err'), null);
   hand('drop', Array.from({ length: 5 }, () => image('10x10')));
-  await until(() => el.querySelectorAll('.shots li').length === 4);
-  assert.match(find('.err').textContent, /Four pictures/);
+  await until(() => chips(el).length === 2);
+  assert.equal(el.querySelectorAll('.shots li').length, 4);
+  assert.match(find('.err').textContent, /four pictures/i);
+  await show(null);
+});
+
+test('eight things are enough, together with those that wait already', async () => {
+  const next = { prompt: '', pictures: ['data:,a'], files: ['a.txt', 'b.txt'] };
+  const { el, find, show } = await panel({ ...work, next });
+  hand('drop', Array.from({ length: 6 }, (_, i) => file(`${i}.txt`)));
+  await until(() => el.querySelectorAll('.reply .files li').length === 5);
+  assert.match(find('.err').textContent, /eight/i);
+  await show(null);
+});
+
+test('a file that is too large, too heavy with the others or not there is turned down by its name', async () => {
+  const { el, find, show } = await panel(ask);
+  const large = (name, size) => Object.defineProperty(file(name), 'size', { value: size });
+  hand('drop', [large('film.mkv', 21 * 2 ** 20)]);
+  await until(() => find('.err'));
+  assert.match(find('.err').textContent, /film\.mkv/);
+  const { FileReader } = globalThis;
+  globalThis.FileReader = class {
+    readAsDataURL({ name }) {
+      if (name === 'folder') return this.onerror();
+      this.result = `data:;base64,${'A'.repeat((18 * 2 ** 20 * 4) / 3)}`;
+      this.onload();
+    }
+  };
+  hand('drop', [file('folder')]);
+  await until(() => find('.err')?.textContent.includes('folder'));
+  hand('drop', ['a.zip', 'b.zip', 'c.zip'].map((name) => file(name)));
+  await until(() => find('.err')?.textContent.includes('c.zip'));
+  assert.deepEqual(chips(el).map((li) => li.title), ['a.zip', 'b.zip']);
+  globalThis.FileReader = FileReader;
   await show(null);
 });
 

@@ -20,6 +20,7 @@
   "newTask": "Nuovo compito",
   "writeBack": "Rispondi",
   "sayInstead": "Oppure dimmi cosa fare invece",
+  "attach": "Allega foto o file",
   "next": "Poi",
   "thoughts": "Pensieri",
   "stop": "Ferma",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "La tua immagine",
     "remove": "Togli l’immagine",
-    "most": "Più di quattro immagini non riesco a portarle.",
-    "broken": "Questo non si apre come immagine."
+    "most": "Più di quattro immagini non riesco a portarle. Le altre vengono come file."
+  },
+  "file": {
+    "remove": "Togli {name}",
+    "most": "Più di otto cose alla volta non riesco a portarle.",
+    "large": "{name} supera i 20 MB. È troppo pesante per me.",
+    "heavy": "Con {name} si superano i 50 MB. Manda prima il resto.",
+    "broken": "Non riesco a leggere {name}."
   },
   "history": {
     "title": "Cronologia",
@@ -897,6 +904,7 @@
     "noFeed": "A quell’indirizzo non c’è nessun feed.",
     "toolGone": "{name} dalla cassetta degli attrezzi non risponde.",
     "noPictures": "{name} non può guardare le immagini. Riprova senza.",
+    "notKept": "Non è stato possibile salvare {file} nella cartella di lavoro: {text}",
     "tooLong": "Ci lavoro da cinquanta giri. Prova con un compito più piccolo.",
     "noServer": "Il mio server non risponde."
   },

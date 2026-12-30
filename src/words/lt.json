@@ -20,6 +20,7 @@
   "newTask": "Nauja užduotis",
   "writeBack": "Atsakyk",
   "sayInstead": "Arba parašyk, ką daryti vietoj to",
+  "attach": "Pridėti nuotraukų ar failų",
   "next": "Toliau",
   "thoughts": "Mintys",
   "stop": "Stabdyti",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Tavo paveikslėlis",
     "remove": "Pašalinti paveikslėlį",
-    "most": "Daugiau nei keturių paveikslėlių nepanešu.",
-    "broken": "To nepavyksta atverti kaip paveikslėlio."
+    "most": "Daugiau nei keturių paveikslėlių nepanešu. Kiti keliauja kaip failai."
+  },
+  "file": {
+    "remove": "Pašalinti {name}",
+    "most": "Daugiau nei aštuonių daiktų vienu metu nepanešu.",
+    "large": "{name} didesnis nei 20 MB. Man per sunku.",
+    "heavy": "Su {name} būtų daugiau nei 50 MB. Pirma išsiųsk kitus.",
+    "broken": "Nepavyksta perskaityti {name}."
   },
   "history": {
     "title": "Istorija",
@@ -898,6 +905,7 @@
     "noFeed": "Tuo adresu jokio srauto nėra.",
     "toolGone": "{name} iš įrankių dėžės neatsiliepia.",
     "noPictures": "{name} nemoka žiūrėti paveikslėlių. Pabandyk be jų.",
+    "notKept": "Nepavyko įrašyti {file} į darbo aplanką: {text}",
     "tooLong": "Vargstu jau penkiasdešimt ratų. Pabandyk mažesnę užduotį.",
     "noServer": "Mano serveris neatsiliepia."
   },

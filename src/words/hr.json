@@ -20,6 +20,7 @@
   "newTask": "Novi zadatak",
   "writeBack": "Odgovori",
   "sayInstead": "Ili reci što da napravim umjesto toga",
+  "attach": "Priloži fotografije ili datoteke",
   "next": "Slijedi",
   "thoughts": "Misli",
   "stop": "Stani",
@@ -35,8 +36,14 @@
   "picture": {
     "yours": "Tvoja slika",
     "remove": "Ukloni sliku",
-    "most": "Više od četiri slike ne mogu nositi.",
-    "broken": "To se ne može otvoriti kao slika."
+    "most": "Više od četiri slike ne mogu nositi. Ostale idu kao datoteke."
+  },
+  "file": {
+    "remove": "Ukloni {name}",
+    "most": "Više od osam stvari odjednom ne mogu nositi.",
+    "large": "{name} ima više od 20 MB. To mi je preteško.",
+    "heavy": "Uz {name} to je više od 50 MB. Prvo pošalji ostale.",
+    "broken": "Ne mogu pročitati {name}."
   },
   "history": {
     "title": "Povijest",
@@ -898,6 +905,7 @@
     "noFeed": "Na toj adresi nema feeda.",
     "toolGone": "{name} iz kutije s alatom ne javlja se.",
     "noPictures": "{name} ne može gledati slike. Pokušaj bez njih.",
+    "notKept": "{file} se ne može spremiti u radnu mapu: {text}",
     "tooLong": "Ovo je već pedeseti krug. Daj mi manji zadatak.",
     "noServer": "Moj poslužitelj se ne javlja."
   },
