@@ -202,9 +202,12 @@ mod tests {
     const GREEN: Color = Color::from_rgb8(47, 158, 68);
     const WHOLE: Rect = Rect::new(0., 0., 1., 1.);
 
-    /// One for all tests, because the Vulkan loader on Linux can crash while several come and go at once.
-    static INSTANCE: LazyLock<wgpu::Instance> =
-        LazyLock::new(|| wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle()));
+    /// One card for all tests, because opening several at once crashes the Vulkan loader on Linux.
+    static CARD: LazyLock<(wgpu::Device, wgpu::Queue)> = LazyLock::new(|| {
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+        let (_, device, queue) = pollster::block_on(card(&instance, None)).unwrap();
+        (device, queue)
+    });
 
     /// Paints onto a texture nobody sees.
     struct Bench {
@@ -242,7 +245,7 @@ mod tests {
 
     impl Bench {
         fn new() -> Self {
-            let (_, device, queue) = pollster::block_on(card(&INSTANCE, None)).unwrap();
+            let (device, queue) = CARD.clone();
             let letters = Letters::new(&on_disk());
             let studio = Studio::new(device.clone(), queue.clone(), wgpu::TextureFormat::Rgba8Unorm, letters.clone(), on_disk());
             Self { device, queue, letters, studio }
