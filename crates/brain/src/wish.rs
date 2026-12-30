@@ -23,6 +23,8 @@ enum Wish {
         calendars: Vec<Calendar>,
         from: i64,
         to: i64,
+        #[serde(default)]
+        zone: String,
     },
     News {
         feeds: Vec<Feed>,
@@ -63,7 +65,7 @@ async fn answer(wish: Value, host: &Host) -> Result<Value, Problem> {
         Wish::Greet { brain, folder } => json!(greet(brain, &folder, host).await?),
         Wish::Knock { tool, folder } => json!(knock(&tool, &folder, host).await?),
         Wish::Models { brain } => json!(models(&brain, host).await?),
-        Wish::Agenda { calendars, from, to } => json!(agenda(&calendars, from, to, host).await),
+        Wish::Agenda { calendars, from, to, zone } => json!(agenda(&calendars, from, to, &zone, host).await),
         Wish::News { feeds } => json!(news(&feeds, host).await),
         Wish::Reply { feed, to, note } => json!(reply(&feed, &to, &note, host).await?),
         Wish::Ideas { brain, folder, like } => json!(ideas(brain, &folder, &like, host).await?),

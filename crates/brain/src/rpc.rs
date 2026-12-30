@@ -67,6 +67,15 @@ impl Rpc {
         self.write(json!({ "method": method }));
     }
 
+    /// Notes this once the program is stopped in the middle of its work.
+    pub fn note_on_stop(&mut self, method: &str, params: Value) {
+        self.program.on_stop(json!({ "jsonrpc": "2.0", "method": method, "params": params }).to_string());
+    }
+
+    pub fn done(&mut self) {
+        self.program.done();
+    }
+
     pub fn answer(&self, id: Value, result: Value) {
         self.write(json!({ "id": id, "result": result }));
     }

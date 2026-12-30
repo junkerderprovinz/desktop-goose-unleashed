@@ -160,15 +160,18 @@ fn disks(seat: Seat) -> Vec<String> {
         .iter()
         .filter_map(|dir| {
             let disk = fs4::statvfs(dir).ok()?;
-            if seen.contains(&disk.total_space()) {
+            // With every change of a number here a local model has to read everything again.
+            let (free, all) = (gigabytes(disk.available_space()), gigabytes(disk.total_space()));
+            let free = if free < 20 { free } else { free / 10 * 10 };
+            let room = format!("about {free} of {all} GB free");
+            // The folders of one file system can have device numbers of their own, but they share its space.
+            let drive = dir.components().next().filter(|_| cfg!(windows));
+            let own = drive.map_or_else(|| room.clone(), |drive| drive.as_os_str().to_string_lossy().into_owned());
+            if seen.contains(&own) {
                 return None;
             }
-            seen.push(disk.total_space());
-            let (free, all) = (disk.available_space(), disk.total_space());
-            // With every change of a number here a local model has to read everything again.
-            let (free, all) = (gigabytes(free), gigabytes(all));
-            let free = if free < 20 { free } else { free / 10 * 10 };
-            Some(format!("{} about {free} of {all} GB free", dir.display()))
+            seen.push(own);
+            Some(format!("{} {room}", dir.display()))
         })
         .collect()
 }
@@ -192,42 +195,160 @@ fn tools(host: &Host) -> Vec<&'static str> {
     TOOLS.iter().copied().filter(|tool| there(tool)).collect()
 }
 
-/// The shell that starts agents and tool servers.
-#[cfg(windows)]
-pub fn shell(line: &str, _env: &Env) -> Command {
-    let mut command = hidden("cmd");
-    command.raw_arg(format!("/d /s /c \"{line}\""));
-    command
-}
-
-/// The shell a model gives its commands to.
-#[cfg(windows)]
-pub fn model_shell(line: &str) -> Command {
-    let mut command = hidden("powershell");
-    command.args(["-NoProfile", "-NonInteractive", "-Command", line]);
-    command
+/// Whether a word means the same to every shell with and without quotes. A tilde in front is for the shell.
+fn plain(word: &str) -> bool {
+    !word.is_empty() && word.chars().all(|c| c.is_alphanumeric() || "_-./:=@,+~".contains(c))
 }
 
 #[cfg(windows)]
-fn hidden(program: &str) -> Command {
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let mut command = Command::new(program);
-    command.creation_flags(CREATE_NO_WINDOW);
-    command
-}
+pub use windows::*;
 
 #[cfg(windows)]
-pub fn kill_tree(pid: u32) {
-    let _ = hidden("taskkill")
-        .args(["/PID", &pid.to_string(), "/T", "/F"])
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn();
-}
+mod windows {
+    use std::io;
+    use std::os::windows::ffi::OsStrExt;
+    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+    use std::process::Stdio;
+    use std::ptr::null;
+    use std::sync::{LazyLock, Mutex};
 
-#[cfg(windows)]
-pub fn login_path() -> Option<OsString> {
-    None
+    use regex::Regex;
+    use tokio::process::Child;
+    use windows_sys::Win32::Storage::FileSystem::{DDD_REMOVE_DEFINITION, DefineDosDeviceW, GetLogicalDrives};
+    use windows_sys::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject,
+    };
+
+    use super::*;
+
+    /// The shell that starts agents.
+    pub fn shell(line: &str, _env: &Env) -> Command {
+        let mut command = hidden("cmd");
+        command.raw_arg(format!("/d /s /c \"{line}\""));
+        command
+    }
+
+    /// Starts a tool server.
+    pub fn program(command: &str, args: &[String], env: &Env) -> Command {
+        match args {
+            [flag, words @ ..] if command == "cmd" && flag == "/c" => {
+                let words: Vec<String> = words.iter().map(|word| quoted(word)).collect();
+                shell(&words.join(" "), env)
+            }
+            _ => {
+                let mut command = hidden(command);
+                command.args(args);
+                command
+            }
+        }
+    }
+
+    // Two quotes are one for the program, and cmd still takes what follows for quoted.
+    fn quoted(word: &str) -> String {
+        static ENDS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(\\*)("|$)"#).unwrap());
+        if plain(word) { word.into() } else { format!("\"{}\"", ENDS.replace_all(word, "$1$1$2$2")) }
+    }
+
+    /// The shell a model gives its commands to.
+    pub fn model_shell(line: &str) -> Command {
+        let line = format!("[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); {line}");
+        let mut command = hidden("powershell");
+        command.args(["-NoProfile", "-NonInteractive", "-Command", &line]);
+        command
+    }
+
+    fn hidden(program: &str) -> Command {
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let mut command = Command::new(program);
+        command.creation_flags(CREATE_NO_WINDOW);
+        command
+    }
+
+    /// A program with everything it starts. Windows ends them all when this is dropped, or when the goose herself is
+    /// ended. The ids of the parents do not lead to them, because some of those are over before their children.
+    pub struct Group {
+        job: OwnedHandle,
+        pid: Option<u32>,
+        released: bool,
+    }
+
+    impl Group {
+        pub fn of(child: &Child) -> io::Result<Self> {
+            let job = unsafe { CreateJobObjectW(null(), null()) };
+            if job.is_null() {
+                return Err(io::Error::last_os_error());
+            }
+            let group = Group { job: unsafe { OwnedHandle::from_raw_handle(job) }, pid: child.id(), released: false };
+            group.limit(JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE);
+            if let Some(process) = child.raw_handle() {
+                // This fails only for a program that is over already.
+                unsafe { AssignProcessToJobObject(job, process) };
+            }
+            Ok(group)
+        }
+
+        fn limit(&self, flags: JOB_OBJECT_LIMIT) {
+            let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+            limits.BasicLimitInformation.LimitFlags = flags;
+            let size = size_of_val(&limits) as u32;
+            unsafe {
+                SetInformationJobObject(self.job.as_raw_handle(), JobObjectExtendedLimitInformation, (&raw const limits).cast(), size)
+            };
+        }
+
+        /// Lets go of what it opened, so that only its own programs end with it.
+        pub fn release(&mut self) {
+            self.limit(0);
+            self.released = true;
+        }
+
+        pub fn end(&self) {
+            if let Some(pid) = self.pid.filter(|_| self.released) {
+                let _ = hidden("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"]).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+            }
+        }
+    }
+
+    /// A letter for a folder on a share for as long as a program needs it, because cmd does not work in such a folder.
+    pub struct Drive {
+        pub root: String,
+    }
+
+    impl Drive {
+        pub fn instead_of(dir: &str, command: &Command) -> io::Result<Option<Self>> {
+            static CHOOSING: Mutex<()> = Mutex::new(());
+            if !dir.starts_with(r"\\") || command.as_std().get_program() != "cmd" {
+                return Ok(None);
+            }
+            let _alone = CHOOSING.lock().unwrap();
+            let taken = unsafe { GetLogicalDrives() };
+            let free = (b'D'..=b'Z').rev().find(|letter| taken & (1 << (letter - b'A')) == 0);
+            let drive = Drive { root: format!("{}:\\", char::from(free.ok_or(io::ErrorKind::ResourceBusy)?)) };
+            if unsafe { DefineDosDeviceW(0, drive.name().as_ptr(), wide(dir.trim_end_matches('\\')).as_ptr()) } == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(Some(drive))
+        }
+
+        fn name(&self) -> Vec<u16> {
+            wide(self.root.trim_end_matches('\\'))
+        }
+    }
+
+    impl Drop for Drive {
+        fn drop(&mut self) {
+            unsafe { DefineDosDeviceW(DDD_REMOVE_DEFINITION, self.name().as_ptr(), null()) };
+        }
+    }
+
+    fn wide(text: &str) -> Vec<u16> {
+        std::ffi::OsStr::new(text).encode_wide().chain([0]).collect()
+    }
+
+    pub fn login_path() -> Option<OsString> {
+        None
+    }
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -248,10 +369,11 @@ mod unix {
 
     use nix::sys::signal::{Signal, killpg};
     use nix::unistd::Pid;
+    use tokio::process::Child;
 
     use super::*;
 
-    /// The shell that starts agents and tool servers.
+    /// The shell that starts agents.
     pub fn shell(line: &str, env: &Env) -> Command {
         let mut command = Command::new("sh");
         command.process_group(0);
@@ -264,17 +386,47 @@ mod unix {
         command
     }
 
+    /// Starts a tool server.
+    pub fn program(command: &str, args: &[String], env: &Env) -> Command {
+        let words: Vec<String> = std::iter::once(command).chain(args.iter().map(String::as_str)).map(quoted).collect();
+        shell(&words.join(" "), env)
+    }
+
+    fn quoted(word: &str) -> String {
+        if plain(word) { word.into() } else { format!("'{}'", word.replace('\'', r"'\''")) }
+    }
+
     /// The shell a model gives its commands to.
     pub fn model_shell(line: &str) -> Command {
         shell(line, &Env::new())
     }
 
-    pub fn kill_tree(pid: u32) {
-        // flatpak-spawn hands SIGINT on to everything it started outside, any other signal only
-        // to the shell there.
-        let signal = if sandboxed() { Signal::SIGINT } else { Signal::SIGTERM };
-        let _ = killpg(Pid::from_raw(pid as i32), signal);
+    /// A program with everything it starts, as long as that stays in its group.
+    pub struct Group(Option<Pid>);
+
+    impl Group {
+        pub fn of(child: &Child) -> std::io::Result<Self> {
+            Ok(Group(child.id().map(|pid| Pid::from_raw(pid as i32))))
+        }
+
+        /// Nothing holds on to what has left the group.
+        pub fn release(&mut self) {}
+
+        pub fn end(&self) {
+            let Some(group) = self.0 else { return };
+            // flatpak-spawn hands SIGINT on to everything it started outside, any other signal only
+            // to the shell there.
+            let signal = if sandboxed() { Signal::SIGINT } else { Signal::SIGTERM };
+            let _ = killpg(group, signal);
+            tokio::spawn(async move {
+                tokio::time::sleep(HINT).await;
+                let _ = killpg(group, Signal::SIGKILL);
+            });
+        }
     }
+
+    /// How long a program may take to end once it was told to.
+    const HINT: Duration = Duration::from_secs(3);
 
     // Runs $0 outside the Flatpak with the variables named after it. They go over a pipe,
     // because everybody on the computer may read the arguments of a program.

@@ -1,32 +1,46 @@
 use std::process::{ExitStatus, Stdio};
+use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, Command};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
+use tokio::time::{sleep, timeout};
 
 use crate::host::Host;
 use crate::problem::Problem;
-use crate::system;
+use crate::system::{self, Group};
 
 pub type Env = Vec<(String, String)>;
 
+/// How long a program that was asked to stop may tidy up.
+const GRACE: Duration = Duration::from_secs(2);
+/// How many minutes a command of a model may take.
+const MINUTES: u64 = 30;
+/// How many bytes of what it prints are kept.
+const KEPT: usize = 400_000;
+/// How long its last lines may take to arrive once it is over.
+const LAST: Duration = Duration::from_millis(500);
+
 /// A program that talks in lines. Dropping it ends it and everything it started.
 pub struct Program {
-    _tree: Tree,
+    tree: Option<Tree>,
     input: UnboundedSender<String>,
     lines: UnboundedReceiver<String>,
+    /// What asks it to stop, because only it can end what it started in a group of its own.
+    goodbye: Option<String>,
 }
 
 impl Program {
     /// Starts an agent or a tool server. What it writes to stderr goes to the log.
-    pub fn start(host: &Host, line: &str, dir: &str, env: &Env) -> Result<Self, Problem> {
-        let mut tree = Tree::start(host, system::shell(line, env), dir, env)?;
+    pub fn start(host: &Host, command: Command, dir: &str, env: &Env) -> Result<Self, Problem> {
+        let mut tree = Tree::start(host, command, dir, env)?;
         let (lines, heard) = unbounded_channel();
-        forward(tree.0.stdout.take(), move |line| {
+        forward(tree.child.stdout.take(), move |line| {
             let _ = lines.send(line);
         });
-        forward(tree.0.stderr.take(), |line| eprintln!("{line}"));
-        Ok(Program { input: writer(tree.0.stdin.take()), lines: heard, _tree: tree })
+        forward(tree.child.stderr.take(), |line| eprintln!("{line}"));
+        let input = writer(tree.child.stdin.take());
+        Ok(Program { tree: Some(tree), input, lines: heard, goodbye: None })
     }
 
     pub fn send(&self, line: String) {
@@ -38,29 +52,80 @@ impl Program {
     pub async fn next(&mut self) -> Option<String> {
         self.lines.recv().await
     }
+
+    /// Has it hear this line when it is dropped before it is [`done`](Self::done).
+    pub fn on_stop(&mut self, line: String) {
+        self.goodbye = Some(line);
+    }
+
+    /// It did its work, and what it opened for the user may stay.
+    pub fn done(&mut self) {
+        self.goodbye = None;
+        self.tree.iter_mut().for_each(|tree| tree.group.release());
+    }
+}
+
+impl Drop for Program {
+    fn drop(&mut self) {
+        if let (Some(goodbye), Some(tree)) = (self.goodbye.take(), self.tree.take()) {
+            self.send(goodbye);
+            tokio::spawn(async move {
+                sleep(GRACE).await;
+                drop(tree);
+            });
+        }
+    }
 }
 
 /// Runs a command of a model and returns what it printed and how it ended.
 pub async fn run(host: &Host, line: &str, dir: &str) -> Result<(String, ExitStatus), Problem> {
     let mut tree = Tree::start(host, system::model_shell(line), dir, &Env::new())?;
-    drop(tree.0.stdin.take());
+    drop(tree.child.stdin.take());
     let (lines, mut heard) = unbounded_channel();
     let errors = lines.clone();
-    forward(tree.0.stdout.take(), move |line| {
+    forward(tree.child.stdout.take(), move |line| {
         let _ = lines.send(line);
     });
-    forward(tree.0.stderr.take(), move |line| {
+    forward(tree.child.stderr.take(), move |line| {
         let _ = errors.send(line);
     });
-    let mut printed = Vec::new();
-    while let Some(line) = heard.recv().await {
-        printed.push(line);
-    }
-    Ok((printed.join("\n"), tree.0.wait().await?))
+    let (mut printed, mut size) = (Vec::new(), 0);
+    let mut keep = |line: String| {
+        if size < KEPT {
+            size += line.len();
+            printed.push(line);
+        }
+    };
+    let over = async {
+        loop {
+            tokio::select! {
+                Some(line) = heard.recv() => keep(line),
+                status = tree.child.wait() => break status,
+            }
+        }
+    };
+    let Ok(status) = timeout(Duration::from_secs(MINUTES * 60), over).await else {
+        let printed = printed.join("\n");
+        return Err(Problem::said(format!("[Stopped, because it was not over after {MINUTES} minutes. It printed:]\n{printed}")));
+    };
+    tree.group.release();
+    // A program it opened holds on to the pipes for as long as it runs.
+    let rest = async {
+        while let Some(line) = heard.recv().await {
+            keep(line);
+        }
+    };
+    let _ = timeout(LAST, rest).await;
+    Ok((printed.join("\n"), status?))
 }
 
 /// The shell a program runs under. Killing only that would leave the program running.
-struct Tree(Child);
+struct Tree {
+    child: Child,
+    group: Group,
+    #[cfg(windows)]
+    _drive: Option<system::Drive>,
+}
 
 impl Tree {
     fn start(host: &Host, mut command: Command, dir: &str, env: &Env) -> Result<Self, Problem> {
@@ -69,6 +134,10 @@ impl Tree {
         }
         #[cfg(target_os = "linux")]
         system::leave_appimage(&mut command, host.path.as_deref());
+        #[cfg(windows)]
+        let drive = system::Drive::instead_of(dir, &command)?;
+        #[cfg(windows)]
+        let dir = drive.as_ref().map_or(dir, |drive| &drive.root);
         let child = command
             .envs(env.iter().map(|(name, value)| (name, value)))
             // What a command prints goes to the model, so the password of the page stays here.
@@ -78,14 +147,21 @@ impl Tree {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()?;
-        Ok(Tree(child))
+        let group = Group::of(&child)?;
+        Ok(Tree {
+            child,
+            group,
+            #[cfg(windows)]
+            _drive: drive,
+        })
     }
 }
 
 impl Drop for Tree {
     fn drop(&mut self) {
-        if let (Some(pid), Ok(None)) = (self.0.id(), self.0.try_wait()) {
-            system::kill_tree(pid);
+        // Once somebody waited for its end, the number may belong to another program.
+        if self.child.id().is_some() {
+            self.group.end();
         }
     }
 }

@@ -1,6 +1,8 @@
+use std::collections::BTreeSet;
 use std::net::TcpListener;
 use std::path::Path;
 use std::process::Stdio;
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use axum::{Json, Router};
@@ -35,10 +37,19 @@ fn command(args: &[&str], env: &[(&str, &str)]) -> Command {
     command
 }
 
+/// A port that no other test gets, because two servers can share one through the two addresses of localhost.
+fn port() -> u16 {
+    static TAKEN: Mutex<BTreeSet<u16>> = Mutex::new(BTreeSet::new());
+    loop {
+        let port = TcpListener::bind("localhost:0").unwrap().local_addr().unwrap().port();
+        if TAKEN.lock().unwrap().insert(port) {
+            return port;
+        }
+    }
+}
+
 async fn serve(args: &[&str], env: &[(&str, &str)]) -> Server {
-    let free = TcpListener::bind("localhost:0").unwrap();
-    let port = free.local_addr().unwrap().port();
-    drop(free);
+    let port = port();
     let folder = tempfile::tempdir().unwrap();
     let mut running =
         command(args, env).env("PORT", port.to_string()).env("GOOSE_DATA", folder.path()).stdout(Stdio::piped()).spawn().unwrap();
@@ -57,7 +68,11 @@ impl Server {
     }
 
     async fn open(&self, host: &str, origin: &str) -> Result<Socket, Error> {
-        let address = format!("ws://localhost:{}/agent", self.port);
+        self.open_at("/agent", host, origin).await
+    }
+
+    async fn open_at(&self, path: &str, host: &str, origin: &str) -> Result<Socket, Error> {
+        let address = format!("ws://localhost:{}{path}", self.port);
         let mut request = address.into_client_request()?;
         let headers = request.headers_mut();
         headers.insert("host", host.parse().unwrap());
@@ -178,6 +193,58 @@ async fn a_wrong_password_is_turned_away_after_a_second() {
     socket.send("honk".into()).await.unwrap();
     assert_eq!(closed(&mut socket).await, CloseCode::from(4401));
     assert!(start.elapsed() >= Duration::from_secs(1));
+}
+
+#[tokio::test]
+async fn wrong_passwords_wait_one_after_the_other() {
+    let server = serve(&["--agent"], &[LOCKED]).await;
+    let host = format!("localhost:{}", server.port);
+    let start = Instant::now();
+    let tries = (0..3).map(async |_| {
+        let mut socket = server.open(&host, &server.origin()).await.unwrap();
+        socket.send("honk".into()).await.unwrap();
+        closed(&mut socket).await
+    });
+    futures_util::future::join_all(tries).await;
+    assert!(start.elapsed() >= Duration::from_secs(3));
+}
+
+#[tokio::test]
+async fn nobody_without_the_password_gets_to_send_much_or_to_wait_for_long() {
+    let server = serve(&["--agent"], &[LOCKED]).await;
+    let host = format!("localhost:{}", server.port);
+    let mut long = server.open(&host, &server.origin()).await.unwrap();
+    // The server may hang up before it has all of this.
+    let _ = long.send("honk".repeat(10_000).into()).await;
+    assert!(!matches!(long.next().await, Some(Ok(Message::Close(Some(frame)))) if frame.code == CloseCode::from(4401)));
+    let mut silent = server.open(&host, &server.origin()).await.unwrap();
+    let end = tokio::time::timeout(Duration::from_secs(15), silent.next()).await.unwrap();
+    assert!(!matches!(end, Some(Ok(Message::Text(_) | Message::Ping(_)))));
+    let mut socket = server.unlocked("quack").await;
+    socket.send(" ".repeat(1 << 20).into()).await.unwrap();
+    assert_eq!(hear(&mut socket).await["problem"], "said");
+}
+
+#[tokio::test]
+async fn a_quiet_minute_does_not_cost_the_connection() {
+    let server = serve(&["--agent"], &[LOCKED]).await;
+    let mut socket = server.unlocked("quack").await;
+    let heard = tokio::time::timeout(Duration::from_secs(30), socket.next()).await.unwrap();
+    assert!(matches!(heard, Some(Ok(Message::Ping(_)))), "{heard:?}");
+}
+
+#[tokio::test]
+async fn an_address_with_a_path_works_whether_or_not_the_proxy_takes_the_path_off() {
+    for url in ["https://example.com/goose/", "https://example.com/goose"] {
+        let server = serve(&["--agent"], &[LOCKED, ("GOOSE_URL", url)]).await;
+        for path in ["/", "/goose/", "/web.js", "/goose/web.js"] {
+            assert_eq!(server.get(path).await.status(), 200, "{path}");
+        }
+        for path in ["/agent", "/goose/agent"] {
+            assert!(server.open_at(path, "nas", "https://example.com").await.is_ok(), "{path}");
+        }
+        assert!(server.open_at("/duck/agent", "nas", "https://example.com").await.is_err());
+    }
 }
 
 #[tokio::test]

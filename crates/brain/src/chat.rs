@@ -1,6 +1,7 @@
 //! Models behind the OpenAI chat API, with a few tools of our own.
 
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -8,9 +9,10 @@ use reqwest::Response;
 use serde::Serialize;
 use serde_json::ser::{PrettyFormatter, Serializer};
 use serde_json::{Value, json};
+use tokio::time::timeout;
 
 use crate::catalog::cloud;
-use crate::errand::Errand;
+use crate::errand::{Errand, PATIENCE};
 use crate::host::{self, Host, Reply, whole};
 use crate::job::{Action, Outcome, Ui};
 use crate::mcp::{self, Answer, Toolbox};
@@ -47,9 +49,12 @@ fn offer(name: &str, description: Option<&str>, parameters: &Value) -> Value {
 }
 
 fn hands() -> Vec<Value> {
+    let mut read = tool("read_file", "Read a text file.", &[("path", FILE)]);
+    let from = "Where to begin, as the number of characters before it. Leave it out to begin at the start.";
+    read["function"]["parameters"]["properties"]["from"] = json!({ "type": "integer", "description": from });
     vec![
         tool("list_files", "List the files in a folder.", &[("path", "The folder, relative to the work folder or absolute.")]),
-        tool("read_file", "Read a text file.", &[("path", FILE)]),
+        read,
         tool(
             "write_file",
             "Write a text file and replace what it held.",
@@ -64,12 +69,14 @@ fn hands() -> Vec<Value> {
 }
 
 fn base(brain: &Brain) -> &str {
-    cloud(&brain.client).unwrap_or(&brain.address).trim_end_matches('/')
+    cloud(&brain.client).unwrap_or(&brain.address).trim().trim_end_matches('/')
 }
 
 async fn send(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Result<Response, Problem> {
     let url = format!("{}{path}", base(brain));
     let mut request = match body {
+        // At home a large model can take many minutes before its first word.
+        Some(body) if cloud(&brain.client).is_none() => host.patient.post(url).json(body),
         Some(body) => host.web.post(url).json(body),
         None => host.web.get(url),
     };
@@ -90,14 +97,19 @@ async fn ask(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Re
 fn read(brain: &Brain, reply: reqwest::Result<Reply>) -> Result<Value, Problem> {
     let nobody = || Problem::no_answer(base(brain));
     let reply = reply.map_err(|_| nobody())?;
+    let refused = || {
+        let said: String = complaint(&reply.text).chars().take(500).collect();
+        Err(Problem::said(said).with("status", reply.status))
+    };
     match reply.status {
         300..400 => Err(nobody()),
         401 | 403 => Err(Problem::new("badKey")),
-        400.. => {
-            let said: String = complaint(&reply.text).chars().take(500).collect();
-            Err(Problem::said(said).with("status", reply.status))
+        400.. => refused(),
+        _ => {
+            // Some pass on the failure of another server as a success.
+            let answer: Value = serde_json::from_str(&reply.text)?;
+            if answer["error"].is_null() || !answer["choices"].is_null() { Ok(answer) } else { refused() }
         }
-        _ => Ok(serde_json::from_str(&reply.text)?),
     }
 }
 
@@ -190,18 +202,20 @@ struct Hands<'a> {
     /// By the name the model knows a tool by: its box, its own name and its title.
     foreign: HashMap<String, (usize, String, String)>,
     offered: Vec<Value>,
+    /// The files it knows only the first characters of, and how many.
+    begun: HashMap<PathBuf, usize>,
 }
 
 impl<'a> Hands<'a> {
     async fn open(errand: &'a Errand) -> Result<Self, Problem> {
         let offered = if errand.hands { hands() } else { Vec::new() };
-        let mut own = Hands { errand, boxes: Vec::new(), foreign: HashMap::new(), offered };
+        let mut own = Hands { errand, boxes: Vec::new(), foreign: HashMap::new(), offered, begun: HashMap::new() };
         for server in &errand.tools {
-            let open = match mcp::connect(server, &errand.host, &errand.place.dir).await {
-                Ok(open) => open,
+            let open = match timeout(PATIENCE, mcp::connect(server, &errand.host, &errand.place.dir)).await {
+                Ok(Ok(open)) => open,
                 // Nobody added this one, so a task that never needed it goes on.
-                Err(_) if errand.host.sight.as_ref().is_some_and(|sight| sight.name == server.name) => continue,
-                Err(_) => return Err(Problem::new("toolGone").with("name", server.name.as_str())),
+                _ if errand.host.sight.as_ref().is_some_and(|sight| sight.name == server.name) => continue,
+                _ => return Err(Problem::new("toolGone").with("name", server.name.as_str())),
             };
             for tool in &open.tools {
                 let simple = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-';
@@ -249,6 +263,14 @@ impl<'a> Hands<'a> {
         let shown = self.shown(name, &input);
         ui.step(step, shown.clone());
         let place = &self.errand.place;
+        if name == "write_file"
+            && let Some(known) = self.begun.get(&real(&place.dir, &input).await)
+        {
+            // Whoever takes the beginning of a file for all of it would write it back like that.
+            return Err(Problem::said(format!(
+                "You only know the first {known} characters of this file. Read the rest before you write it."
+            )));
+        }
         let looking = matches!(name, "list_files" | "read_file") && input["path"].as_str().is_some_and(|p| inside(&place.dir, p));
         let passes = looking && self.errand.ask == Leash::Changes;
         if !passes && !ui.confirm(step.into(), shown).await {
@@ -259,8 +281,11 @@ impl<'a> Hands<'a> {
     }
 
     async fn reach(&mut self, name: &str, input: &Value) -> Result<Answer, Problem> {
-        if let Some((at, own, _)) = self.foreign.get(name) {
-            return self.boxes[*at].call(own, input).await;
+        let most = longest(&self.errand.brain);
+        if let Some((at, own, title)) = self.foreign.get(name) {
+            let answer = self.boxes[*at].call(own, input).await;
+            let answer = answer.map_err(|p| Problem::said(format!("{title}: {}", p.text())))?;
+            return Ok(Answer { text: cut(answer.text, most), ..answer });
         }
         let given = |name: &str| {
             let missing = || Problem::said(format!("The argument {name} is missing."));
@@ -268,8 +293,13 @@ impl<'a> Hands<'a> {
         };
         let dir = &self.errand.place.dir;
         let text = match name {
-            "list_files" => host::list(&resolve(dir, given("path")?)).await?.join("\n"),
-            "read_file" => host::read(&resolve(dir, given("path")?)).await?,
+            "list_files" => cut(host::list(&resolve(dir, given("path")?)).await?.join("\n"), most),
+            "read_file" => {
+                let text = host::read(&resolve(dir, given("path")?)).await?;
+                // Small models like to put numbers into quotes.
+                let from = input["from"].to_string().trim_matches('"').parse().unwrap_or(0);
+                self.leaf(real(dir, input).await, &text, from, most)
+            }
             "write_file" => {
                 host::write(&resolve(dir, given("path")?), given("content")?).await?;
                 "Written.".into()
@@ -277,13 +307,32 @@ impl<'a> Hands<'a> {
             "run_command" => {
                 let (printed, status) = run(&self.errand.host, given("command")?, dir).await?;
                 let code = status.code().map_or("null".into(), |c| c.to_string());
-                let text = format!("{printed}\n[exit code {code}]");
+                let text = format!("{}\n[exit code {code}]", cut(printed, most));
                 return Ok(Answer { text, failed: !status.success(), ..Answer::default() });
             }
             _ => return Err(Problem::said(format!("There is no tool called {name}."))),
         };
         Ok(Answer { text, ..Answer::default() })
     }
+
+    /// As much of a file as fits, and where to read on.
+    fn leaf(&mut self, file: PathBuf, text: &str, from: usize, most: usize) -> String {
+        let all = text.chars().count();
+        let to = all.min(from.saturating_add(most));
+        let known = self.begun.remove(&file).unwrap_or(0);
+        let known = if from <= known { known.max(to) } else { known };
+        if known < all {
+            self.begun.insert(file, known);
+        }
+        let part: String = text.chars().skip(from).take(most).collect();
+        if to < all { format!("{part}\n[These are the characters {from} to {to} of {all}. Read on from {to}.]") } else { part }
+    }
+}
+
+/// The file a call is about, whatever way its path is written.
+async fn real(dir: &str, input: &Value) -> PathBuf {
+    let path = resolve(dir, input["path"].as_str().unwrap_or_default());
+    tokio::fs::canonicalize(&path).await.unwrap_or_else(|_| path.into())
 }
 
 fn pretty(input: &Value) -> String {
@@ -328,14 +377,17 @@ fn question(errand: &Errand) -> Value {
     errand.pictures.iter().map(|picture| image(&picture.url())).chain(words).collect()
 }
 
-/// Whoever takes the beginning of a file for all of it would write it back like that.
-fn cut(text: String, brain: &Brain) -> String {
-    let (most, all) = (if cloud(&brain.client).is_some() { LONGEST } else { LONGEST_AT_HOME }, text.chars().count());
+fn longest(brain: &Brain) -> usize {
+    if cloud(&brain.client).is_some() { LONGEST } else { LONGEST_AT_HOME }
+}
+
+fn cut(text: String, most: usize) -> String {
+    let all = text.chars().count();
     if all <= most {
         return text;
     }
     let start: String = text.chars().take(most).collect();
-    format!("{start}\n[Only the first {most} of {all} characters. Do not write this text back as the whole.]")
+    format!("{start}\n[Only the first {most} of {all} characters.]")
 }
 
 const FOUND: &str = "The picture the tool returned:";
@@ -388,6 +440,7 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         let said = message.words();
         let said = said.trim();
         let Some(calls) = message.0["tool_calls"].as_array_mut().filter(|calls| !calls.is_empty()) else {
+            hands.boxes.iter_mut().for_each(Toolbox::done);
             return Ok(said.into());
         };
         // Each result names its call, also where the model gave it no name.
@@ -403,10 +456,11 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         for call in &calls {
             let step = call["id"].as_str().unwrap_or_default();
             let result = hands.act(step, &call["function"], ui).await;
-            let result = result.unwrap_or_else(|p| Answer { text: p.text().into(), failed: true, ..Answer::default() });
+            let result =
+                result.unwrap_or_else(|p| Answer { text: cut(p.text().into(), longest(brain)), failed: true, ..Answer::default() });
             ui.step_done(step, Outcome { failed: result.failed, unasked: false });
             picture = result.picture.or(picture);
-            news.push(json!({ "role": "tool", "tool_call_id": step, "content": cut(result.text, brain) }));
+            news.push(json!({ "role": "tool", "tool_call_id": step, "content": result.text }));
         }
         let messages = talk["messages"].as_array_mut().unwrap();
         messages.extend(news);

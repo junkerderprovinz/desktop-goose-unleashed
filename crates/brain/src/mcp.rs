@@ -1,12 +1,16 @@
-use reqwest::header::CONTENT_TYPE;
+use reqwest::Response;
+use reqwest::header::LOCATION;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use url::Url;
 
-use crate::host::{Host, Reply, fetch};
-use crate::paths::quoted;
+use crate::calendar::REDIRECTS;
+use crate::host::{Host, whole};
 use crate::problem::Problem;
 use crate::program::{Env, Program};
 use crate::rpc::{Fault, Rpc};
+use crate::stream::{self, Lines};
+use crate::system::program;
 
 const VERSION: &str = "2025-06-18";
 
@@ -79,25 +83,32 @@ impl Toolbox {
         let content = answer["content"].as_array().map_or(&[][..], Vec::as_slice);
         let said: Vec<String> = content
             .iter()
-            .map(|c| match c["text"].as_str() {
-                Some(text) => text.into(),
-                None => format!("[{}]", c["type"].as_str().unwrap_or_default()),
+            .map(|c| {
+                let said = [&c["text"], &c["resource"]["text"], &c["uri"]].into_iter().find_map(Value::as_str);
+                said.map_or_else(|| format!("[{}]", c["type"].as_str().unwrap_or_default()), Into::into)
             })
             .collect();
         let picture = content.iter().rfind(|c| c["type"] == "image");
         let picture = picture.and_then(|c| Some(format!("data:{};base64,{}", c["mimeType"].as_str()?, c["data"].as_str()?)));
         Ok(Answer { text: said.join("\n"), picture, failed: answer["isError"] == true })
     }
+
+    /// The task is over, and what the tools opened for the user may stay.
+    pub fn done(&mut self) {
+        if let Link::Pipe(rpc) = &mut self.link {
+            rpc.done();
+        }
+    }
 }
 
 enum Link {
-    Pipe { rpc: Rpc, line: String },
+    Pipe(Rpc),
     Http(Http),
 }
 
 struct Http {
     host: Host,
-    address: String,
+    address: Url,
     key: String,
     session: Option<String>,
     calls: u64,
@@ -105,26 +116,19 @@ struct Http {
 
 impl Link {
     fn open(way: &Way, host: &Host, dir: &str) -> Result<Self, Problem> {
-        match way {
-            Way::Program { command, args, env } => {
-                let mut line = quoted(command);
-                for arg in args {
-                    line = format!("{line} {}", quoted(arg));
-                }
-                let rpc = Rpc::new(Program::start(host, &line, dir, env)?);
-                Ok(Link::Pipe { rpc, line })
-            }
+        Ok(match way {
+            Way::Program { command, args, env } => Link::Pipe(Rpc::new(Program::start(host, program(command, args, env), dir, env)?)),
             Way::Address { address, key } => {
-                Ok(Link::Http(Http { host: host.clone(), address: address.clone(), key: key.clone(), session: None, calls: 0 }))
+                Link::Http(Http { host: host.clone(), address: Url::parse(address)?, key: key.clone(), session: None, calls: 0 })
             }
-        }
+        })
     }
 
     async fn call(&mut self, method: &str, params: Value) -> Result<Value, Problem> {
         match self {
-            Link::Pipe { rpc, line } => match rpc.call(method, params).await {
+            Link::Pipe(rpc) => match rpc.call(method, params).await {
                 Some(result) => Ok(result?),
-                None => Err(Problem::said(format!("{line} stopped"))),
+                None => Err(Problem::said("stopped")),
             },
             Link::Http(http) => http.call(method, params).await,
         }
@@ -132,7 +136,7 @@ impl Link {
 
     async fn note(&mut self, method: &str) -> Result<(), Problem> {
         match self {
-            Link::Pipe { rpc, .. } => rpc.note(method),
+            Link::Pipe(rpc) => rpc.note(method),
             Link::Http(http) => {
                 let note = json!({ "jsonrpc": "2.0", "method": method });
                 http.post(note).await?;
@@ -143,35 +147,43 @@ impl Link {
 }
 
 impl Http {
-    async fn post(&mut self, message: Value) -> Result<Reply, Problem> {
-        let mut request = self.host.web.post(&self.address).json(&message);
-        request = request.header("accept", "application/json, text/event-stream").header("mcp-protocol-version", VERSION);
-        if !self.key.is_empty() {
-            request = request.bearer_auth(&self.key);
+    async fn post(&mut self, message: Value) -> Result<Response, Problem> {
+        for _ in 0..=REDIRECTS {
+            let mut request = self.host.web.post(self.address.clone()).json(&message);
+            request = request.header("accept", "application/json, text/event-stream").header("mcp-protocol-version", VERSION);
+            if !self.key.is_empty() {
+                request = request.bearer_auth(&self.key);
+            }
+            if let Some(session) = &self.session {
+                request = request.header("mcp-session-id", session);
+            }
+            // The address can hold a key, and what is said here goes to the model.
+            let reply = request.send().await.map_err(|e| Problem::said(e.without_url()))?;
+            let status = reply.status().as_u16();
+            match status {
+                307 | 308 => {
+                    let next = reply.headers().get(LOCATION).and_then(|to| self.address.join(to.to_str().ok()?).ok());
+                    self.address = next.filter(|to| to.origin() == self.address.origin()).ok_or_else(|| Problem::said(status))?;
+                    continue;
+                }
+                401 | 403 => return Err(Problem::new("badKey")),
+                300.. => return Err(Problem::said(status)),
+                _ => {}
+            }
+            if self.session.is_none() {
+                let session = reply.headers().get("mcp-session-id");
+                self.session = session.and_then(|s| s.to_str().ok()).map(Into::into);
+            }
+            return Ok(reply);
         }
-        if let Some(session) = &self.session {
-            request = request.header("mcp-session-id", session);
-        }
-        let reply = fetch(request).await.map_err(Problem::said)?;
-        match reply.status {
-            401 | 403 => return Err(Problem::new("badKey")),
-            400.. => return Err(Problem::said(format!("{}: {}", self.address, reply.status))),
-            _ => {}
-        }
-        if self.session.is_none() {
-            let session = reply.headers.get("mcp-session-id");
-            self.session = session.and_then(|s| s.to_str().ok()).map(Into::into);
-        }
-        Ok(reply)
+        Err(Problem::said("too many redirects"))
     }
 
     async fn call(&mut self, method: &str, params: Value) -> Result<Value, Problem> {
         self.calls += 1;
         let id = self.calls;
         let call = json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params });
-        let reply = self.post(call).await?;
-        let mut messages = messages(&reply)?.into_iter();
-        let mut answer = messages.find(|m| m["id"] == id).unwrap_or_default();
+        let mut answer = answer(self.post(call).await?, id).await?;
         match answer["error"].take() {
             Value::Null => Ok(answer["result"].take()),
             error => Err(Fault::refused(&error).into()),
@@ -179,26 +191,31 @@ impl Http {
     }
 }
 
-// The answer to a POST is either plain JSON or a stream of events that carries it.
-fn messages(reply: &Reply) -> Result<Vec<Value>, Problem> {
-    let kind = reply.headers.get(CONTENT_TYPE);
-    let streams = kind.is_some_and(|k| k.to_str().is_ok_and(|k| k.contains("text/event-stream")));
-    let text = reply.text.replace("\r\n", "\n");
-    let parts: Vec<String> = if streams {
-        let data = |event: &str| {
-            let lines = event.lines().filter_map(|l| l.strip_prefix("data:"));
-            lines.map(str::trim).collect::<Vec<_>>().join("\n")
+/// The message with this id. It comes as plain JSON or in a stream of events, which a server may leave open.
+async fn answer(reply: Response, id: u64) -> Result<Value, Problem> {
+    let find = |text: &str| -> Result<Option<Value>, Problem> {
+        let messages = match serde_json::from_str(text)? {
+            Value::Array(batch) => batch,
+            message => vec![message],
         };
-        text.split("\n\n").map(data).collect()
-    } else {
-        vec![text]
+        Ok(messages.into_iter().find(|m| m["id"] == id))
     };
-    let mut messages = Vec::new();
-    for part in parts.iter().filter(|p| !p.is_empty()) {
-        match serde_json::from_str(part)? {
-            Value::Array(batch) => messages.extend(batch),
-            message => messages.push(message),
+    if !stream::is_one(&reply) {
+        let text = whole(reply).await.map_err(|e| Problem::said(e.without_url()))?.text;
+        return Ok(find(&text)?.unwrap_or_default());
+    }
+    let mut lines = Lines::of(reply);
+    let mut event = String::new();
+    while let Some(line) = lines.next().await.map_err(|e| Problem::said(e.without_url()))? {
+        if let Some(data) = line.strip_prefix("data:") {
+            event += data.trim();
+            event.push('\n');
+        } else if line.is_empty()
+            && !event.trim().is_empty()
+            && let Some(answer) = find(&std::mem::take(&mut event))?
+        {
+            return Ok(answer);
         }
     }
-    Ok(messages)
+    Ok(Value::Null)
 }

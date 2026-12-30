@@ -108,7 +108,8 @@ const deeds = {
   agenda(from, to) {
     const read = async () => {
       const { calendars } = settings;
-      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to }).catch(() => null);
+      const { timeZone: zone } = Intl.DateTimeFormat().resolvedOptions();
+      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to, zone }).catch(() => null);
       if (got) noteTroubles(calendars, got.troubles);
       const unread = (got?.troubles ?? calendars).map(({ id }) => id);
       goose.agenda(JSON.stringify(got?.events ?? []), JSON.stringify(unread));

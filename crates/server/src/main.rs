@@ -8,18 +8,18 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::ws::WebSocketUpgrade;
-use axum::extract::{FromRequestParts, Request, State};
+use axum::body::Body;
+use axum::extract::{Request, State};
 use axum::http::StatusCode;
 use axum::http::header::{HOST, ORIGIN, UPGRADE};
 use axum::response::{IntoResponse, Response};
 use goose_brain::{Host, KeyFile};
+use hyper_util::rt::TokioIo;
 use tokio::net::TcpListener;
+use tokio_tungstenite::tungstenite::handshake::server::create_response_with_body;
 use url::{Position, Url};
 
 use crate::pages::Pages;
-
-const LARGEST_MESSAGE: usize = 100 << 20;
 
 struct Server {
     pages: Pages,
@@ -80,29 +80,36 @@ async fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-async fn answer(State(server): State<Arc<Server>>, request: Request) -> Response {
+async fn answer(State(server): State<Arc<Server>>, mut request: Request) -> Response {
+    let path = server.own(request.uri().path());
     if !server.with_agent || !request.headers().contains_key(UPGRADE) {
-        return server.pages.serve(request.uri().path()).await;
+        return server.pages.serve(path).await;
     }
-    let (mut parts, _) = request.into_parts();
-    let upgrade = match WebSocketUpgrade::from_request_parts(&mut parts, &()).await {
-        Ok(upgrade) => upgrade,
-        Err(refusal) => return refusal.into_response(),
+    let answer = match create_response_with_body(&request, Body::empty) {
+        Ok(answer) if path == "/agent" => answer,
+        _ => return StatusCode::BAD_REQUEST.into_response(),
     };
-    if parts.uri.path() != format!("{}agent", server.url.path()) {
-        return StatusCode::BAD_REQUEST.into_response();
-    }
-    let header = |name| parts.headers.get(name).and_then(|v| v.to_str().ok());
+    let header = |name| request.headers().get(name).and_then(|v| v.to_str().ok());
     let origin = header(ORIGIN).unwrap_or_default();
     if !server.lets_in(origin, header(HOST).unwrap_or_default()) {
         return StatusCode::UNAUTHORIZED.into_response();
     }
-    upgrade.max_message_size(LARGEST_MESSAGE).max_frame_size(LARGEST_MESSAGE).on_upgrade(async move |socket| {
-        agent::admit(socket, &server.password, &server.host).await;
-    })
+    let upgrade = hyper::upgrade::on(&mut request);
+    tokio::spawn(async move {
+        if let Ok(stream) = upgrade.await {
+            agent::admit(TokioIo::new(stream), &server.password, &server.host).await;
+        }
+    });
+    answer
 }
 
 impl Server {
+    /// The path without the folder in GOOSE_URL, which some proxies take off and others leave on.
+    fn own<'a>(&self, path: &'a str) -> &'a str {
+        let folder = self.url.path().trim_end_matches('/');
+        path.strip_prefix(folder).filter(|rest| rest.starts_with('/')).unwrap_or(path)
+    }
+
     // Any website can open a socket to localhost, so only the goose's own page gets through.
     // A page may point its own name at this machine too, and then only the password keeps it out.
     fn lets_in(&self, origin: &str, host: &str) -> bool {

@@ -5,10 +5,11 @@ use std::sync::LazyLock;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use chrono::DateTime;
-use futures_util::future::{join_all, try_join_all};
-use regex::{Captures, Regex};
+use futures_util::future::join_all;
+use regex::{Captures, Regex, bytes};
 use reqwest::Method;
 use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, LOCATION};
+use rrule::Tz;
 use serde::Serialize;
 use url::{Position, Url};
 
@@ -116,6 +117,36 @@ fn has(xml: &str, name: &str) -> bool {
     element.is_match(xml)
 }
 
+/// The character behind a name of XML or one of the common ones of HTML.
+fn named(name: &str) -> Option<char> {
+    /// From U+00A0 to U+00FF, in their order.
+    const LATIN: &str = "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 \
+        acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig \
+        Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave \
+        Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave \
+        iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml";
+    Some(match name {
+        "lt" => '<',
+        "gt" => '>',
+        "amp" => '&',
+        "quot" => '"',
+        "apos" => '\'',
+        "ndash" => '\u{2013}',
+        "mdash" => '\u{2014}',
+        "lsquo" => '\u{2018}',
+        "rsquo" => '\u{2019}',
+        "sbquo" => '\u{201a}',
+        "ldquo" => '\u{201c}',
+        "rdquo" => '\u{201d}',
+        "bdquo" => '\u{201e}',
+        "bull" => '\u{2022}',
+        "hellip" => '\u{2026}',
+        "euro" => '\u{20ac}',
+        "trade" => '\u{2122}',
+        _ => ('\u{a0}'..).zip(LATIN.split_whitespace()).find(|(_, known)| *known == name)?.0,
+    })
+}
+
 pub(crate) fn plain(xml: &str) -> String {
     static ESCAPED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?is)<!\[CDATA\[(.*?)\]\]>|&#x([\da-f]+);|&#(\d+);|&(\w+);").unwrap());
     let character = |code: &str, base| {
@@ -132,15 +163,7 @@ pub(crate) fn plain(xml: &str) -> String {
         if let Some(code) = found.get(3) {
             return character(code.as_str(), 10);
         }
-        match &found[4] {
-            "lt" => "<",
-            "gt" => ">",
-            "amp" => "&",
-            "quot" => "\"",
-            "apos" => "'",
-            _ => "",
-        }
-        .into()
+        named(&found[4]).map_or_else(|| found[0].into(), String::from)
     };
     ESCAPED.replace_all(xml, replace).into_owned()
 }
@@ -214,7 +237,8 @@ fn stamp(ms: i64) -> String {
     time.format("%Y%m%dT%H%M%SZ").to_string()
 }
 
-async fn over_dav(calendar: &Calendar, password: &str, from: i64, to: i64, host: &Host) -> Result<Vec<String>, Problem> {
+/// The events of an account, each as a file, and what kept some of them out of reach.
+async fn over_dav(calendar: &Calendar, password: &str, from: i64, to: i64, host: &Host) -> Result<(Vec<String>, Option<Problem>), Problem> {
     let login = BASE64_STANDARD.encode(format!("{}:{password}", calendar.user));
     let account = Account { home: Url::parse(server(&calendar.client).unwrap_or(&calendar.address))?, login: format!("Basic {login}") };
     let urls = calendars_on(host, &account, &calendar.client).await?;
@@ -230,9 +254,21 @@ async fn over_dav(calendar: &Calendar, password: &str, from: i64, to: i64, host:
         ),
     };
     let ask = |url| send(host, url, &what, Some(&account));
-    let found = try_join_all(urls.into_iter().map(ask)).await?;
-    let files = found.iter().flat_map(|(reply, _)| all(&reply.text, "calendar-data"));
-    Ok(files.map(|file| plain(&file)).collect())
+    let (mut files, mut read, mut refused, mut trouble) = (Vec::new(), false, None, None);
+    for reply in join_all(urls.into_iter().map(ask)).await {
+        match reply {
+            Ok((reply, _)) if reply.status == 207 => {
+                read = true;
+                files.extend(all(&reply.text, "calendar-data").iter().map(|file| plain(file)));
+            }
+            Ok((reply, _)) if matches!(reply.status, 429 | 500..) => trouble = Some(Problem::new("noCalendar")),
+            Ok(_) => refused = Some(Problem::new("noCalendar")),
+            Err(problem) if problem.id == "badLogin" => refused = Some(problem),
+            Err(problem) => trouble = Some(problem),
+        }
+    }
+    // Among calendars that others share there can be some nobody may read.
+    Ok((files, trouble.or(refused.filter(|_| !read))))
 }
 
 async fn over_link(link: &str, host: &Host) -> Result<Vec<String>, Problem> {
@@ -242,21 +278,27 @@ async fn over_link(link: &str, host: &Host) -> Result<Vec<String>, Problem> {
     if reply.status != 200 || !reply.text.contains("BEGIN:VCALENDAR") {
         return Err(Problem::new("noCalendar"));
     }
-    Ok(vec![reply.text])
+    // Lines are folded by their bytes, also between those of one character.
+    static FOLD: LazyLock<bytes::Regex> = LazyLock::new(|| bytes::Regex::new(r"\r?\n[ \t]").unwrap());
+    let ics = FOLD.replace_all(&reply.bytes, &b""[..]);
+    Ok(vec![String::from_utf8_lossy(&ics).trim_start_matches('\u{feff}').into()])
 }
 
-async fn read(calendar: &Calendar, from: i64, to: i64, host: &Host) -> Result<Vec<Appointment>, Problem> {
+type Read = (Vec<Appointment>, Option<Problem>);
+
+async fn read(calendar: &Calendar, from: i64, to: i64, here: Tz, host: &Host) -> Result<Read, Problem> {
     let secret = host.key(&calendar.id, "").await?;
     if secret.is_empty() {
         return Err(Problem::new("badLogin"));
     }
-    let files =
-        if calendar.user.is_empty() { over_link(&secret, host).await? } else { over_dav(calendar, &secret, from, to, host).await? };
-    let mut found = Vec::new();
-    for file in &files {
-        found.extend(appointments(file, from, to).map_err(Problem::said)?);
-    }
-    Ok(found)
+    let (files, trouble) = if calendar.user.is_empty() {
+        (over_link(&secret, host).await?, None)
+    } else {
+        over_dav(calendar, &secret, from, to, host).await?
+    };
+    let (read, broken): (Vec<_>, Vec<_>) = files.iter().map(|file| appointments(file, from, to, here)).partition(Result::is_ok);
+    let broken = broken.into_iter().find_map(Result::err).filter(|_| read.is_empty()).map(Problem::said);
+    Ok((read.into_iter().flatten().flatten().collect(), trouble.or(broken)))
 }
 
 /// What is in the calendars, and which of them could not be read.
@@ -282,14 +324,19 @@ pub struct Trouble {
     pub problem: Problem,
 }
 
-/// Everything between two moments, in milliseconds since 1970.
-pub async fn agenda(calendars: &[Calendar], from: i64, to: i64, host: &Host) -> Agenda {
+/// Everything between two moments, in milliseconds since 1970. `zone` names the time zone of whoever asks, and
+/// without one it is that of this computer.
+pub async fn agenda(calendars: &[Calendar], from: i64, to: i64, zone: &str, host: &Host) -> Agenda {
+    let here = zone.parse().map_or(Tz::LOCAL, Tz::Tz);
     let mut events = Vec::new();
     let mut troubles = Vec::new();
-    let found = join_all(calendars.iter().map(|c| read(c, from, to, host))).await;
+    let found = join_all(calendars.iter().map(|c| read(c, from, to, here, host))).await;
     for (calendar, found) in calendars.iter().zip(found) {
         match found {
-            Ok(found) => events.extend(found.into_iter().map(|appointment| Entry { calendar: calendar.id.clone(), appointment })),
+            Ok((found, problem)) => {
+                events.extend(found.into_iter().map(|appointment| Entry { calendar: calendar.id.clone(), appointment }));
+                troubles.extend(problem.map(|problem| Trouble { id: calendar.id.clone(), problem }));
+            }
             Err(problem) => troubles.push(Trouble { id: calendar.id.clone(), problem }),
         }
     }
@@ -317,12 +364,19 @@ mod tests {
 
     type Seen = Arc<Mutex<Vec<String>>>;
 
-    /// A small CalDAV server: the well-known address points to the principal, that one to two
+    /// More calendars of an account, with the status they answer with when somebody asks for their events.
+    type More = &'static [(&'static str, u16)];
+
+    /// A small CalDAV server: the well-known address points to the principal, that one to its
     /// collections.
-    async fn dav(State(seen): State<Seen>, method: Method, uri: Uri, headers: HeaderMap) -> Response {
+    async fn dav(State((seen, more)): State<(Seen, More)>, method: Method, uri: Uri, headers: HeaderMap) -> Response {
         seen.lock().unwrap().push(format!("{method} {uri}"));
         match uri.path() {
             "/secret.ics" => return file(&[DENTIST]).into_response(),
+            "/folded.ics" => {
+                let ics = file(&[DENTIST]).replace("Dentist & coffee", "Fr#hst#ck").into_bytes();
+                return ics.split(|b| *b == b'#').collect::<Vec<_>>().join(&b"\xc3\r\n \xbc"[..]).into_response();
+            }
             "/page" => return "<html></html>".into_response(),
             _ => {}
         }
@@ -338,6 +392,9 @@ mod tests {
                 r#"<d:resourcetype><d:collection/><cal:calendar/></d:resourcetype><cal:supported-calendar-component-set><cal:comp name="{comp}"/></cal:supported-calendar-component-set>"#
             )
         };
+        if let Some((_, status)) = more.iter().find(|(name, status)| *status != 207 && uri.path() == format!("/dav/home/{name}/")) {
+            return StatusCode::from_u16(*status).unwrap().into_response();
+        }
         let entries = match uri.path() {
             "/.well-known/caldav" => {
                 return (StatusCode::MOVED_PERMANENTLY, [("location", "/dav/")]).into_response();
@@ -349,7 +406,13 @@ mod tests {
                 one("/dav/home/work/", &kind("VEVENT")),
                 one("/dav/home/todo/", &kind("VTODO")),
             ]
-            .concat(),
+            .into_iter()
+            .chain(more.iter().map(|(name, _)| one(&format!("/dav/home/{name}/"), &kind("VEVENT"))))
+            .collect(),
+            "/dav/home/broken/" => {
+                let data = file(&[&["UID:broken", "Hello world"]]);
+                one("/dav/home/broken/1.ics", &format!("<cal:calendar-data>{data}</cal:calendar-data>"))
+            }
             _ if method.as_str() == "REPORT" => {
                 let data = file(&[DENTIST]).replace('&', "&amp;");
                 let data = format!("<cal:calendar-data>{data}</cal:calendar-data>");
@@ -364,8 +427,12 @@ mod tests {
     }
 
     async fn day(calendars: Value) -> (Agenda, Vec<String>) {
+        day_with(&[], calendars).await
+    }
+
+    async fn day_with(more: More, calendars: Value) -> (Agenda, Vec<String>) {
         let seen = Seen::default();
-        let base = serve(Router::new().fallback(dav).with_state(seen.clone())).await;
+        let base = serve(Router::new().fallback(dav).with_state((seen.clone(), more))).await;
         let mut calendars: Vec<Calendar> = serde_json::from_value(calendars).unwrap();
         for calendar in &mut calendars {
             calendar.address = format!("{base}/");
@@ -374,10 +441,11 @@ mod tests {
             ("dav", "quack"),
             ("wrong", "honk"),
             ("link", &format!("{base}/secret.ics")),
+            ("folded", &format!("{base}/folded.ics")),
             ("page", &format!("{base}/page")),
         ]));
         let (monday, tuesday) = (at("2027-01-04 00:00"), at("2027-01-05 00:00"));
-        let agenda = agenda(&calendars, monday, tuesday, &host).await;
+        let agenda = agenda(&calendars, monday, tuesday, "", &host).await;
         let seen = seen.lock().unwrap().clone();
         (agenda, seen)
     }
@@ -427,6 +495,29 @@ mod tests {
         assert_eq!(agenda.events.len(), 1);
     }
 
+    #[tokio::test]
+    async fn a_calendar_that_is_out_of_order_is_a_trouble_and_the_others_of_its_account_still_count() {
+        let account = json!([{ "id": "dav", "client": "caldav", "user": "jürgen" }]);
+        for status in [&[("busy", 503)], &[("busy", 429)]] {
+            let (agenda, _) = day_with(status, account.clone()).await;
+            assert_eq!(agenda.events.len(), 1);
+            assert_eq!(json!(agenda.troubles), json!([{ "id": "dav", "problem": "noCalendar", "params": {} }]));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_calendar_nobody_may_read_and_an_event_that_makes_no_sense_are_left_out() {
+        let account = json!([{ "id": "dav", "client": "caldav", "user": "jürgen" }]);
+        let (agenda, _) = day_with(&[("shared", 403), ("broken", 207)], account).await;
+        assert_eq!((agenda.events.len(), agenda.troubles.len()), (1, 0));
+    }
+
+    #[tokio::test]
+    async fn a_line_may_be_folded_in_the_middle_of_a_letter() {
+        let (agenda, _) = day(json!([{ "id": "folded", "client": "link" }])).await;
+        assert_eq!(agenda.events[0].appointment.title, "Frühstück");
+    }
+
     #[test]
     fn a_password_goes_only_to_the_same_server_and_hosts_below_it() {
         let trusts = |home: &str, to: &str| trusted(&Url::parse(home).unwrap(), &Url::parse(to).unwrap());
@@ -453,7 +544,7 @@ mod tests {
         let here = serve(Router::new().fallback(redirect)).await;
         let calendar = json!({ "id": "dav", "client": "caldav", "address": here, "user": "me" });
         let host = Host::server(Keys::with([("dav", "quack")]));
-        agenda(&[serde_json::from_value(calendar).unwrap()], 0, 1, &host).await;
+        agenda(&[serde_json::from_value(calendar).unwrap()], 0, 1, "", &host).await;
         let seen = seen.lock().unwrap();
         assert!(!seen.is_empty() && seen.iter().all(|login| login == "false"));
     }
@@ -462,5 +553,6 @@ mod tests {
     fn escaped_text_is_read_as_it_was_meant() {
         let text = "&lt;a&gt; &#38;&#x26; <![CDATA[&lt;]]> &amp;lt;";
         assert_eq!(plain(text), "<a> && &lt; &lt;");
+        assert_eq!(plain("Caf&eacute;&nbsp;&ndash; AT&T; &yuml;"), "Café\u{a0}– AT&T; ÿ");
     }
 }

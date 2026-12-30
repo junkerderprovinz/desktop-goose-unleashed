@@ -166,6 +166,16 @@ fn it_names_the_whole_path_and_not_only_the_file() {
 }
 
 #[test]
+fn it_shows_what_goes_away_and_what_comes_for_it() {
+    let edit = |old: &str, new: &str| {
+        let input = json!({ "file_path": "/etc/hosts", "old_string": old, "new_string": new });
+        question(json!({ "tool": "Edit", "input": input })).detail.unwrap()
+    };
+    assert_eq!(edit("milk\neggs", "bread"), "- milk\n- eggs\n+ bread");
+    assert_eq!(edit("eggs", ""), "- eggs");
+}
+
+#[test]
 fn it_shows_the_whole_address_of_a_page() {
     let url = "https://example.com/?q=secret";
     let fetch = json!({ "tool": "WebFetch", "input": { "url": url } });

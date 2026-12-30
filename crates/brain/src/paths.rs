@@ -23,11 +23,18 @@ fn has_drive(path: &str) -> bool {
 }
 
 pub fn resolve(dir: &str, path: &str) -> String {
+    if let Some(rest) = path.strip_prefix('~').filter(|rest| rest.is_empty() || rest.starts_with(['/', '\\'])) {
+        return format!("{}{rest}", std::env::home_dir().unwrap_or_default().display());
+    }
     if path.starts_with(['/', '\\']) || has_drive(path) { path.into() } else { format!("{dir}/{path}") }
 }
 
 /// Whether a path stays in the folder, also once every link on the way is followed.
 pub fn inside(dir: &str, path: &str) -> bool {
+    // An agent may know another home, and what an address leads to as well.
+    if path.starts_with('~') || path.contains("://") {
+        return false;
+    }
     let at = resolve(dir, path);
     // The disk is asked only about paths in the folder, so no share elsewhere is ever contacted.
     under(dir, &at) && real(&at).starts_with(real(dir))
@@ -69,6 +76,17 @@ mod tests {
         assert!(!inside("/work", "../a"));
         assert!(!inside("/work", "/work-2/a"));
         assert!(!inside("/work", "/Work/a"));
+    }
+
+    #[test]
+    fn a_tilde_is_the_home_of_the_user_and_an_address_is_no_file_of_the_folder() {
+        let home = std::env::home_dir().unwrap();
+        assert_eq!(Path::new(&resolve("/work", "~/list.txt")), home.join("list.txt"));
+        assert_eq!(Path::new(&resolve("/work", "~")), home);
+        assert_eq!(resolve("/work", "~list.txt"), "/work/~list.txt");
+        for path in ["~/.ssh/id_rsa", "~root/x", "file:///etc/passwd"] {
+            assert!(!inside("/work", path), "{path}");
+        }
     }
 
     #[test]

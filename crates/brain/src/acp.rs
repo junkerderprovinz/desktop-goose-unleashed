@@ -15,6 +15,7 @@ use crate::problem::Problem;
 use crate::program::{Env, Program};
 use crate::rpc::{Fault, Message, Rpc};
 use crate::settings::Leash;
+use crate::system::shell;
 
 const SIGN_IN: i64 = -32000;
 const HARMLESS: [&str; 3] = ["read", "search", "think"];
@@ -91,20 +92,31 @@ impl Call {
             said.join("\n")
         };
         let detail = command
-            .or_else(|| self.diff()["newText"].as_str().map(Into::into))
+            .or_else(|| Some(self.changes()).filter(|s| !s.is_empty()))
             .or_else(|| Some(said()).filter(|s| !s.is_empty()))
             .or_else(|| Some(lines(raw)).filter(|s| !s.is_empty()));
         Action::Other { title: string(self.get("title")).unwrap_or_default(), kind: string(self.get("kind")), detail, path: self.path() }
     }
 
-    fn diff(&self) -> &Value {
-        list(self.get("content")).find(|c| c["type"] == "diff").unwrap_or(&Value::Null)
+    fn diffs(&self) -> impl Iterator<Item = &Value> {
+        list(self.get("content")).filter(|c| c["type"] == "diff")
+    }
+
+    /// What it changes, with the names of the files where there are several.
+    fn changes(&self) -> String {
+        let several = self.diffs().count() > 1;
+        let shown = |diff: &Value| {
+            let change = change(diff["oldText"].as_str().unwrap_or_default(), diff["newText"].as_str().unwrap_or_default());
+            if several { format!("{}\n{change}", diff["path"].as_str().unwrap_or_default()) } else { change }
+        };
+        self.diffs().map(shown).collect::<Vec<_>>().join("\n\n")
     }
 
     fn path(&self) -> Option<String> {
         let raw = self.get("rawInput");
         let first = &self.get("locations")[0];
-        string(&self.diff()["path"])
+        self.diffs()
+            .find_map(|diff| string(&diff["path"]))
             .or_else(|| string(&first["path"]))
             .or_else(|| string(&raw["path"]))
             .or_else(|| string(&raw["file_path"]))
@@ -117,6 +129,22 @@ impl Call {
         let paths: Vec<String> = self.path().into_iter().chain(locations).collect();
         HARMLESS.contains(&self.kind()) && (self.kind() == "think" || !paths.is_empty()) && paths.iter().all(|p| inside(dir, p))
     }
+}
+
+/// The lines that go and those that come. Agents may hand over whole files, so what stays at both ends is left out.
+fn change(old: &str, new: &str) -> String {
+    if old.is_empty() {
+        return new.into();
+    }
+    let (mut old, mut new): (Vec<&str>, Vec<&str>) = (old.lines().collect(), new.lines().collect());
+    let same = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
+    old.drain(..same);
+    new.drain(..same);
+    let same = old.iter().rev().zip(new.iter().rev()).take_while(|(a, b)| a == b).count();
+    old.truncate(old.len() - same);
+    new.truncate(new.len() - same);
+    let old = old.iter().map(|line| format!("- {line}"));
+    old.chain(new.iter().map(|line| format!("+ {line}"))).collect::<Vec<_>>().join("\n")
 }
 
 fn lines(raw: &Value) -> String {
@@ -153,8 +181,7 @@ struct Talk<'a> {
 impl<'a> Talk<'a> {
     async fn open(errand: &'a Errand, ui: &'a Ui) -> Result<Self, Problem> {
         let env: Env = errand.agent.env.iter().map(|(name, value)| (name.to_string(), value.to_string())).collect();
-        let line = &errand.brain.command;
-        let program = Program::start(&errand.host, line, &errand.place.dir, &env)?;
+        let program = Program::start(&errand.host, shell(&errand.brain.command, &env), &errand.place.dir, &env)?;
         let mut talk = Talk {
             errand,
             ui,
@@ -327,6 +354,7 @@ impl<'a> Talk<'a> {
         let tools = if agent.tools { servers(tools, abilities["mcpCapabilities"]["http"] == true) } else { Vec::new() };
         let params = json!({ "cwd": place.dir, "mcpServers": tools });
         self.session = self.call("session/new", params).await?;
+        self.rpc.note_on_stop("session/cancel", json!({ "sessionId": self.session["sessionId"] }));
         if let Some(mode) = agent.mode {
             self.enter(mode).await?;
         }
@@ -354,7 +382,9 @@ fn offers(option: &Value, mode: &str) -> bool {
 
 pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     let mut talk = Talk::open(errand, ui).await?;
-    match talk.run().await {
+    let how = talk.run().await;
+    talk.rpc.done();
+    match how {
         Err(Fault::Refused { code: SIGN_IN, .. }) => Err(Problem::new("signIn")),
         result => Ok(result?),
     }

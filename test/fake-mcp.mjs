@@ -6,7 +6,9 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     initialize: () => ({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'fake', version: '1' } }),
     'tools/list': () => ({ tools: [{ name: 'weather', description: 'Tells the weather', inputSchema: { type: 'object', properties: { town: { type: 'string' } } } }] }),
     'tools/call': () => {
-      const { town, picture } = params.arguments;
+      const { town, picture, gives, words } = params.arguments;
+      if (gives) return { content: gives };
+      if (words) return { content: [{ type: 'text', text: JSON.stringify(process.argv.slice(2)) }] };
       const said = { type: 'text', text: `${process.env.SKY ?? 'Rain'} in ${town}` };
       return { content: picture ? [said, { type: 'image', data: picture, mimeType: 'image/png' }] : [said] };
     },

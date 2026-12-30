@@ -87,37 +87,56 @@ pub(crate) fn is_one(response: &Response) -> bool {
     response.status().is_success() && kind.is_some_and(|kind| kind.contains("text/event-stream"))
 }
 
+/// The lines of an answer while it comes in.
+pub(crate) struct Lines {
+    response: Response,
+    rest: Vec<u8>,
+    open: bool,
+}
+
+impl Lines {
+    pub fn of(response: Response) -> Self {
+        Lines { response, rest: Vec::new(), open: true }
+    }
+
+    pub async fn next(&mut self) -> reqwest::Result<Option<String>> {
+        loop {
+            // A character may be cut in two between chunks, but never within a line.
+            if let Some(end) = self.rest.iter().position(|byte| *byte == b'\n') {
+                let line: Vec<u8> = self.rest.drain(..=end).collect();
+                return Ok(Some(String::from_utf8_lossy(&line).trim_end().into()));
+            }
+            if !self.open {
+                return Ok(None);
+            }
+            match self.response.chunk().await? {
+                Some(bytes) => self.rest.extend_from_slice(&bytes),
+                None => {
+                    self.open = false;
+                    self.rest.push(b'\n');
+                }
+            }
+        }
+    }
+}
+
 /// Puts the message together and tells its pieces on the way. A server that fails in the middle says so there.
-pub(crate) async fn listen(mut response: Response, ui: &Ui) -> Result<Message, Problem> {
+pub(crate) async fn listen(response: Response, ui: &Ui) -> Result<Message, Problem> {
     let mut message = Message(Value::Object(Map::new()));
-    let mut rest = Vec::new();
-    let mut open = true;
-    while open {
-        match response.chunk().await.map_err(Problem::said)? {
-            Some(bytes) => rest.extend_from_slice(&bytes),
-            None => {
-                open = false;
-                rest.push(b'\n');
-            }
+    let mut lines = Lines::of(response);
+    while let Some(line) = lines.next().await.map_err(Problem::said)? {
+        let Some(data) = line.strip_prefix("data:").map(str::trim).filter(|data| !data.is_empty()) else { continue };
+        if data == "[DONE]" {
+            break;
         }
-        // A character may be cut in two between chunks, but never within a line.
-        while let Some(end) = rest.iter().position(|byte| *byte == b'\n') {
-            let line: Vec<u8> = rest.drain(..=end).collect();
-            let line = String::from_utf8_lossy(&line);
-            let Some(data) = line.strip_prefix("data:").map(str::trim).filter(|data| !data.is_empty()) else { continue };
-            if data == "[DONE]" {
-                open = false;
-                break;
-            }
-            let event: Value = serde_json::from_str(data)?;
-            if !event["error"].is_null() {
-                return Err(Problem::said(complaint(data)));
-            }
-            let delta = &event["choices"][0]["delta"];
-            message.add(delta);
-            ui.think(&thoughts(delta));
-            ui.write(&words(delta));
+        let event: Value = serde_json::from_str(data)?;
+        if !event["error"].is_null() {
+            return Err(Problem::said(complaint(data)));
         }
+        let delta = &event["choices"][0]["delta"];
+        message.add(delta);
+        ui.think(&thoughts(delta));
+        ui.write(&words(delta));
     }
     if message.0.as_object().is_some_and(Map::is_empty) {
         return Err(Problem::said("The model gave no answer."));

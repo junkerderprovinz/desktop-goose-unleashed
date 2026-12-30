@@ -1,3 +1,6 @@
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use futures_util::StreamExt;
 use futures_util::stream::FuturesUnordered;
 use serde_json::{Map, Value, json};
@@ -9,6 +12,7 @@ use crate::mcp::{Server, Way};
 use crate::problem::Problem;
 use crate::program::{Env, Program};
 use crate::settings::{Leash, Picture};
+use crate::system::shell;
 
 // No settings files, because a hook from one could approve an action unseen, and one from the
 // work folder would run without a question.
@@ -47,9 +51,30 @@ fn toolbox(tools: &[Server]) -> (Env, Value) {
     (kept, json!({ "mcpServers": servers }))
 }
 
-fn initialize(agent: &Program, request: Value) {
-    let hello = json!({ "type": "control_request", "request_id": "init", "request": request });
-    agent.send(hello.to_string());
+/// A file in the work folder for one task, which goes when the task is over.
+struct Slip {
+    name: String,
+    path: PathBuf,
+}
+
+impl Slip {
+    async fn write(dir: &str, ending: &str, text: &str) -> Result<Self, Problem> {
+        static COUNT: AtomicU64 = AtomicU64::new(0);
+        let name = format!(".goose-{}-{}.{ending}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed));
+        let path = format!("{dir}/{name}");
+        host::write(&path, text).await?;
+        Ok(Slip { name, path: path.into() })
+    }
+}
+
+impl Drop for Slip {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.path);
+    }
+}
+
+fn control(id: &str, request: Value) -> String {
+    json!({ "type": "control_request", "request_id": id, "request": request }).to_string()
 }
 
 fn reply(agent: &Program, id: &Value, response: Value) {
@@ -113,24 +138,28 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     let dir = &errand.place.dir;
     let command = &errand.brain.command;
     let mut line = format!("{command} {ARGS}");
+    let mut slips = Vec::new();
     if errand.hands {
-        host::write(&format!("{dir}/.goose-system.md"), &errand.place.about).await?;
-        line += " --append-system-prompt-file .goose-system.md";
+        let about = Slip::write(dir, "md", &errand.place.about).await?;
+        line += &format!(" --append-system-prompt-file {}", about.name);
+        slips.push(about);
     }
     let (env, file) = toolbox(&errand.tools);
     if !errand.tools.is_empty() {
-        host::write(&format!("{dir}/.goose-mcp.json"), &file.to_string()).await?;
-        line += " --mcp-config .goose-mcp.json";
+        let tools = Slip::write(dir, "json", &file.to_string()).await?;
+        line += &format!(" --mcp-config {}", tools.name);
+        slips.push(tools);
     }
 
-    let mut agent = Program::start(&errand.host, &line, dir, &env)?;
+    let mut agent = Program::start(&errand.host, shell(&line, &env), dir, &env)?;
+    agent.on_stop(control("stop", json!({ "subtype": "interrupt" })));
     // Reading inside the work folder passes without a question unless a hook asks for one.
     let mut request = json!({ "subtype": "initialize" });
     if errand.ask == Leash::Always {
         let hook = json!({ "matcher": null, "hookCallbackIds": ["ask"] });
         request["hooks"] = json!({ "PreToolUse": [hook] });
     }
-    initialize(&agent, request);
+    agent.send(control("init", request));
     let prompt = json!({ "role": "user", "content": content(errand) });
     agent.send(json!({ "type": "user", "message": prompt }).to_string());
 
@@ -174,6 +203,7 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
                 reply(&agent, &id, json!({ "hookSpecificOutput": ask }));
             }
             (Some("result"), _) => {
+                agent.done();
                 let said = text(&message["result"]);
                 return if message["is_error"] == true { Err(Problem::said(said)) } else { Ok(said.into()) };
             }
@@ -185,8 +215,8 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
 pub async fn greet(errand: &Errand) -> Result<String, Problem> {
     let command = &errand.brain.command;
     let line = format!("{command} {ARGS}");
-    let mut agent = Program::start(&errand.host, &line, &errand.place.dir, &Env::new())?;
-    initialize(&agent, json!({ "subtype": "initialize" }));
+    let mut agent = Program::start(&errand.host, shell(&line, &Env::new()), &errand.place.dir, &Env::new())?;
+    agent.send(control("init", json!({ "subtype": "initialize" })));
     while let Some(line) = agent.next().await {
         if parse(&line)["type"] == "control_response" {
             return Ok(String::new());

@@ -11,7 +11,8 @@ use crate::settings::{Brain, Leash, Picture, Round, Task, Tool};
 use crate::toolbox::unfold;
 use crate::{acp, chat, claude};
 
-const PATIENCE: Duration = Duration::from_secs(60);
+/// How long an agent or a tool may take to say hello.
+pub const PATIENCE: Duration = Duration::from_secs(60);
 
 const APPROVED: &str = "The user approves every action, so you may work anywhere you can reach, \
     not only in the work folder.";
