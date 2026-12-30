@@ -59,8 +59,10 @@ pub struct Settings {
     pub names: HashMap<String, String>,
     pub mode: Mode,
     pub rate: Rate,
-    /// Whatever is missing here is allowed.
+    /// Whatever is missing here is allowed, except in quiet mode.
     pub pranks: HashMap<String, bool>,
+    /// The pranks as they were before quiet mode, which come back with the noise.
+    pub loud: Option<HashMap<String, bool>>,
     pub sound: bool,
     pub volume: f64,
     /// What a finished task sounds like, one of the clips `done-…` or `none`.
@@ -103,6 +105,7 @@ impl Default for Settings {
             mode: Mode::Normal,
             rate: Rate::Normal,
             pranks: HashMap::new(),
+            loud: None,
             sound: true,
             volume: 60.,
             done_sound: "kalimba".into(),
@@ -138,7 +141,9 @@ impl Default for Settings {
 
 impl Settings {
     pub(crate) fn allows(&self, prank: &str) -> bool {
-        self.pranks.get(prank).copied().unwrap_or(true)
+        // The settings window switches on what an update brings, so in quiet mode a prank counts once it is among the loud ones.
+        let known = self.loud.as_ref().is_none_or(|loud| loud.contains_key(prank));
+        self.pranks.get(prank).map_or(!self.is_quiet(), |on| *on && (known || !self.is_quiet()))
     }
 
     pub(crate) fn is_quiet(&self) -> bool {
@@ -174,6 +179,15 @@ mod tests {
         assert!(!settings.allows("egg") && settings.allows("peck"));
         assert_eq!(settings.night_hours[0], "23:00");
         assert_eq!(settings.name(Helper::Booh), "Sir Booh");
+    }
+
+    #[test]
+    fn a_prank_that_is_new_to_the_settings_stays_off_in_quiet_mode() {
+        let read = |saved: &str| -> Settings { serde_json::from_str(saved).unwrap() };
+        assert!(read(r#"{"mode":"normal","pranks":{"ball":false}}"#).allows("safe"));
+        assert!(!read(r#"{"mode":"quiet","pranks":{"ball":false}}"#).allows("safe"));
+        let quiet = read(r#"{"mode":"quiet","pranks":{"ball":true,"egg":false,"safe":true},"loud":{"ball":true,"egg":true}}"#);
+        assert!(quiet.allows("ball") && !quiet.allows("egg") && !quiet.allows("safe"));
     }
 
     #[test]

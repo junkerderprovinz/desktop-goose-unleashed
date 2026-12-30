@@ -65,9 +65,16 @@ const defaults = {
   bubble: [],
 };
 
+// A prank that came with an update must not make noise in quiet mode, so it waits among the loud ones.
+function pranksOf({ mode, pranks, loud }) {
+  if (mode !== 'quiet' || !loud) return { pranks: { ...defaults.pranks, ...pranks } };
+  const fresh = Object.keys(defaults.pranks).filter((id) => !(id in loud));
+  return { pranks: { ...pranks, ...Object.fromEntries(fresh.map((id) => [id, false])) }, loud: { ...defaults.pranks, ...loud } };
+}
+
 function load() {
   const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
-  return { ...defaults, ...saved, pranks: { ...defaults.pranks, ...saved.pranks }, hats: { ...defaults.hats, ...saved.hats }, names: { ...defaults.names, ...saved.names } };
+  return { ...defaults, ...saved, ...pranksOf(saved), hats: { ...defaults.hats, ...saved.hats }, names: { ...defaults.names, ...saved.names } };
 }
 
 export let settings = load();
