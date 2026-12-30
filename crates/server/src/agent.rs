@@ -31,6 +31,8 @@ const DOORSTEP: Duration = Duration::from_secs(10);
 const PULSE: Duration = Duration::from_secs(20);
 /// How many pings in a row may stay without an answer.
 const MISSED: u32 = 5;
+/// The same while a task comes in. Nobody answers in the middle of a message, and files take a while on a slow line.
+const LOADING: u32 = 30;
 
 async fn open(stream: Stream, largest: usize) -> Socket {
     let config = WebSocketConfig::default().max_message_size(Some(largest)).max_frame_size(Some(largest));
@@ -42,7 +44,7 @@ pub async fn admit(stream: Stream, password: &str, host: &Host) {
     /// Passwords are looked at one after the other, or many could be tried side by side.
     static DOOR: Mutex<()> = Mutex::const_new(());
     let mut socket = open(stream, LARGEST_PASSWORD).await;
-    let Ok(Some(given)) = timeout(DOORSTEP, hear(&mut socket)).await else {
+    let Ok(Some(given)) = timeout(DOORSTEP, hear(&mut socket, MISSED)).await else {
         return;
     };
     let turn = tokio::select! {
@@ -60,7 +62,7 @@ pub async fn admit(stream: Stream, password: &str, host: &Host) {
     }
     // The page says nothing more before it has read this, so nothing is lost on the way.
     let mut socket = open(socket.into_inner(), LARGEST_MESSAGE).await;
-    let Some(wish) = hear(&mut socket).await else {
+    let Some(wish) = hear(&mut socket, LOADING).await else {
         return;
     };
     let answer = match serde_json::from_slice::<Value>(&wish) {
@@ -102,7 +104,7 @@ async fn follow(socket: &mut Socket, mut job: Job) {
                     return;
                 }
             }
-            answer = hear(socket) => {
+            answer = hear(socket, MISSED) => {
                 let Some(answer) = answer else { return };
                 if let Ok(Answer { id, ok, instead }) = serde_json::from_slice(&answer) {
                     job.answer(&id, Verdict::of(ok, instead));
@@ -112,12 +114,12 @@ async fn follow(socket: &mut Socket, mut job: Job) {
     }
 }
 
-/// The next message, or nothing once the socket is closed or broken.
-async fn hear(socket: &mut Socket) -> Option<Bytes> {
+/// The next message, or nothing once the socket is closed or broken or that many pings stayed without an answer.
+async fn hear(socket: &mut Socket, most: u32) -> Option<Bytes> {
     let mut missed = 0;
     loop {
         let Ok(message) = timeout(PULSE, socket.next()).await else {
-            if missed == MISSED {
+            if missed == most {
                 return None;
             }
             missed += 1;
@@ -135,7 +137,7 @@ async fn hear(socket: &mut Socket) -> Option<Bytes> {
 }
 
 async fn gone(socket: &mut Socket) {
-    while hear(socket).await.is_some() {}
+    while hear(socket, MISSED).await.is_some() {}
 }
 
 async fn tell(socket: &mut Socket, text: String) -> Result<(), Error> {

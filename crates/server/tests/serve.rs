@@ -315,6 +315,15 @@ async fn a_key_is_kept_in_the_file_until_it_is_taken_back() {
 }
 
 #[tokio::test]
+async fn a_wish_may_bring_as_many_files_along_as_the_page_takes() {
+    let server = serve(&["--agent"], &[LOCKED]).await;
+    let files = "A".repeat(90 << 20);
+    let answer =
+        server.wish(json!({ "wish": "greet", "brain": { "client": "claude-code", "command": "no-such-goose" }, "files": files })).await;
+    assert_eq!(answer["problem"], "notHere");
+}
+
+#[tokio::test]
 async fn a_wish_that_fails_brings_the_problem_with_it() {
     let server = serve(&["--agent"], &[LOCKED]).await;
     let brain = json!({ "id": 1, "client": "ollama", "address": "http://127.0.0.1:1" });
