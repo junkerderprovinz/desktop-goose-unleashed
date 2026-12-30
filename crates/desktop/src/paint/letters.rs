@@ -7,7 +7,8 @@ use goose_core::peniko::Blob;
 use goose_core::{Align, Block, Face, Font, Typesetter};
 use parley::fontique::FontInfoOverride;
 use parley::{
-    Alignment, AlignmentOptions, FontContext, FontFamily, FontWeight, Language, Layout, LayoutContext, LineHeight, StyleProperty,
+    Alignment, AlignmentOptions, FontContext, FontFamily, FontWeight, Language, Layout, LayoutContext, LineHeight, OverflowWrap,
+    StyleProperty,
 };
 
 use crate::files::Files;
@@ -100,6 +101,7 @@ impl Case {
         builder.push_default(FontWeight::new(font.weight.into()));
         builder.push_default(LineHeight::FontSizeRelative(font.lead as f32));
         builder.push_default(StyleProperty::Locale(self.language));
+        builder.push_default(OverflowWrap::BreakWord);
         let mut layout = builder.build(text);
         if align == Align::Middle {
             layout.set_alignment(Alignment::Center, AlignmentOptions::default());
@@ -118,14 +120,14 @@ impl Case {
     }
 }
 
-/// Breaks the lines at the smallest width that needs no more of them.
+/// Breaks the lines at the smallest width that needs no more of them and splits no word.
 fn level(layout: &mut Layout<()>, width: f32, align: Align) {
     let lines = layout.len();
-    let (mut tight, mut wide) = (0., width);
+    let (mut tight, mut wide) = (layout.calculate_content_widths().min.min(width), width);
     while wide - tight > 0.5 {
         let middle = (tight + wide) / 2.;
         layout.break_all_lines(Some(middle));
-        if layout.len() > lines || layout.width() > middle {
+        if layout.len() > lines {
             tight = middle;
         } else {
             wide = middle;
@@ -153,6 +155,7 @@ mod tests {
 
     const LINE: &str = "The goose has taken your pointer and will not give it back before dinner.";
     const BUBBLE: Font = Font::new(Face::Sans, 17., 700, 1.3);
+    const HAND: Font = Font::new(Face::Hand, 22., 400, 1.3);
 
     fn widths(layout: &Layout<()>) -> Vec<f32> {
         layout.lines().map(|line| line.metrics().advance - line.metrics().hanging_advance).collect()
@@ -189,5 +192,28 @@ mod tests {
     fn the_line_height_is_a_multiple_of_the_size() {
         let mut letters = Letters::new(&on_disk());
         assert_eq!(letters.measure("Honk", BUBBLE, 280., false).height.round(), 22.);
+    }
+
+    #[test]
+    fn thai_breaks_between_words_without_a_space() {
+        let note = "ตำนานว่าฝูงห่านร้องลั่นจนช่วยกรุงโรมไว้";
+        assert!(Letters::new(&on_disk()).measure(note, HAND, 214., false).width <= 214.);
+    }
+
+    #[test]
+    fn a_word_too_long_for_a_line_goes_on_in_the_next() {
+        let mut letters = Letters::new(&on_disk());
+        for balance in [false, true] {
+            let size = letters.measure("Hooooooooooooooooooooooooonk", BUBBLE, 100., balance);
+            assert!(size.width <= 100. && size.height > 2. * 22., "{size:?}");
+        }
+    }
+
+    #[test]
+    fn balancing_splits_no_word_that_fits_on_a_line() {
+        let text = "Geburtstagsvorbereitungen am See";
+        let mut letters = Letters::new(&on_disk());
+        let word = letters.measure("Geburtstagsvorbereitungen", BUBBLE, 280., false).width;
+        assert!(letters.measure(text, BUBBLE, word + 5., true).width >= word);
     }
 }

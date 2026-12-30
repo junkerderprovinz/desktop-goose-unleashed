@@ -144,6 +144,8 @@ fn fetch(release: &Release, asset: &str, to: &Path, progress: impl Fn(u64)) -> O
             progress(percent);
         }
     }
+    // It replaces the program under a new name, which can reach the disk before the file does.
+    file.sync_all().map_err(text)?;
     let got: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
     if got.eq_ignore_ascii_case(want) { Ok(()) } else { Err(format!("{asset} does not match its checksum")) }
 }
@@ -152,6 +154,11 @@ fn beside(path: &Path, end: &str) -> PathBuf {
     let mut name = path.as_os_str().to_owned();
     name.push(end);
     name.into()
+}
+
+/// A name for a file in use when .old is taken. PommelPorter gives the same ones.
+fn hidden(path: &Path, end: &str) -> PathBuf {
+    path.with_file_name(format!(".{}.update-{end}", path.file_name().unwrap_or_default().display()))
 }
 
 fn remove(path: &Path) {
@@ -166,11 +173,10 @@ fn swap(path: &Path, fresh: &Path) -> io::Result<()> {
     }
     let old = beside(path, ".old");
     remove(&old);
-    // An .old that will not go is what runs, and nothing uses the file at path.
-    if !old.exists() {
-        rename(path, &old)?;
-    }
-    rename(fresh, path).inspect_err(|_| drop(fs::rename(&old, path)))
+    // An .old that will not go is what runs, and the update task runs from the file at path.
+    let aside = if old.exists() { hidden(path, &std::process::id().to_string()) } else { old };
+    rename(path, &aside)?;
+    rename(fresh, path).inspect_err(|_| drop(fs::rename(&aside, path)))
 }
 
 /// Where a program is after [`swap`] has put another in its place.
@@ -325,11 +331,18 @@ pub mod installed {
     }
 }
 
-/// Removes what the last update left behind.
+/// Removes what the updates before left behind.
 fn clean() {
     if let Some((_, path)) = target() {
-        [".old", ".new", ".unpacked"].iter().for_each(|end| remove(&beside(&path, end)));
+        leftovers(&path).iter().for_each(|file| remove(file));
     }
+}
+
+fn leftovers(path: &Path) -> Vec<PathBuf> {
+    let start = hidden(path, "").display().to_string();
+    let beside_it = path.parent().and_then(|folder| fs::read_dir(folder).ok()).into_iter().flatten().flatten().map(|e| e.path());
+    let hidden = beside_it.filter(|file| file.display().to_string().starts_with(&start));
+    [".old", ".new", ".unpacked"].map(|end| beside(path, end)).into_iter().chain(hidden).collect()
 }
 
 fn current() -> Stand {
@@ -550,6 +563,41 @@ mod tests {
             assert_eq!(fs::read_to_string(&path).unwrap(), round);
             assert!(!fresh.exists());
         }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_version_comes_while_the_two_before_it_run() {
+        use std::os::windows::process::CommandExt;
+        use std::process::{Command, Stdio};
+
+        let dir = folder("third");
+        let [path, old, fresh] = ["goose.exe", "goose.exe.old", "goose.exe.new"].map(|name| dir.join(name));
+        // It waits for a line that never comes.
+        let shell = PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join(r"System32\cmd.exe");
+        let running = [&old, &path].map(|copy| {
+            fs::copy(&shell, copy).unwrap();
+            Command::new(copy)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(0x0800_0000)
+                .spawn()
+                .unwrap()
+        });
+        fs::write(&fresh, "third").unwrap();
+        let done = swap(&path, &fresh);
+        for mut shell in running {
+            shell.kill().unwrap();
+            shell.wait().unwrap();
+        }
+        done.unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "third");
+        assert!(old.exists());
+        leftovers(&path).iter().for_each(|file| remove(file));
+        let left: Vec<_> = fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).collect();
+        assert_eq!(left, [path]);
         fs::remove_dir_all(dir).unwrap();
     }
 

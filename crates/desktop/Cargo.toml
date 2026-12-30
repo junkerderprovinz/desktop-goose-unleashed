@@ -28,7 +28,7 @@ image = { version = "0.25", default-features = false, features = ["png", "webp"]
 interprocess = "2"
 jiff = "1"
 open = "5"
-parley = "0.14"
+parley = { version = "0.14", features = ["complex-scripts"] }
 pollster = "1"
 semver = "1"
 sha2 = "0.11"

@@ -1,19 +1,24 @@
-use super::{Outcome, text};
+use std::thread;
+
+use super::Outcome;
 
 pub fn open(url: &str) -> Outcome<()> {
     if !["https://", "http://"].iter().any(|scheme| url.starts_with(scheme)) {
         return Err(format!("{url} is not a web page"));
     }
-    let mut why = String::new();
-    for mut opener in open::commands(url) {
-        #[cfg(target_os = "linux")]
-        super::package::leave_appimage(&mut opener);
-        match opener.spawn() {
-            Ok(_) => return Ok(()),
-            Err(e) => why = text(e),
+    // An opener that is there may still find no browser, and one that does may run as long as that.
+    let openers = open::commands(url);
+    thread::spawn(move || {
+        let opened = openers.into_iter().any(|mut opener| {
+            #[cfg(target_os = "linux")]
+            super::package::leave_appimage(&mut opener);
+            opener.status().is_ok_and(|end| end.success())
+        });
+        if !opened {
+            eprintln!("nothing here opens a web page");
         }
-    }
-    Err(why)
+    });
+    Ok(())
 }
 
 #[cfg(test)]

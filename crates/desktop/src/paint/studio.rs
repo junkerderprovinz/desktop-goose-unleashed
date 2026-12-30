@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use glifo::{FontEmbolden, Glyph};
 use goose_core::kurbo::{Affine, Diagonal2, Point, Rect, Shape, Size, Stroke, Vec2};
 use goose_core::peniko::{BlendMode, Brush, Color, Compose, ImageQuality, Mix};
@@ -37,8 +39,12 @@ impl Studio {
         self.album.own(files);
     }
 
-    pub fn screen(&mut self, pixels: Pixels) {
+    pub fn screen(&mut self, pixels: impl Into<Rc<Pixels>>) {
         self.album.screen(pixels);
+    }
+
+    pub fn take_screen(&mut self) -> Option<Rc<Pixels>> {
+        self.album.take_screen()
     }
 
     /// Paints the sketch, `scale` pixels to each of its units.
@@ -310,6 +316,16 @@ mod tests {
         });
         assert_eq!(shot.at(30, 30), [47, 158, 68, 255]);
         assert_eq!(shot.at(50, 50), [209, 52, 43, 255]);
+    }
+
+    #[test]
+    fn the_picture_of_the_screen_moves_on_to_the_next_studio() {
+        let [mut lost, mut next] = [Bench::new(), Bench::new()];
+        lost.studio.screen(Pixels { width: 1, height: 1, colors: vec![[209, 52, 43, 255]] });
+        next.studio.screen(lost.studio.take_screen().unwrap());
+        let whole = Rect::new(0., 0., 20., 20.);
+        let shot = next.shoot((20, 20), 1., |c, _| c.picture(&Picture::Screen, WHOLE, whole, Tint::None));
+        assert_eq!(shot.at(10, 10), [209, 52, 43, 255]);
     }
 
     #[test]

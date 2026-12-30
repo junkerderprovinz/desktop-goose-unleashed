@@ -2,6 +2,7 @@
 
 use std::io::{self, ErrorKind};
 use std::sync::Arc;
+use std::time::Duration;
 
 use goose_brain::{Event, Host, Job, KeyFile, Problem, Secrets, grant, work};
 use goose_core::{Brain as News, Helper, Ideas, Round, Settings};
@@ -9,17 +10,21 @@ use serde_json::{Value, json};
 use tokio::runtime::Runtime;
 use tokio::sync::OnceCell;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
-use tokio::task::AbortHandle;
+use tokio::task::{AbortHandle, JoinHandle};
 
 use crate::desk::{keys, sight};
 use crate::store;
+
+/// How long the end of the program waits for a key ring that is still asking the user for permission.
+const FAREWELL: Duration = Duration::from_secs(2);
 
 /// Hears the news of a running task.
 pub type Ear = Arc<dyn Fn(News) + Send + Sync>;
 
 /// None of its functions wait. The news of a task go to the [`Ear`].
 pub struct Brain {
-    runtime: Runtime,
+    /// There until the end.
+    runtime: Option<Runtime>,
     host: Arc<OnceCell<Host>>,
     ear: Ear,
     task: Option<(AbortHandle, UnboundedSender<(String, bool)>)>,
@@ -27,7 +32,7 @@ pub struct Brain {
 
 impl Brain {
     pub fn new(ear: Ear) -> io::Result<Self> {
-        Ok(Self { runtime: Runtime::new()?, host: Arc::default(), ear, task: None })
+        Ok(Self { runtime: Some(Runtime::new()?), host: Arc::default(), ear, task: None })
     }
 
     /// Starts a task with everything the settings say about it, in place of the one before.
@@ -35,7 +40,7 @@ impl Brain {
         self.stop();
         let (answers, given) = unbounded_channel();
         let (host, ear) = (self.host.clone(), self.ear.clone());
-        let running = self.runtime.spawn(async move {
+        let running = self.spawn(async move {
             match serde_json::from_value(task) {
                 Ok(task) => follow(work(task, at_home(&host).await), given, &ear).await,
                 Err(e) => ear(News::Done(json!(Problem::said(e)))),
@@ -60,7 +65,17 @@ impl Brain {
     /// Asks for something other than a task, see [`grant`].
     pub fn wish(&self, wish: Value, then: impl FnOnce(Value) + Send + 'static) {
         let host = self.host.clone();
-        self.runtime.spawn(async move { then(grant(wish, at_home(&host).await).await) });
+        self.spawn(async move { then(grant(wish, at_home(&host).await).await) });
+    }
+
+    fn spawn(&self, work: impl Future<Output = ()> + Send + 'static) -> JoinHandle<()> {
+        self.runtime.as_ref().unwrap().spawn(work)
+    }
+}
+
+impl Drop for Brain {
+    fn drop(&mut self) {
+        self.runtime.take().unwrap().shutdown_timeout(FAREWELL);
     }
 }
 
@@ -160,6 +175,7 @@ mod tests {
     use std::collections::HashMap;
     use std::io::ErrorKind::{Other, PermissionDenied};
     use std::sync::{Mutex, MutexGuard};
+    use std::time::Instant;
 
     use super::*;
 
@@ -240,5 +256,19 @@ mod tests {
     fn a_task_right_after_the_first_start_goes_to_claude_code() {
         let task = task("Tidy up", &[], &[], &serde_json::from_value(json!({ "helper": "goose" })).unwrap());
         assert_eq!(task["brain"]["client"], "claude-code");
+    }
+
+    #[test]
+    fn a_key_ring_that_still_asks_does_not_hold_up_the_end() {
+        let brain = Brain::new(Arc::new(|_| {})).unwrap();
+        let (begun, waits) = std::sync::mpsc::channel();
+        brain.runtime.as_ref().unwrap().spawn_blocking(move || {
+            begun.send(()).unwrap();
+            std::thread::sleep(Duration::from_secs(20));
+        });
+        waits.recv().unwrap();
+        let since = Instant::now();
+        drop(brain);
+        assert!(since.elapsed() < Duration::from_secs(3));
     }
 }

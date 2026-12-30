@@ -41,18 +41,21 @@ pub fn maximized(id: u64) -> bool {
     unsafe { IsZoomed(id as HWND) != 0 }
 }
 
+/// A window on another virtual desktop counts as visible and is only cloaked.
 fn is_shown(window: HWND) -> bool {
-    unsafe { IsWindowVisible(window) != 0 && IsIconic(window) == 0 }
+    let mut cloaked = 0u32;
+    unsafe {
+        DwmGetWindowAttribute(window, DWMWA_CLOAKED as u32, (&raw mut cloaked).cast(), 4);
+        IsWindowVisible(window) != 0 && IsIconic(window) == 0 && cloaked == 0
+    }
 }
 
 /// Every window somebody can see, apart from small helpers without a button in the taskbar.
 pub fn shown() -> Vec<u64> {
     unsafe extern "system" fn note(window: HWND, found: LPARAM) -> BOOL {
-        let mut cloaked = 0u32;
         unsafe {
-            DwmGetWindowAttribute(window, DWMWA_CLOAKED as u32, (&raw mut cloaked).cast(), 4);
             let helper = GetWindowLongPtrW(window, GWL_EXSTYLE) as u32 & WS_EX_TOOLWINDOW != 0;
-            if is_shown(window) && cloaked == 0 && !helper {
+            if is_shown(window) && !helper {
                 (*(found as *mut Vec<u64>)).push(window as u64);
             }
         }

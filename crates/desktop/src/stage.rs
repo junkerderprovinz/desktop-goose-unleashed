@@ -1,3 +1,4 @@
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -10,7 +11,7 @@ use winit::window::{CursorIcon, Window, WindowLevel};
 
 use crate::desk::{cover, pointer};
 use crate::files::Files;
-use crate::paint::{Glass, Letters, Sketch, Studio, Tiles};
+use crate::paint::{Glass, Letters, Pixels, Sketch, Studio, Tiles};
 
 /// Nothing has changed for so long that nobody will notice if the next change comes a moment later.
 const STILL: Duration = Duration::from_millis(500);
@@ -22,6 +23,9 @@ const AWAY: Duration = Duration::from_millis(100);
 pub struct Stage {
     window: Arc<Window>,
     glass: Option<Glass>,
+    /// The picture of the screen from a broken glass, until there is a new one. She stands in front of the screen by
+    /// then, so it cannot be copied again.
+    copy: Option<Rc<Pixels>>,
     letters: Letters,
     files: Files,
     /// In pixels.
@@ -77,6 +81,7 @@ impl Stage {
         let mut stage = Self {
             window,
             glass: Some(glass),
+            copy: None,
             letters,
             files,
             screen: Rect::ZERO,
@@ -125,8 +130,15 @@ impl Stage {
             return false;
         }
         // The window takes a new surface only when the old one is gone.
-        self.glass = None;
+        if let Some(mut broken) = self.glass.take() {
+            self.copy = broken.studio().take_screen();
+        }
         self.glass = Glass::new(self.window.clone(), events.owned_display_handle(), self.letters.clone(), self.files.clone()).ok();
+        if let Some(glass) = &mut self.glass
+            && let Some(copy) = self.copy.take()
+        {
+            glass.studio().screen(copy);
+        }
         self.stain();
         self.glass.is_some()
     }

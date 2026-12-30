@@ -102,6 +102,14 @@ fn open(app: &App, kind: Kind, title: &str, settings: &Value) -> tauri::Result<W
             window.resizable(cfg!(target_os = "linux")).accept_first_mouse(true)
         }
     };
+    // GTK knows only whole scales and WebKit takes the rest from the size of the letters, which is not always the scale
+    // she is drawn at. The page gets that one with its place.
+    #[cfg(target_os = "linux")]
+    if kind != Kind::Settings
+        && let Some(settings) = gtk::Settings::default()
+    {
+        gtk::prelude::GtkSettingsExt::set_gtk_xft_dpi(&settings, 96 * 1024);
+    }
     let link = include_str!("link.js").replace("SETTINGS", &settings.to_string());
     let window = window.initialization_script(link).build()?;
     #[cfg(target_os = "linux")]
@@ -119,6 +127,16 @@ fn open(app: &App, kind: Kind, title: &str, settings: &Value) -> tauri::Result<W
     Ok(window)
 }
 
+#[cfg(target_os = "linux")]
+fn zoom(window: &WebviewWindow, scale: f64) -> tauri::Result<()> {
+    window.set_zoom(scale / window.scale_factor()?)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn zoom(_: &WebviewWindow, _: f64) -> tauri::Result<()> {
+    Ok(())
+}
+
 /// The margin takes no clicks. On X11 a window can say so once and for all, without a word about the pointer,
 /// which is hard to come by under Wayland.
 #[cfg(target_os = "linux")]
@@ -127,8 +145,9 @@ fn cut_margin(window: &WebviewWindow, place: Place) {
     use gtk::prelude::WidgetExt;
 
     let scale = window.scale_factor().unwrap_or(1.);
-    let inner = |side: u32| (f64::from(side) / scale - 2. * MARGIN) as i32;
-    let page = RectangleInt::new(MARGIN as i32, MARGIN as i32, inner(place.width), inner(place.height));
+    let margin = MARGIN * place.scale / scale;
+    let inner = |side: u32| (f64::from(side) / scale - 2. * margin) as i32;
+    let page = RectangleInt::new(margin as i32, margin as i32, inner(place.width), inner(place.height));
     let own = window.clone();
     let _ = window.run_on_main_thread(move || {
         if let Ok(window) = own.gtk_window() {
@@ -200,15 +219,23 @@ fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Orde
     let done = match order {
         Order::Open { .. } => Ok(()),
         Order::Place { at: place, focus } => {
-            let moved = window
-                .set_size(PhysicalSize::new(place.width, place.height))
-                .and_then(|()| window.set_position(PhysicalPosition::new(place.x, place.y)));
+            let size = PhysicalSize::new(place.width, place.height);
+            let moved = zoom(window, place.scale)
+                .and_then(|()| window.set_size(size))
+                .and_then(|()| window.set_position(PhysicalPosition::new(place.x, place.y)))
+                // On the way to a screen with another scale Windows changes the size.
+                .and_then(|()| window.set_size(size));
             cut_margin(window, place);
             if window.is_visible().unwrap_or(false) { moved } else { moved.and_then(|()| come_up(window, focus)) }
         }
         Order::LetThrough(on) => window.set_ignore_cursor_events(on),
         Order::Hide => window.hide(),
-        Order::Front => window.unminimize().and_then(|()| focus(window)),
+        // A window that is just closing has no answer to the last question.
+        Order::Front => window
+            .unminimize()
+            .and_then(|()| focus(window))
+            .and_then(|()| window.is_visible())
+            .map(|_| desk.lock().unwrap().ask("came", Value::Null, None)),
         Order::Title(title) => window.set_title(&title),
         Order::Theme(wanted) => window.set_theme(theme(&wanted)),
         Order::Event { name, payload } => app.emit(&name, payload),

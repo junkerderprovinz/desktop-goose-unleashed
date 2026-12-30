@@ -3,6 +3,7 @@
 pub mod page;
 mod wire;
 
+use std::collections::HashMap;
 use std::fs;
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -25,7 +26,8 @@ pub const MARGIN: f64 = 40.;
 
 pub enum Heard {
     Ask(Ask),
-    Gone,
+    /// The process with this number has ended.
+    Gone(u32),
 }
 
 /// A window with a web page, seen from the goose.
@@ -43,6 +45,8 @@ pub struct Pane {
     through: bool,
     /// A button is down in the window, which keeps every click until it is up.
     pub held: bool,
+    /// Somebody called for the window, and it has not said yet that it came.
+    pub called: bool,
     /// Nobody called for the window, so whoever is typing elsewhere keeps the focus.
     unasked: bool,
     /// When the window came up by itself, until the pointer has left it.
@@ -55,7 +59,8 @@ impl Pane {
         let mut child =
             Command::new(program.file()).args(["--window", kind.name()]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
         let (out, said) = (child.stdin.take().unwrap(), child.stdout.take().unwrap());
-        let mut pane = Self::new(Box::new(out), child.id());
+        let pid = child.id();
+        let mut pane = Self::new(Box::new(out), pid);
         thread::spawn(move || {
             for line in BufReader::new(said).lines().map_while(Result::ok) {
                 if let Ok(ask) = serde_json::from_str(&line) {
@@ -63,7 +68,7 @@ impl Pane {
                 }
             }
             let _ = child.wait();
-            ear(Heard::Gone);
+            ear(Heard::Gone(pid));
         });
         // The others wait until they have something to show.
         if kind == Kind::Settings {
@@ -84,6 +89,7 @@ impl Pane {
             spot: None,
             through: false,
             held: false,
+            called: false,
             unasked: false,
             surprise: None,
             since: Instant::now(),
@@ -134,6 +140,7 @@ impl Pane {
             y: window.y0.round() as i32,
             width: window.width().ceil() as u32,
             height: window.height().ceil() as u32,
+            scale,
         };
         if self.place == Some(place) {
             return;
@@ -162,6 +169,7 @@ impl Pane {
     }
 
     pub fn front(&mut self) {
+        self.called = true;
         self.let_forward();
         self.tell(&Order::Front);
     }
@@ -179,14 +187,21 @@ impl Pane {
             return;
         }
         self.since = Instant::now();
+        self.step_aside();
+        // What the page builds anew the next time takes the focus by itself.
+        self.say();
+    }
+
+    /// Takes the window off the screen until it is put somewhere again, without a word to the page, which would
+    /// lose what somebody was writing there.
+    pub fn step_aside(&mut self) {
         self.held = false;
         self.spot = None;
         self.surprise = None;
+        self.unasked = true;
         if self.place.take().is_some() {
             self.tell(&Order::Hide);
         }
-        // What the page builds anew the next time takes the focus by itself.
-        self.say();
     }
 
     pub fn is_shown(&self) -> bool {
@@ -196,6 +211,12 @@ impl Pane {
     pub fn is_forgotten(&self) -> bool {
         !self.is_shown() && self.since.elapsed() > KEPT
     }
+}
+
+/// Takes out the window whose process has ended, unless it was thrown out before and another has its place.
+pub fn let_go(panes: &mut HashMap<Kind, Pane>, kind: Kind, pid: u32) -> Option<Pane> {
+    panes.get(&kind).filter(|pane| pane.pid == pid)?;
+    panes.remove(&kind)
 }
 
 /// The file this program runs from, told apart by what a rename leaves as it is.
@@ -313,12 +334,48 @@ mod tests {
         pane.size = Some(Size::new(360., 200.));
         put(&mut pane);
         put(&mut pane);
-        assert_eq!(paper.read(), [Order::Place { at: Place { x: 2010, y: 15, width: 660, height: 420 }, focus: true }]);
+        assert_eq!(paper.read(), [Order::Place { at: Place { x: 2010, y: 15, width: 660, height: 420, scale: 1.5 }, focus: true }]);
         pane.hide();
         put(&mut pane);
         assert_eq!(paper.read(), [Order::Hide, show(Value::Null)]);
         pane.hide();
         assert_eq!(paper.read(), []);
+    }
+
+    #[test]
+    fn a_page_that_steps_aside_keeps_what_was_written_on_it() {
+        let (mut pane, paper) = pane();
+        pane.ready();
+        pane.show(json!(1), false);
+        pane.size = Some(Size::new(360., 200.));
+        let put = |pane: &mut Pane| pane.put(Point::new(100., 50.), Point::ZERO, 1.);
+        put(&mut pane);
+        paper.read();
+        pane.step_aside();
+        pane.since -= KEPT + SURPRISE;
+        assert_eq!(paper.read(), [Order::Hide]);
+        assert!(!pane.is_forgotten());
+        put(&mut pane);
+        assert!(matches!(paper.read()[..], [Order::Place { focus: false, .. }]));
+    }
+
+    #[test]
+    fn a_window_that_ends_late_leaves_the_next_one_alone() {
+        let with_pid = |pid| Pane::new(Box::new(Paper::default()), pid);
+        let mut panes = HashMap::from([(Kind::Panel, with_pid(2))]);
+        assert!(let_go(&mut panes, Kind::Panel, 1).is_none());
+        assert!(let_go(&mut panes, Kind::Menu, 2).is_none());
+        assert!(let_go(&mut panes, Kind::Panel, 2).is_some());
+        assert!(panes.is_empty());
+    }
+
+    #[test]
+    fn a_window_that_was_ending_when_somebody_called_for_it_says_so() {
+        let mut pane = pane().0;
+        assert!(!pane.called);
+        pane.front();
+        let mut panes = HashMap::from([(Kind::Settings, pane)]);
+        assert!(let_go(&mut panes, Kind::Settings, 0).is_some_and(|pane| pane.called));
     }
 
     #[test]

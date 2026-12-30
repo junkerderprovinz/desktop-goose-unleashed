@@ -114,10 +114,15 @@ impl Album {
         self.own = files;
     }
 
-    pub fn screen(&mut self, pixels: Pixels) {
+    pub fn screen(&mut self, pixels: impl Into<Rc<Pixels>>) {
         self.drop_if(|picture| *picture == Picture::Screen);
-        let kept = Kept { it: Some(Rc::new(pixels)), seen: self.frame };
+        let kept = Kept { it: Some(pixels.into()), seen: self.frame };
         self.pixels.insert((Picture::Screen, 0), kept);
+    }
+
+    /// The picture of the screen, for the album that takes the place of this one.
+    pub fn take_screen(&mut self) -> Option<Rc<Pixels>> {
+        self.pixels.remove(&(Picture::Screen, 0))?.it
     }
 
     fn drop_if(&mut self, gone: impl Fn(&Picture) -> bool) {
