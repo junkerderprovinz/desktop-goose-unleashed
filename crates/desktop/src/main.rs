@@ -43,10 +43,11 @@ fn prepare_web_view() {
     };
     // On Wayland an app may neither place its windows nor ask where the pointer is.
     default("GDK_BACKEND", "x11,*");
-    // With NVIDIA's driver WebKit often gets no buffer from the graphics card, and its windows stay empty.
+    // With NVIDIA's driver WebKit often gets no buffer from the graphics card, and its windows stay empty. Without
+    // that renderer it would leave old pixels on see-through windows.
     // https://bugs.webkit.org/show_bug.cgi?id=280210
     if std::path::Path::new("/dev/nvidiactl").exists() {
-        default("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+        default("WEBKIT_DMABUF_RENDERER_FORCE_SHM", "1");
     }
 }
 
