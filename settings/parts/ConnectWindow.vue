@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, shallowRef } from 'vue';
-import { FieldRow, FieldRowGroup, Notice, PasswordField, PickerWindow, TextField } from '@glimstone/vue';
+import { Button, FieldRow, FieldRowGroup, Notice, PasswordField, PickerWindow, TextField } from '@glimstone/vue';
 import { isMissing, isOptional, isSecret, withEmail } from '../connection.js';
 import { useDirectory } from '../directory.js';
 import { found, kindOf, labelOf, sorry, starterOf } from '../kinds.js';
@@ -20,6 +20,8 @@ const kind = shallowRef(props.edited && kindOf(props.kinds, props.edited));
 const form = shallowRef({ ...kind.value?.fields, ...props.edited });
 // What is being edited, until another kind takes its place.
 const kept = shallowRef(props.edited);
+// A half-typed address may belong to somebody else, who must not get the key.
+const address = ref(form.value.address);
 const trouble = ref('');
 const busy = ref(false);
 const { query, result: directory } = useDirectory(props.kinds.search);
@@ -34,6 +36,7 @@ function pick(id) {
   kind.value = next;
   kept.value = !hit && props.edited?.client === id ? props.edited : undefined;
   form.value = { name: '', ...next.fields, ...own, ...kept.value };
+  address.value = form.value.address;
 }
 
 function put(name, value) {
@@ -42,7 +45,9 @@ function put(name, value) {
 const answer = (part, name, value) => put(part, { ...form.value[part], [name]: value });
 
 // An optional key may never have been given.
-const keptNote = (name, needed) => (kept.value && (needed || kept.value.sealed?.includes(name)) ? t().keyKept : undefined);
+const keptNote = (name, needed) => (kept.value && (needed || form.value.sealed?.includes(name)) ? t().keyKept : undefined);
+const canDrop = (name, needed) => !needed && form.value.sealed?.includes(name);
+const drop = (name) => put('sealed', form.value.sealed.filter((other) => other !== name));
 
 // The window waits for the key to be kept, so it closes only after that.
 function store() {
@@ -112,7 +117,7 @@ function follow(e) {
     @keyup="follow"
   >
     <template v-if="kind" #default>
-      <div class="form">
+      <div class="form" @change="address = form.address">
         <FieldRowGroup>
           <FieldRow :label="t().name">
             <TextField :model-value="form.name" :placeholder="label" maxlength="40" @update:model-value="put('name', $event)" />
@@ -129,12 +134,13 @@ function follow(e) {
             <ModelField
               v-else-if="name === 'model'"
               :model-value="form.model"
-              :item="{ ...form, client: kind.id }"
+              :item="{ ...form, address, client: kind.id }"
               :name="label"
               :needed="!isOptional(kind, name)"
               @update:model-value="put(name, $event)"
             />
             <TextField v-else mono :model-value="form[name]" @update:model-value="put(name, $event)" />
+            <Button v-if="canDrop(name, !isOptional(kind, name))" :label="t().remove" :label-key="null" @click="drop(name)" />
           </FieldRow>
           <FieldRow v-for="{ name, hint, secret, required } in form.asks" :key="name" :label="name" :hint="hint">
             <PasswordField
@@ -146,6 +152,7 @@ function follow(e) {
               @update:model-value="answer('secrets', name, $event)"
             />
             <TextField v-else mono :model-value="form.env[name]" @update:model-value="answer('env', name, $event)" />
+            <Button v-if="canDrop(name, required)" :label="t().remove" :label-key="null" @click="drop(name)" />
           </FieldRow>
         </FieldRowGroup>
         <Notice v-if="'link' in kind.fields || kind.group === 'ready'">{{ wording.kinds[kind.id][1] }}</Notice>

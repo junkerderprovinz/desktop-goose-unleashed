@@ -77,8 +77,16 @@ function choose(input, files) {
   return () => value;
 }
 
+// Stands in for the ears of the browser, which either know a sound or do not.
+function hears(well = true) {
+  globalThis.OfflineAudioContext = class {
+    decodeAudioData = async () => well || Promise.reject(new Error('no sound'));
+  };
+}
+
 test('the same honk can be chosen again', async () => {
   globalThis.FileReader = page.FileReader;
+  hears();
   const { el, close } = await open('../src/settings/settings.js?honk', 'Noise');
   const left = choose(el.querySelector('input[type=file]'), [new page.File(['b2dn'], 'honk.mp3', { type: 'audio/mpeg' })]);
   await pause();
@@ -149,4 +157,76 @@ test('a desktop only offers what it can do, and says what it misses on Wayland',
   const wayland = await open('../src/settings/settings.js?wayland', 'General');
   assert.match(wayland.row('Hide in full screen').innerHTML, /Wayland/);
   wayland.close();
+});
+
+test('a honk the browser cannot play is refused', async () => {
+  const tauri = page.__TAURI__;
+  delete page.__TAURI__;
+  hears(false);
+  localStorage.removeItem('goose-honks');
+  const { el, row, close } = await open('../src/settings/settings.js?mute', 'Noise');
+  choose(el.querySelector('input[type=file]'), [new page.File(['b2dn'], 'honk.xyz', { type: 'audio/xyz' })]);
+  await pause();
+  assert.equal(localStorage.getItem('goose-honks'), null);
+  assert.match(row('Your own honk').textContent, /cannot swallow/);
+  page.__TAURI__ = tauri;
+  close();
+});
+
+test('the components name KnightSight on every desktop and the installer only on Windows', async () => {
+  const { userAgent } = navigator;
+  const at = (system) => Object.defineProperty(navigator, 'userAgent', { configurable: true, value: system });
+  for (const [system, there] of [['Windows NT 10.0', true], ['X11; Linux x86_64', false], ['Macintosh', false]]) {
+    at(system);
+    const { el, close } = await open('../src/settings/settings.js?mac', 'Info');
+    assert.ok(el.textContent.includes('KnightSight'), system);
+    assert.equal(el.textContent.includes('PommelPorter'), there, system);
+    close();
+  }
+  at(userAgent);
+});
+
+test('the arrow keys on the tiles follow the direction of the language', async () => {
+  let round = 0;
+  const pressed = async (language, key) => {
+    localStorage.setItem('goose-settings', JSON.stringify({ ...saved(), language, helper: 'goose' }));
+    const { el, close } = await open(`../src/settings/settings.js?tiles${round++}`, language === 'ar' ? ar.pages.general : 'General');
+    el.querySelector('.helpers [role=radio]').dispatchEvent(new page.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    close();
+    return saved().helper;
+  };
+  const ar = JSON.parse(await readFile(new URL('../settings/words/ar.json', import.meta.url)));
+  assert.equal(await pressed('en', 'ArrowRight'), 'booh');
+  assert.equal(await pressed('en', 'ArrowDown'), 'booh');
+  assert.equal(await pressed('ar', 'ArrowLeft'), 'booh');
+  assert.equal(await pressed('ar', 'ArrowDown'), 'booh');
+  assert.equal(await pressed('ar', 'ArrowRight'), 'raccoon');
+});
+
+test('of two languages picked in a hurry the last one is shown', async (t) => {
+  const { BroadcastChannel } = globalThis;
+  let channel;
+  globalThis.BroadcastChannel = class {
+    constructor() {
+      channel = this;
+    }
+  };
+  t.after(() => (globalThis.BroadcastChannel = BroadcastChannel));
+  localStorage.setItem('goose-settings', JSON.stringify({ language: 'en', helper: 'goose' }));
+  const { el, close } = await open('../src/settings/settings.js?hurry', 'General');
+  const pick = (language) => {
+    localStorage.setItem('goose-settings', JSON.stringify({ language, helper: 'goose' }));
+    channel.onmessage({ data: 'changed' });
+  };
+  // The words of a language that was picked before are there at once.
+  for (const language of ['de', 'en']) {
+    pick(language);
+    await pause();
+  }
+  pick('de');
+  pick('fr');
+  await pause();
+  const { pages } = JSON.parse(await readFile(new URL('../settings/words/fr.json', import.meta.url)));
+  assert.ok(el.textContent.includes(pages.pranks));
+  close();
 });

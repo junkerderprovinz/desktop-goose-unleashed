@@ -181,3 +181,49 @@ test('a row shows what the program could not read until a test says otherwise', 
   reported = [];
   close();
 });
+
+test('another kind in place of a brain that rests lets the other one go on thinking', async () => {
+  const { press, close } = await open({ brains: [claude, openai], brain: 1 });
+  await press('Edit', 1);
+  await press('Back');
+  await press('Ollama');
+  await press('Save');
+  assert.deepEqual([saved().brains.map((b) => b.client), saved().brain], [['claude-code', 'ollama'], 1]);
+  close();
+});
+
+test('only an address that is typed to its end gets to see the key', async () => {
+  const server = { id: 3, client: 'openwebui', address: 'https://api.example.com', key: '', model: '', sealed: ['key'] };
+  const { press, type, field, close } = await open({ brains: [server], brain: 3 });
+  await press('Edit');
+  await pause(600);
+  asked = [];
+  await type('Address', 'https://api.example.co');
+  await pause(600);
+  assert.deepEqual(wishes('models'), []);
+  field('Address').dispatchEvent(new page.Event('change', { bubbles: true }));
+  await pause(600);
+  assert.deepEqual(wishes('models').map(({ brain }) => brain.address), ['https://api.example.co']);
+  close();
+});
+
+test('a key nobody has to give can be taken away again', async () => {
+  const server = { id: 3, client: 'openwebui', address: 'http://nas:3000/api', model: '', sealed: ['key'] };
+  const { buttons, press, field, close } = await open({ brains: [server], brain: 3 });
+  const inWindow = () => buttons('Remove').filter((b) => b.closest('[data-glim=PickerWindow]'));
+  await press('Edit');
+  inWindow()[0].click();
+  await pause();
+  assert.deepEqual([field('Key').placeholder, inWindow().length], ['', 0]);
+  await press('Save');
+  assert.equal(saved().brains[0].sealed, undefined);
+  assert.deepEqual(wishes('keep').map(({ id, value }) => [id, value]), [[3, '']]);
+  close();
+});
+
+test('a key the connection needs can only be replaced', async () => {
+  const { buttons, press, close } = await open({ brains: [openai], brain: 2 });
+  await press('Edit');
+  assert.ok(!buttons('Remove').some((b) => b.closest('[data-glim=PickerWindow]')));
+  close();
+});
