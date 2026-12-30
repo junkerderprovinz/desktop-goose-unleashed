@@ -676,6 +676,13 @@
     "Hab dich. Du bist dran.",
     "Das zählt als Sport."
   ],
+  "punchlinesBooh": [
+    "Ach, nichts. Ich schwebe nur durch.",
+    "Ist nur ein Buttermesser.",
+    "Du solltest den anderen Zeiger sehen.",
+    "Hab dich. Du bist dran.",
+    "Das zählt als Sport."
+  ],
   "punchlinesRaccoon": [
     "Ich übe nur.",
     "Stimmt so.",
@@ -704,6 +711,11 @@
     "Wasser. In dich, nicht in die Tastatur.",
     "Ich hatte heute schon acht. Und du?"
   ],
+  "waterLinesBooh": [
+    "Trink was. Bei mir läuft es einfach durch.",
+    "Wasser. In dich, nicht in die Tastatur.",
+    "Ich hatte heute schon acht. Und du?"
+  ],
   "waterLinesRaccoon": [
     "Wasser. Ich schiebe, du trinkst.",
     "Frisch aus der Leitung. Ich habe nur eine Hand darin gewaschen.",
@@ -713,6 +725,11 @@
     "Steh auf. Watschel ein bisschen.",
     "Neunzig Minuten auf dem Stuhl. Sogar ich bewege mich mehr.",
     "Schau mal aus dem Fenster. Vielleicht sind da Gänse."
+  ],
+  "breakLinesBooh": [
+    "Steh auf. Schweb ein bisschen herum.",
+    "Neunzig Minuten auf dem Stuhl. Sogar ich bewege mich mehr.",
+    "Schau mal aus dem Fenster. Da draußen sind die Lebenden."
   ],
   "breakLinesRaccoon": [
     "Steh auf. Die Tonnen kommen nicht zu dir.",

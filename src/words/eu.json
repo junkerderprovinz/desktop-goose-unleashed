@@ -676,6 +676,13 @@
     "Harrapatu zaitut. Zure txanda.",
     "Hori ariketatzat hartzen da."
   ],
+  "punchlinesBooh": [
+    "Utzi. Pasatzen ari nintzen.",
+    "Gurin labana da.",
+    "Ikusi beharko zenuke beste kurtsorea.",
+    "Harrapatu zaitut. Zure txanda.",
+    "Hori ariketatzat hartzen da."
+  ],
   "punchlinesRaccoon": [
     "Entseatzen ari nintzen.",
     "Gorde itzulia.",
@@ -704,6 +711,11 @@
     "Ura. Zure barrura, ez teklatura.",
     "Nik zortzi edan ditut gaur. Eta zuk?"
   ],
+  "waterLinesBooh": [
+    "Edan zerbait. Ni zeharkatu egiten nau.",
+    "Ura. Zure barrura, ez teklatura.",
+    "Nik zortzi edan ditut gaur. Eta zuk?"
+  ],
   "waterLinesRaccoon": [
     "Ura. Nik bultzatu, zuk edan.",
     "Txorrotatik atera berria. Esku bakarra garbitu dut bertan.",
@@ -713,6 +725,11 @@
     "Altxa. Ibili pixka bat kulunka.",
     "Laurogeita hamar minutu aulki horretan. Ni ere gehiago mugitzen naiz.",
     "Begiratu leihotik. Agian antzarak daude."
+  ],
+  "breakLinesBooh": [
+    "Altxa. Ibili pixka bat hegan.",
+    "Laurogeita hamar minutu aulki horretan. Ni ere gehiago mugitzen naiz.",
+    "Begiratu leihotik. Han daude bizidunak."
   ],
   "breakLinesRaccoon": [
     "Altxa. Zakarrontziak ez dira zuregana etorriko.",

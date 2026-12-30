@@ -675,6 +675,13 @@
     "Kena awak. Giliran awak.",
     "Itu dikira bersenam."
   ],
+  "punchlinesBooh": [
+    "Tak apa. Saya cuma terapung lalu.",
+    "Ini pisau mentega saja.",
+    "Awak patut tengok kursor yang satu lagi.",
+    "Kena awak. Giliran awak.",
+    "Itu dikira bersenam."
+  ],
   "punchlinesRaccoon": [
     "Latihan saja.",
     "Simpan bakinya.",
@@ -703,6 +710,11 @@
     "Air. Dalam badan, bukan atas papan kekunci.",
     "Saya dah lapan gelas hari ini. Awak?"
   ],
+  "waterLinesBooh": [
+    "Minumlah sesuatu. Kalau saya, terus tembus.",
+    "Air. Dalam badan, bukan atas papan kekunci.",
+    "Saya dah lapan gelas hari ini. Awak?"
+  ],
   "waterLinesRaccoon": [
     "Air. Saya tolak, awak minum.",
     "Segar dari paip. Saya basuh sebelah tangan saja di dalamnya.",
@@ -712,6 +724,11 @@
     "Bangun. Berkedek sikit.",
     "Sembilan puluh minit atas kerusi tu. Saya pun lagi banyak bergerak.",
     "Tengok luar tingkap. Mungkin ada angsa."
+  ],
+  "breakLinesBooh": [
+    "Bangun. Terapunglah sekejap.",
+    "Sembilan puluh minit atas kerusi tu. Saya pun lagi banyak bergerak.",
+    "Pandang ke luar tingkap. Orang hidup ada di sana."
   ],
   "breakLinesRaccoon": [
     "Bangun. Tong sampah takkan datang sendiri.",

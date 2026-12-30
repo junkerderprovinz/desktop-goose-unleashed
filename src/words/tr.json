@@ -676,6 +676,13 @@
     "Kandırdım. Sıra sende.",
     "Bu spor sayılır."
   ],
+  "punchlinesBooh": [
+    "Boş ver. Sadece geçiyordum.",
+    "Tereyağı bıçağı o.",
+    "Sen bir de öbür imleci gör.",
+    "Kandırdım. Sıra sende.",
+    "Bu spor sayılır."
+  ],
   "punchlinesRaccoon": [
     "Sadece alıştırma.",
     "Üstü kalsın.",
@@ -704,6 +711,11 @@
     "Su. İçine, klavyeye değil.",
     "Ben bugün sekiz bardak içtim. Ya sen?"
   ],
+  "waterLinesBooh": [
+    "Bir şeyler iç. Benim içimden akıp gidiyor.",
+    "Su. İçine, klavyeye değil.",
+    "Ben bugün sekiz bardak içtim. Ya sen?"
+  ],
   "waterLinesRaccoon": [
     "Su. Ben iterim, sen içersin.",
     "Musluktan taze. İçinde sadece tek elimi yıkadım.",
@@ -713,6 +725,11 @@
     "Kalk. Biraz paytak paytak yürü.",
     "Doksan dakikadır o sandalyedesin. Ben bile daha çok kımıldıyorum.",
     "Pencereden bak. Belki kaz vardır."
+  ],
+  "breakLinesBooh": [
+    "Kalk. Biraz süzül.",
+    "Doksan dakikadır o sandalyedesin. Ben bile daha çok kımıldıyorum.",
+    "Pencereden dışarı bak. Yaşayanlar orada."
   ],
   "breakLinesRaccoon": [
     "Kalk. Çöp kutuları ayağına gelmez.",

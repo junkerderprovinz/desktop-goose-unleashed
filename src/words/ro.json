@@ -675,6 +675,13 @@
     "Te-am prins. E rândul tău.",
     "Se pune ca sport."
   ],
+  "punchlinesBooh": [
+    "Las-o baltă. Doar treceam pe aici.",
+    "E un cuțit de unt.",
+    "Să vezi cum arată celălalt cursor.",
+    "Te-am prins. E rândul tău.",
+    "Se pune ca sport."
+  ],
   "punchlinesRaccoon": [
     "Doar exersam.",
     "Păstrează restul.",
@@ -703,6 +710,11 @@
     "Apă. În tine, nu în tastatură.",
     "Eu sunt la a opta azi. Tu?"
   ],
+  "waterLinesBooh": [
+    "Bea ceva. Prin mine trece direct.",
+    "Apă. În tine, nu în tastatură.",
+    "Eu sunt la a opta azi. Tu?"
+  ],
   "waterLinesRaccoon": [
     "Apă. Eu împing, tu bei.",
     "Proaspătă de la robinet. Am spălat în ea doar o mână.",
@@ -712,6 +724,11 @@
     "Ridică-te. Leagănă-te puțin.",
     "Nouăzeci de minute pe scaunul ăla. Până și eu mă mișc mai mult.",
     "Uită-te pe geam. Poate sunt gâște."
+  ],
+  "breakLinesBooh": [
+    "Ridică-te. Plutește puțin.",
+    "Nouăzeci de minute pe scaunul ăla. Până și eu mă mișc mai mult.",
+    "Uită-te pe fereastră. Acolo sunt cei vii."
   ],
   "breakLinesRaccoon": [
     "Ridică-te. Pubelele nu vin la tine.",

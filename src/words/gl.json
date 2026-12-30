@@ -676,6 +676,13 @@
     "Pilleite. Tócache.",
     "Iso conta como exercicio."
   ],
+  "punchlinesBooh": [
+    "Déixao. Só estaba de paso.",
+    "É un coitelo da manteiga.",
+    "Terías que ver o outro cursor.",
+    "Pilleite. Tócache.",
+    "Iso conta como exercicio."
+  ],
   "punchlinesRaccoon": [
     "Só estaba a practicar.",
     "Queda coa volta.",
@@ -704,6 +711,11 @@
     "Auga. Dentro de ti, non no teclado.",
     "Eu levo oito hoxe. E ti?"
   ],
+  "waterLinesBooh": [
+    "Bebe algo. A min atravésame.",
+    "Auga. Dentro de ti, non no teclado.",
+    "Eu levo oito hoxe. E ti?"
+  ],
   "waterLinesRaccoon": [
     "Auga. Eu empurro, ti bebes.",
     "Recén saída da billa. Só lavei nela unha man.",
@@ -713,6 +725,11 @@
     "Érguete. Abanéate un pouco.",
     "Noventa minutos nesa cadeira. Ata eu me movo máis.",
     "Mira pola xanela. Igual hai ocas."
+  ],
+  "breakLinesBooh": [
+    "Érguete. Flota un pouco.",
+    "Noventa minutos nesa cadeira. Ata eu me movo máis.",
+    "Mira pola ventá. Alí están os vivos."
   ],
   "breakLinesRaccoon": [
     "Érguete. Os lixos non van vir onda ti.",

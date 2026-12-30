@@ -676,6 +676,13 @@
     "Kena kamu. Giliranmu.",
     "Itu terhitung olahraga."
   ],
+  "punchlinesBooh": [
+    "Lupakan. Aku cuma melayang lewat.",
+    "Ini cuma pisau mentega.",
+    "Kamu harus lihat kursor yang satunya.",
+    "Kena kamu. Giliranmu.",
+    "Itu terhitung olahraga."
+  ],
   "punchlinesRaccoon": [
     "Cuma latihan.",
     "Ambil saja kembaliannya.",
@@ -704,6 +711,11 @@
     "Air. Ke dalam kamu, bukan ke keyboard.",
     "Aku sudah delapan gelas hari ini. Kamu?"
   ],
+  "waterLinesBooh": [
+    "Minumlah sesuatu. Kalau aku, langsung tembus.",
+    "Air. Ke dalam kamu, bukan ke keyboard.",
+    "Aku sudah delapan gelas hari ini. Kamu?"
+  ],
   "waterLinesRaccoon": [
     "Air. Aku dorong, kamu minum.",
     "Segar dari keran. Aku cuma cuci satu tangan di situ.",
@@ -713,6 +725,11 @@
     "Berdiri. Megal-megol sebentar.",
     "Sembilan puluh menit di kursi itu. Aku saja lebih banyak gerak.",
     "Lihat ke jendela. Siapa tahu ada angsa."
+  ],
+  "breakLinesBooh": [
+    "Bangun. Melayanglah sebentar.",
+    "Sembilan puluh menit di kursi itu. Aku saja lebih banyak gerak.",
+    "Lihat ke luar jendela. Orang hidup ada di sana."
   ],
   "breakLinesRaccoon": [
     "Berdiri. Tempat sampah tak akan mendatangimu.",

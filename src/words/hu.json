@@ -676,6 +676,13 @@
     "Megvagy. Te jössz.",
     "Ez edzésnek számít."
   ],
+  "punchlinesBooh": [
+    "Hagyjuk. Csak átlebegek.",
+    "Csak egy vajazókés.",
+    "Látnád a másik kurzort.",
+    "Megvagy. Te jössz.",
+    "Ez edzésnek számít."
+  ],
   "punchlinesRaccoon": [
     "Csak gyakoroltam.",
     "A visszajárót tartsd meg.",
@@ -704,6 +711,11 @@
     "Vizet. Magadba, ne a billentyűzetre.",
     "Én ma már nyolcat ittam. És te?"
   ],
+  "waterLinesBooh": [
+    "Igyál valamit. Rajtam csak átfolyik.",
+    "Vizet. Magadba, ne a billentyűzetre.",
+    "Én ma már nyolcat ittam. És te?"
+  ],
   "waterLinesRaccoon": [
     "Víz. Én tolom, te iszod.",
     "Frissen a csapból. Csak az egyik kezemet mostam meg benne.",
@@ -713,6 +725,11 @@
     "Állj fel. Totyogj egy kicsit.",
     "Másfél órája ülsz. Még én is többet mozgok.",
     "Nézz ki az ablakon. Hátha libák vannak ott."
+  ],
+  "breakLinesBooh": [
+    "Kelj fel. Lebegj egy kicsit.",
+    "Másfél órája ülsz. Még én is többet mozgok.",
+    "Nézz ki az ablakon. Ott vannak az élők."
   ],
   "breakLinesRaccoon": [
     "Állj fel. A kukák nem jönnek házhoz.",

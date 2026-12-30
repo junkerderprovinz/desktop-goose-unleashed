@@ -675,6 +675,13 @@
     "Dính nhé. Tới lượt bạn.",
     "Tính là tập thể dục rồi."
   ],
+  "punchlinesBooh": [
+    "Thôi bỏ đi. Tôi chỉ bay ngang qua.",
+    "Dao phết bơ thôi.",
+    "Bạn chưa thấy con trỏ kia đâu.",
+    "Dính nhé. Tới lượt bạn.",
+    "Tính là tập thể dục rồi."
+  ],
   "punchlinesRaccoon": [
     "Tập dượt thôi.",
     "Khỏi thối lại.",
@@ -703,6 +710,11 @@
     "Nước vào người bạn, không vào bàn phím.",
     "Ta uống tám ly rồi. Còn bạn?"
   ],
+  "waterLinesBooh": [
+    "Uống gì đi. Tôi mà uống thì nó chảy xuyên qua hết.",
+    "Nước vào người bạn, không vào bàn phím.",
+    "Ta uống tám ly rồi. Còn bạn?"
+  ],
   "waterLinesRaccoon": [
     "Nước đây. Tôi đẩy, bạn uống.",
     "Mới hứng từ vòi. Tôi chỉ rửa một tay trong đó.",
@@ -712,6 +724,11 @@
     "Đứng dậy. Lạch bạch vài vòng.",
     "Chín mươi phút dính ghế. Ta còn vận động hơn.",
     "Nhìn ra cửa sổ đi. Biết đâu có ngỗng."
+  ],
+  "breakLinesBooh": [
+    "Đứng dậy đi. Bay lượn một chút.",
+    "Chín mươi phút dính ghế. Ta còn vận động hơn.",
+    "Nhìn ra cửa sổ đi. Người sống ở ngoài đó."
   ],
   "breakLinesRaccoon": [
     "Đứng dậy. Thùng rác không tự đến đâu.",

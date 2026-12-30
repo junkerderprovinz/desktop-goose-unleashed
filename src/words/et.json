@@ -676,6 +676,13 @@
     "Said! Sinu kord.",
     "See läheb trennina kirja."
   ],
+  "punchlinesBooh": [
+    "Las olla. Hõljun lihtsalt mööda.",
+    "See on võinuga.",
+    "Sa peaksid teist kursorit nägema.",
+    "Said! Sinu kord.",
+    "See läheb trennina kirja."
+  ],
   "punchlinesRaccoon": [
     "Ainult harjutan.",
     "Tagasi pole vaja.",
@@ -704,6 +711,11 @@
     "Vett. Sisse, mitte klaviatuurile.",
     "Mul on täna juba kaheksa joodud. Sul?"
   ],
+  "waterLinesBooh": [
+    "Joo midagi. Minust voolab see otse läbi.",
+    "Vett. Sisse, mitte klaviatuurile.",
+    "Mul on täna juba kaheksa joodud. Sul?"
+  ],
   "waterLinesRaccoon": [
     "Vesi. Mina lükkan, sina jood.",
     "Otse kraanist. Pesin seal ainult ühte kätt.",
@@ -713,6 +725,11 @@
     "Tõuse püsti. Taaruta natuke.",
     "Poolteist tundi toolil. Isegi mina liigun rohkem.",
     "Vaata aknast välja. Seal võib olla hanesid."
+  ],
+  "breakLinesBooh": [
+    "Tõuse püsti. Hõlju natuke ringi.",
+    "Poolteist tundi toolil. Isegi mina liigun rohkem.",
+    "Vaata aknast välja. Seal on elavad."
   ],
   "breakLinesRaccoon": [
     "Püsti. Prügikastid ise sinu juurde ei tule.",

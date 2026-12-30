@@ -676,6 +676,13 @@
     "Mam cię. Teraz ty gonisz.",
     "To się liczy jako sport."
   ],
+  "punchlinesBooh": [
+    "Nieważne. Tylko przelatuję.",
+    "To tylko nóż do masła.",
+    "Szkoda, że nie widzisz tamtego kursora.",
+    "Mam cię. Teraz ty gonisz.",
+    "To się liczy jako sport."
+  ],
   "punchlinesRaccoon": [
     "Tylko ćwiczę.",
     "Reszty nie trzeba.",
@@ -704,6 +711,11 @@
     "Woda. Do ciebie, nie na klawiaturę.",
     "U mnie dziś ósma szklanka. A u ciebie?"
   ],
+  "waterLinesBooh": [
+    "Napij się czegoś. Przeze mnie wszystko przelatuje.",
+    "Woda. Do ciebie, nie na klawiaturę.",
+    "U mnie dziś ósma szklanka. A u ciebie?"
+  ],
   "waterLinesRaccoon": [
     "Woda. Ja pcham, ty pijesz.",
     "Prosto z kranu. Umyłem w niej tylko jedną rękę.",
@@ -713,6 +725,11 @@
     "Wstań. Pokołysz się trochę.",
     "Dziewięćdziesiąt minut na krześle. Nawet ja ruszam się więcej.",
     "Wyjrzyj przez okno. Może są gęsi."
+  ],
+  "breakLinesBooh": [
+    "Wstań. Polataj trochę.",
+    "Dziewięćdziesiąt minut na krześle. Nawet ja ruszam się więcej.",
+    "Wyjrzyj przez okno. Tam są żywi."
   ],
   "breakLinesRaccoon": [
     "Wstawaj. Śmietniki same do ciebie nie przyjdą.",

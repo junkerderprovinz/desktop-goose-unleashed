@@ -675,6 +675,13 @@
     "Klukk. Þú ert’ann.",
     "Þetta telst sem hreyfing."
   ],
+  "punchlinesBooh": [
+    "Gleymdu því. Ég svíf bara hjá.",
+    "Þetta er smjörhnífur.",
+    "Þú ættir að sjá hinn bendilinn.",
+    "Klukk. Þú ert’ann.",
+    "Þetta telst sem hreyfing."
+  ],
   "punchlinesRaccoon": [
     "Bara að æfa mig.",
     "Eigðu afganginn.",
@@ -703,6 +710,11 @@
     "Vatn. Ofan í þig, ekki á lyklaborðið.",
     "Ég er komin með átta glös í dag. En þú?"
   ],
+  "waterLinesBooh": [
+    "Drekktu eitthvað. Hjá mér rennur það beint í gegn.",
+    "Vatn. Ofan í þig, ekki á lyklaborðið.",
+    "Ég er komin með átta glös í dag. En þú?"
+  ],
   "waterLinesRaccoon": [
     "Vatn. Ég ýti, þú drekkur.",
     "Beint úr krananum. Ég þvoði bara aðra höndina upp úr því.",
@@ -712,6 +724,11 @@
     "Stattu upp. Kjagaðu aðeins um.",
     "Níutíu mínútur á þessum stól. Meira að segja ég hreyfi mig meira.",
     "Líttu út um gluggann. Þar gætu verið gæsir."
+  ],
+  "breakLinesBooh": [
+    "Stattu upp. Svífðu aðeins um.",
+    "Níutíu mínútur á þessum stól. Meira að segja ég hreyfi mig meira.",
+    "Líttu út um gluggann. Þar eru þeir lifandi."
   ],
   "breakLinesRaccoon": [
     "Stattu upp. Ruslið kemur ekki til þín.",

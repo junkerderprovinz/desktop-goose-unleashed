@@ -676,6 +676,13 @@
     "Imam te. Sad ti loviš.",
     "Ovo se računa kao sport."
   ],
+  "punchlinesBooh": [
+    "Pusti to. Samo prolazim.",
+    "To je samo nož za maslac.",
+    "Trebaš vidjeti onaj drugi pokazivač.",
+    "Imam te. Sad ti loviš.",
+    "Ovo se računa kao sport."
+  ],
   "punchlinesRaccoon": [
     "Samo vježbam.",
     "Zadrži sitniš.",
@@ -704,6 +711,11 @@
     "Voda. U tebe, ne u tipkovnicu.",
     "Meni je ovo osma danas. A tebi?"
   ],
+  "waterLinesBooh": [
+    "Popij nešto. Kroz mene samo proteče.",
+    "Voda. U tebe, ne u tipkovnicu.",
+    "Meni je ovo osma danas. A tebi?"
+  ],
   "waterLinesRaccoon": [
     "Voda. Ja guram, ti piješ.",
     "Svježa iz slavine. Oprao sam u njoj samo jednu ruku.",
@@ -713,6 +725,11 @@
     "Ustani. Malo se progegaj.",
     "Devedeset minuta na stolcu. I ja se više mičem.",
     "Pogledaj kroz prozor. Možda ima gusaka."
+  ],
+  "breakLinesBooh": [
+    "Ustani. Malo lebdi.",
+    "Devedeset minuta na stolcu. I ja se više mičem.",
+    "Pogledaj kroz prozor. Tamo su živi."
   ],
   "breakLinesRaccoon": [
     "Ustaj. Kante neće doći k tebi.",

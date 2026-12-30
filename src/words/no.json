@@ -675,6 +675,13 @@
     "Sisten! Din tur.",
     "Det teller som trim."
   ],
+  "punchlinesBooh": [
+    "Glem det. Jeg svever bare forbi.",
+    "Det er en smørkniv.",
+    "Du skulle sett den andre pekeren.",
+    "Sisten! Din tur.",
+    "Det teller som trim."
+  ],
   "punchlinesRaccoon": [
     "Bare øver.",
     "Behold vekslepengene.",
@@ -703,6 +710,11 @@
     "Vann. I deg, ikke i tastaturet.",
     "Jeg har drukket åtte i dag. Du da?"
   ],
+  "waterLinesBooh": [
+    "Drikk noe. Hos meg renner det rett gjennom.",
+    "Vann. I deg, ikke i tastaturet.",
+    "Jeg har drukket åtte i dag. Du da?"
+  ],
   "waterLinesRaccoon": [
     "Vann. Jeg dytter, du drikker.",
     "Rett fra springen. Jeg har bare vasket én hånd i det.",
@@ -712,6 +724,11 @@
     "Reis deg. Vralt litt rundt.",
     "Nitti minutter på den stolen. Til og med jeg rører meg mer.",
     "Se ut av vinduet. Kanskje det er gjess der."
+  ],
+  "breakLinesBooh": [
+    "Reis deg. Svev litt rundt.",
+    "Nitti minutter på den stolen. Til og med jeg rører meg mer.",
+    "Se ut av vinduet. Det er der de levende er."
   ],
   "breakLinesRaccoon": [
     "Opp med deg. Søpla kommer ikke til deg.",

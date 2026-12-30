@@ -675,6 +675,13 @@
     "Got you. Your turn.",
     "That counts as exercise."
   ],
+  "punchlinesBooh": [
+    "Never mind. Just passing through.",
+    "It is a butter knife.",
+    "You should see the other cursor.",
+    "Got you. Your turn.",
+    "That counts as exercise."
+  ],
   "punchlinesRaccoon": [
     "Only practising.",
     "Keep the change.",
@@ -703,6 +710,11 @@
     "Water. In you, not on the keyboard.",
     "I have had eight today. You?"
   ],
+  "waterLinesBooh": [
+    "Drink something. With me it runs straight through.",
+    "Water. In you, not on the keyboard.",
+    "I have had eight today. You?"
+  ],
   "waterLinesRaccoon": [
     "Water. I push, you drink.",
     "Fresh from the tap. I only washed one hand in it.",
@@ -712,6 +724,11 @@
     "Get up. Waddle about a bit.",
     "Ninety minutes on that chair. Even I move more.",
     "Look out of the window. There may be geese."
+  ],
+  "breakLinesBooh": [
+    "Get up. Float about a bit.",
+    "Ninety minutes on that chair. Even I move more.",
+    "Look out of the window. That is where the living are."
   ],
   "breakLinesRaccoon": [
     "Get up. The bins will not come to you.",

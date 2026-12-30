@@ -675,6 +675,13 @@
     "Kull. Din tur.",
     "Det räknas som motion."
   ],
+  "punchlinesBooh": [
+    "Glöm det. Jag svävar bara förbi.",
+    "Det är en smörkniv.",
+    "Du skulle se den andra pekaren.",
+    "Kull. Din tur.",
+    "Det räknas som motion."
+  ],
   "punchlinesRaccoon": [
     "Jag övar bara.",
     "Behåll växeln.",
@@ -703,6 +710,11 @@
     "Vatten. I dig, inte i tangentbordet.",
     "Jag har druckit åtta i dag. Du då?"
   ],
+  "waterLinesBooh": [
+    "Drick något. Genom mig rinner det bara rakt igenom.",
+    "Vatten. I dig, inte i tangentbordet.",
+    "Jag har druckit åtta i dag. Du då?"
+  ],
   "waterLinesRaccoon": [
     "Vatten. Jag knuffar, du dricker.",
     "Direkt ur kranen. Jag har bara tvättat ena handen i det.",
@@ -712,6 +724,11 @@
     "Res på dig. Vagga omkring lite.",
     "Nittio minuter på den stolen. Till och med jag rör mig mer.",
     "Titta ut genom fönstret. Det kan finnas gäss."
+  ],
+  "breakLinesBooh": [
+    "Res dig. Sväva runt lite.",
+    "Nittio minuter på den stolen. Till och med jag rör mig mer.",
+    "Titta ut genom fönstret. Det är där de levande är."
   ],
   "breakLinesRaccoon": [
     "Upp med dig. Soporna kommer inte till dig.",

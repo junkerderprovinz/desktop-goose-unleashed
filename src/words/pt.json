@@ -675,6 +675,13 @@
     "Apanhei-te. É a tua vez.",
     "Isto conta como exercício."
   ],
+  "punchlinesBooh": [
+    "Esquece. Estou só de passagem.",
+    "É uma faca de manteiga.",
+    "Devias ver como ficou o outro cursor.",
+    "Apanhei-te. É a tua vez.",
+    "Isto conta como exercício."
+  ],
   "punchlinesRaccoon": [
     "Era só a treinar.",
     "Fica com o troco.",
@@ -703,6 +710,11 @@
     "Água. Dentro de ti, não no teclado.",
     "Hoje já vou em oito. E tu?"
   ],
+  "waterLinesBooh": [
+    "Bebe alguma coisa. A mim atravessa-me.",
+    "Água. Dentro de ti, não no teclado.",
+    "Hoje já vou em oito. E tu?"
+  ],
   "waterLinesRaccoon": [
     "Água. Eu empurro, tu bebes.",
     "Fresquinha da torneira. Só lavei lá uma mão.",
@@ -712,6 +724,11 @@
     "Levanta-te. Bamboleia um bocado.",
     "Noventa minutos nessa cadeira. Até eu me mexo mais.",
     "Olha pela janela. Pode haver gansos."
+  ],
+  "breakLinesBooh": [
+    "Levanta-te. Flutua um pouco.",
+    "Noventa minutos nessa cadeira. Até eu me mexo mais.",
+    "Olha pela janela. É lá que estão os vivos."
   ],
   "breakLinesRaccoon": [
     "Levanta-te. Os caixotes não vêm ter contigo.",

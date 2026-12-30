@@ -676,6 +676,13 @@
     "Noķēru. Tava kārta.",
     "To var pieskaitīt sportam."
   ],
+  "punchlinesBooh": [
+    "Aizmirsti. Es tikai lidoju garām.",
+    "Tas ir sviesta nazis.",
+    "Tev jāredz, kā izskatās otrs kursors.",
+    "Noķēru. Tava kārta.",
+    "To var pieskaitīt sportam."
+  ],
   "punchlinesRaccoon": [
     "Tikai patrenējos.",
     "Atlikumu nevajag.",
@@ -704,6 +711,11 @@
     "Ūdeni. Sevī, nevis tastatūrā.",
     "Es šodien jau izdzēru astoņas. Un tu?"
   ],
+  "waterLinesBooh": [
+    "Iedzer kaut ko. Man tas iztek cauri.",
+    "Ūdeni. Sevī, nevis tastatūrā.",
+    "Es šodien jau izdzēru astoņas. Un tu?"
+  ],
   "waterLinesRaccoon": [
     "Ūdens. Es stumju, tu dzer.",
     "Svaigs no krāna. Es tur mazgāju tikai vienu ķepu.",
@@ -713,6 +725,11 @@
     "Celies. Pagāzelējies mazliet.",
     "Pusotra stunda krēslā. Pat es kustos vairāk.",
     "Paskaties pa logu. Varbūt tur ir zosis."
+  ],
+  "breakLinesBooh": [
+    "Celies. Mazliet palidinies.",
+    "Pusotra stunda krēslā. Pat es kustos vairāk.",
+    "Paskaties pa logu. Tur ir dzīvie."
   ],
   "breakLinesRaccoon": [
     "Celies. Miskastes pašas pie tevis neatnāks.",

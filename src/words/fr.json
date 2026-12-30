@@ -675,6 +675,13 @@
     "Je t’ai eu. À toi.",
     "Ça compte comme du sport."
   ],
+  "punchlinesBooh": [
+    "Laisse tomber. Je ne fais que passer.",
+    "C’est un couteau à beurre.",
+    "Tu devrais voir l’autre curseur.",
+    "Je t’ai eu. À toi.",
+    "Ça compte comme du sport."
+  ],
   "punchlinesRaccoon": [
     "Je m’entraînais.",
     "Garde la monnaie.",
@@ -703,6 +710,11 @@
     "De l’eau. En toi, pas sur le clavier.",
     "J’en suis à huit aujourd’hui. Et toi ?"
   ],
+  "waterLinesBooh": [
+    "Bois quelque chose. Moi, ça me traverse.",
+    "De l’eau. En toi, pas sur le clavier.",
+    "J’en suis à huit aujourd’hui. Et toi ?"
+  ],
   "waterLinesRaccoon": [
     "De l’eau. Je pousse, tu bois.",
     "Tout droit du robinet. J’y ai lavé qu’une seule main.",
@@ -712,6 +724,11 @@
     "Debout. Va te dandiner un peu.",
     "Quatre-vingt-dix minutes sur cette chaise. Même moi, je bouge plus.",
     "Regarde par la fenêtre. Il y a peut-être des oies."
+  ],
+  "breakLinesBooh": [
+    "Lève-toi. Flotte un peu.",
+    "Quatre-vingt-dix minutes sur cette chaise. Même moi, je bouge plus.",
+    "Regarde par la fenêtre. C’est là que sont les vivants."
   ],
   "breakLinesRaccoon": [
     "Debout. Les poubelles ne viendront pas à toi.",

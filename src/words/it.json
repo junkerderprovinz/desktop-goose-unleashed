@@ -675,6 +675,13 @@
     "Ti ho beccato. Tocca a te.",
     "Questo vale come palestra."
   ],
+  "punchlinesBooh": [
+    "Lascia stare. Sono solo di passaggio.",
+    "È un coltello da burro.",
+    "Dovresti vedere l’altro cursore.",
+    "Ti ho beccato. Tocca a te.",
+    "Questo vale come palestra."
+  ],
   "punchlinesRaccoon": [
     "Era solo un’esercitazione.",
     "Tieni pure il resto.",
@@ -703,6 +710,11 @@
     "Acqua. Dentro di te, non sulla tastiera.",
     "Io oggi sono a otto. Tu?"
   ],
+  "waterLinesBooh": [
+    "Bevi qualcosa. A me passa attraverso.",
+    "Acqua. Dentro di te, non sulla tastiera.",
+    "Io oggi sono a otto. Tu?"
+  ],
   "waterLinesRaccoon": [
     "Acqua. Io spingo, tu bevi.",
     "Fresca di rubinetto. Ci ho lavato dentro solo una mano.",
@@ -712,6 +724,11 @@
     "Alzati. Fai due passi ancheggiando.",
     "Novanta minuti su quella sedia. Mi muovo di più perfino io.",
     "Guarda dalla finestra. Magari ci sono oche."
+  ],
+  "breakLinesBooh": [
+    "Alzati. Fluttua un po’.",
+    "Novanta minuti su quella sedia. Mi muovo di più perfino io.",
+    "Guarda fuori dalla finestra. I vivi sono lì."
   ],
   "breakLinesRaccoon": [
     "Alzati. I bidoni non vengono da te.",

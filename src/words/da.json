@@ -675,6 +675,13 @@
     "Fanget. Din tur.",
     "Det tæller som motion."
   ],
+  "punchlinesBooh": [
+    "Glem det. Jeg svæver bare forbi.",
+    "Det er en smørekniv.",
+    "Du skulle se den anden markør.",
+    "Fanget. Din tur.",
+    "Det tæller som motion."
+  ],
   "punchlinesRaccoon": [
     "Jeg øver mig bare.",
     "Behold byttepengene.",
@@ -703,6 +710,11 @@
     "Vand. I dig, ikke i tastaturet.",
     "Jeg har fået otte i dag. Hvad med dig?"
   ],
+  "waterLinesBooh": [
+    "Drik noget. Hos mig løber det lige igennem.",
+    "Vand. I dig, ikke i tastaturet.",
+    "Jeg har fået otte i dag. Hvad med dig?"
+  ],
   "waterLinesRaccoon": [
     "Vand. Jeg skubber, du drikker.",
     "Frisk fra hanen. Jeg har kun vasket den ene hånd i det.",
@@ -712,6 +724,11 @@
     "Rejs dig. Vralt lidt rundt.",
     "Halvanden time på den stol. Selv jeg rører mig mere.",
     "Kig ud ad vinduet. Der er måske gæs."
+  ],
+  "breakLinesBooh": [
+    "Rejs dig. Svæv lidt rundt.",
+    "Halvanden time på den stol. Selv jeg rører mig mere.",
+    "Kig ud ad vinduet. Det er der, de levende er."
   ],
   "breakLinesRaccoon": [
     "Op med dig. Skraldet kommer ikke til dig.",

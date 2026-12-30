@@ -676,6 +676,13 @@
     "Pagavau. Tavo eilė.",
     "Tai skaitosi kaip sportas."
   ],
+  "punchlinesBooh": [
+    "Tiek to. Tik praskrendu.",
+    "Tai sviesto peilis.",
+    "Pamatytum, kaip atrodo kitas žymeklis.",
+    "Pagavau. Tavo eilė.",
+    "Tai skaitosi kaip sportas."
+  ],
   "punchlinesRaccoon": [
     "Tik treniruojuosi.",
     "Grąžos nereikia.",
@@ -704,6 +711,11 @@
     "Vandens. Į save, ne į klaviatūrą.",
     "Šiandien išgėriau jau aštuonias. O tu?"
   ],
+  "waterLinesBooh": [
+    "Atsigerk ko nors. Per mane viskas kiaurai prateka.",
+    "Vandens. Į save, ne į klaviatūrą.",
+    "Šiandien išgėriau jau aštuonias. O tu?"
+  ],
   "waterLinesRaccoon": [
     "Vanduo. Aš stumiu, tu geri.",
     "Ką tik iš čiaupo. Jame ploviau tik vieną leteną.",
@@ -713,6 +725,11 @@
     "Stokis. Pakrypuok truputį.",
     "Pusantros valandos ant kėdės. Net aš judu daugiau.",
     "Pažiūrėk pro langą. Gal ten žąsys."
+  ],
+  "breakLinesBooh": [
+    "Kelkis. Truputį paplevenk.",
+    "Pusantros valandos ant kėdės. Net aš judu daugiau.",
+    "Pažvelk pro langą. Ten gyvieji."
   ],
   "breakLinesRaccoon": [
     "Stokis. Šiukšliadėžės pačios pas tave neateis.",

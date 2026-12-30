@@ -675,6 +675,13 @@
     "Te pillé. Te toca.",
     "Eso cuenta como ejercicio."
   ],
+  "punchlinesBooh": [
+    "Déjalo. Solo estaba de paso.",
+    "Es un cuchillo de mantequilla.",
+    "Deberías ver cómo quedó el otro cursor.",
+    "Te pillé. Te toca.",
+    "Eso cuenta como ejercicio."
+  ],
   "punchlinesRaccoon": [
     "Solo ensayaba.",
     "Quédate el cambio.",
@@ -703,6 +710,11 @@
     "Agua. Dentro de ti, no en el teclado.",
     "Hoy llevo ocho. ¿Y tú?"
   ],
+  "waterLinesBooh": [
+    "Bebe algo. A mí me atraviesa.",
+    "Agua. Dentro de ti, no en el teclado.",
+    "Hoy llevo ocho. ¿Y tú?"
+  ],
   "waterLinesRaccoon": [
     "Agua. Yo empujo, tú bebes.",
     "Recién salida del grifo. Solo he lavado una mano dentro.",
@@ -712,6 +724,11 @@
     "Levántate. Contonéate un poco.",
     "Noventa minutos en esa silla. Hasta yo me muevo más.",
     "Mira por la ventana. Igual hay ocas."
+  ],
+  "breakLinesBooh": [
+    "Levántate. Flota un poco.",
+    "Noventa minutos en esa silla. Hasta yo me muevo más.",
+    "Mira por la ventana. Ahí están los vivos."
   ],
   "breakLinesRaccoon": [
     "Levanta. Los cubos no van a venir solos.",

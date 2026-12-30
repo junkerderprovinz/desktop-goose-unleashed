@@ -676,6 +676,13 @@
     "Sainpas. Sinun vuorosi.",
     "Tuo lasketaan liikunnaksi."
   ],
+  "punchlinesBooh": [
+    "Antaa olla. Leijun vain ohi.",
+    "Se on voiveitsi.",
+    "Näkisitpä sen toisen osoittimen.",
+    "Sainpas. Sinun vuorosi.",
+    "Tuo lasketaan liikunnaksi."
+  ],
   "punchlinesRaccoon": [
     "Kunhan harjoittelin.",
     "Pidä vaihtorahat.",
@@ -704,6 +711,11 @@
     "Vettä. Sinuun, ei näppäimistöön.",
     "Olen juonut tänään jo kahdeksan. Entä sinä?"
   ],
+  "waterLinesBooh": [
+    "Juo jotain. Minusta se valuu suoraan läpi.",
+    "Vettä. Sinuun, ei näppäimistöön.",
+    "Olen juonut tänään jo kahdeksan. Entä sinä?"
+  ],
   "waterLinesRaccoon": [
     "Vettä. Minä työnnän, sinä juot.",
     "Suoraan hanasta. Pesin siinä vain toisen käden.",
@@ -713,6 +725,11 @@
     "Ylös. Vaapu vähän.",
     "Puolitoista tuntia tuolissa. Jopa minä liikun enemmän.",
     "Katso ikkunasta. Siellä voi olla hanhia."
+  ],
+  "breakLinesBooh": [
+    "Nouse ylös. Leiju vähän.",
+    "Puolitoista tuntia tuolissa. Jopa minä liikun enemmän.",
+    "Katso ikkunasta ulos. Siellä elävät ovat."
   ],
   "breakLinesRaccoon": [
     "Ylös. Roskikset eivät tule luoksesi.",

@@ -675,6 +675,13 @@
     "Tikkie. Jij bent hem.",
     "Dat telt als sporten."
   ],
+  "punchlinesBooh": [
+    "Laat maar. Ik zweef alleen even langs.",
+    "Het is maar een botermes.",
+    "Je moet die andere muispijl eens zien.",
+    "Tikkie. Jij bent hem.",
+    "Dat telt als sporten."
+  ],
   "punchlinesRaccoon": [
     "Ik oefen alleen maar.",
     "Hou het wisselgeld maar.",
@@ -703,6 +710,11 @@
     "Water. In jou, niet op het toetsenbord.",
     "Ik heb er vandaag al acht op. En jij?"
   ],
+  "waterLinesBooh": [
+    "Drink wat. Bij mij loopt het er zo doorheen.",
+    "Water. In jou, niet op het toetsenbord.",
+    "Ik heb er vandaag al acht op. En jij?"
+  ],
   "waterLinesRaccoon": [
     "Water. Ik duw, jij drinkt.",
     "Vers uit de kraan. Ik heb er maar één hand in gewassen.",
@@ -712,6 +724,11 @@
     "Sta op. Waggel een stukje.",
     "Negentig minuten op die stoel. Zelfs ik beweeg meer.",
     "Kijk eens uit het raam. Misschien zitten er ganzen."
+  ],
+  "breakLinesBooh": [
+    "Sta op. Zweef een beetje rond.",
+    "Negentig minuten op die stoel. Zelfs ik beweeg meer.",
+    "Kijk eens uit het raam. Daar zijn de levenden."
   ],
   "breakLinesRaccoon": [
     "Opstaan. De vuilnisbakken komen niet naar jou.",

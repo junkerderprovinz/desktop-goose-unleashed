@@ -676,6 +676,13 @@
     "Mám tě. Máš babu.",
     "Tohle se počítá jako sport."
   ],
+  "punchlinesBooh": [
+    "Nech to být. Jen prolétám.",
+    "Je to jen nůž na máslo.",
+    "Měl bys vidět ten druhý kurzor.",
+    "Mám tě. Máš babu.",
+    "Tohle se počítá jako sport."
+  ],
   "punchlinesRaccoon": [
     "Jen trénuju.",
     "Drobné si nech.",
@@ -704,6 +711,11 @@
     "Voda. Do tebe, ne do klávesnice.",
     "Já mám dnes osmou. A ty?"
   ],
+  "waterLinesBooh": [
+    "Napij se něčeho. Mnou to jen proteče.",
+    "Voda. Do tebe, ne do klávesnice.",
+    "Já mám dnes osmou. A ty?"
+  ],
   "waterLinesRaccoon": [
     "Voda. Já strkám, ty piješ.",
     "Čerstvá z kohoutku. Vymáchal jsem v ní jen jednu ruku.",
@@ -713,6 +725,11 @@
     "Vstaň. Trochu se pokolébej.",
     "Devadesát minut na židli. I já se hýbu víc.",
     "Koukni z okna. Třeba tam budou husy."
+  ],
+  "breakLinesBooh": [
+    "Vstaň. Trochu se vznášej.",
+    "Devadesát minut na židli. I já se hýbu víc.",
+    "Podívej se z okna. Tam jsou živí."
   ],
   "breakLinesRaccoon": [
     "Vstávej. Popelnice za tebou nepřijdou.",

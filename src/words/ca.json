@@ -676,6 +676,13 @@
     "T’he enxampat. Et toca.",
     "Això compta com a exercici."
   ],
+  "punchlinesBooh": [
+    "Deixa-ho estar. Només passava.",
+    "És un ganivet de mantega.",
+    "Hauries de veure l’altre cursor.",
+    "T’he enxampat. Et toca.",
+    "Això compta com a exercici."
+  ],
   "punchlinesRaccoon": [
     "Només practicava.",
     "Queda’t el canvi.",
@@ -704,6 +711,11 @@
     "Aigua. Dins teu, no al teclat.",
     "Jo n’he begut vuit avui. I tu?"
   ],
+  "waterLinesBooh": [
+    "Beu alguna cosa. A mi em travessa.",
+    "Aigua. Dins teu, no al teclat.",
+    "Jo n’he begut vuit avui. I tu?"
+  ],
   "waterLinesRaccoon": [
     "Aigua. Jo empenyo, tu beus.",
     "Acabada de sortir de l’aixeta. Només hi he rentat una mà.",
@@ -713,6 +725,11 @@
     "Aixeca’t. Camina com un ànec una estona.",
     "Noranta minuts en aquesta cadira. Fins i tot jo em moc més.",
     "Mira per la finestra. Potser hi ha oques."
+  ],
+  "breakLinesBooh": [
+    "Aixeca’t. Flota una mica.",
+    "Noranta minuts en aquesta cadira. Fins i tot jo em moc més.",
+    "Mira per la finestra. Allà hi ha els vius."
   ],
   "breakLinesRaccoon": [
     "Aixeca’t. Les papereres no vindran soles.",
