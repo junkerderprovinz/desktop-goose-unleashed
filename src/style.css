@@ -336,7 +336,7 @@ html, body {
   border-radius: 10px;
 }
 
-.made { margin: 0 0 10px; }
+.made { margin: 8px 0 10px; }
 .made img {
   display: block;
   box-sizing: border-box;
@@ -508,6 +508,9 @@ html, body {
 .said li :is(p, ul, ol, pre) { margin-bottom: 4px; }
 .said li + li { margin-top: 2px; }
 .said :is(ul, ol) { padding-inline-start: 22px; }
+/* The history is a list too, so the browser would start an answer's lists one level down. */
+.said > ul { list-style-type: disc; }
+.said ul ul { list-style-type: circle; }
 .said .task { margin-inline-start: -18px; list-style: none; }
 .panel .said :is(h2, h3, h4) { margin: 16px 0 4px; font-size: 15px; }
 .panel .said > :first-child { margin-top: 0; }
