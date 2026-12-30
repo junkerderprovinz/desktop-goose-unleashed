@@ -5,7 +5,7 @@ use std::cmp::Reverse;
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use feed_rs::model::{Content, Entry, Text};
+use feed_rs::model::{Content, Entry, FeedType, Text};
 use feed_rs::parser;
 use futures_util::future::join_all;
 use regex::{Regex, bytes};
@@ -22,6 +22,8 @@ use crate::settings::{Feed, Id};
 const PATIENCE: Duration = Duration::from_secs(30);
 /// Enough for a whole message. Some feeds have nothing but a title.
 const TITLE: usize = 2000;
+/// Enough of the text of an entry that has no title.
+const EXCERPT: usize = 300;
 const SOURCE: usize = 60;
 /// The link of an entry that wants word back once it was read.
 const REPLY: &str = "goose:reply";
@@ -87,7 +89,7 @@ async fn get(host: &Host, mut at: Url) -> Result<(Vec<u8>, u32), Problem> {
 
 /// The text on a single line, without its markup and not longer than so many characters.
 fn line(text: &Text, longest: usize) -> String {
-    static TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<[^>]*>").unwrap());
+    static TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<[a-zA-Z/!?][^>]*>").unwrap());
     let html = text.content_type.subty().as_str().contains("html");
     let bare = if html { plain(&TAG.replace_all(&text.content, " ")) } else { text.content.clone() };
     let line = bare.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -106,10 +108,14 @@ fn letter(entry: &Entry, home: &Url) -> Option<Letter> {
 
 fn notice(entry: Entry, home: &Url) -> Option<Notice> {
     let letter = letter(&entry, home);
-    let title = line(&entry.title?, TITLE);
+    let filled = |line: &String| !line.is_empty();
+    let body = entry.content.and_then(|c| Some(Text { content_type: c.content_type, src: None, content: c.body? }));
+    let title = entry.title.map(|t| line(&t, TITLE)).filter(filled);
+    let title = title.or_else(|| entry.summary.map(|t| line(&t, EXCERPT)).filter(filled));
+    let title = title.or_else(|| body.map(|t| line(&t, EXCERPT)).filter(filled))?;
     let page = entry.links.iter().find(|l| l.rel.as_deref().is_none_or(|rel| rel == "alternate"));
     let link = page.map(|l| l.href.clone()).filter(|href| Url::parse(href).is_ok_and(|url| matches!(url.scheme(), "http" | "https")));
-    (!title.is_empty()).then_some(Notice { id: entry.id, title, link, letter })
+    Some(Notice { id: entry.id, title, link, letter })
 }
 
 /// Leaves out text elements with nothing in them, because one of those makes the parser give up the whole Atom feed.
@@ -128,6 +134,11 @@ async fn read(feed: &Feed, host: &Host) -> Result<Source, Problem> {
     // Entries without an id get one made from this address, so it has to stay the same.
     let parser = parser::Builder::new().base_uri(Some(address.trim())).build();
     let mut found = parser.parse(&*without_blanks(&file)).map_err(|_| Problem::new("noFeed"))?;
+    if matches!(found.feed_type, FeedType::RSS0 | FeedType::RSS1 | FeedType::RSS2) {
+        // RSS cannot say what a title is written in, and many hold HTML.
+        let titles = found.entries.iter_mut().filter_map(|e| e.title.as_mut());
+        titles.chain(&mut found.title).for_each(|title| title.content_type = "text/html".parse().expect("a media type"));
+    }
     let date = |e: &Entry| e.published.clone().or(e.updated.clone()).map(|d| d.timestamp());
     if found.entries.iter().all(|e| date(e).is_some()) {
         found.entries.sort_by_key(|e| Reverse(date(e)));
@@ -186,7 +197,11 @@ mod tests {
     const RSS: &[u8] = b"<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><rss version=\"2.0\"><channel><title>K\xe4se</title>
         <item><title>Gouda &amp; Brie</title><link>http://example.com/gouda</link></item><item><title>Edam</title></item></channel></rss>";
 
-    const JSON: &str = r#"{ "version": "https://jsonfeed.org/version/1.1", "title": "Nest", "items": [{ "id": "1", "title": "Egg", "content_text": "One" }] }"#;
+    const POSTS: &str = r#"<?xml version="1.0"?><rss version="2.0"><channel><title>Pond</title>
+        <item><guid>1</guid><description>&lt;p&gt;Quack &amp;amp; honk&lt;/p&gt;</description></item>
+        <item><guid>2</guid><title><![CDATA[It&#8217;s <b>5 < 6</b>]]></title></item><item><guid>3</guid></item></channel></rss>"#;
+
+    const JSON: &str = r#"{ "version": "https://jsonfeed.org/version/1.1", "title": "Nest", "items": [{ "id": "1", "title": "Egg", "content_text": "One" }, { "id": "2", "content_html": "<p>Two</p>" }] }"#;
 
     /// The second one would send her somewhere else.
     const LETTERS: &str = r#"<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><id>board</id><title>Board</title>
@@ -200,6 +215,7 @@ Yes &amp; no.</content><link rel="goose:reply" href="BASE/reply/a"/></entry>
             "/atom" => ATOM.into_response(),
             "/blanks" => BLANKS.into_response(),
             "/rss" => RSS.into_response(),
+            "/posts" => POSTS.into_response(),
             "/json" => JSON.into_response(),
             "/moved" => (StatusCode::FOUND, [("location", "/atom")]).into_response(),
             "/circle" => (StatusCode::FOUND, [("location", "/circle")]).into_response(),
@@ -240,6 +256,13 @@ Yes &amp; no.</content><link rel="goose:reply" href="BASE/reply/a"/></entry>
         assert_eq!(feed["notices"][0]["title"], "Gouda & Brie");
         assert_eq!(feed["notices"][0]["link"], "http://example.com/gouda");
         assert_eq!(feed["notices"][1]["title"], "Edam");
+    }
+
+    #[tokio::test]
+    async fn an_entry_without_a_title_goes_by_its_text_and_markup_in_a_title_is_left_out() {
+        let news = follow("/posts", "").await;
+        let titles: Vec<&Value> = news["feeds"][0]["notices"].as_array().unwrap().iter().map(|n| &n["title"]).collect();
+        assert_eq!(titles, ["Quack & honk", "It’s 5 < 6"]);
     }
 
     #[tokio::test]
@@ -295,7 +318,8 @@ Yes &amp; no.</content><link rel="goose:reply" href="BASE/reply/a"/></entry>
 
     #[tokio::test]
     async fn a_json_feed_and_one_that_moved_are_read_too() {
-        assert_eq!(follow("/json", "").await["feeds"][0]["notices"][0]["title"], "Egg");
+        let json = follow("/json", "").await;
+        assert_eq!((&json["feeds"][0]["notices"][0]["title"], &json["feeds"][0]["notices"][1]["title"]), (&json!("Egg"), &json!("Two")));
         assert_eq!(follow("/moved", "").await["feeds"][0]["source"], "Pond board");
     }
 

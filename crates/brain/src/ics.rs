@@ -71,7 +71,11 @@ fn offset(changes: &[Change], past: usize) -> Duration {
     }
 }
 
-type Zones = HashMap<String, Zone>;
+/// The zones a file names, and the one for times without any.
+struct Zones {
+    here: Tz,
+    named: HashMap<String, Zone>,
+}
 
 /// A time as somebody wrote it down.
 #[derive(Clone)]
@@ -82,8 +86,8 @@ struct Moment {
 }
 
 impl Moment {
-    fn read(text: &str, zone: Option<Zone>) -> Option<Self> {
-        let here = Zone::Known(Tz::LOCAL);
+    fn read(text: &str, zone: Option<Zone>, here: Tz) -> Option<Self> {
+        let here = Zone::Known(here);
         if let Ok(day) = NaiveDate::parse_from_str(text, "%Y%m%d") {
             return Some(Moment { wall: day.into(), all_day: true, zone: here });
         }
@@ -97,12 +101,12 @@ impl Moment {
     fn all(property: &Property, zones: &Zones) -> Vec<Self> {
         let zone = parameter(property, "TZID").and_then(|name| {
             let known = || name.parse().ok().map(|tz| Zone::Known(Tz::Tz(tz)));
-            zones.get(name).cloned().or_else(known)
+            zones.named.get(name).cloned().or_else(known)
         });
         let values = property.val.as_str().split(',');
         // A period starts with the time that counts here.
         let starts = values.filter_map(|v| v.split('/').next());
-        starts.filter_map(|text| Moment::read(text.trim(), zone.clone())).collect()
+        starts.filter_map(|text| Moment::read(text.trim(), zone.clone(), zones.here)).collect()
     }
 
     fn instant(&self) -> DateTime<Utc> {
@@ -142,36 +146,40 @@ fn repeats(component: &Component, start: &Moment, zones: &Zones) -> impl Iterato
             continue;
         };
         let until = text.split(';').find_map(|part| part.strip_prefix("UNTIL="));
-        if let Some(until) = until.and_then(|t| Moment::read(t, Some(start.zone.clone()))) {
-            rule = rule.until(here(until));
+        if let Some(until) = until.and_then(|t| Moment::read(t, Some(start.zone.clone()), zones.here)) {
+            // Some programs end a series of times with a bare date and mean all of that day.
+            let whole = until.all_day && !start.all_day;
+            rule = rule.until(if whole { on_wall(until.wall + Duration::days(1) - Duration::seconds(1)) } else { here(until) });
         }
         if let Ok(rule) = rule.validate(first) {
             set = set.rrule(rule);
         }
     }
-    set.into_iter().map(|time| time.naive_utc())
+    // The start counts even where no rule leads to it.
+    let start = start.wall;
+    std::iter::once(start).chain(set.into_iter().map(|time| time.naive_utc()).filter(move |time| *time != start))
 }
 
-fn read_zones(file: &[Component], until: DateTime<Utc>) -> Zones {
+fn read_zones(file: &[Component], until: DateTime<Utc>, here: Tz) -> Zones {
     let zones = file.iter().filter(|c| c.name == "VTIMEZONE");
-    zones
+    let named = zones
         .filter_map(|zone| {
             let mut changes: Vec<Change> =
                 zone.components.iter().filter_map(|part| read_changes(part, until.naive_utc())).flatten().collect();
             changes.sort_by_key(|c| c.at);
             Some((text(zone, "TZID")?.into(), Zone::Own(Rc::new(changes))))
         })
-        .collect()
+        .collect();
+    Zones { here, named }
 }
 
 fn read_changes(part: &Component, until: NaiveDateTime) -> Option<Vec<Change>> {
-    let none = Zones::new();
+    let none = Zones { here: Tz::UTC, named: HashMap::new() };
     let start = moment(part, "DTSTART", &none)?;
     let before = clock_offset(text(part, "TZOFFSETFROM")?)?;
     let after = clock_offset(text(part, "TZOFFSETTO")?)?;
     let start = Moment { zone: Zone::Own(Rc::new(vec![Change { at: start.wall, before, after: before }])), ..start };
-    let later = repeats(part, &start, &none).skip_while(|at| *at <= start.wall);
-    let times = std::iter::once(start.wall).chain(later.take_while(|at| *at < until));
+    let times = repeats(part, &start, &none).take_while(|at| *at < until);
     Some(times.map(|at| Change { at, before, after }).collect())
 }
 
@@ -274,12 +282,12 @@ impl<'a> Entry<'a> {
     }
 }
 
-/// Everything in the file between two moments.
-pub fn appointments(ics: &str, from: i64, to: i64) -> Result<Vec<Appointment>, String> {
+/// Everything in the file between two moments. A whole day begins at midnight `here`.
+pub fn appointments(ics: &str, from: i64, to: i64, here: Tz) -> Result<Vec<Appointment>, String> {
     let ics = unfold(ics.trim_start());
     let file = read_calendar(&ics)?;
     let end = DateTime::from_timestamp_millis(to).ok_or("no such time")?;
-    let zones = read_zones(&file.components, end + Duration::days(366));
+    let zones = read_zones(&file.components, end + Duration::days(366), here);
     let events = file.components.iter().filter(|c| c.name == "VEVENT");
     let entries = events.filter_map(|c| Entry::read(c, &zones));
     let (others, series): (Vec<_>, Vec<_>) = entries.partition(|e| e.replaces.is_some());
@@ -321,7 +329,7 @@ pub mod tests {
 
     fn on(day: &str, ics: &str) -> Vec<(String, i64)> {
         let from = at(&format!("{day} 00:00"));
-        let found = appointments(ics, from, from + 24 * 60 * 60 * 1000).unwrap();
+        let found = appointments(ics, from, from + 24 * 60 * 60 * 1000, Tz::LOCAL).unwrap();
         found.into_iter().map(|a| (a.title, a.start)).collect()
     }
 
@@ -422,6 +430,23 @@ pub mod tests {
     }
 
     #[test]
+    fn a_series_begins_with_its_start_whatever_its_rule_says() {
+        let first = |rule: &str| on("2027-01-06", &file(&[&["UID:a", "SUMMARY:Call", "DTSTART:20270106T090000Z", rule]]));
+        for rule in ["RDATE:20270111T090000Z", "RRULE:FREQ=WEEKLY;BYDAY=MO", "RRULE:FREQ=WEEKLY", "RRULE:FREQ=DAILY;UNTIL=20260101T000000Z"]
+        {
+            assert_eq!(first(rule), [("Call".into(), at("2027-01-06 09:00"))], "{rule}");
+        }
+        assert_eq!(first("EXDATE:20270106T090000Z\r\nRDATE:20270111T090000Z"), []);
+    }
+
+    #[test]
+    fn a_series_that_ends_on_a_bare_date_still_has_that_day() {
+        let ics = in_berlin(&[&["UID:a", "SUMMARY:Call", "DTSTART;TZID=Home:20270701T090000", "RRULE:FREQ=DAILY;UNTIL=20270706"]]);
+        assert_eq!(on("2027-07-06", &ics), [("Call".into(), at("2027-07-06 07:00"))]);
+        assert_eq!(on("2027-07-07", &ics), []);
+    }
+
+    #[test]
     fn hours_that_a_clock_change_skips_or_repeats_still_have_a_time() {
         let single = |start| in_berlin(&[&["UID:a", start]]);
         let skipped = single("DTSTART;TZID=Home:20270328T023000");
@@ -449,15 +474,25 @@ pub mod tests {
             let day = NaiveDate::from_ymd_opt(2027, 1, day).unwrap();
             Zone::Known(Tz::LOCAL).instant(day.into()).timestamp_millis()
         };
-        let found = appointments(&ics, midnight(5), midnight(6)).unwrap();
+        let found = appointments(&ics, midnight(5), midnight(6), Tz::LOCAL).unwrap();
         assert_eq!((found[0].start, found[0].end), (midnight(5), midnight(6)));
         assert!(found[0].all_day);
-        let next = appointments(&ics, at("2028-01-01 00:00"), at("2028-01-31 00:00"));
+        let next = appointments(&ics, at("2028-01-01 00:00"), at("2028-01-31 00:00"), Tz::LOCAL);
         assert_eq!(next, Ok(vec![]));
     }
 
     #[test]
+    fn a_whole_day_and_a_time_without_a_zone_are_those_of_whoever_asks() {
+        let ics = file(&[&["UID:a", "DTSTART;VALUE=DATE:20270105"], &["UID:b", "DTSTART:20270105T090000"]]);
+        let here = Tz::Tz("Europe/Berlin".parse().unwrap());
+        let found = appointments(&ics, at("2027-01-04 23:00"), at("2027-01-05 23:00"), here).unwrap();
+        let starts: Vec<i64> = found.iter().map(|a| a.start).collect();
+        assert_eq!(starts, [at("2027-01-04 23:00"), at("2027-01-05 08:00")]);
+        assert_eq!(found[0].end, at("2027-01-05 23:00"));
+    }
+
+    #[test]
     fn a_broken_file_says_so() {
-        assert!(appointments("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n", 0, 1).is_err());
+        assert!(appointments("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n", 0, 1, Tz::LOCAL).is_err());
     }
 }

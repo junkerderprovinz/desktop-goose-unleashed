@@ -108,7 +108,7 @@ const deeds = {
   agenda(from, to) {
     const read = async () => {
       const { calendars } = settings;
-      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to });
+      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to, zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       if (got) noteTroubles(calendars, got.troubles);
       return got;
     };

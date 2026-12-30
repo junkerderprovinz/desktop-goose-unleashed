@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use reqwest::header::HeaderMap;
-use reqwest::{Client, RequestBuilder, Response, redirect};
+use reqwest::{Client, ClientBuilder, RequestBuilder, Response, redirect};
 
 use crate::mcp::{Server, Way};
 use crate::problem::Problem;
@@ -27,6 +27,8 @@ pub trait Secrets: Send + Sync + 'static {
 pub struct Host {
     pub(crate) seat: Seat,
     pub(crate) web: Client,
+    /// The same without an end to the waiting.
+    pub(crate) patient: Client,
     /// The PATH of the programs, where it is not the one of this process.
     pub(crate) path: Option<OsString>,
     /// What shows the windows of the desk.
@@ -50,20 +52,23 @@ pub(crate) struct Place {
 pub(crate) struct Reply {
     pub status: u16,
     pub headers: HeaderMap,
+    pub bytes: Vec<u8>,
     pub text: String,
 }
 
 impl Host {
     /// A server that takes its tasks from a web page. Work folders lie below the current one.
     pub fn server(secrets: impl Secrets) -> Self {
-        Host { seat: Seat::Server, web: client(Client::builder().no_proxy()), path: None, sight: None, secrets: Arc::new(secrets) }
+        let (web, patient) = (built(client().no_proxy().read_timeout(SILENCE)), built(client().no_proxy()));
+        Host { seat: Seat::Server, web, patient, path: None, sight: None, secrets: Arc::new(secrets) }
     }
 
     /// The computer the user is sitting at. Work folders lie in the user's home.
     ///
     /// This waits for the login shell to say where the user's programs are.
     pub fn desk(secrets: impl Secrets) -> Self {
-        Host { seat: Seat::Desk, web: client(Client::builder()), path: system::login_path(), sight: None, secrets: Arc::new(secrets) }
+        let (web, patient) = (built(client().read_timeout(SILENCE)), built(client()));
+        Host { seat: Seat::Desk, web, patient, path: system::login_path(), sight: None, secrets: Arc::new(secrets) }
     }
 
     /// Lets the brains see the windows of this computer through a program that speaks MCP.
@@ -100,10 +105,12 @@ impl Host {
         };
         let folder = PathBuf::from(folder);
         blocking(move || {
-            let dir = match host.seat {
-                Seat::Server => std::path::absolute(folder)?,
+            let home = std::env::home_dir().unwrap_or_default();
+            let dir = match (folder.strip_prefix("~"), host.seat) {
                 // No shell sees this folder, so nobody else expands the tilde.
-                Seat::Desk => std::env::home_dir().unwrap_or_default().join(folder.strip_prefix("~").unwrap_or(&folder)),
+                (Ok(rest), _) => home.join(rest),
+                (_, Seat::Server) => std::path::absolute(folder)?,
+                (_, Seat::Desk) => home.join(folder),
             };
             std::fs::create_dir_all(&dir)?;
             Ok(Place { about: system::describe(&host, &dir, far), dir: dir.display().to_string() })
@@ -116,15 +123,19 @@ async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T, Problem> +
     tokio::task::spawn_blocking(work).await.map_err(Problem::said)?
 }
 
-fn client(builder: reqwest::ClientBuilder) -> Client {
+/// How long a server may keep silent.
+const SILENCE: Duration = Duration::from_secs(300);
+
+fn client() -> ClientBuilder {
     // Whoever sends a key along decides about every redirect.
-    builder
+    Client::builder()
         .redirect(redirect::Policy::none())
         .user_agent(concat!("desktop-goose-unleashed/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(20))
-        .read_timeout(Duration::from_secs(300))
-        .build()
-        .expect("the HTTP client takes these settings")
+}
+
+fn built(client: ClientBuilder) -> Client {
+    client.build().expect("the HTTP client takes these settings")
 }
 
 pub(crate) async fn fetch(request: RequestBuilder) -> reqwest::Result<Reply> {
@@ -134,14 +145,24 @@ pub(crate) async fn fetch(request: RequestBuilder) -> reqwest::Result<Reply> {
 pub(crate) async fn whole(response: Response) -> reqwest::Result<Reply> {
     let status = response.status().as_u16();
     let headers = response.headers().clone();
-    let bytes = response.bytes().await?;
-    let text = String::from_utf8_lossy(&bytes);
-    Ok(Reply { status, headers, text: text.trim_start_matches('\u{feff}').into() })
+    let bytes: Vec<u8> = response.bytes().await?.into();
+    let text = String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').into();
+    Ok(Reply { status, headers, bytes, text })
 }
 
+/// The text of a file. One that would only come with holes is refused, or a model would write the holes back.
 pub(crate) async fn read(path: &str) -> io::Result<String> {
     let bytes = tokio::fs::read(path).await?;
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
+    let wide = |rest: &[u8], unit: fn([u8; 2]) -> u16| {
+        let units: Vec<u16> = rest.as_chunks().0.iter().map(|pair| unit(*pair)).collect();
+        String::from_utf16(&units).ok()
+    };
+    let text = match &bytes[..] {
+        [0xff, 0xfe, rest @ ..] => wide(rest, u16::from_le_bytes),
+        [0xfe, 0xff, rest @ ..] => wide(rest, u16::from_be_bytes),
+        _ => String::from_utf8(bytes).ok(),
+    };
+    text.ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "This file is not UTF-8."))
 }
 
 pub(crate) async fn write(path: &str, text: &str) -> io::Result<()> {
