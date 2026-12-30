@@ -3,6 +3,7 @@
 use kurbo::{Affine, Point, Rect, Shape, Size, Vec2};
 use peniko::{Color, Gradient};
 
+use super::wild::leftward;
 use crate::art::{CHART, Drawing, SHADES, STICK, WHITE, card, rgb};
 use crate::canvas::{Align, Block, Canvas, Face, Font, Group, Ink, Picture, Tint};
 use crate::figure::{PINCH, WHOLE, draw_sprite, pose};
@@ -306,9 +307,11 @@ struct Snippet {
 pub(crate) fn ransom(w: &mut World) -> Node {
     const GROUNDS: [u32; 5] = [0xf6e27a, 0xffffff, 0xf4b3c2, 0xb9e2f5, 0xd9d9d9];
     const FACES: [Face; 4] = [Face::Serif, Face::Sans, Face::Mono, Face::Hand];
+    const WIDE: f64 = 240.;
     let (mut x, mut y, line) = (14., 14., 29.);
     let mut snippets = vec![];
-    for word in w.text("ransom").split_whitespace() {
+    let text = w.text("ransom");
+    for word in text.split_whitespace() {
         let cut: Vec<Block> = letters(word)
             .into_iter()
             .map(|letter| {
@@ -328,6 +331,9 @@ pub(crate) fn ransom(w: &mut World) -> Node {
         }
         x += 10.;
     }
+    if leftward(&text) {
+        snippets.iter_mut().for_each(|s| s.at.x = WIDE - s.at.x - s.letter.size.width);
+    }
     let look = move |node: &Node, _: &World, c: &mut dyn Canvas| {
         card(node.size.to_rect(), 0., rgb(0xfbf8ef), c);
         for Snippet { letter, at, turn, ground } in &snippets {
@@ -338,7 +344,7 @@ pub(crate) fn ransom(w: &mut World) -> Node {
             c.end();
         }
     };
-    let mut node = Node::new(Kind::Prop, Size::new(240., y + line + 14.), look);
+    let mut node = Node::new(Kind::Prop, Size::new(WIDE, y + line + 14.), look);
     node.turn = -3.;
     node
 }
@@ -353,19 +359,71 @@ impl World {
         }
     }
 
+    /// The nearest place where a thing of this size lies on the screen.
+    pub(super) fn within_reach(&self, at: Point, size: Size) -> Point {
+        Point::new(held(at.x, 8., self.size.width - size.width - 8.), held(at.y, 8., self.size.height - size.height - 60.))
+    }
+
     /// Lays a thing down where it is, as far on the screen as it takes to reach it.
     pub(crate) fn put_down(&mut self, id: Id) {
-        if let Some(errand) = &mut self.errand {
+        if let Some(errand) = self.errand.as_mut().filter(|e| e.held == Some(id)) {
             (errand.held, errand.backwards, errand.drags) = (None, false, None);
         }
         let turn = self.between(-4., 4.);
         self.stage.shift(id, Depth::Behind);
-        let screen = self.size;
+        let Some(at) = self.stage.get(id).map(|n| self.within_reach(n.at, n.size)) else { return };
         let Some(node) = self.stage.get_mut(id) else { return };
-        node.at.x = held(node.at.x, 8., screen.width - node.size.width - 8.);
-        node.at.y = held(node.at.y, 8., screen.height - node.size.height - 60.);
+        node.at = at;
         node.pivot = (node.size.to_vec2() / 2.).to_point();
         node.scale = Vec2::new(1., 1.);
         node.turn = turn;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::Input;
+    use crate::goose::tests::{Paper, goose};
+    use crate::mind::Errand;
+
+    #[test]
+    fn a_ransom_note_reads_the_way_its_language_does() {
+        for (words, way) in [
+            (include_str!("../../../../src/words/en.json"), 1.),
+            (include_str!("../../../../src/words/he.json"), -1.),
+            (include_str!("../../../../src/words/ar.json"), -1.),
+        ] {
+            let mut goose = goose(json!({}));
+            goose.input(Input::Words(words.into()));
+            let mut paper = Paper::default();
+            goose.play.with(|w| {
+                let node = ransom(w);
+                (node.look)(&node, w, &mut paper);
+            });
+            let first: String = goose.play.with(|w| w.text("ransom")).split_whitespace().take(2).collect();
+            let xs: Vec<f64> = paper.texts.iter().take(letters(&first).len().min(3)).map(|(_, at)| at.x).collect();
+            assert!(xs.windows(2).all(|pair| (pair[1] - pair[0]) * way > 0.), "{xs:?}");
+            assert!(paper.texts.iter().all(|(_, at)| (0. ..240.).contains(&at.x)));
+            assert_eq!(xs[0] > 120., way < 0., "{xs:?}");
+        }
+    }
+
+    #[test]
+    fn what_he_carries_stays_in_his_hands_when_something_else_comes_down() {
+        let goose = goose(json!({ "helper": "raccoon" }));
+        goose.play.with(|w| {
+            let [paper, sock] = [note(w), note(w)].map(|node| w.stage.put(node, Depth::Behind, w.now));
+            w.errand = Some(Errand { backwards: true, drags: Some("drag-paper"), ..Errand::default() });
+            w.take(paper);
+            w.put_down(sock);
+            let errand = w.errand.as_ref().unwrap();
+            assert_eq!((errand.held, errand.backwards, errand.drags), (Some(paper), true, Some("drag-paper")));
+            w.put_down(paper);
+            let errand = w.errand.as_ref().unwrap();
+            assert_eq!((errand.held, errand.backwards, errand.drags), (None, false, None));
+        });
     }
 }

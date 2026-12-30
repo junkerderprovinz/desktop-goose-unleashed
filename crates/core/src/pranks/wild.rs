@@ -336,7 +336,7 @@ pub(crate) fn army(play: &Play) {
             let node = sheet(w, troop(dir));
             w.stage.put(node, Depth::Top, w.now)
         });
-        let _dismissed = play.at_the_end(move |play| {
+        let dismissed = play.at_the_end(move |play| {
             play.with(|w| {
                 w.hush_the_band();
                 w.g.helmet = false;
@@ -357,10 +357,8 @@ pub(crate) fn army(play: &Play) {
         }) {
             next_frame().await;
         }
-        play.with(|w| {
-            w.hush_the_band();
-            w.g.helmet = false;
-        });
+        drop(dismissed);
+        play.errand(|e| (e.knife, e.pace) = (false, None));
         play.wait(300.).await;
         let back = play.with(|w| {
             w.g.at.x = out(w, 10.);
@@ -466,8 +464,6 @@ struct Wall {
     drips: Vec<Drip>,
     /// Where the paint lands right now.
     aim: Option<Point>,
-    /// Whether he holds the can, who walks the way the letters run.
-    his: bool,
 }
 
 struct Drip {
@@ -477,7 +473,7 @@ struct Drip {
 }
 
 /// Whether a text runs from right to left.
-fn leftward(text: &str) -> bool {
+pub(super) fn leftward(text: &str) -> bool {
     text.contains(|c| matches!(c, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{fefe}'))
 }
 
@@ -503,19 +499,19 @@ impl Wall {
     fn new(w: &mut World) -> Self {
         let tag = w.text("tag");
         // He paints with his arm, which does not reach as far as her neck.
-        let his = w.who == Some(Helper::Raccoon);
-        let most = if his { 130. } else { 170. };
+        let most = if w.who == Some(Helper::Raccoon) { 130. } else { 170. };
         let size = (w.size.width * 0.8 / (tag.encode_utf16().count() as f64 * 0.55)).min(most);
         let stand = w.between(w.size.height * 0.3, w.size.height * 0.55);
         let words = w.block(tag, Font::new(Face::Spray, size, 400, TALL), f64::from(u16::MAX), Align::Start);
         let at = Point::new((w.size.width - words.size.width) / 2., stand - ABOVE * size);
-        Self { words, at, nozzle: size * 0.11, painted: vec![], mist: Default::default(), drips: vec![], aim: None, his }
+        Self { words, at, nozzle: size * 0.11, painted: vec![], mist: Default::default(), drips: vec![], aim: None }
     }
 
     /// Where she stands to hold the can to this place.
     fn beside(&self, w: &World, x: f64) -> Point {
         let size = self.words.font.size;
-        Point::new(x - size * 0.3 - w.width() * 0.75, self.at.y + (ABOVE - 0.5) * size)
+        let ahead = w.ahead(Point::new(w.width() * 0.75 + size * 0.3, 0.), self.way());
+        Point::new(x - ahead, self.at.y + (ABOVE - 0.5) * size)
     }
 
     /// Where he stands so that the paint lands at this place when he stretches his arm out.
@@ -529,11 +525,15 @@ impl Wall {
         if leftward(&self.words.text) { -1. } else { 1. }
     }
 
+    /// Both sides of a letter, in the order the can gets to them.
+    fn edges(&self, frame: &Rect) -> (f64, f64) {
+        if self.way() > 0. { (frame.x0, frame.x1) } else { (frame.x1, frame.x0) }
+    }
+
     /// The can covers a letter in strokes up and down, one beside the other. This sprays from one part of that way to another.
     fn spray(&mut self, w: &mut World, lanes: f64, from: f64, to: f64) {
+        let (nozzle, from_the_right) = (self.nozzle, self.way() < 0.);
         let (frame, puffs) = self.painted.last_mut().expect("a letter to paint");
-        let nozzle = self.nozzle;
-        let from_the_right = self.his && leftward(&self.words.text);
         let mut u = from;
         while u <= to {
             let lane = (u * lanes).floor().min(lanes - 1.);
@@ -641,14 +641,17 @@ pub(crate) fn graffiti(play: &Play) {
                 w.vanish_later(can, 20_000.);
             });
         });
-        let first = play.with(|w| wall.borrow().beside(w, frames[0].x0));
+        let first = play.with(|w| {
+            let wall = wall.borrow();
+            wall.beside(w, wall.edges(&frames[0]).0)
+        });
         play.walk_to(first).await;
         for frame in frames {
             let lanes = play.with(|w| {
                 let mut wall = wall.borrow_mut();
                 wall.painted.push((frame, vec![]));
                 // She walks along while she sprays, so the can stays at the letter.
-                w.g.target = Some(wall.beside(w, frame.x1));
+                w.g.target = Some(wall.beside(w, wall.edges(&frame).1));
                 w.g.arrived = false;
                 w.hum("spray", 0.6, 0.03);
                 (frame.width() / (wall.nozzle * 1.3)).ceil().max(2.)
@@ -707,8 +710,10 @@ async fn by_hand(play: Play) {
             w.stage.fade(sprayed, w.now + 9000., 3000.);
         });
     });
-    let edges = |frame: &Rect| if way > 0. { (frame.x0, frame.x1) } else { (frame.x1, frame.x0) };
-    let first = play.with(|w| wall.borrow().at_arms_length(w, edges(&frames[0]).0));
+    let first = play.with(|w| {
+        let wall = wall.borrow();
+        wall.at_arms_length(w, wall.edges(&frames[0]).0)
+    });
     hold_still(&play, upright("grin", [fist(84., 66.), open(78., 87.)]));
     play.walk_to(first).await;
     play.with(|w| w.g.dir = way);
@@ -717,7 +722,7 @@ async fn by_hand(play: Play) {
         if i > 0 && i == frames.len() / 2 {
             rattle(&play).await;
         }
-        let (from, to) = edges(frame);
+        let (from, to) = wall.borrow().edges(frame);
         let (lanes, ms) = play.with(|w| {
             let mut wall = wall.borrow_mut();
             wall.painted.push((*frame, vec![]));
@@ -995,6 +1000,7 @@ const NEXT_MS: f64 = 160.;
 #[derive(Clone, Copy)]
 struct Flight {
     id: Id,
+    from: Point,
     /// How it lay before, in degrees.
     lay: f64,
     to: Vec2,
@@ -1004,39 +1010,41 @@ struct Flight {
 
 impl Flight {
     fn new(w: &mut World, id: Id) -> Self {
-        let lay = w.stage.get(id).map_or(0., |n| n.turn);
+        let (from, size, lay) = w.stage.get(id).map_or((Point::ZERO, Size::ZERO, 0.), |n| (n.at, n.size, n.turn));
         let turn = w.between(-30., 30.);
-        let to = Vec2::new(w.between(-260., 260.), w.between(-160., 120.));
-        Self { id, lay, to, turn, moved: Vec2::ZERO }
+        let to = from + Vec2::new(w.between(-260., 260.), w.between(-160., 120.));
+        let to = w.within_reach(to, size) - from;
+        Self { id, from, lay, to, turn, moved: Vec2::ZERO }
     }
 
-    /// Takes the thing to a part of its way. What somebody else does to its place stays.
+    /// Takes the thing to a part of its way, unless somebody else has put it somewhere.
     fn reach(&mut self, w: &mut World, k: f64) {
         let k = ease_in_out(k);
         let Vec2 { x, y } = self.to;
         let path = |stops: [f64; 4]| along(&[(0., stops[0]), (0.3, stops[1]), (0.6, stops[2]), (1., stops[3])], k, |x| x);
         let moved = Vec2::new(path([0., x * 0.3, x * 0.7 + 60., x]), path([0., -90., y - 140., y]));
         let turn = path([0., self.turn, -self.turn, self.turn / 3.]);
-        if let Some(node) = w.stage.get_mut(self.id) {
-            node.at += moved - self.moved;
-            node.turn = turn;
+        let last = self.from + self.moved;
+        if let Some(node) = w.stage.get_mut(self.id).filter(|n| n.at == last) {
+            (node.at, node.turn) = (self.from + moved, turn);
+            self.moved = moved;
         }
-        self.moved = moved;
     }
 }
 
 async fn take_off(play: Play, mut flights: Vec<Flight>) {
     let all = FLIGHT_MS + flights.len() as f64 * NEXT_MS;
     let start = play.now();
-    while play.now() - start < all {
-        play.with(|w| {
-            for (i, flight) in flights.iter_mut().enumerate() {
-                let age = w.now - start - i as f64 * NEXT_MS;
-                if age >= 0. {
-                    flight.reach(w, part(age, FLIGHT_MS));
-                }
+    while play.with(|w| {
+        let age = w.now - start;
+        for (i, flight) in flights.iter_mut().enumerate() {
+            let age = age - i as f64 * NEXT_MS;
+            if age >= 0. {
+                flight.reach(w, part(age, FLIGHT_MS));
             }
-        });
+        }
+        age < all
+    }) {
         next_frame().await;
     }
 }
@@ -1052,7 +1060,7 @@ async fn drift_back(play: Play, mut flights: Vec<Flight>) {
     play.with(|w| {
         for flight in &mut flights {
             flight.reach(w, 0.);
-            if let Some(node) = w.stage.get_mut(flight.id) {
+            if let Some(node) = w.stage.get_mut(flight.id).filter(|n| n.at == flight.from) {
                 node.turn = flight.lay;
             }
         }
@@ -1713,5 +1721,80 @@ mod tests {
         pick_her_up(&mut goose);
         assert_as_usual(&goose);
         assert_eq!(count(&goose, Kind::Prop), 0);
+    }
+
+    #[test]
+    fn the_army_is_gone_before_she_comes_back() {
+        let mut goose = begin("goose", "army");
+        assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.g.helmet)));
+        assert!(until(&mut goose, |goose, _| goose.play.with(|w| !w.g.helmet)));
+        assert!(busy(&goose));
+        assert_eq!(count(&goose, Kind::Prop), 0);
+        assert!(until(&mut goose, |goose, _| goose.play.with(|w| w.g.act == Act::Walk)));
+        goose.play.with(|w| {
+            let errand = w.errand.as_ref().unwrap();
+            assert!(!errand.knife && errand.pace.is_none());
+        });
+    }
+
+    #[test]
+    fn she_holds_the_can_to_the_letter_whichever_way_the_text_runs() {
+        for words in [include_str!("../../../../src/words/en.json"), include_str!("../../../../src/words/he.json")] {
+            let mut goose = goose(json!({}));
+            goose.input(Input::Words(words.into()));
+            goose.play.with(|w| {
+                let mut wall = Wall::new(w);
+                let way = wall.way();
+                let frame = frames(w, &wall.words, wall.at)[0];
+                wall.painted.push((frame, vec![]));
+                w.g.at = wall.beside(w, if way > 0. { frame.x0 } else { frame.x1 });
+                w.g.dir = way;
+                wall.spray(w, 6., 0., 0.1);
+                let ahead = (wall.aim.unwrap().x - w.beak().x) * way;
+                assert!((0. ..frame.width()).contains(&ahead), "{way}: {ahead}");
+            });
+        }
+    }
+
+    fn quiet_ghost() -> Goose {
+        goose(json!({ "helper": "booh", "mode": "quiet", "pranks": { "shout": false } }))
+    }
+
+    #[test]
+    fn what_a_poltergeist_throws_lands_on_the_screen() {
+        for seed in 0..20 {
+            let mut goose = quiet_ghost();
+            let id = egg(&goose);
+            goose.play.node(id, |n| n.at = Point::new(1890., 980.));
+            goose.play.with(|w| w.rng.seed(seed));
+            goose.input(Input::Poke("prank:poltergeist".into()));
+            wait(&mut goose, 1000.);
+            goose.play.drop_everything();
+            wait(&mut goose, 5000.);
+            let place = goose.play.node(id, |n| n.bounds()).unwrap();
+            assert_eq!(place.intersect(Rect::new(0., 0., 1920., 1080.)), place, "{seed}");
+        }
+    }
+
+    #[test]
+    fn a_thing_somebody_put_back_himself_stays_there() {
+        let mut goose = quiet_ghost();
+        let id = egg(&goose);
+        goose.input(Input::Poke("prank:poltergeist".into()));
+        to_the_end(&mut goose);
+        goose.play.node(id, |n| n.at = Point::new(900., 500.));
+        wait(&mut goose, 25_000.);
+        assert_eq!(place(&goose, id).0, Point::new(900., 500.));
+    }
+
+    #[test]
+    fn a_thing_taken_out_of_the_air_stays_where_it_is_put() {
+        let mut goose = quiet_ghost();
+        let id = egg(&goose);
+        goose.input(Input::Poke("prank:poltergeist".into()));
+        wait(&mut goose, 1500.);
+        goose.play.node(id, |n| n.at = Point::new(1880., 500.));
+        wait(&mut goose, 30_000.);
+        assert_eq!(place(&goose, id).0, Point::new(1880., 500.));
     }
 }
