@@ -187,6 +187,8 @@ impl Studio {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::LazyLock;
+
     use goose_core::kurbo::{BezPath, Circle, Join, RoundedRect};
     use goose_core::peniko::Gradient;
     use goose_core::{Align, Canvas, Face, Font, Group, Ink, Typesetter};
@@ -199,6 +201,10 @@ mod tests {
     const RED: Color = Color::from_rgb8(209, 52, 43);
     const GREEN: Color = Color::from_rgb8(47, 158, 68);
     const WHOLE: Rect = Rect::new(0., 0., 1., 1.);
+
+    /// One for all tests, because the Vulkan loader on Linux can crash while several come and go at once.
+    static INSTANCE: LazyLock<wgpu::Instance> =
+        LazyLock::new(|| wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle()));
 
     /// Paints onto a texture nobody sees.
     struct Bench {
@@ -236,8 +242,7 @@ mod tests {
 
     impl Bench {
         fn new() -> Self {
-            let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-            let (_, device, queue) = pollster::block_on(card(&instance, None)).unwrap();
+            let (_, device, queue) = pollster::block_on(card(&INSTANCE, None)).unwrap();
             let letters = Letters::new(&on_disk());
             let studio = Studio::new(device.clone(), queue.clone(), wgpu::TextureFormat::Rgba8Unorm, letters.clone(), on_disk());
             Self { device, queue, letters, studio }
