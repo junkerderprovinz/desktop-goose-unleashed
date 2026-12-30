@@ -191,8 +191,13 @@ impl World {
         let host = url.split_once("://").map_or(url, |(_, rest)| rest).split('/').next().unwrap_or_default();
         let label = self.words.text(&known, &[("file", base(path.as_deref().unwrap_or_default())), ("url", host)]);
         let content = if tool == "Write" { text(&input["content"]) } else { None };
-        let rest = || ["new_string", "pattern", "query", "url"].into_iter().find_map(|key| text(&input[key]));
-        Question { label, path, detail: text(&input["command"]).or(content).or_else(rest) }
+        let marked = |key: &str, mark: &str| -> Vec<String> {
+            input[key].as_str().unwrap_or_default().lines().map(|line| format!("{mark} {line}")).collect()
+        };
+        let edit = [marked("old_string", "-"), marked("new_string", "+")].concat().join("\n");
+        let edit = Some(edit).filter(|edit| !edit.is_empty());
+        let rest = || ["pattern", "query", "url"].into_iter().find_map(|key| text(&input[key]));
+        Question { label, path, detail: text(&input["command"]).or(content).or(edit).or_else(rest) }
     }
 
     /// Tells the shell what the panel shows.
