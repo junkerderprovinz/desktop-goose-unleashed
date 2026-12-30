@@ -39,6 +39,8 @@
   "history": {
     "title": "Historia",
     "none": "Täällä ei ole vielä mitään. Kysy minulta jotain.",
+    "rounds": "Kierrokset: {count}",
+    "resume": "Jatka juttua",
     "delete": "Poista historia",
     "really": "Poistetaanko varmasti?"
   },

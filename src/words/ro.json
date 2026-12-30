@@ -39,6 +39,8 @@
   "history": {
     "title": "Istoric",
     "none": "Încă nu e nimic aici. Întreabă-mă ceva.",
+    "rounds": "Runde: {count}",
+    "resume": "Continuă discuția",
     "delete": "Șterge istoricul",
     "really": "Sigur ștergi?"
   },

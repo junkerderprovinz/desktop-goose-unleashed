@@ -39,6 +39,8 @@
   "history": {
     "title": "Historik",
     "none": "Här finns inget än. Fråga mig något.",
+    "rounds": "Rundor: {count}",
+    "resume": "Prata vidare",
     "delete": "Radera historiken",
     "really": "Radera på riktigt?"
   },

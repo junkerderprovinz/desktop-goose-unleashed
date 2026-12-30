@@ -39,6 +39,8 @@
   "history": {
     "title": "Istorija",
     "none": "Čia dar nieko nėra. Paklausk manęs ko nors.",
+    "rounds": "Raundai: {count}",
+    "resume": "Kalbėtis toliau",
     "delete": "Ištrinti istoriją",
     "really": "Tikrai ištrinti?"
   },

@@ -39,6 +39,8 @@
   "history": {
     "title": "Historia",
     "none": "Oraindik ez dago ezer hemen. Galdetu zerbait.",
+    "rounds": "Txandak: {count}",
+    "resume": "Jarraitu hizketan",
     "delete": "Ezabatu historia",
     "really": "Benetan ezabatu?"
   },

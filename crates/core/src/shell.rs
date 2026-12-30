@@ -87,6 +87,11 @@ pub enum PanelAct {
     Trust,
     Stop,
     New,
+    /// Goes on with a talk from the history, of which these are all the rounds.
+    Resume {
+        talk: f64,
+        rounds: Vec<Exchange>,
+    },
     /// The letter was read, and `note` goes back to whoever wrote it.
     Read {
         note: String,
@@ -111,10 +116,13 @@ pub struct Shot {
 }
 
 /// A task with its answer or a letter with the note that went back, as the history of the panel keeps it.
-#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
 pub struct Exchange {
     /// Milliseconds since 1970.
     pub at: f64,
+    /// What all rounds of a talk have in common, which is the time it began. A letter has nothing here.
+    pub talk: Option<f64>,
     /// Whoever wrote the letter. A task has nobody here.
     pub from: Option<String>,
     /// The task, or the title of the letter.
@@ -139,6 +147,8 @@ pub struct PanelView {
     /// lock, ask, work, done or letter.
     pub phase: &'static str,
     pub name: String,
+    /// The number of the talk, once it has begun.
+    pub talk: Option<f64>,
     /// What was said before this task.
     pub earlier: Vec<Exchange>,
     pub prompt: String,

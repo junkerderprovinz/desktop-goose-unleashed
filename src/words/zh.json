@@ -39,6 +39,8 @@
   "history": {
     "title": "历史记录",
     "none": "这里还什么都没有。问我点什么吧。",
+    "rounds": "轮数：{count}",
+    "resume": "接着聊",
     "delete": "删除历史记录",
     "really": "真的删除？"
   },

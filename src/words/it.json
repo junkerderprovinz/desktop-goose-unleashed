@@ -39,6 +39,8 @@
   "history": {
     "title": "Cronologia",
     "none": "Qui non c’è ancora niente. Chiedimi qualcosa.",
+    "rounds": "Scambi: {count}",
+    "resume": "Continua a parlare",
     "delete": "Elimina cronologia",
     "really": "Eliminare davvero?"
   },

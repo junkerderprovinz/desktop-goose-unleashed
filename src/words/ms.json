@@ -39,6 +39,8 @@
   "history": {
     "title": "Sejarah",
     "none": "Belum ada apa-apa di sini. Tanya saya sesuatu.",
+    "rounds": "Pusingan: {count}",
+    "resume": "Sambung berbual",
     "delete": "Padam sejarah",
     "really": "Betul nak padam?"
   },

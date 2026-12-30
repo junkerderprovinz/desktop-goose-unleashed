@@ -39,6 +39,8 @@
   "history": {
     "title": "Lịch sử",
     "none": "Ở đây chưa có gì. Hỏi ta gì đi.",
+    "rounds": "Lượt: {count}",
+    "resume": "Nói tiếp",
     "delete": "Xóa lịch sử",
     "really": "Xóa thật à?"
   },

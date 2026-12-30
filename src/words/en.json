@@ -39,6 +39,8 @@
   "history": {
     "title": "History",
     "none": "Nothing here yet. Ask me something.",
+    "rounds": "Rounds: {count}",
+    "resume": "Keep talking",
     "delete": "Delete history",
     "really": "Really delete?"
   },

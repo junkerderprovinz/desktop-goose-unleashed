@@ -513,6 +513,7 @@ everywhere('what was said stays on the page until a second press empties the his
   await ask('panel', question);
   await set({ seat: [300, 200, 'M0 0H360V200H0Z', 1, 1] });
   await frame.locator('.clock').click();
+  await frame.locator('.history .fold').click();
   assert.match(await frame.locator('.history').textContent(), /Tidy up.*All tidy\./);
   const eraser = frame.locator('.panel .row button');
   await eraser.click();
@@ -520,4 +521,28 @@ everywhere('what was said stays on the page until a second press empties the his
   await eraser.click();
   await frame.locator('.panel .none').waitFor();
   assert.equal(await frame.evaluate(() => localStorage.getItem('goose-history')), null);
+});
+
+everywhere('an old talk fits into the history at every width and goes on from there', async (browser) => {
+  const talk = { at: 1e12, talk: 5, from: null, prompt: 'Where did you put the keys to the shed? '.repeat(9), pictures: [], answer: 'In the pond.', failed: false, note: '' };
+  for (const language of ['de', 'ar']) {
+    for (const width of [280, 360, 700]) {
+      const { frame, ask, set, told, page } = await open(browser, 'http://goose.test/', { saved: { ...settings, language, bubble: [width] } });
+      await ask('remember', talk);
+      await ask('panel', question);
+      await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+      await frame.locator('.clock').click();
+      await frame.locator('.history').waitFor();
+      const [inside, room] = await frame.locator('.talk').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+      assert.equal(inside, room, `${language} ${width}`);
+      const [title, button] = await Promise.all(['.fold', '.act'].map((part) => frame.locator(`.history ${part}`).boundingBox()));
+      const beside = title.x + title.width <= button.x || button.x + button.width <= title.x;
+      assert.ok(beside || title.y + title.height <= button.y, `${language} ${width}`);
+      assert.ok(title.height < 60, `${title.height}`);
+      await frame.locator('.history .act').click();
+      const [, json] = (await told()).find(([name]) => name === 'panel');
+      assert.deepEqual(JSON.parse(json), { act: 'resume', talk: 5, rounds: [talk] });
+      await page.context().close();
+    }
+  }
 });

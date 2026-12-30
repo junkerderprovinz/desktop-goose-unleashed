@@ -39,6 +39,8 @@
   "history": {
     "title": "Előzmények",
     "none": "Itt még nincs semmi. Kérdezz tőlem valamit.",
+    "rounds": "Körök: {count}",
+    "resume": "Beszéljünk tovább",
     "delete": "Előzmények törlése",
     "really": "Tényleg törlöd?"
   },

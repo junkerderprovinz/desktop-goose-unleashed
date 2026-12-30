@@ -39,6 +39,7 @@ struct Note {
 #[derive(Default)]
 struct Task {
     phase: Phase,
+    talk: Option<f64>,
     /// The talk this task goes on with.
     earlier: Vec<Exchange>,
     prompt: String,
@@ -94,6 +95,7 @@ impl Task {
         let words: Vec<_> = iter::once(&self.prompt[..]).filter(|prompt| !prompt.is_empty()).chain(told).collect();
         Exchange {
             at,
+            talk: self.talk,
             prompt: words.join("\n"),
             pictures: small(&self.pictures),
             answer: self.result.clone(),
@@ -250,6 +252,7 @@ impl World {
                 Phase::Done => "done",
             },
             name: self.who.map(|who| self.settings.name(who).to_owned()).unwrap_or_default(),
+            talk: task.talk,
             earlier: task.earlier.clone(),
             prompt: task.prompt.clone(),
             pictures: small(&task.pictures),
@@ -545,8 +548,15 @@ impl Play {
             }
             let whole = pictures.iter().map(|picture| picture.url.clone()).collect();
             let before = last.earlier.iter().map(|e| Round { prompt: e.prompt.clone(), answer: e.answer.clone() }).collect();
-            w.tasks.now =
-                Some(Task { phase: Phase::Work, earlier: last.earlier, prompt: text.into(), pictures, next: last.next, ..Task::default() });
+            w.tasks.now = Some(Task {
+                phase: Phase::Work,
+                talk: last.talk.or(Some(w.moment.unix)),
+                earlier: last.earlier,
+                prompt: text.into(),
+                pictures,
+                next: last.next,
+                ..Task::default()
+            });
             w.tasks.round += 1;
             w.show_panel();
             if w.tasks.demo {
@@ -613,6 +623,7 @@ impl Play {
                 w.tasks.writes = false;
                 w.show_panel();
             }),
+            PanelAct::Resume { talk, rounds } => self.with(|w| w.resume(talk, rounds)),
             PanelAct::Read { note } => self.with(|w| {
                 if let Some((letter, _)) = w.tasks.letter.take_if(|(_, state)| *state != "sending") {
                     w.tasks.sent += 1;
@@ -646,6 +657,23 @@ impl World {
     /// A letter lies open, and nobody is answering it.
     pub(crate) fn reads(&self) -> bool {
         !self.tasks.writes && self.tasks.letter.as_ref().is_some_and(|(_, state)| *state != "sending")
+    }
+
+    /// Shows a talk as it was after its last answer. A task at work and a letter come first.
+    fn resume(&mut self, talk: f64, mut rounds: Vec<Exchange>) {
+        let busy = self.works() || self.has_letter();
+        let Some(last) = rounds.pop().filter(|_| !busy) else { return };
+        self.tasks.now = Some(Task {
+            phase: Phase::Done,
+            talk: Some(talk),
+            earlier: rounds,
+            prompt: last.prompt,
+            pictures: last.pictures.into_iter().map(|small| Shot { small, ..Shot::default() }).collect(),
+            result: last.answer,
+            failed: last.failed,
+            ..Task::default()
+        });
+        self.show_panel();
     }
 
     fn stop_task(&mut self) {

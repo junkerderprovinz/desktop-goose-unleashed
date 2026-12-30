@@ -39,6 +39,8 @@
   "history": {
     "title": "História",
     "none": "Zatiaľ tu nič nie je. Niečo sa ma opýtaj.",
+    "rounds": "Kolá: {count}",
+    "resume": "Rozprávať sa ďalej",
     "delete": "Vymazať históriu",
     "really": "Naozaj vymazať?"
   },

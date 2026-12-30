@@ -39,6 +39,8 @@
   "history": {
     "title": "Riwayat",
     "none": "Belum ada apa-apa di sini. Tanya aku sesuatu.",
+    "rounds": "Putaran: {count}",
+    "resume": "Lanjut ngobrol",
     "delete": "Hapus riwayat",
     "really": "Yakin hapus?"
   },

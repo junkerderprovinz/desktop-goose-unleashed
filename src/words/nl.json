@@ -39,6 +39,8 @@
   "history": {
     "title": "Geschiedenis",
     "none": "Hier staat nog niets. Vraag me iets.",
+    "rounds": "Rondes: {count}",
+    "resume": "Verder praten",
     "delete": "Geschiedenis wissen",
     "really": "Echt wissen?"
   },

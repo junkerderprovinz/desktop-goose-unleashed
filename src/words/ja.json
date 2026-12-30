@@ -39,6 +39,8 @@
   "history": {
     "title": "履歴",
     "none": "まだ何もない。何か聞いて。",
+    "rounds": "やりとり: {count}",
+    "resume": "話の続き",
     "delete": "履歴を削除",
     "really": "本当に削除？"
   },

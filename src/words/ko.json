@@ -39,6 +39,8 @@
   "history": {
     "title": "기록",
     "none": "아직 아무것도 없어. 뭐든 물어봐.",
+    "rounds": "주고받은 횟수: {count}",
+    "resume": "이어서 얘기하기",
     "delete": "기록 삭제",
     "really": "정말 삭제?"
   },

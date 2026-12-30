@@ -39,6 +39,8 @@
   "history": {
     "title": "Historia",
     "none": "Na razie nic tu nie ma. Zapytaj mnie o coś.",
+    "rounds": "Rundy: {count}",
+    "resume": "Rozmawiaj dalej",
     "delete": "Usuń historię",
     "really": "Na pewno usunąć?"
   },

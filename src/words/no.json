@@ -39,6 +39,8 @@
   "history": {
     "title": "Historikk",
     "none": "Her er det ingenting ennå. Spør meg om noe.",
+    "rounds": "Runder: {count}",
+    "resume": "Prat videre",
     "delete": "Slett historikken",
     "really": "Slette på ordentlig?"
   },

@@ -1,17 +1,25 @@
 <script setup>
-import { ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, shallowReactive, useTemplateRef, watch } from 'vue';
 import { CONFIRM_ARMED_MS, confirmPress } from '@glimstone/core';
 import { spoken } from '../src/store.js';
+import { numberOf, talks } from '../src/talks.js';
 import Act from './Act.vue';
 import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
-// history = [{ at, from, prompt, pictures, answer, failed, note }], where only a letter comes from somebody
-defineProps({ history: { type: Array, required: true } });
-const emit = defineEmits(['link', 'forget']);
+// history = [{ at, talk, from, prompt, pictures, answer, failed, note }], where only a letter comes from somebody
+// talk = the number of the one in the bubble, and busy = what she is at while no other can take its place
+const props = defineProps({ history: { type: Array, required: true }, talk: Number, busy: [String, Boolean] });
+const emit = defineEmits(['link', 'forget', 'resume']);
 
 const format = new Intl.DateTimeFormat(spoken(), { dateStyle: 'medium', timeStyle: 'short' });
+const number = new Intl.NumberFormat(spoken());
+
+const entries = computed(() => talks(props.history));
+const unfolded = shallowReactive(new Set());
+const turn = (rounds) => unfolded.delete(rounds) || unfolded.add(rounds);
+const waits = ([first]) => Boolean(props.busy) && numberOf(first) !== props.talk;
 
 const eraser = useTemplateRef('eraser');
 const asked = ref(false);
@@ -46,12 +54,32 @@ function keep(e) {
   <p v-if="!history.length" class="said none">{{ t('history.none') }}</p>
   <template v-else>
     <ol class="history">
-      <li v-for="(exchange, i) in history" :key="i" :class="{ letter: exchange.from }">
-        <small>{{ format.format(exchange.at) }}<template v-if="exchange.from"> · {{ exchange.from }}</template></small>
-        <h2 v-if="exchange.prompt">{{ exchange.prompt }}</h2>
-        <Shots v-if="exchange.pictures.length" :pictures="exchange.pictures" />
-        <Said :text="exchange.answer" :plain="exchange.failed" :class="{ err: exchange.failed }" @link="emit('link', $event)" />
-        <blockquote v-if="exchange.note">{{ exchange.note }}</blockquote>
+      <li v-for="(rounds, i) in entries" :key="i" :class="{ letter: rounds[0].from }">
+        <template v-if="rounds[0].from">
+          <small>{{ format.format(rounds[0].at) }} · {{ rounds[0].from }}</small>
+          <h2 v-if="rounds[0].prompt">{{ rounds[0].prompt }}</h2>
+          <Said :text="rounds[0].answer" @link="emit('link', $event)" />
+          <blockquote v-if="rounds[0].note">{{ rounds[0].note }}</blockquote>
+        </template>
+        <template v-else>
+          <div class="head">
+            <div>
+              <small>{{ format.format(rounds.at(-1).at) }} · {{ t('history.rounds', { count: number.format(rounds.length) }) }}</small>
+              <h2>
+                <button class="fold" type="button" :aria-expanded="unfolded.has(rounds)" @click="turn(rounds)">
+                  <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></svg><span>{{ rounds[0].prompt || t('picture.yours') }}</span>
+                </button>
+              </h2>
+            </div>
+            <Act glyph="Resume" :text="t('history.resume')" type="button" :disabled="waits(rounds)" :title="waits(rounds) ? busy : null" @click="emit('resume', rounds)" />
+          </div>
+          <Shots v-if="!unfolded.has(rounds) && !rounds[0].prompt" :pictures="rounds[0].pictures" />
+          <template v-for="(round, n) in unfolded.has(rounds) ? rounds : []" :key="n">
+            <h2 v-if="n && round.prompt">{{ round.prompt }}</h2>
+            <Shots v-if="round.pictures.length" :pictures="round.pictures" />
+            <Said :text="round.answer" :plain="round.failed" :class="{ err: round.failed }" @link="emit('link', $event)" />
+          </template>
+        </template>
       </li>
     </ol>
     <div class="row end">

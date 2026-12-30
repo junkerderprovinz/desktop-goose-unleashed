@@ -39,6 +39,8 @@
   "history": {
     "title": "Povijest",
     "none": "Ovdje još nema ničega. Pitaj me nešto.",
+    "rounds": "Krugovi: {count}",
+    "resume": "Nastavi razgovor",
     "delete": "Izbriši povijest",
     "really": "Stvarno izbrisati?"
   },

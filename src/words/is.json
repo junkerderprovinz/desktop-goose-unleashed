@@ -39,6 +39,8 @@
   "history": {
     "title": "Saga",
     "none": "Hér er ekkert enn. Spurðu mig að einhverju.",
+    "rounds": "Umferðir: {count}",
+    "resume": "Spjalla áfram",
     "delete": "Eyða sögunni",
     "really": "Eyða í alvöru?"
   },

@@ -342,7 +342,85 @@ test('earlier answers, thoughts, remarks and the history show the same formattin
   assert.equal(el.querySelectorAll('strong').length, 4);
   find('.clock').click();
   await until(() => find('.history'));
+  find('.history .fold').click();
+  await nextTick();
   assert.equal(find('.history strong').textContent, 'bold');
+});
+
+const said = (at, more) => ({ at, from: null, prompt: `Question ${at}`, pictures: [], answer: `**Answer ${at}**`, failed: false, note: '', ...more });
+/** One from an older version without a number, a talk of two rounds around it, and a letter. */
+const past = () => [said(1, { talk: 1 }), said(2), said(3, { from: 'Board', prompt: 'News', note: 'Thanks' }), said(4, { talk: 1 })];
+
+async function history(view, exchanges = past()) {
+  const bubble = await panel(view, exchanges);
+  bubble.find('.clock').click();
+  await until(() => bubble.find('.history'));
+  const rows = [...bubble.el.querySelectorAll('.history > li')];
+  return { ...bubble, rows, resume: (row) => row.querySelector('.act') };
+}
+
+test('the history shows each talk once, by its first question and the latest first', async () => {
+  const { rows } = await history(ask);
+  assert.deepEqual(rows.map((row) => row.querySelector('h2').textContent), ['Question 1', 'News', 'Question 2']);
+  assert.match(rows[0].querySelector('small').textContent, /Rounds: 2$/);
+  assert.match(rows[2].querySelector('small').textContent, /Rounds: 1$/);
+});
+
+test('a talk in the history unfolds to everything that was said in it', async () => {
+  const { rows: [row] } = await history(ask);
+  assert.equal(row.querySelector('.said'), null);
+  row.querySelector('.fold').click();
+  await nextTick();
+  assert.equal(row.querySelector('.fold').getAttribute('aria-expanded'), 'true');
+  assert.deepEqual([...row.querySelectorAll('h2, .said strong')].map((el) => el.textContent), ['Question 1', 'Answer 1', 'Question 4', 'Answer 4']);
+});
+
+test('a talk that began with a picture alone shows it', async () => {
+  const { rows: [row] } = await history(ask, [said(1, { prompt: '', pictures: ['data:,a'] })]);
+  assert.equal(row.querySelector('h2').textContent, 'Your picture');
+  assert.ok(row.querySelector('.shots img'));
+});
+
+test('an old talk goes on with one click and all its rounds, also one without a number', async () => {
+  const { acts, find, rows, resume, show } = await history(ask);
+  resume(rows[2]).click();
+  resume(rows[0]).click();
+  const [, two, , four] = past();
+  assert.deepEqual(acts, [{ act: 'resume', talk: 2, rounds: [two] }, { act: 'resume', talk: 1, rounds: [past()[0], four] }]);
+  await show({ view: { ...done, talk: 1 } });
+  assert.equal(find('.history'), null);
+  assert.equal(page.document.activeElement, find('textarea'));
+});
+
+test('a letter in the history can be read at once and has nothing to go on with', async () => {
+  const { rows: [, letter], resume } = await history(ask);
+  assert.equal(resume(letter), null);
+  assert.equal(letter.querySelector('.said').textContent, 'Answer 3');
+  assert.equal(letter.querySelector('blockquote').textContent, 'Thanks');
+});
+
+test('while she works no other talk can go on', async () => {
+  const { acts, find, rows, resume } = await history({ ...work, talk: 1 });
+  assert.deepEqual([resume(rows[0]).disabled, resume(rows[2]).disabled], [false, true]);
+  resume(rows[0]).click();
+  await nextTick();
+  assert.equal(find('.history'), null);
+  assert.deepEqual(acts, []);
+});
+
+test('one old talk takes the place of another in the bubble', async () => {
+  const { find, rows, resume, show } = await history({ ...done, talk: 1 });
+  resume(rows[2]).click();
+  await show({ view: { ...done, talk: 2, result: 'Answer 2' } });
+  assert.equal(find('.history'), null);
+  assert.equal(find('.result').textContent, 'Answer 2');
+});
+
+test('what was typed before an old talk came back is still there', async () => {
+  const { find, show } = await panel(ask);
+  await type(find('textarea'), 'And the shed?');
+  await show({ view: { ...done, talk: 1 } });
+  assert.equal(find('textarea').value, 'And the shed?');
 });
 
 test('the outline of the bubble comes from outside and null puts the panel away', async () => {
@@ -617,7 +695,9 @@ test('the history opens and closes from the head and leaves what is in the field
   await until(() => find('.history'));
   assert.equal(find('.title').textContent, 'History');
   assert.equal(find('.clock').getAttribute('aria-pressed'), 'true');
-  const [task, note] = el.querySelectorAll('.history > li');
+  const [note, task] = el.querySelectorAll('.history > li');
+  task.querySelector('.fold').click();
+  await nextTick();
   assert.match(task.textContent, /Tidy up.*All tidy\./);
   assert.ok(task.querySelector('img'));
   assert.deepEqual([note.querySelector('blockquote').textContent, note.querySelectorAll('h2').length], ['Thanks', 2]);

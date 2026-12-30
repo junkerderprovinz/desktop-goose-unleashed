@@ -39,6 +39,8 @@
   "history": {
     "title": "Ajalugu",
     "none": "Siin pole veel midagi. Küsi minult midagi.",
+    "rounds": "Voorud: {count}",
+    "resume": "Räägi edasi",
     "delete": "Kustuta ajalugu",
     "really": "Kas tõesti kustutada?"
   },

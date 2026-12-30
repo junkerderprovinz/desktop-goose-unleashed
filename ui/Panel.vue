@@ -6,12 +6,14 @@ import { sendOnEnter } from './enter.js';
 import Field from './Field.vue';
 import Grips from './Grips.vue';
 import History from './History.vue';
+import { numberOf } from '../src/talks.js';
 import { gather } from './gather.js';
 import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
-// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, earlier, prompt, pictures, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
+// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, talk, earlier, prompt, pictures, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
+// talk = the number of the talk in the history
 // earlier = [{ prompt, pictures, answer, failed }], and next = { prompt, pictures } or null waits for the end of the task
 // log = [{ kind: 'step'|'say'|'told', label, text, status: 'run'|'wait'|'ok'|'skip', unasked }]
 // draft = what there is of the answer so far, and thoughts = what the brain says to itself on the way
@@ -53,6 +55,13 @@ async function forget() {
   await props.book.clear();
   past.value = [];
   clock.value.focus();
+}
+
+function resume(rounds) {
+  const talk = numberOf(rounds[0]);
+  // The bubble knows more of its own talk than the history does.
+  if (talk === props.view.talk) past.value = null;
+  else say('resume', { talk, rounds });
 }
 
 const talks = () => ['work', 'done'].includes(props.view.phase);
@@ -100,16 +109,18 @@ function unfold() {
   say('keep', { settings: { thoughts: open.value } });
 }
 
-watch(() => props.view.phase, (_, before) => {
+watch(() => props.view.phase, (phase, before) => {
   note.value = '';
   // She may get done with a task in the middle of a sentence.
   if (talks() && ['work', 'done'].includes(before)) return;
   size.value = [];
+  // An old talk came back, and what was typed may be meant for it.
+  if (phase === 'done') return;
   draft.value = '';
   loot.clear();
 });
 // Whoever looks something up still has to see the question or the answer that comes in.
-watch([() => props.view.phase, () => Boolean(props.view.confirm)], () => (past.value = null));
+watch([() => props.view.phase, () => Boolean(props.view.confirm), () => props.view.talk], () => (past.value = null));
 const writes = () => (talks() ? Boolean(draft.value || pictures.value.length) : note.value !== '');
 watch(writes, (on) => (talks() || props.view.phase === 'letter') && say('writes', { on }));
 
@@ -120,11 +131,11 @@ const talk = useTemplateRef('talk');
 let left = 0;
 let grew = false;
 watch([() => JSON.stringify(props.view), () => talk.value, () => past.value], ([, el, history], [, , before]) => {
-  if (history && history === before) return;
-  if (props.view.phase === 'letter' || (props.view.phase === 'done' && writes())) return;
+  if (history) return void (history === before || (el.scrollTop = 0));
+  if (props.view.phase === 'letter' || (!before && props.view.phase === 'done' && writes())) return;
   const grows = grew || Boolean(props.view.draft);
   grew = Boolean(props.view.draft);
-  if (grows && !props.view.confirm && el.scrollTop !== left) return;
+  if (!before && grows && !props.view.confirm && el.scrollTop !== left) return;
   el.scrollTop = el.querySelector('.result, .draft')?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
   left = el.scrollTop;
 }, { flush: 'post' });
@@ -150,7 +161,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       <button class="x" :aria-label="t('close')" @click="say('close')">×</button>
     </header>
 
-    <History v-if="past" :history="past" @link="follow" @forget="forget" />
+    <History v-if="past" :history="past" :talk="view.talk" :busy="view.phase === 'work' && heading.text" @resume="resume" @link="follow" @forget="forget" />
 
     <template v-else-if="view.phase === 'lock'">
       <form @submit.prevent="unlock">
@@ -188,7 +199,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       <h2 v-if="view.prompt">{{ view.prompt }}</h2>
       <Shots v-if="view.pictures?.length" :pictures="view.pictures" />
       <div v-if="view.thoughts" class="thoughts">
-        <button type="button" :aria-expanded="open" @click="unfold">
+        <button class="fold" type="button" :aria-expanded="open" @click="unfold">
           <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></svg>{{ t('thoughts') }}
         </button>
         <Said v-if="open" :text="view.thoughts" @link="follow" />

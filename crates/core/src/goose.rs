@@ -1164,6 +1164,63 @@ pub(crate) mod tests {
         assert_eq!(tasks(&goose.step(16.)), [("Tidy up", vec![])]);
     }
 
+    /// Has an old talk brought back, the way the panel asks for it.
+    fn resume(goose: &mut Goose) -> Vec<Effect> {
+        let rounds = json!([
+            { "at": 2, "prompt": "Where is the pond?", "pictures": ["small"], "answer": "Behind the shed." },
+            { "at": 5, "talk": 1, "from": null, "prompt": "How deep is it?", "pictures": [], "answer": "Knee-deep.", "failed": false, "note": "" },
+        ]);
+        let act = json!({ "act": "resume", "talk": 1, "rounds": rounds });
+        goose.input(Input::Panel(serde_json::from_value(act).unwrap()));
+        goose.step(16.)
+    }
+
+    #[test]
+    fn an_old_talk_comes_back_with_its_last_answer_and_goes_on_from_there() {
+        let mut goose = answered();
+        let effects = resume(&mut goose);
+        assert!(remembered(&effects).is_none());
+        let view = shown(&effects).unwrap();
+        assert_eq!((view.phase, view.talk, &view.prompt[..], &view.result[..]), ("done", Some(1.), "How deep is it?", "Knee-deep."));
+        assert_eq!((view.earlier.len(), &view.earlier[0].answer[..], &view.earlier[0].pictures[0][..]), (1, "Behind the shed.", "small"));
+        goose.input(Input::Panel(send("And how cold?")));
+        let before = vec![("Where is the pond?", "Behind the shed."), ("How deep is it?", "Knee-deep.")];
+        assert_eq!(tasks(&goose.step(16.)), [("And how cold?", before)]);
+        hear(&mut goose, Brain::Done(json!({ "text": "Very." })));
+        assert_eq!(remembered(&goose.step(16.)).unwrap().talk, Some(1.));
+    }
+
+    #[test]
+    fn an_old_talk_waits_while_she_works() {
+        let mut goose = answered();
+        goose.input(Input::Panel(send("And tomorrow?")));
+        hear(&mut goose, Brain::Confirm("7".into(), json!({ "title": "Look" })));
+        goose.step(16.);
+        assert_eq!(resume(&mut goose), []);
+        assert!(goose.play.with(|w| w.works()));
+        hear(&mut goose, Brain::Done(json!({ "text": "No." })));
+        assert_eq!(shown(&goose.step(16.)).unwrap().prompt, "And tomorrow?");
+    }
+
+    #[test]
+    fn every_round_of_a_talk_is_remembered_under_the_same_number() {
+        let mut goose = goose(json!({}));
+        goose.play.with(|w| w.tasks.demo = false);
+        goose.input(Input::Menu(MenuAct::Ask));
+        let mut talk = |unix: f64, text: &str| {
+            goose.input(Input::Time(Moment { unix, ..Moment::default() }));
+            if text == "Tidy up" {
+                goose.input(Input::Panel(PanelAct::New));
+            }
+            goose.input(Input::Panel(send(text)));
+            hear(&mut goose, Brain::Done(json!({ "text": "Yes." })));
+            remembered(&goose.step(16.)).unwrap().talk.unwrap()
+        };
+        let first = talk(1e12, "Is it raining?");
+        assert_eq!(talk(2e12, "And tomorrow?"), first);
+        assert_ne!(talk(3e12, "Tidy up"), first);
+    }
+
     #[test]
     fn what_is_said_while_she_works_follows_as_soon_as_she_is_done() {
         let mut goose = answered();
@@ -1263,6 +1320,7 @@ pub(crate) mod tests {
         hear(&mut goose, Brain::Done(json!({ "text": "A pond." })));
         let exchange = Exchange {
             at: 1e12,
+            talk: Some(1e12),
             prompt: "What is this?".into(),
             pictures: vec!["small".into()],
             answer: "A pond.".into(),

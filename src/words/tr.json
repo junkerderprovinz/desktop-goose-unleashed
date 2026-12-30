@@ -39,6 +39,8 @@
   "history": {
     "title": "Geçmiş",
     "none": "Burada henüz bir şey yok. Bana bir şey sor.",
+    "rounds": "Turlar: {count}",
+    "resume": "Sohbete devam et",
     "delete": "Geçmişi sil",
     "really": "Cidden silinsin mi?"
   },

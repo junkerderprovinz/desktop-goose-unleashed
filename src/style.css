@@ -366,6 +366,17 @@ html, body {
 .history small { font-size: 12px; color: var(--muted); }
 .panel .history h2 { margin: 2px 0 4px; font-size: 15px; }
 .history .said { margin: 0; }
+.history .said + h2 { margin-top: 12px; }
+
+/* The button has a line of its own where the bubble is too small for both. */
+.history .head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 4px; }
+.history .head > div { flex: 1 1 180px; min-width: 0; }
+.panel .history .head h2 { margin: 2px 0 0; }
+.history .act { margin-inline-start: auto; }
+.panel .history .fold { max-width: 100%; align-items: flex-start; color: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.history .fold svg { flex: none; margin-top: 3px; }
+.history .fold span { min-width: 0; text-align: start; unicode-bidi: plaintext; white-space: pre-wrap; }
+.history [aria-expanded="false"] span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 .history blockquote { margin: 6px 0 0; }
 .panel blockquote {
@@ -508,7 +519,7 @@ html, body {
 
 .said.err { color: var(--warn); }
 
-.panel .thoughts button {
+.panel .fold {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -520,11 +531,11 @@ html, body {
   font-weight: 500;
 }
 
-.panel .thoughts button:hover { color: #23211d; }
-.panel .thoughts svg { position: static; width: 14px; height: 14px; transition: rotate 0.15s; }
-[dir="rtl"] .thoughts svg { rotate: 180deg; }
-.panel .thoughts [aria-expanded="true"] svg { rotate: 90deg; }
-.panel .thoughts path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.panel .thoughts .fold:hover { color: #23211d; }
+.panel .fold svg { position: static; width: 14px; height: 14px; transition: rotate 0.15s; }
+[dir="rtl"] .fold svg { rotate: 180deg; }
+.panel .fold[aria-expanded="true"] svg { rotate: 90deg; }
+.panel .fold path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .panel .thoughts .said {
   margin: 4px 0 8px;

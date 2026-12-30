@@ -39,6 +39,8 @@
   "history": {
     "title": "Vēsture",
     "none": "Te vēl nekā nav. Pajautā man kaut ko.",
+    "rounds": "Kārtas: {count}",
+    "resume": "Turpināt sarunu",
     "delete": "Dzēst vēsturi",
     "really": "Tiešām dzēst?"
   },

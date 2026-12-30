@@ -39,6 +39,8 @@
   "history": {
     "title": "Historial",
     "none": "Encara no hi ha res. Pregunta’m alguna cosa.",
+    "rounds": "Rondes: {count}",
+    "resume": "Continua parlant",
     "delete": "Esborra l’historial",
     "really": "Segur que l’esborro?"
   },

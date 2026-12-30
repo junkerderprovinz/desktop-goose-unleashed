@@ -39,6 +39,8 @@
   "history": {
     "title": "Verlauf",
     "none": "Hier steht noch nichts. Frag mich was.",
+    "rounds": "Runden: {count}",
+    "resume": "Weiterreden",
     "delete": "Verlauf löschen",
     "really": "Wirklich löschen?"
   },
