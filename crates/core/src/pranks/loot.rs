@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use kurbo::{Affine, Arc, BezPath, Circle, Point, QuadBez, Rect, Shape, Size, Vec2};
 
+use super::nonsense::snapshot;
 use super::scraps;
 use super::toys::floor;
 use super::wild::over;
@@ -900,7 +901,7 @@ pub(crate) fn safe(play: &Play) {
         match play.with(|w| w.rng.usize(..4)) {
             0 => cookie(&play, inside).await,
             1 => drawn_out(&play, scraps::meme, inside).await,
-            2 => drawn_out(&play, scraps::note, inside).await,
+            2 => drawn_out(&play, snapshot, inside).await,
             _ => jack_in_the_box(&play, inside).await,
         }
     });
@@ -1058,6 +1059,16 @@ mod tests {
             pass(&mut goose, 100.);
             assert_as_usual(&goose, prank);
         }
+    }
+
+    #[test]
+    fn nothing_in_a_safe_is_in_the_words_of_the_goose() {
+        let mut goose = start("raccoon", "safe");
+        for _ in 0..12 {
+            finish(&mut goose);
+            poke(&mut goose, "safe");
+        }
+        goose.play.with(|w| assert!(!w.hands.contains_key("notes") && w.hands.contains_key("photosRaccoon")));
     }
 
     #[test]
