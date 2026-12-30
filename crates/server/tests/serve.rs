@@ -386,3 +386,40 @@ async fn a_task_asks_over_the_socket_and_a_command_does_not_see_the_password() {
     assert_eq!(hear(&mut socket).await, json!({ "event": "done", "args": done }));
     assert_eq!(closed(&mut socket).await, CloseCode::Normal);
 }
+
+/// A picture service with only one picture.
+async fn studio() -> String {
+    const DOT: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = format!("http://{}/v1", listener.local_addr().unwrap());
+    let app = Router::new().fallback(async || Json(json!({ "data": [{ "b64_json": DOT }] })));
+    tokio::spawn(async move { axum::serve(listener, app).await });
+    address
+}
+
+#[tokio::test]
+async fn an_agent_on_the_server_paints_with_the_service_from_the_settings() {
+    let server = serve(&["--agent"], &[LOCKED]).await;
+    let folder = server.folder.path().join("work");
+    let agent = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/fake-claude.mjs");
+    let wish = json!({
+        "wish": "work",
+        "prompt": "Paint a goose",
+        "brain": { "id": 1, "client": "claude-code", "command": format!("node {} --paints", agent.display()) },
+        "painter": { "id": 2, "client": "other", "address": studio().await, "model": "flux" },
+        "folder": folder,
+    });
+    let mut socket = server.unlocked("quack").await;
+    socket.send(wish.to_string().into()).await.unwrap();
+    let mut heard = Vec::new();
+    while heard.last() != Some(&json!("done")) {
+        let news = hear(&mut socket).await;
+        if news["event"] == "confirm" {
+            let yes = json!({ "id": news["args"][0], "ok": true });
+            socket.send(yes.to_string().into()).await.unwrap();
+        }
+        heard.push(news["event"].clone());
+    }
+    assert_eq!(heard.iter().filter(|event| ["confirm", "picture"].iter().any(|name| *event == name)).count(), 2, "{heard:?}");
+    assert!(folder.join("goose.png").exists());
+}

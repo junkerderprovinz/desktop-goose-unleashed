@@ -31,6 +31,9 @@ struct Server {
     host: Host,
 }
 
+/// The agents start this program with it to make pictures.
+const EASEL: &str = "--easel";
+
 fn variable(name: &str) -> Option<String> {
     std::env::var(name).ok()
 }
@@ -45,8 +48,15 @@ fn pages_folders() -> Vec<PathBuf> {
     }
 }
 
+fn main() -> Result<(), Box<dyn Error>> {
+    if std::env::args().nth(1).is_some_and(|job| job == EASEL) {
+        return Ok(goose_brain::relay()?);
+    }
+    serve()
+}
+
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn Error>> {
+async fn serve() -> Result<(), Box<dyn Error>> {
     let port = variable("PORT").and_then(|p| p.parse().ok());
     let port: u16 = port.filter(|p| *p != 0).unwrap_or(5173);
     let own_url = variable("GOOSE_URL");
@@ -63,12 +73,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let folders = pages_folders();
     let sites = variable("GOOSE_SITES").unwrap_or_default();
     let pages = Pages::new(&folders, with_agent, &sites).map_err(|e| format!("The pages are not in {folders:?}: {e}"))?;
+    let program = std::env::current_exe()?;
     let data = variable("GOOSE_DATA").unwrap_or_else(|| ".".into());
     let server = Server {
         pages,
         with_agent,
         any_address: !password.is_empty() && own_url.is_none(),
-        host: Host::server(KeyFile::new(data.into())),
+        host: Host::server(KeyFile::new(data.into())).with_relay(program.display().to_string(), vec![EASEL.into()]),
         password,
         url,
     };

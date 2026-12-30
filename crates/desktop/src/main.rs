@@ -25,6 +25,7 @@ fn job(args: &[&str], version: &Version) -> Option<Result<(), String>> {
     Some(match args {
         ["--autostart", on] => autostart::set(*on == "on"),
         ["--sight"] => desk::sight::serve(),
+        ["--easel"] => goose_brain::relay().map_err(|e| e.to_string()),
         #[cfg(windows)]
         ["--update"] => desk::update::installed::update(version, false),
         #[cfg(windows)]

@@ -12,7 +12,7 @@ use crate::rpc::{Fault, Rpc};
 use crate::stream::{self, Lines};
 use crate::system::program;
 
-const VERSION: &str = "2025-06-18";
+pub const VERSION: &str = "2025-06-18";
 
 /// A tool server, ready to be handed to an agent or opened with [`connect`].
 #[derive(Clone)]

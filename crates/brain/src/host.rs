@@ -33,7 +33,15 @@ pub struct Host {
     pub(crate) path: Option<OsString>,
     /// What shows the windows of the desk.
     pub(crate) sight: Option<Server>,
+    pub(crate) relay: Option<Relay>,
     secrets: Arc<dyn Secrets>,
+}
+
+/// How an agent starts the program that calls [`crate::relay`].
+#[derive(Clone)]
+pub(crate) struct Relay {
+    pub command: String,
+    pub args: Vec<String>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -60,7 +68,7 @@ impl Host {
     /// A server that takes its tasks from a web page. Work folders lie below the current one.
     pub fn server(secrets: impl Secrets) -> Self {
         let (web, patient) = (built(client().no_proxy().read_timeout(SILENCE)), built(client().no_proxy()));
-        Host { seat: Seat::Server, web, patient, path: None, sight: None, secrets: Arc::new(secrets) }
+        Host { seat: Seat::Server, web, patient, path: None, sight: None, relay: None, secrets: Arc::new(secrets) }
     }
 
     /// The computer the user is sitting at. Work folders lie in the user's home.
@@ -68,13 +76,18 @@ impl Host {
     /// This waits for the login shell to say where the user's programs are.
     pub fn desk(secrets: impl Secrets) -> Self {
         let (web, patient) = (built(client().read_timeout(SILENCE)), built(client()));
-        Host { seat: Seat::Desk, web, patient, path: system::login_path(), sight: None, secrets: Arc::new(secrets) }
+        Host { seat: Seat::Desk, web, patient, path: system::login_path(), sight: None, relay: None, secrets: Arc::new(secrets) }
     }
 
     /// Lets the brains see the windows of this computer through a program that speaks MCP.
     pub fn with_sight(self, command: String, args: Vec<String>, env: Vec<(String, String)>) -> Self {
         let sight = Server { name: "knightsight".into(), way: Way::Program { command, args, env } };
         Host { sight: Some(sight), ..self }
+    }
+
+    /// Lets the agents make pictures through a program that calls [`crate::relay`].
+    pub fn with_relay(self, command: String, args: Vec<String>) -> Self {
+        Host { relay: Some(Relay { command, args }), ..self }
     }
 
     /// The key typed in, or else the one kept, or else nothing.
@@ -119,7 +132,7 @@ impl Host {
     }
 }
 
-async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T, Problem> + Send + 'static) -> Result<T, Problem> {
+pub(crate) async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T, Problem> + Send + 'static) -> Result<T, Problem> {
     tokio::task::spawn_blocking(work).await.map_err(Problem::said)?
 }
 

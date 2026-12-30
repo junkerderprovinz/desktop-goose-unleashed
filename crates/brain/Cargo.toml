@@ -14,13 +14,15 @@ chrono-tz = "0.10"
 feed-rs = "3.1"
 fs4 = "1"
 futures-util = "0.3"
+getrandom = "0.4"
 icalendar = "0.17"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 iso8601 = "0.6"
 regex = "1"
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "gzip", "json"] }
 rrule = "0.14"
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
-tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt", "sync", "time"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt", "sync", "time"] }
 url = "2"
 whoami = "2"
 
@@ -39,4 +41,4 @@ windows-sys = { version = "0.101", features = [
 [dev-dependencies]
 axum = "0.8"
 tempfile = "3"
-tokio = { version = "1", features = ["net", "rt-multi-thread", "test-util"] }
+tokio = { version = "1", features = ["rt-multi-thread", "test-util"] }

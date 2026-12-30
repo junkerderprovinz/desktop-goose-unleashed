@@ -1,15 +1,16 @@
-//! Lets the brains see the windows of this computer. The tool server they start for it is this same program.
+//! Lets the brains see the windows of this computer and make pictures. The tool servers they start for it are this
+//! same program.
 
 use goose_brain::Host;
 
 use crate::desk::{Outcome, text};
 
-/// Gives the brains the command that ends in [`serve`].
+/// Gives the brains the commands that end in [`serve`] and [`goose_brain::relay`].
 pub fn offer(host: Host) -> Host {
     let Ok(mut program) = system::program() else { return host };
     let command = program.remove(0);
-    program.push("--sight".into());
-    host.with_sight(command, program, system::session())
+    let with = |job: &str| [&program[..], &[job.into()]].concat();
+    host.with_sight(command.clone(), with("--sight"), system::session()).with_relay(command, with("--easel"))
 }
 
 #[cfg(windows)]

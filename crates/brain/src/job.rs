@@ -23,6 +23,8 @@ pub enum Event {
     Think(String),
     /// The step with this id waits for [`Job::answer`].
     Confirm(String, Action),
+    /// A picture that was made: its file in the work folder, and a small one that holds itself in its address.
+    Picture(String, String),
     /// The last event, with the closing words or what went wrong.
     Done(Result<String, Problem>),
 }
@@ -36,6 +38,7 @@ impl Serialize for Event {
             Event::Write(piece) => ("write", json!([piece])),
             Event::Think(piece) => ("think", json!([piece])),
             Event::Confirm(id, action) => ("confirm", json!([id, action])),
+            Event::Picture(file, url) => ("picture", json!([{ "file": file, "url": url }])),
             Event::Done(Ok(text)) => ("done", json!([{ "text": text }])),
             Event::Done(Err(problem)) => {
                 let mut how = problem.params.clone();
@@ -187,6 +190,10 @@ impl Ui {
         if !piece.is_empty() {
             self.tell(Event::Think(piece.into()));
         }
+    }
+
+    pub fn picture(&self, file: &str, url: String) {
+        self.tell(Event::Picture(file.into(), url));
     }
 
     pub async fn confirm(&self, id: String, action: Action) -> Verdict {

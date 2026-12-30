@@ -29,7 +29,7 @@ impl fmt::Display for Id {
     }
 }
 
-/// An agent or a model. A `key` typed in wins over the one kept for `id`.
+/// An agent, a model or a service that paints. A `key` typed in wins over the one kept for `id`.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Brain {
@@ -100,6 +100,8 @@ pub enum Leash {
 #[serde(default)]
 pub struct Task {
     pub brain: Brain,
+    /// What makes the pictures, if anything does.
+    pub painter: Option<Brain>,
     pub helper: Option<String>,
     /// What the user calls the helper.
     pub name: String,

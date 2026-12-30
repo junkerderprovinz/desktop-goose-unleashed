@@ -5,10 +5,12 @@ use futures_util::StreamExt;
 use futures_util::stream::FuturesUnordered;
 use serde_json::{Map, Value, json};
 
+use crate::easel;
 use crate::errand::Errand;
 use crate::host;
 use crate::job::{Action, Outcome, Ui, Verdict};
 use crate::mcp::{Server, Way};
+use crate::painter::{self, BRUSH};
 use crate::problem::Problem;
 use crate::program::{Env, Program};
 use crate::settings::{Leash, Picture};
@@ -82,11 +84,11 @@ fn reply(agent: &Program, id: &Value, response: Value) {
     agent.send(json!({ "type": "control_response", "response": response }).to_string());
 }
 
-fn tell(ui: &Ui, message: &Value) {
+fn tell(errand: &Errand, ui: &Ui, message: &Value) {
     for c in message["message"]["content"].as_array().into_iter().flatten() {
         match (message["type"].as_str(), c["type"].as_str()) {
             (Some("assistant"), Some("tool_use")) => {
-                ui.step(text(&c["id"]), action(&c["name"], &c["input"]));
+                ui.step(text(&c["id"]), action(errand, &c["name"], &c["input"]));
             }
             (Some("assistant"), Some("text")) => {
                 let said = text(&c["text"]).trim();
@@ -121,7 +123,15 @@ fn text(value: &Value) -> &str {
     value.as_str().unwrap_or_default()
 }
 
-fn action(name: &Value, input: &Value) -> Action {
+/// Whether this is our own brush, which asks by itself before it paints.
+fn paints(errand: &Errand, name: &Value) -> bool {
+    errand.easel.is_some() && text(name) == format!("mcp__{}__{BRUSH}", easel::NAME)
+}
+
+fn action(errand: &Errand, name: &Value, input: &Value) -> Action {
+    if paints(errand, name) {
+        return painter::action(input);
+    }
     Action::Tool { tool: text(name).into(), input: input.clone() }
 }
 
@@ -186,11 +196,14 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
         let request = message["request"].take();
         let id = message["request_id"].take();
         match (message["type"].as_str(), request["subtype"].as_str()) {
-            (Some("assistant" | "user"), _) => tell(ui, &message),
+            (Some("assistant" | "user"), _) => tell(errand, ui, &message),
             (Some("stream_event"), _) => piece(ui, &message),
+            (Some("control_request"), Some("can_use_tool")) if paints(errand, &request["tool_name"]) => {
+                reply(&agent, &id, json!({ "behavior": "allow", "updatedInput": request["input"] }));
+            }
             (Some("control_request"), Some("can_use_tool")) => {
                 let step = text(&request["tool_use_id"]).to_string();
-                let action = action(&request["tool_name"], &request["input"]);
+                let action = action(errand, &request["tool_name"], &request["input"]);
                 questions.push(async move {
                     let verdict = ui.confirm(step, action).await;
                     (id, request["input"].clone(), verdict)

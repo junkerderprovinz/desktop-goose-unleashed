@@ -20,6 +20,8 @@ use crate::job::Outcome;
 use crate::settings::{Brain, Id, Leash, Task, Tool};
 use crate::{Event, Job, Problem, Verdict, grant, greet, knock, models};
 
+mod pictures;
+
 /// Keys that live as long as the test.
 #[derive(Default)]
 pub struct Keys(pub HashMap<String, String>);

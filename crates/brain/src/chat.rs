@@ -16,6 +16,7 @@ use crate::errand::{Errand, PATIENCE};
 use crate::host::{self, Host, Reply, whole};
 use crate::job::{Action, Outcome, Ui, Verdict};
 use crate::mcp::{self, Answer, Toolbox};
+use crate::painter::{self, BRUSH, PURPOSE};
 use crate::paths::{inside, resolve};
 use crate::problem::Problem;
 use crate::program::run;
@@ -68,11 +69,11 @@ fn hands() -> Vec<Value> {
     ]
 }
 
-fn base(brain: &Brain) -> &str {
+pub(crate) fn base(brain: &Brain) -> &str {
     cloud(&brain.client).unwrap_or(&brain.address).trim().trim_end_matches('/')
 }
 
-async fn send(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Result<Response, Problem> {
+pub(crate) async fn send(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Result<Response, Problem> {
     let url = format!("{}{path}", base(brain));
     let mut request = match body {
         // At home a large model can take many minutes before its first word.
@@ -89,7 +90,7 @@ async fn send(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> R
     request.send().await.map_err(|_| Problem::no_answer(base(brain)))
 }
 
-async fn ask(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Result<Value, Problem> {
+pub(crate) async fn ask(brain: &Brain, host: &Host, path: &str, body: Option<&Value>) -> Result<Value, Problem> {
     let response = send(brain, host, path, body).await?;
     read(brain, whole(response).await)
 }
@@ -160,17 +161,17 @@ async fn talkers(brain: &Brain, host: &Host) -> Result<Vec<String>, Problem> {
         Regex::new(&format!("(?i){kinds}")).unwrap()
     });
     let list = ask(brain, host, "/models", None).await?;
-    let ids = list["data"].as_array().into_iter().flatten();
-    Ok(ids
-        .filter_map(|m| m["id"].as_str())
-        .map(|id| id.strip_prefix("models/").unwrap_or(id))
-        .filter(|id| !MUTE.is_match(id))
-        .map(Into::into)
-        .collect())
+    Ok(names(&list).filter(|name| !MUTE.is_match(name)).map(Into::into).collect())
+}
+
+/// The names in a list of models.
+pub(crate) fn names(list: &Value) -> impl Iterator<Item = &str> {
+    let ids = list["data"].as_array().into_iter().flatten().filter_map(|model| model["id"].as_str());
+    ids.map(|id| id.strip_prefix("models/").unwrap_or(id))
 }
 
 /// Whether a service answered but does not tell its models, which not every one does.
-fn has_no_list(problem: &Problem) -> bool {
+pub(crate) fn has_no_list(problem: &Problem) -> bool {
     matches!(status(problem), Some(404 | 405))
 }
 
@@ -210,7 +211,10 @@ struct Hands<'a> {
 
 impl<'a> Hands<'a> {
     async fn open(errand: &'a Errand) -> Result<Self, Problem> {
-        let offered = if errand.hands { hands() } else { Vec::new() };
+        let mut offered = if errand.hands { hands() } else { Vec::new() };
+        if errand.painter.is_some() {
+            offered.push(offer(BRUSH, Some(PURPOSE), &painter::parameters()));
+        }
         let mut own = Hands { errand, boxes: Vec::new(), foreign: HashMap::new(), offered, begun: HashMap::new(), overruled: false };
         for server in &errand.tools {
             let open = match timeout(PATIENCE, mcp::connect(server, &errand.host, &errand.place.dir)).await {
@@ -244,6 +248,7 @@ impl<'a> Hands<'a> {
                 ("Write", shown)
             }
             "run_command" => ("Bash", json!({ "command": input["command"] })),
+            BRUSH => return painter::action(input),
             _ => {
                 let foreign = self.foreign.get(name);
                 return Action::Other {
@@ -282,10 +287,10 @@ impl<'a> Hands<'a> {
                 return Ok(Answer { text, failed: true, ..Answer::default() });
             }
         }
-        self.reach(name, &input).await
+        self.reach(name, &input, ui).await
     }
 
-    async fn reach(&mut self, name: &str, input: &Value) -> Result<Answer, Problem> {
+    async fn reach(&mut self, name: &str, input: &Value, ui: &Ui) -> Result<Answer, Problem> {
         let most = longest(&self.errand.brain);
         if let Some((at, own, title)) = self.foreign.get(name) {
             let answer = self.boxes[*at].call(own, input).await;
@@ -315,6 +320,7 @@ impl<'a> Hands<'a> {
                 let text = format!("{}\n[exit code {code}]", cut(printed, most));
                 return Ok(Answer { text, failed: !status.success(), ..Answer::default() });
             }
+            BRUSH if let Some(painter) = &self.errand.painter => painter::paint(painter, input, self.errand, ui).await?,
             _ => return Err(Problem::said(format!("There is no tool called {name}."))),
         };
         Ok(Answer { text, ..Answer::default() })
@@ -347,7 +353,7 @@ fn pretty(input: &Value) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn status(problem: &Problem) -> Option<u64> {
+pub(crate) fn status(problem: &Problem) -> Option<u64> {
     problem.params.get("status").and_then(Value::as_u64)
 }
 

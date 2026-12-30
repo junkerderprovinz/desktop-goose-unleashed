@@ -1,6 +1,7 @@
 // An agent on stdin and stdout that wants to write one file. FAKE says how it behaves.
 import { writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { paint } from './brush.mjs';
 
 const fake = JSON.parse(process.env.FAKE ?? '{}');
 const out = (m) => console.log(JSON.stringify({ jsonrpc: '2.0', ...m }));
@@ -10,6 +11,7 @@ let seen;
 let turn;
 let asked;
 let turns = 0;
+let painted;
 const outcomes = [];
 const ask = (id, toolCallId) => out({ id, method: 'session/request_permission', params: { sessionId: 's', toolCall: { toolCallId, ...fake.shown }, options: [
   { optionId: 'ever', name: 'Always', kind: 'allow_always' },
@@ -18,7 +20,7 @@ const ask = (id, toolCallId) => out({ id, method: 'session/request_permission', 
 ] } });
 
 console.log('Welcome to the fake agent');
-createInterface({ input: process.stdin }).on('line', (line) => {
+createInterface({ input: process.stdin }).on('line', async (line) => {
   const { id, method, params, result } = JSON.parse(line);
   if (method === 'initialize') out({ id, result: { protocolVersion: 1, agentCapabilities: { mcpCapabilities: { http: true }, promptCapabilities: { image: Boolean(fake.sees) } }, agentInfo: { name: 'Fake', version: fake.version ?? '1.2.3' } } });
   if (method === 'session/new') {
@@ -40,6 +42,12 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Let me ' } });
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'write.' } });
     update({ sessionUpdate: 'tool_call', toolCallId: `c${turns}`, title: 'Write list.txt', kind: fake.kind ?? 'edit', status: 'pending', locations: fake.nowhere ? [] : [{ path: `${seen.cwd}/list.txt` }] });
+    if (fake.paints) {
+      update({ sessionUpdate: 'tool_call_update', toolCallId: `c${turns}`, title: fake.paints, kind: 'execute', rawInput: { prompt: 'Goose' } });
+      const { env, ...server } = seen.mcpServers[0];
+      painted = await paint({ ...server, env: Object.fromEntries(env.map(({ name, value }) => [name, value])) });
+      return finish(true);
+    }
     if (fake.unasked) return finish(true);
     ask(900, `c${turns}`);
     if (fake.insists) ask(901, 'x1');
@@ -61,6 +69,6 @@ function finish(ok, picked) {
   const id = turn;
   turn = null;
   if (fake.sulks) return out({ id, result: { stopReason: 'cancelled' } });
-  update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: JSON.stringify({ mode, picked, servers: seen.mcpServers, asked, outcomes }) } });
+  update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: JSON.stringify({ mode, picked, servers: seen.mcpServers, asked, outcomes, painted }) } });
   out({ id, result: { stopReason: 'end_turn' } });
 }

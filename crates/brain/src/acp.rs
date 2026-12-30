@@ -8,9 +8,11 @@ use futures_util::future::BoxFuture;
 use futures_util::stream::FuturesUnordered;
 use serde_json::{Map, Value, json};
 
+use crate::easel;
 use crate::errand::Errand;
 use crate::job::{Action, Outcome, Ui, Verdict};
 use crate::mcp::{Server, Way};
+use crate::painter::{self, BRUSH};
 use crate::paths::inside;
 use crate::problem::Problem;
 use crate::program::{Env, Program};
@@ -97,6 +99,16 @@ impl Call {
             .or_else(|| Some(said()).filter(|s| !s.is_empty()))
             .or_else(|| Some(lines(raw)).filter(|s| !s.is_empty()));
         Action::Other { title: string(self.get("title")).unwrap_or_default(), kind: string(self.get("kind")), detail, path: self.path() }
+    }
+
+    /// Whether this is the brush on our easel. Each agent puts the names of the server and the tool together in its
+    /// own way, and a command that only mentions them is something else.
+    fn paints(&self) -> bool {
+        let title = self.get("title").as_str().unwrap_or_default().to_lowercase();
+        let Some((before, after)) = title.split_once(BRUSH) else { return false };
+        let words: Vec<&str> = [before, after].iter().flat_map(|part| part.split(|c: char| !c.is_alphanumeric())).collect();
+        let known = |word: &&str| ["", easel::NAME, "mcp", "server", "tool"].contains(word);
+        words.contains(&easel::NAME) && words.iter().all(known) && self.get("rawInput")["command"].is_null()
     }
 
     fn diffs(&self) -> impl Iterator<Item = &Value> {
@@ -274,6 +286,19 @@ impl<'a> Talk<'a> {
         }
     }
 
+    /// Whether it is about to use our brush, which asks by itself before it paints.
+    fn paints(&self, call: &Call) -> bool {
+        self.errand.easel.is_some() && call.paints()
+    }
+
+    fn action(&self, call: &Call) -> Action {
+        if !self.paints(call) {
+            return call.action();
+        }
+        let raw = call.get("rawInput");
+        painter::action(if raw["arguments"].is_object() { &raw["arguments"] } else { raw })
+    }
+
     /// Hands on what it said so far as a text of its own.
     fn speak(&mut self) {
         if !self.said.trim().is_empty() {
@@ -294,12 +319,13 @@ impl<'a> Talk<'a> {
         self.calls.insert(id.clone(), call.clone());
         if known.is_none() {
             self.speak();
-            self.ui.step(&id, call.action());
+            self.ui.step(&id, self.action(&call));
         }
         let status = call.get("status");
         let done = status == "completed";
         if (done || status == "failed") && known.is_none_or(|k| k.get("status") != status) {
-            let unasked = done && self.errand.ask != Leash::Never && CHANGES.contains(&call.kind()) && !self.allowed.contains(&id);
+            let asked = self.errand.ask == Leash::Never || self.allowed.contains(&id) || self.paints(&call);
+            let unasked = done && CHANGES.contains(&call.kind()) && !asked;
             let failed = !done;
             self.ui.step_done(&id, Outcome { failed, unasked });
         }
@@ -312,13 +338,14 @@ impl<'a> Talk<'a> {
             return self.withdraw(request, &id);
         }
         let mut decision = Decision { request, call: id.clone(), options: params["options"].take(), verdict: Verdict::Yes };
-        if self.errand.ask == Leash::Changes && call.harmless(&self.errand.place.dir) {
+        let harmless = self.errand.ask == Leash::Changes && call.harmless(&self.errand.place.dir);
+        if harmless || self.paints(&call) {
             return self.decide(decision);
         }
         self.open.push((decision.request.clone(), id.clone()));
-        let ui = self.ui;
+        let (ui, action) = (self.ui, self.action(&call));
         self.questions.push(Box::pin(async move {
-            decision.verdict = ui.confirm(id, call.action()).await;
+            decision.verdict = ui.confirm(id, action).await;
             decision
         }));
     }

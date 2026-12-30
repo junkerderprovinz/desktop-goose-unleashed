@@ -3,6 +3,7 @@ use std::time::Duration;
 use tokio::time::timeout;
 
 use crate::catalog::{self, Agent, Protocol};
+use crate::easel::Easel;
 use crate::host::{Host, Place};
 use crate::job::{Event, Job, Ui, Verdict};
 use crate::mcp::{self, Server};
@@ -28,6 +29,8 @@ const FIRST: &str = "Before you use the first tool, say in one short sentence of
     away needs no such sentence.";
 
 const SIGHT: &str = "With the knightsight tools you can see and use the windows on the user's computer.";
+
+const PAINTER: &str = "When the user wants a picture, make it with the tool make_picture. It appears in the bubble by itself.";
 
 const GOOSE: &str = "You are a cheeky goose. Do every task well and completely, but grumble about \
     it: one short, dry remark before you start and one when you are done. Tease the user, never \
@@ -68,6 +71,10 @@ fn talk(rounds: &[Round]) -> String {
 pub struct Errand {
     /// With its key, if it is a model.
     pub brain: Brain,
+    /// Only where the brain can reach it.
+    pub painter: Option<Brain>,
+    /// Where an agent finds the brush. A model has it among its other tools.
+    pub easel: Option<Easel>,
     pub agent: Agent,
     pub ask: Leash,
     pub tools: Vec<Server>,
@@ -83,7 +90,8 @@ pub struct Errand {
 
 impl Errand {
     async fn prepare(task: Task, agent: Agent, host: Host) -> Result<Self, Problem> {
-        let mut place = host.prepare(&task.folder, matches!(agent.protocol, Protocol::Chat)).await?;
+        let chat = matches!(agent.protocol, Protocol::Chat);
+        let mut place = host.prepare(&task.folder, chat).await?;
         let leash = if task.ask == Leash::Never { FREE } else { APPROVED };
         place.about += &format!("\n{leash}\n\n{BUBBLE} {FIRST}\n");
         // Miniassistant has a character and a name of its own.
@@ -99,7 +107,7 @@ impl Errand {
             }
         }
         let mut before = latest(&task.before);
-        if !before.is_empty() && !matches!(agent.protocol, Protocol::Chat) {
+        if !before.is_empty() && !chat {
             place.about += &talk(&std::mem::take(&mut before));
         }
         let sight = host.sight.clone().filter(|_| task.sight && agent.tools);
@@ -107,6 +115,17 @@ impl Errand {
             place.about += &format!("\n{SIGHT}\n");
         }
         let mut tools: Vec<Server> = sight.into_iter().collect();
+        let relay = host.relay.as_ref().filter(|_| agent.tools && !chat);
+        let painter = task.painter.filter(|_| chat || relay.is_some());
+        let mut easel = None;
+        if painter.is_some() {
+            place.about += &format!("\n{PAINTER}\n");
+            if let Some(relay) = relay {
+                let set_up = Easel::set_up().await?;
+                tools.push(set_up.server(relay)?);
+                easel = Some(set_up);
+            }
+        }
         for tool in &task.tools {
             let mut server = unfold(tool, &host).await?;
             while tools.iter().any(|t| t.name == server.name) {
@@ -115,17 +134,37 @@ impl Errand {
             tools.push(server);
         }
         let mut brain = task.brain;
-        if matches!(agent.protocol, Protocol::Chat) {
+        if chat {
             brain.key = host.key(&brain.id, &brain.key).await?;
         }
-        Ok(Errand { brain, agent, ask: task.ask, tools, hands: true, before, prompt: task.prompt, pictures: task.pictures, place, host })
+        Ok(Errand {
+            brain,
+            painter,
+            easel,
+            agent,
+            ask: task.ask,
+            tools,
+            hands: true,
+            before,
+            prompt: task.prompt,
+            pictures: task.pictures,
+            place,
+            host,
+        })
     }
 
     async fn run(&self, ui: &Ui) -> Result<String, Problem> {
-        match self.agent.protocol {
-            Protocol::Claude => claude::work(self, ui).await,
-            Protocol::Acp => acp::work(self, ui).await,
-            Protocol::Chat => chat::work(self, ui).await,
+        let work = async {
+            match self.agent.protocol {
+                Protocol::Claude => claude::work(self, ui).await,
+                Protocol::Acp => acp::work(self, ui).await,
+                Protocol::Chat => chat::work(self, ui).await,
+            }
+        };
+        let (Some(easel), Some(painter)) = (&self.easel, &self.painter) else { return work.await };
+        tokio::select! {
+            how = work => how,
+            never = easel.serve(painter, self, ui) => match never {},
         }
     }
 
