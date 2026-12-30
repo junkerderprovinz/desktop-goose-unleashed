@@ -21,6 +21,11 @@ impl Words {
         !self.at(path).is_null()
     }
 
+    /// Whether the language is one like Hebrew, which any of its words can tell.
+    pub fn run_leftward(&self) -> bool {
+        self.at("later").as_str().and_then(|word| word.chars().next()).is_some_and(from_the_right)
+    }
+
     /// The text at a path like `problem.noBrain`, with `{name}` filled in from `vars`.
     pub fn text(&self, path: &str, vars: &[(&str, &str)]) -> String {
         let mut text = self.at(path).as_str().unwrap_or_default().to_owned();
@@ -36,6 +41,11 @@ impl Words {
         let row = |v: &Value| v.as_array().map_or_else(|| vec![text(v)], |parts| parts.iter().map(text).collect());
         self.at(key).as_array().map(|all| all.iter().map(row).collect()).unwrap_or_default()
     }
+}
+
+/// Whether the letter belongs to a script that starts on the right.
+pub(crate) fn from_the_right(letter: char) -> bool {
+    matches!(letter, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{feff}')
 }
 
 /// The letters of a word one by one. Scripts that join theirs fall apart that way, so such a word stays in one piece.
@@ -59,6 +69,17 @@ mod tests {
     fn letters_that_join_stay_together() {
         assert_eq!(letters("BRÖT"), ["B", "R", "Ö", "T"]);
         assert_eq!(letters("خبز"), ["خبز"]);
+    }
+
+    #[test]
+    fn a_line_that_starts_with_a_latin_word_still_runs_from_the_right_in_hebrew() {
+        use crate::canvas::{Align, Face, Font};
+        let goose = crate::goose::tests::goose(serde_json::json!({}));
+        let set = |text: &str| goose.play.with(|w| w.block(text, Font::new(Face::Sans, 17., 700, 1.3), 280., Align::Middle).text);
+        assert_eq!(set("Booh rules here."), "Booh rules here.");
+        goose.play.with(|w| w.words = Words::new(include_str!("../../../src/words/he.json")).unwrap());
+        assert_eq!(set("Booh שולט פה עכשיו."), "\u{200f}Booh שולט פה עכשיו.");
+        assert_eq!(["שלום Booh", "Booh!", "12:30"].map(set), ["שלום Booh", "Booh!", "12:30"]);
     }
 
     #[test]

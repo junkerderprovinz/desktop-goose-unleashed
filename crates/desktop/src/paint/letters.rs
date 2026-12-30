@@ -186,6 +186,18 @@ mod tests {
     }
 
     #[test]
+    fn a_mark_in_front_has_a_line_run_from_the_right_and_takes_no_room() {
+        let letters = Letters::new(&on_disk());
+        let set = |text: &str| {
+            let size = letters.clone().measure(text, BUBBLE, 280., false);
+            letters.layout(&Block { text: text.into(), font: BUBBLE, align: Align::Middle, balance: false, size })
+        };
+        let (plain, marked) = (set("Booh שולט פה."), set("\u{200f}Booh שולט פה."));
+        assert!(!plain.is_rtl() && marked.is_rtl());
+        assert!((plain.width() - marked.width()).abs() < 1., "{} {}", plain.width(), marked.width());
+    }
+
+    #[test]
     fn the_line_height_is_a_multiple_of_the_size() {
         let mut letters = Letters::new(&on_disk());
         assert_eq!(letters.measure("Honk", BUBBLE, 280., false).height.round(), 22.);

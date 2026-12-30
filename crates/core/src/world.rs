@@ -23,7 +23,7 @@ use crate::shell::{Beat, Cue, Effect, Look, Moment, WindowInFront};
 use crate::sound::Mouth;
 use crate::stage::{Depth, Id, Node, Stage};
 use crate::tasks::Tasks;
-use crate::words::Words;
+use crate::words::{Words, from_the_right};
 
 pub(crate) enum Drag {
     Her { from: Point, start: Point, moved: bool },
@@ -161,7 +161,12 @@ impl World {
         self.set(text.into(), font, width, align, false)
     }
 
-    pub fn set(&self, text: String, font: Font, width: f64, align: Align, balance: bool) -> Block {
+    pub fn set(&self, mut text: String, font: Font, width: f64, align: Align, balance: bool) -> Block {
+        // Otherwise a Latin word at the start would have the whole line run from the left.
+        let latin_first = text.chars().find(|c| c.is_alphabetic()).is_some_and(|c| !from_the_right(c));
+        if latin_first && self.words.run_leftward() && text.contains(from_the_right) {
+            text.insert(0, '\u{200f}');
+        }
         let size = self.letters.borrow_mut().measure(&text, font, width, balance);
         Block { text, font, align, balance, size }
     }
