@@ -37,6 +37,11 @@ impl Pictures {
         self.ours.insert(name.into(), Some(picture));
     }
 
+    /// It did not make it here, so whoever needs it asks again.
+    pub fn missed(&mut self, name: &str) {
+        self.ours.remove(name);
+    }
+
     pub fn bring(&mut self, own: Vec<ImageBitmap>) {
         self.own = own;
         self.tinted.retain(|(picture, ..), _| !matches!(picture, Picture::Own(_)));
@@ -107,4 +112,20 @@ fn bake(bitmap: &ImageBitmap, from: Rect, tint: Tint, on: &Context) -> HtmlCanva
     let picture = ImageData::new_with_u8_clamped_array(Clamped(&pixels), w as u32).expect("as many pixels as before");
     ctx.put_image_data(&picture, 0., 0.).ok();
     canvas
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_that_did_not_arrive_is_asked_for_again() {
+        let mut pictures = Pictures::default();
+        pictures.ask("goose".into());
+        pictures.ask("goose".into());
+        assert_eq!(pictures.wanted(), ["goose"]);
+        pictures.missed("goose");
+        pictures.ask("goose".into());
+        assert_eq!(pictures.wanted(), ["goose"]);
+    }
 }

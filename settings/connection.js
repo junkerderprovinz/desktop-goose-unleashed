@@ -29,11 +29,13 @@ export function withEmail(form, email) {
 export const secretId = (id, name) => `${id}:${name}`;
 
 // Keys and passwords go into the safe of the system and never reach the store, where only the
-// stamp shows that there is a new one.
-export function seal(id, { key, password, link, secrets = {}, ...item }) {
+// stamp shows that there is a new one. `before` names the ones that lie there so far.
+export function seal(id, { key, password, link, secrets = {}, sealed: left = [], ...item }, before = []) {
   const given = Object.entries({ key, password, link }).filter(([, value]) => value);
   const asked = Object.entries(secrets).filter(([, value]) => value);
-  const sealed = new Set([...(item.sealed ?? []), ...[...given, ...asked].map(([name]) => name)]);
-  const safe = [...given.map(([, value]) => [id, value]), ...asked.map(([name, value]) => [secretId(id, name), value])];
+  const sealed = new Set([...left, ...[...given, ...asked].map(([name]) => name)]);
+  const gone = before.filter((name) => !sealed.has(name)).map((name) => [name, '']);
+  const place = (name) => (isSecret(name) ? id : secretId(id, name));
+  const safe = [...given, ...asked, ...gone].map(([name, value]) => [place(name), value]);
   return { item: { ...item, ...(sealed.size && { sealed: [...sealed] }), ...(safe.length && { keptAt: Date.now() }), id }, safe };
 }

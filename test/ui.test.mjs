@@ -8,7 +8,9 @@ const page = new Window();
 Object.assign(globalThis, { window: page, document: page.document, localStorage: page.localStorage, FormData: page.FormData });
 for (const name of ['Document', 'Element', 'HTMLElement', 'SVGElement', 'MathMLElement', 'Node', 'ShadowRoot']) globalThis[name] = page[name];
 // A real one would keep the test running.
-globalThis.BroadcastChannel = class {};
+globalThis.BroadcastChannel = class {
+  postMessage() {}
+};
 const { fetch: load } = globalThis;
 globalThis.fetch = async (url) => (String(url).startsWith('blob:') ? load(url) : new Response(await readFile(url)));
 localStorage.setItem('goose-settings', JSON.stringify({ language: 'en' }));
@@ -102,7 +104,7 @@ test('examples say which one was pressed', async () => {
 });
 
 test('the password goes out as typed and a wrong one is named', async () => {
-  const { acts, find, press, show } = await panel({ phase: 'lock', wrongPassword: false });
+  const { acts, find, press, show } = await panel({ phase: 'lock', prompt: 'Tidy up', wrongPassword: false });
   assert.equal(page.document.activeElement, find('input'));
   assert.equal(find('.err'), null);
   find('input').value = ' secret ';
@@ -110,6 +112,28 @@ test('the password goes out as typed and a wrong one is named', async () => {
   assert.deepEqual(acts, [{ act: 'password', text: ' secret ' }]);
   await show({ view: { phase: 'lock', wrongPassword: true } });
   assert.match(find('.err').textContent, /Wrong/);
+});
+
+test('a password nobody has to give for a task takes no keys away from the page', async () => {
+  const { find } = await panel({ phase: 'lock', prompt: '', pictures: [], wrongPassword: false });
+  assert.notEqual(page.document.activeElement, find('input'));
+});
+
+test('the panel changes its language as soon as the words are there', async () => {
+  const { find } = await panel(work);
+  const { fetch } = globalThis;
+  const arrives = Promise.withResolvers();
+  globalThis.fetch = async (url) => (await arrives.promise, fetch(url));
+  const { change } = await import('../src/store.js');
+  change({ language: 'de' });
+  await nextTick();
+  assert.equal(find('.state').textContent, 'On it');
+  arrives.resolve();
+  const { working } = JSON.parse(await readFile(new URL('../src/words/de.json', import.meta.url)));
+  await until(() => find('.state').textContent === working);
+  globalThis.fetch = fetch;
+  change({ language: 'en' });
+  await until(() => find('.state').textContent === 'On it');
 });
 
 test('the log tells how each step went', async () => {
@@ -282,8 +306,8 @@ function layOut(box) {
 }
 
 /** Pulls at a grip of the bubble. */
-async function pull(grip, selector, x, y) {
-  const { acts, find } = await open(mountPanel, { view: ask, grip }, shelf());
+async function pull(grip, selector, x, y, zoom) {
+  const { acts, find } = await open(mountPanel, { view: ask, grip }, { ...shelf(), zoom });
   const box = find('.talk');
   layOut(box);
   const el = find(selector);
@@ -302,6 +326,10 @@ test('the free corner pulls the bubble larger, whichever corner that is', async 
   assert.deepEqual(right.size, ['400px', '230px']);
   assert.deepEqual(right.acts, [{ act: 'keep', settings: { bubble: [400] } }]);
   assert.deepEqual((await pull([-1, 0.5], '.corner', -40, 30)).size, ['400px', '260px']);
+});
+
+test('the corner stays under the pointer on a page that is zoomed', async () => {
+  assert.deepEqual((await pull([1, -0.5], '.corner', 50, -50, () => 1.25)).size, ['400px', '280px']);
 });
 
 test('an edge changes one side only, and the bubble stays large enough to use', async () => {

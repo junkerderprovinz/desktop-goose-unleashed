@@ -29,10 +29,13 @@ export function mount(el) {
   const frame = el.parentElement === document.body ? document.documentElement : el;
   const render = async () => {
     showLook();
+    const wanted = language();
     await learn();
+    // Another one was picked in the meantime, and its words are still on the way.
+    if (wanted !== language()) return;
     document.documentElement.lang = spoken();
     frame.dir = direction();
-    drawn.value = language();
+    drawn.value = wanted;
   };
   const stop = onChange(render);
   app.mount(el);

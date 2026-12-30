@@ -11,8 +11,10 @@ import { t } from '../text.js';
 
 function keepBrains(brains) {
   const { brains: before, brain } = state.value;
-  const added = brains.find((b) => !before.some((old) => old.id === b.id));
-  const thinking = added ?? brains.find((b) => b.id === brain) ?? brains[0];
+  const added = brains.length > before.length && brains.at(-1);
+  // Another kind in the place of a brain comes with an id of its own.
+  const place = brains.length === before.length ? before.findIndex((b) => b.id === brain) : 0;
+  const thinking = added || (brains.find((b) => b.id === brain) ?? brains[place]);
   change({ brains, brain: thinking?.id });
 }
 // Only on Windows KnightSight can show the whole desk, elsewhere somebody shares one window.

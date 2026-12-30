@@ -41,7 +41,7 @@ function forget({ id, asks = [] }) {
 // Another kind in place of the edited one comes without an id, so it never gets at the old key.
 async function save(given, id = Date.now()) {
   const { edited } = open.value;
-  const { item, safe } = seal(id, given);
+  const { item, safe } = seal(id, given, edited?.id === id ? edited.sealed : []);
   for (const [place, value] of safe) await agent.keep(place, value);
   emit('change', edited ? props.list.map((x) => (x.id === edited.id ? item : x)) : [...props.list, item]);
   if (edited && edited.id !== id) forget(edited);

@@ -1,11 +1,13 @@
 <script setup>
+import { direction } from '../../src/store.js';
 import Art from './Art.vue';
 
 // Tiles with a picture of which one is chosen; the arrow keys move the choice.
 const props = defineProps({ label: { type: String, required: true }, tiles: { type: Array, required: true } });
 const chosen = defineModel({ type: String, default: null });
 
-const STEPS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+const forth = direction() === 'rtl' ? -1 : 1;
+const STEPS = { ArrowRight: forth, ArrowDown: 1, ArrowLeft: -forth, ArrowUp: -1 };
 
 function step(e, at) {
   const by = STEPS[e.key];

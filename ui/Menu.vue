@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { t } from '../src/i18n.js';
+import { t } from './text.js';
 
 // view = { name, acts: [id], sound }, the acts being the ones that make sense at the moment.
 const props = defineProps({ view: { type: Object, required: true } });

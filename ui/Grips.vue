@@ -1,9 +1,14 @@
 <script setup>
-import { t } from '../src/i18n.js';
+import { t } from './text.js';
 
 // The corner and the two edges of a box that is pulled larger. grip = [x, y] says how far the corner goes for each
-// pixel the box grows, and in which direction. The size is [width, height], each of them empty until somebody picks one.
-const props = defineProps({ box: { type: Object, default: null }, grip: { type: Array, required: true } });
+// pixel the box grows, and in which direction. zoom() = pixels of the screen for each pixel of the page.
+// The size is [width, height], each of them empty until somebody picks one.
+const props = defineProps({
+  box: { type: Object, default: null },
+  grip: { type: Array, required: true },
+  zoom: { type: Function, required: true },
+});
 const size = defineModel({ type: Array, required: true });
 const emit = defineEmits(['done']);
 const now = () => [props.box.offsetWidth, props.box.offsetHeight];
@@ -31,7 +36,7 @@ function pull(e, x, y) {
   if (e.button !== 0) return;
   const el = e.currentTarget;
   const { screenX, screenY } = e;
-  const [from, [gx, gy]] = [now(), props.grip];
+  const [from, [gx, gy]] = [now(), props.grip.map((way) => way * props.zoom())];
   const over = new AbortController();
   const { signal } = over;
   el.setPointerCapture(e.pointerId);

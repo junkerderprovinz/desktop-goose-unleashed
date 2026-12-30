@@ -1,7 +1,50 @@
 @font-face {
   font-family: "IBM Plex Sans Variable";
   font-weight: 100 700;
+  src: url(settings/ibm-plex-sans-cyrillic-wght-normal.woff2) format("woff2");
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-weight: 100 700;
+  src: url(settings/ibm-plex-sans-cyrillic-ext-wght-normal.woff2) format("woff2");
+  unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475, U+492-4AF, U+4B2-4C2, U+4CF-4D9, U+4DC-4E9, U+4EE-4F9, U+524-525, U+20B4;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-weight: 100 700;
+  src: url(settings/ibm-plex-sans-greek-wght-normal.woff2) format("woff2");
+  unicode-range: U+20, U+A0, U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-weight: 100 700;
+  src: url(settings/ibm-plex-sans-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1FA-1FF, U+218-21B, U+237, U+259, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-weight: 100 700;
+  src: url(settings/ibm-plex-sans-vietnamese-wght-normal.woff2) format("woff2");
+  unicode-range: U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+306, U+308-309, U+31B, U+323, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-weight: 100 700;
   src: url(settings/ibm-plex-sans-latin-wght-normal.woff2) format("woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1FA-1FB, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  font-weight: 100 700;
+  src: url(settings/ibm-plex-sans-extra-wght-normal.woff2) format("woff2");
+  unicode-range: U+2D8-2D9, U+2DB, U+307, U+30B-30C, U+312, U+315, U+326-328, U+E3F, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015, U+2021, U+2028-2029, U+202F-2030, U+2070, U+2074-2079, U+2080-2089, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190, U+2192, U+2194-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+ECE0, U+EFCC, U+FB01-FB02;
 }
 
 @font-face {
@@ -134,7 +177,11 @@ html, body {
   box-sizing: border-box;
   width: min(var(--most, 360px), var(--room-w));
   max-height: calc(var(--room-y, 100vh) - 16px);
-  padding: 0 18px 13px;
+  /* The edge on either side is there to pull at, so a scroll bar keeps clear of it. */
+  border: solid transparent;
+  border-width: 0 6px;
+  padding: 0 12px 13px;
+  overflow-wrap: anywhere;
   /* The white behind the header would cover half of the outline. */
   clip-path: inset(1.25px);
   overflow: auto;
@@ -160,7 +207,7 @@ html, body {
 .talk.high > .row.end, .talk.high .note, .talk.high .reply { margin-top: auto; }
 
 .grip { position: absolute; touch-action: none; }
-.grip.x { top: 22px; bottom: 22px; right: 0; width: 8px; cursor: ew-resize; }
+.grip.x { top: 22px; bottom: 22px; right: 0; width: 6px; cursor: ew-resize; }
 .grip.y { left: 22px; right: 22px; bottom: 0; height: 8px; cursor: ns-resize; }
 .left .grip.x { left: 0; right: auto; }
 .top .grip.y { top: 0; bottom: auto; }
@@ -317,8 +364,8 @@ html, body {
 }
 
 .history small { font-size: 12px; color: var(--muted); }
-.panel .history h2 { margin: 2px 0 4px; font-size: 15px; overflow-wrap: anywhere; }
-.history .said { margin: 0; overflow-wrap: anywhere; }
+.panel .history h2 { margin: 2px 0 4px; font-size: 15px; }
+.history .said { margin: 0; }
 
 .history blockquote {
   margin: 6px 0 0;
@@ -432,6 +479,8 @@ html, body {
   margin: 8px 0 0;
   white-space: pre-wrap;
 }
+/* An answer need not be in the language of the bubble. */
+.said, .panel h2 { unicode-bidi: plaintext; }
 
 .said.err { color: var(--warn); }
 
@@ -459,10 +508,9 @@ html, body {
   border-inline-start: 3px solid var(--line);
   color: var(--muted);
   font-size: 13px;
-  overflow-wrap: anywhere;
 }
 
-.panel .letter .said { margin: 0 0 10px; overflow-wrap: anywhere; }
+.panel .letter .said { margin: 0 0 10px; }
 .panel .letter h2.said { margin: 16px 0 4px; font-size: 15px; }
 .panel .letter header + h2.said { margin-top: 0; }
 .panel form.note { flex-direction: column; align-items: stretch; gap: 0; margin-top: 4px; }
@@ -480,10 +528,9 @@ html, body {
 .confirm p { margin: 4px 0; }
 .confirm .row { flex-wrap: wrap; }
 
-.confirm .path {
-  font: 12px/1.35 ui-monospace, Consolas, monospace;
-  overflow-wrap: anywhere;
-}
+/* Commands and paths run from left to right in every language. */
+.confirm :is(.path, pre) { direction: ltr; }
+.confirm .path { font: 12px/1.35 ui-monospace, Consolas, monospace; }
 
 .confirm pre {
   margin: 6px 0 0;
@@ -507,8 +554,8 @@ html, body {
   border-bottom: 1px solid var(--line);
 }
 
-.panel :is(.earlier, .next) h2 { margin: 0 0 4px; font-size: 15px; overflow-wrap: anywhere; }
-.earlier .said { margin: 0; overflow-wrap: anywhere; }
+.panel :is(.earlier, .next) h2 { margin: 0 0 4px; font-size: 15px; }
+.earlier .said { margin: 0; }
 
 .next {
   margin-top: 12px;

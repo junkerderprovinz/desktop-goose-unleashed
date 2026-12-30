@@ -102,6 +102,17 @@ impl Shell {
         self.paper.repaint();
     }
 
+    pub fn missed(&mut self, name: &str) {
+        self.paper.pictures.missed(name);
+        self.paper.repaint();
+    }
+
+    /// The letters of another alphabet have arrived.
+    pub fn fonts(&mut self) {
+        self.paper.letters.measure_anew();
+        self.paper.repaint();
+    }
+
     /// The memes the user gave to the helper on the screen.
     pub fn memes(&mut self, memes: Vec<ImageBitmap>) {
         let sizes = memes.iter().map(|m| Size::new(m.width().into(), m.height().into())).collect();
@@ -164,8 +175,20 @@ impl Shell {
         self.goose.input(Input::Words(json));
     }
 
-    pub fn clock(&mut self) {
-        self.goose.input(Input::Clock(moment()));
+    /// `duty` says whether this page is the one that looks after the reminders and the news.
+    pub fn clock(&mut self, duty: bool) {
+        self.goose.input(if duty { Input::Clock(moment()) } else { Input::Time(moment()) });
+    }
+
+    /// What another page has kept since this one was opened.
+    pub fn recall(&mut self, memory: &str) -> Result<(), JsError> {
+        self.goose.input(Input::Memory(read(memory)?));
+        Ok(())
+    }
+
+    /// The brain is behind a password this page does not know.
+    pub fn locked(&mut self) {
+        self.goose.input(Input::Locked);
     }
 
     pub fn calm(&mut self, calm: bool) {

@@ -1,5 +1,5 @@
 <script setup>
-import { t } from '../src/i18n.js';
+import { t } from './text.js';
 
 // view = { names: { goose, booh, raccoon } }
 defineProps({ view: { type: Object, required: true } });

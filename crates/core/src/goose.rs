@@ -151,6 +151,9 @@ impl Goose {
                 play.with(|w| w.tell_time(moment));
                 reminders::look(play);
             }
+            Input::Time(moment) => play.with(|w| w.tell_time(moment)),
+            Input::Memory(memory) => play.with(|w| w.recall(&memory)),
+            Input::Locked => play.ask_password(),
             Input::Pointer(at, look) => self.point(at, look),
             Input::Press(at) => self.press(at),
             Input::Release(at) => self.release(at),
@@ -1166,6 +1169,23 @@ pub(crate) mod tests {
         let effects = goose.step(16.);
         assert_eq!(tasks(&effects), [("And tomorrow?", vec![("Is it raining?", "Yes.")])]);
         assert_eq!(shown(&effects).unwrap().next.as_ref().unwrap().prompt, "In Ulm");
+    }
+
+    #[test]
+    fn without_a_task_she_asks_for_the_password_once_and_again_if_it_was_wrong() {
+        let mut goose = goose(json!({}));
+        goose.input(Input::Locked);
+        let effects = goose.step(16.);
+        let view = shown(&effects).unwrap();
+        assert_eq!((view.phase, view.wrong_password), ("lock", false));
+        goose.input(Input::Panel(PanelAct::Password { text: "bread".into() }));
+        assert!(goose.step(16.).contains(&Effect::Password("bread".into())));
+        assert!(!goose.play.with(|w| w.open));
+        goose.input(Input::Locked);
+        assert!(shown(&goose.step(16.)).unwrap().wrong_password);
+        goose.input(Input::Panel(PanelAct::Close));
+        goose.input(Input::Locked);
+        assert!(!goose.play.with(|w| w.open));
     }
 
     #[test]

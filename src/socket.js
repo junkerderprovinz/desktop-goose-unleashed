@@ -1,5 +1,7 @@
 // The way to the brain behind /agent on the server.
 
+import { session } from './storage.js';
+
 // The close code of the server for a wrong password.
 const LOCKED = 4401;
 
@@ -18,7 +20,7 @@ export class Problem extends Error {
 function socket() {
   const own = new WebSocket(new URL('agent', location.href.replace(/^http/, 'ws')));
   return new Promise((resolve, reject) => {
-    own.onopen = () => own.send(sessionStorage.getItem('goose-password') ?? '');
+    own.onopen = () => own.send(session.getItem('goose-password') ?? '');
     own.onclose = (e) => reject(e.code === LOCKED ? new Locked() : new Problem('noServer'));
     own.onmessage = () => resolve(own);
   });

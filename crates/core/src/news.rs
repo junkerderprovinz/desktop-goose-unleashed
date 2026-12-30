@@ -66,8 +66,17 @@ pub(crate) struct News {
 
 impl News {
     pub fn new(memory: &HashMap<String, String>) -> Self {
-        let known = memory.get(NEWS).and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default();
-        Self { known, ..Self::default() }
+        let mut news = Self::default();
+        news.recall(memory);
+        news
+    }
+
+    /// Drops what somebody has answered on another page by now.
+    pub fn recall(&mut self, memory: &HashMap<String, String>) {
+        let known: BTreeMap<_, Vec<String>> = memory.get(NEWS).and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default();
+        self.waiting.retain(|w| known.get(&w.feed).is_none_or(|ids| !ids.contains(&w.notice.id)));
+        self.known = known;
+        self.kept.clear();
     }
 
     fn take(&mut self, feed: Feed, now: f64) {
@@ -250,6 +259,16 @@ mod tests {
         let mut news = News::new(&memory);
         news.take(feed(&["c", "b", "a"]), 2.);
         assert_eq!(said(&mut news, 2.), ["c"]);
+    }
+
+    #[test]
+    fn what_was_answered_on_another_page_is_no_news() {
+        let mut news = News::default();
+        news.take(feed(&[]), 0.);
+        news.take(feed(&["c", "b", "a"]), 0.);
+        let known = serde_json::json!({ "1": ["a", "b"] }).to_string();
+        news.recall(&[(NEWS.to_string(), known)].into());
+        assert_eq!(said(&mut news, 0.), ["c"]);
     }
 
     #[test]

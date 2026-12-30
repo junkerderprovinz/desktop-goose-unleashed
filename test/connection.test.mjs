@@ -63,3 +63,10 @@ test('an edit without a new key remembers which ones were given', () => {
   assert.deepEqual(item, { client: 'server', sealed: ['key'], id: 7 });
   assert.deepEqual(safe, []);
 });
+
+test('a secret that is no longer wanted is taken out of the safe', () => {
+  const { item, safe } = seal(7, { client: 'server', sealed: ['TOKEN'], key: '' }, ['key', 'TOKEN', 'OTHER']);
+  assert.deepEqual(item.sealed, ['TOKEN']);
+  assert.deepEqual(safe, [[7, ''], ['7:OTHER', '']]);
+  assert.equal('sealed' in seal(7, { client: 'server', sealed: [], key: '' }, ['key']).item, false);
+});

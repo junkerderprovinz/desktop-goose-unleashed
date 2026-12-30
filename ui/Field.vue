@@ -1,9 +1,9 @@
 <script setup>
 import { useTemplateRef } from 'vue';
-import { t } from '../src/i18n.js';
 import Act from './Act.vue';
 import Shots from './Shots.vue';
 import { sendOnEnter } from './enter.js';
+import { t } from './text.js';
 
 // loot = what `gather` returns
 const props = defineProps({

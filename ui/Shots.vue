@@ -1,5 +1,5 @@
 <script setup>
-import { t } from '../src/i18n.js';
+import { t } from './text.js';
 
 defineProps({ pictures: { type: Array, required: true }, loose: Boolean });
 const emit = defineEmits(['remove']);

@@ -3,6 +3,8 @@ import Menu from './Menu.vue';
 import Panel from './Panel.vue';
 import Picker from './Picker.vue';
 
+export { picksWord } from './enter.js';
+
 // Draws into an element of the page. show() takes fresh props each time, or null to put it away,
 // and resolves once the element has its new size. `always` are props that stay as they are.
 const mounting = (component) => (el, onAct, always) => {
