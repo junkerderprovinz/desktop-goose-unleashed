@@ -353,6 +353,9 @@
   "brain": "Creier de împrumut",
   "brainHint": "Un creier de gâscă e cât o boabă de strugure, așa că împrumută unul.",
   "noBrain": "Fără creier",
+  "painter": "Cutie de vopsele",
+  "painterHint": "Cu un serviciu de imagini pictează tot ce îi ceri.",
+  "noPainter": "Încă fără vopsele",
   "thinking": "Se gândește",
   "use": "Folosește",
   "test": "Testează",
@@ -409,6 +412,10 @@
         "Orice vorbește API-ul OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Cine pictează?",
+    "hint": "Majoritatea serviciilor cer bani pentru fiecare imagine. Întreabă mai întâi, dacă nu i-ai permis totul."
   },
   "fields": {
     "command": [

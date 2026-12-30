@@ -19,6 +19,7 @@ export const agent = {
   agenda: (calendars, from, to) => ask({ wish: 'agenda', calendars, from, to }),
   news: (feeds) => ask({ wish: 'news', feeds }),
   models: (brain) => ask({ wish: 'models', brain }),
+  painters: (painter) => ask({ wish: 'painters', painter }),
   search: (query) => ask({ wish: 'search', query }),
   keep: (id, value) => ask({ wish: 'keep', id, value }),
 };

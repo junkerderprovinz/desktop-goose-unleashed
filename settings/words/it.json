@@ -353,6 +353,9 @@
   "brain": "Cervello in prestito",
   "brainHint": "Un cervello d’oca pesa come un acino d’uva, quindi ne prende uno in prestito.",
   "noBrain": "Nessun cervello",
+  "painter": "Scatola dei colori",
+  "painterHint": "Con un servizio di immagini dipinge quello che le chiedi.",
+  "noPainter": "Ancora niente colori",
   "thinking": "Ci pensa",
   "use": "Usa",
   "test": "Prova",
@@ -409,6 +412,10 @@
         "Qualsiasi cosa che parli l’API di OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Chi dipinge?",
+    "hint": "La maggior parte dei servizi fa pagare ogni immagine. Prima chiede, a meno che tu non le abbia permesso tutto."
   },
   "fields": {
     "command": [

@@ -353,6 +353,9 @@
   "brain": "Lånad hjärna",
   "brainHint": "En gåshjärna väger ungefär som en vindruva, så hon lånar en.",
   "noBrain": "Ingen hjärna",
+  "painter": "Färglåda",
+  "painterHint": "Med en bildtjänst målar hon det du ber henne om.",
+  "noPainter": "Ingen färg än",
   "thinking": "Tänker",
   "use": "Använd",
   "test": "Testa",
@@ -409,6 +412,10 @@
         "Allt som talar OpenAI API."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Vem står för målandet?",
+    "hint": "De flesta tjänster tar betalt för varje bild. Hon frågar först, om hon inte får göra allt."
   },
   "fields": {
     "command": [

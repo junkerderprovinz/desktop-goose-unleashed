@@ -353,6 +353,9 @@
   "brain": "Izposojeni možgani",
   "brainHint": "Gosji možgani tehtajo približno kot grozdna jagoda, zato si jih sposodi.",
   "noBrain": "Brez možganov",
+  "painter": "Škatla z barvami",
+  "painterHint": "S storitvijo za slike naslika vse, kar jo prosiš.",
+  "noPainter": "Barv še ni",
   "thinking": "Razmišlja",
   "use": "Uporabi",
   "test": "Preizkusi",
@@ -409,6 +412,10 @@
         "Vse, kar govori API od OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Kdo bo slikal?",
+    "hint": "Večina storitev zaračuna vsako sliko. Prej vpraša, razen če ji je dovoljeno vse."
   },
   "fields": {
     "command": [

@@ -353,6 +353,9 @@
   "brain": "Ödünç beyin",
   "brainHint": "Kaz beyni bir üzüm tanesi kadardır, o yüzden ödünç alır.",
   "noBrain": "Beyin yok",
+  "painter": "Boya kutusu",
+  "painterHint": "Bir resim hizmetiyle ondan ne istersen çizer.",
+  "noPainter": "Henüz boya yok",
   "thinking": "Düşünüyor",
   "use": "Kullan",
   "test": "Dene",
@@ -409,6 +412,10 @@
         "OpenAI API’sini konuşan her şey."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Kim resim yapacak?",
+    "hint": "Çoğu hizmet her resim için ücret alır. Her şeye izin vermediysen önce sorar."
   },
   "fields": {
     "command": [

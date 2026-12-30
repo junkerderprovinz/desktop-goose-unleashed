@@ -353,6 +353,9 @@
   "brain": "Pożyczony mózg",
   "brainHint": "Gęsi mózg waży mniej więcej tyle co winogrono, więc pożycza cudzy.",
   "noBrain": "Bez mózgu",
+  "painter": "Pudełko farb",
+  "painterHint": "Dzięki usłudze obrazków maluje, o co ją poprosisz.",
+  "noPainter": "Farb jeszcze brak",
   "thinking": "Myślenie",
   "use": "Użyj",
   "test": "Testuj",
@@ -409,6 +412,10 @@
         "Wszystko, co mówi przez API OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Kto będzie malować?",
+    "hint": "Większość usług pobiera opłatę za każdy obrazek. Najpierw pyta, chyba że wolno jej wszystko."
   },
   "fields": {
     "command": [

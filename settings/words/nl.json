@@ -353,6 +353,9 @@
   "brain": "Geleend brein",
   "brainHint": "Een ganzenbrein weegt ongeveer zoveel als een druif, dus leent ze er een.",
   "noBrain": "Geen brein",
+  "painter": "Verfdoos",
+  "painterHint": "Met een beelddienst schildert ze wat je haar vraagt.",
+  "noPainter": "Nog geen verf",
   "thinking": "Denkt na",
   "use": "Gebruiken",
   "test": "Testen",
@@ -409,6 +412,10 @@
         "Alles wat de OpenAI-API spreekt."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Wie doet het schilderwerk?",
+    "hint": "De meeste diensten rekenen per plaatje. Ze vraagt het eerst, tenzij ze alles van je mag."
   },
   "fields": {
     "command": [

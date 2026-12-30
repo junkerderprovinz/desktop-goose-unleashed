@@ -353,6 +353,9 @@
   "brain": "Cérebro emprestado",
   "brainHint": "Um cérebro de ganso pesa como uma uva, por isso pede um emprestado.",
   "noBrain": "Sem cérebro",
+  "painter": "Caixa de tintas",
+  "painterHint": "Com um serviço de imagens, pinta o que lhe pedires.",
+  "noPainter": "Ainda sem tinta",
   "thinking": "A pensar",
   "use": "Usar",
   "test": "Testar",
@@ -409,6 +412,10 @@
         "Tudo o que fale a API da OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Quem pinta?",
+    "hint": "A maioria dos serviços cobra por cada imagem. Pergunta primeiro, a não ser que lhe tenhas permitido tudo."
   },
   "fields": {
     "command": [

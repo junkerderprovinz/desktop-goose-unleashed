@@ -353,6 +353,9 @@
   "brain": "Maileguzko garuna",
   "brainHint": "Antzara baten garunak mahats ale batek adina pisatzen du, beraz bat maileguan hartzen du.",
   "noBrain": "Garunik ez",
+  "painter": "Margo kutxa",
+  "painterHint": "Irudi zerbitzu batekin eskatzen diozuna margotzen du.",
+  "noPainter": "Oraindik margorik ez",
   "thinking": "Pentsatzen",
   "use": "Erabili",
   "test": "Probatu",
@@ -409,6 +412,10 @@
         "OpenAI APIa hitz egiten duen edozer."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Nork margotuko du?",
+    "hint": "Zerbitzu gehienek irudi bakoitza kobratzen dute. Aurretik galdetzen du, dena baimendu ez badiozu."
   },
   "fields": {
     "command": [

@@ -353,6 +353,9 @@
   "brain": "Lånt hjerne",
   "brainHint": "En gåsehjerne vejer omtrent som en vindrue, så hun låner en.",
   "noBrain": "Ingen hjerne",
+  "painter": "Farvelade",
+  "painterHint": "Med en billedtjeneste maler hun det, du beder hende om.",
+  "noPainter": "Ingen maling endnu",
   "thinking": "Tænker",
   "use": "Brug",
   "test": "Test",
@@ -409,6 +412,10 @@
         "Alt, der taler OpenAI API."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Hvem skal male?",
+    "hint": "De fleste tjenester tager penge for hvert billede. Hun spørger først, medmindre hun må alt."
   },
   "fields": {
     "command": [

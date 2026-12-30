@@ -2,7 +2,7 @@
 import { Card, ConnectionRow, FieldRow, FieldRowGroup, TextField } from '@glimstone/vue';
 import { agent } from '../../src/agent.js';
 import { change } from '../../src/store.js';
-import { BRAINS, KNIGHTSIGHT, onServer, TOOLS } from '../kinds.js';
+import { BRAINS, KNIGHTSIGHT, onServer, PAINTERS, TOOLS } from '../kinds.js';
 import AskRow from '../parts/AskRow.vue';
 import ConnectionsCard from '../parts/ConnectionsCard.vue';
 import Switch from '../parts/Switch.vue';
@@ -26,6 +26,7 @@ function sightHint() {
 }
 
 const greet = async (brain) => (await agent.greet(brain)) || t().someoneHome;
+const visit = (painter) => agent.painters(painter).then(() => t().someoneHome);
 const knock = async (tool) => t().toolsFound.replace('{n}', (await agent.knock(tool)).length);
 </script>
 
@@ -42,6 +43,18 @@ const knock = async (tool) => t().toolsFound.replace('{n}', (await agent.knock(t
     :use="(brain) => change({ brain })"
     :test="greet"
     @change="keepBrains"
+  />
+  <ConnectionsCard
+    :title="t().painter"
+    :hint="t().painterHint"
+    :kinds="PAINTERS"
+    :wording="{ ...t().brainWindow, ...t().painterWindow }"
+    :empty="t().noPainter"
+    art="brain"
+    single
+    :list="state.painter ? [state.painter] : []"
+    :test="visit"
+    @change="change({ painter: $event[0] ?? null })"
   />
   <ConnectionsCard
     :title="t().tools"

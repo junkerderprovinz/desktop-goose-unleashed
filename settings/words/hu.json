@@ -353,6 +353,9 @@
   "brain": "Kölcsönagy",
   "brainHint": "Egy libaagy nagyjából annyit nyom, mint egy szőlőszem, ezért kölcsönkér egyet.",
   "noBrain": "Nincs agy",
+  "painter": "Festékkészlet",
+  "painterHint": "Egy képszolgáltatással megfesti, amit kérsz tőle.",
+  "noPainter": "Még nincs festék",
   "thinking": "Gondolkodik",
   "use": "Használat",
   "test": "Próba",
@@ -409,6 +412,10 @@
         "Bármi, ami beszéli az OpenAI API-t."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Ki fessen?",
+    "hint": "A legtöbb szolgáltatás minden képért pénzt kér. Előbb megkérdez, hacsak nem engedtél meg neki mindent."
   },
   "fields": {
     "command": [

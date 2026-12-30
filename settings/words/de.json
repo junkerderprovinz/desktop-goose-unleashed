@@ -353,6 +353,9 @@
   "brain": "Geliehenes Gehirn",
   "brainHint": "Ein Gänsehirn ist etwa so groß wie eine Weintraube, also wird eins geliehen.",
   "noBrain": "Kein Gehirn",
+  "painter": "Malkasten",
+  "painterHint": "Mit einem Bilderdienst malt sie dir, was du dir wünschst.",
+  "noPainter": "Noch keine Farbe",
   "thinking": "Denkt gerade",
   "use": "Benutzen",
   "test": "Testen",
@@ -409,6 +412,10 @@
         "Alles, was die OpenAI-API spricht."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Wer soll malen?",
+    "hint": "Bei den meisten Diensten kostet jedes Bild etwas. Sie fragt vorher, außer du hast ihr alles erlaubt."
   },
   "fields": {
     "command": [

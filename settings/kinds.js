@@ -63,6 +63,14 @@ export const BRAINS = {
     local('vllm', 'vLLM', MARKS.vllm, 'http://localhost:8000/v1'),
     { ...local('other', 'OpenAI API', GLYPHS.Link, 'https://'), last: true },
   ],
+  models: agent.models,
+};
+
+// Only services with the picture API of OpenAI.
+export const PAINTERS = {
+  groups: ['key', 'local'],
+  items: BRAINS.items.filter(({ id }) => ['google', 'grok', 'openai', 'openrouter', 'localai', 'other'].includes(id)),
+  models: agent.painters,
 };
 
 export const CALENDARS = {

@@ -353,6 +353,9 @@
   "brain": "Cervell manllevat",
   "brainHint": "Un cervell d’oca pesa com un gra de raïm, així que en manlleva un.",
   "noBrain": "Sense cervell",
+  "painter": "Capsa de pintures",
+  "painterHint": "Amb un servei d’imatges pinta tot el que li demanis.",
+  "noPainter": "Encara no hi ha pintura",
   "thinking": "Pensant",
   "use": "Fes servir",
   "test": "Prova",
@@ -409,6 +412,10 @@
         "Qualsevol cosa que parli l’API d’OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Qui pinta aquí?",
+    "hint": "La majoria de serveis cobren per cada imatge. Primer pregunta, tret que li ho hagis permès tot."
   },
   "fields": {
     "command": [

@@ -227,3 +227,32 @@ test('a key the connection needs can only be replaced', async () => {
   assert.ok(!buttons('Remove').some((b) => b.closest('[data-glim=PickerWindow]')));
   close();
 });
+
+test('a service that paints is picked once, keeps its key in the safe and can go again', async () => {
+  answers.painters = () => ({ result: ['flux'] });
+  const { buttons, press, type, row, close } = await open({ brains: [claude], brain: 1 });
+  assert.equal(saved().painter, undefined);
+  const add = buttons('Connect').length;
+  await press('Connect', 1);
+  assert.equal(buttons('Mistral').length, 0);
+  await press('OpenAI');
+  await type('Key', 'sesame');
+  await pause(600);
+  assert.deepEqual([wishes('painters').at(-1).painter.key, wishes('models').length], ['sesame', 0]);
+  await press('Back');
+  await press('LocalAI');
+  await type('Key', 'sesame');
+  await press('Connect', -1);
+  const { painter } = saved();
+  assert.deepEqual([painter.client, painter.key, painter.sealed], ['localai', undefined, ['key']]);
+  assert.deepEqual(wishes('keep').map(({ id, value }) => [id, value]), [[painter.id, 'sesame']]);
+  assert.equal(buttons('Connect').length, add - 1);
+
+  await press('Test', -1);
+  assert.match(row('LocalAI').textContent, /Connected/);
+  await press('Remove', -1);
+  await press('Really remove?', -1);
+  assert.equal(saved().painter, null);
+  assert.deepEqual(wishes('keep').at(-1), { wish: 'keep', id: painter.id, value: '' });
+  close();
+});

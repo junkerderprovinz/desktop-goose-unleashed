@@ -353,6 +353,9 @@
   "brain": "Borrowed brain",
   "brainHint": "A goose brain weighs about as much as a grape, so it borrows one.",
   "noBrain": "No brain",
+  "painter": "Paint box",
+  "painterHint": "With a picture service she paints whatever you ask her for.",
+  "noPainter": "No paint yet",
   "thinking": "Thinking",
   "use": "Use",
   "test": "Test",
@@ -409,6 +412,10 @@
         "Anything that speaks the OpenAI API."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Who does the painting?",
+    "hint": "Most services charge for each picture. She asks first, unless you allowed her everything."
   },
   "fields": {
     "command": [

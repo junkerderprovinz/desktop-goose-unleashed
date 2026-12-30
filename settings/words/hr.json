@@ -353,6 +353,9 @@
   "brain": "Posuđeni mozak",
   "brainHint": "Gusji mozak teži otprilike kao zrno grožđa, pa ga posuđuje.",
   "noBrain": "Bez mozga",
+  "painter": "Kutija s bojama",
+  "painterHint": "Uz uslugu za slike naslika sve što je zamoliš.",
+  "noPainter": "Još nema boja",
   "thinking": "Razmišlja",
   "use": "Koristi",
   "test": "Isprobaj",
@@ -409,6 +412,10 @@
         "Sve što govori OpenAI API."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Tko će slikati?",
+    "hint": "Većina usluga naplaćuje svaku sliku. Prvo pita, osim ako joj je sve dopušteno."
   },
   "fields": {
     "command": [

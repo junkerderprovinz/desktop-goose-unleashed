@@ -136,6 +136,7 @@ function follow(e) {
               :model-value="form.model"
               :item="{ ...form, address, client: kind.id }"
               :name="label"
+              :list="kinds.models"
               :needed="!isOptional(kind, name)"
               @update:model-value="put(name, $event)"
             />

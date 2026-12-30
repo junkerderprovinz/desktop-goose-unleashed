@@ -353,6 +353,9 @@
   "brain": "借来的大脑",
   "brainHint": "鹅脑大约一颗葡萄重，所以得借一个。",
   "noBrain": "没有大脑",
+  "painter": "颜料盒",
+  "painterHint": "接上图片服务，你让她画什么她就画什么。",
+  "noPainter": "还没有颜料",
   "thinking": "思考中",
   "use": "使用",
   "test": "测试",
@@ -409,6 +412,10 @@
         "任何兼容OpenAI API的服务。"
       ]
     }
+  },
+  "painterWindow": {
+    "title": "谁来画？",
+    "hint": "大多数服务按张收费。她会先问你，除非你什么都允许了。"
   },
   "fields": {
     "command": [

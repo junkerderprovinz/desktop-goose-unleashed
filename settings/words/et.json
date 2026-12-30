@@ -353,6 +353,9 @@
   "brain": "Laenatud aju",
   "brainHint": "Hane aju kaalub umbes sama palju kui viinamari, seega ta laenab ühe.",
   "noBrain": "Aju pole",
+  "painter": "Värvikarp",
+  "painterHint": "Pilditeenusega maalib ta kõike, mida temalt palud.",
+  "noPainter": "Värve veel pole",
   "thinking": "Mõtleb",
   "use": "Kasuta",
   "test": "Proovi",
@@ -409,6 +412,10 @@
         "Kõik, mis räägib OpenAI API-t."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Kes maalimise ära teeb?",
+    "hint": "Enamik teenuseid võtab iga pildi eest raha. Ta küsib enne, kui sa pole talle kõike lubanud."
   },
   "fields": {
     "command": [

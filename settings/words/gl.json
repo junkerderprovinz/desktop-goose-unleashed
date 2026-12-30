@@ -353,6 +353,9 @@
   "brain": "Cerebro prestado",
   "brainHint": "Un cerebro de oca pesa como unha uva, así que pide un prestado.",
   "noBrain": "Sen cerebro",
+  "painter": "Caixa de pinturas",
+  "painterHint": "Cun servizo de imaxes pinta o que lle pidas.",
+  "noPainter": "Aínda sen pintura",
   "thinking": "Pensando",
   "use": "Usar",
   "test": "Probar",
@@ -409,6 +412,10 @@
         "Calquera cousa que fale a API de OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Quen pinta aquí?",
+    "hint": "A maioría dos servizos cobran por cada imaxe. Pregunta antes, agás que lle permitises todo."
   },
   "fields": {
     "command": [

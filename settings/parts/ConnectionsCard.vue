@@ -20,6 +20,8 @@ const props = defineProps({
   active: { type: Number, default: undefined },
   test: { type: Function, required: true },
   use: { type: Function, default: undefined },
+  // Whether there is room for one only.
+  single: Boolean,
 });
 const emit = defineEmits(['change']);
 
@@ -71,7 +73,7 @@ function remove(item) {
       />
     </div>
     <EmptyState v-if="bare" nested :glyph="scene" :title="empty" />
-    <div :class="bare ? 'glim-empty-foot' : 'foot'"><Button :label="t().add" label-key="Add" @click="open = {}" /></div>
+    <div v-if="!single || bare" :class="bare ? 'glim-empty-foot' : 'foot'"><Button :label="t().add" label-key="Add" @click="open = {}" /></div>
     <ConnectWindow v-if="open" :kinds="kinds" :wording="wording" :edited="open.edited" :save="save" @close="open = null" />
   </Card>
 </template>

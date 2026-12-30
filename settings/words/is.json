@@ -353,6 +353,9 @@
   "brain": "Lánsheili",
   "brainHint": "Gæsarheili vegur álíka og vínber, svo hún fær einn lánaðan.",
   "noBrain": "Enginn heili",
+  "painter": "Litakassi",
+  "painterHint": "Með myndaþjónustu málar hún það sem þú biður um.",
+  "noPainter": "Engir litir enn",
   "thinking": "Hugsar",
   "use": "Nota",
   "test": "Prófa",
@@ -409,6 +412,10 @@
         "Allt sem talar OpenAI API."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Hver á að mála?",
+    "hint": "Flestar þjónustur rukka fyrir hverja mynd. Hún spyr fyrst, nema þú hafir leyft henni allt."
   },
   "fields": {
     "command": [

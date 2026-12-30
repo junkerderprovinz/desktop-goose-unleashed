@@ -353,6 +353,9 @@
   "brain": "Lainatut aivot",
   "brainHint": "Hanhen aivot painavat suunnilleen rypäleen verran, joten ne lainataan.",
   "noBrain": "Ei aivoja",
+  "painter": "Värilaatikko",
+  "painterHint": "Kuvapalvelun avulla hän maalaa mitä vain pyydät.",
+  "noPainter": "Ei vielä värejä",
   "thinking": "Miettii",
   "use": "Käytä",
   "test": "Testaa",
@@ -409,6 +412,10 @@
         "Mikä tahansa, joka puhuu OpenAI API:a."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Kuka hoitaa maalaamisen?",
+    "hint": "Useimmat palvelut veloittavat jokaisesta kuvasta. Hän kysyy ensin, ellet ole sallinut hänelle kaikkea."
   },
   "fields": {
     "command": [

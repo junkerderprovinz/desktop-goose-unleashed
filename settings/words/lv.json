@@ -353,6 +353,9 @@
   "brain": "Aizņemtas smadzenes",
   "brainHint": "Zoss smadzenes sver apmēram kā vīnoga, tāpēc viņa aizņemas.",
   "noBrain": "Bez smadzenēm",
+  "painter": "Krāsu kaste",
+  "painterHint": "Ar attēlu pakalpojumu viņa uzglezno visu, ko palūdz.",
+  "noPainter": "Krāsu vēl nav",
   "thinking": "Domā",
   "use": "Lietot",
   "test": "Pārbaudīt",
@@ -409,6 +412,10 @@
         "Viss, kas runā OpenAI API."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Kurš gleznos?",
+    "hint": "Lielākā daļa pakalpojumu prasa maksu par katru attēlu. Viņa vispirms pajautā, ja vien neesi viņai atļāvis visu."
   },
   "fields": {
     "command": [

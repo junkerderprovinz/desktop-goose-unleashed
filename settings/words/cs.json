@@ -353,6 +353,9 @@
   "brain": "Vypůjčený mozek",
   "brainHint": "Husí mozek váží asi jako hrozen, tak si půjčuje cizí.",
   "noBrain": "Bez mozku",
+  "painter": "Barvičky",
+  "painterHint": "Se službou na obrázky namaluje, o co si řekneš.",
+  "noPainter": "Zatím žádné barvy",
   "thinking": "Přemýšlí",
   "use": "Použít",
   "test": "Vyzkoušet",
@@ -409,6 +412,10 @@
         "Cokoli, co mluví přes API od OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Kdo bude malovat?",
+    "hint": "Většina služeb si účtuje každý obrázek. Nejdřív se zeptá, pokud nemá dovoleno všechno."
   },
   "fields": {
     "command": [

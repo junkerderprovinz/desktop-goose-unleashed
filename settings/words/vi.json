@@ -353,6 +353,9 @@
   "brain": "Não đi mượn",
   "brainHint": "Não ngỗng nặng cỡ quả nho, nên phải đi mượn.",
   "noBrain": "Không não",
+  "painter": "Hộp màu",
+  "painterHint": "Có dịch vụ vẽ tranh, cô ấy vẽ mọi thứ bạn nhờ.",
+  "noPainter": "Chưa có màu",
   "thinking": "Đang nghĩ",
   "use": "Dùng",
   "test": "Thử",
@@ -409,6 +412,10 @@
         "Bất cứ thứ gì nói được API của OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Ai sẽ vẽ?",
+    "hint": "Hầu hết dịch vụ tính tiền từng bức tranh. Cô ấy hỏi trước, trừ khi bạn đã cho phép tất cả."
   },
   "fields": {
     "command": [

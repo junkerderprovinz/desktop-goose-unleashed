@@ -2,12 +2,16 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { TextField } from '@glimstone/vue';
 import { Select } from '@glimstone/vue/Select';
-import { agent } from '../../src/agent.js';
 import { sorry } from '../kinds.js';
 import { t } from '../text.js';
 
 // Offers what the connection has. Where it keeps no list, the name is typed.
-const props = defineProps({ item: { type: Object, required: true }, name: { type: String, required: true }, needed: Boolean });
+const props = defineProps({
+  item: { type: Object, required: true },
+  name: { type: String, required: true },
+  list: { type: Function, required: true },
+  needed: Boolean,
+});
 const model = defineModel({ type: String, required: true });
 
 const found = shallowRef([]);
@@ -20,7 +24,7 @@ watch(
   (_, __, onCleanup) => {
     let gone = false;
     const later = setTimeout(async () => {
-      const { list, error } = await agent.models(props.item).then((list) => ({ list }), (error) => ({ list: [], error }));
+      const { list, error } = await props.list(props.item).then((list) => ({ list }), (error) => ({ list: [], error }));
       if (gone) return;
       found.value = list;
       trouble.value = error && isGiven(props.item) ? sorry(error, props.name) : '';

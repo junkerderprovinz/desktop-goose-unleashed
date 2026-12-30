@@ -353,6 +353,9 @@
   "brain": "빌린 두뇌",
   "brainHint": "거위 뇌는 포도알만 해서 하나 빌려 써요.",
   "noBrain": "두뇌 없음",
+  "painter": "물감 상자",
+  "painterHint": "그림 서비스가 있으면 부탁한 그림을 그려 줘요.",
+  "noPainter": "아직 물감 없음",
   "thinking": "생각 중",
   "use": "사용",
   "test": "테스트",
@@ -409,6 +412,10 @@
         "OpenAI API를 쓰는 모든 것."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "그림은 누가 그릴까요?",
+    "hint": "대부분의 서비스는 그림 한 장마다 요금을 받아요. 모두 허락해 두지 않았다면 먼저 물어봐요."
   },
   "fields": {
     "command": [

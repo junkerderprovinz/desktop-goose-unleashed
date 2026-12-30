@@ -353,6 +353,9 @@
   "brain": "Skolintos smegenys",
   "brainHint": "Žąsies smegenys sveria maždaug kaip vynuogė, todėl ji pasiskolina.",
   "noBrain": "Be smegenų",
+  "painter": "Dažų dėžutė",
+  "painterHint": "Su paveikslėlių paslauga ji nupiešia, ko tik paprašai.",
+  "noPainter": "Dažų dar nėra",
   "thinking": "Galvoja",
   "use": "Naudoti",
   "test": "Išbandyti",
@@ -409,6 +412,10 @@
         "Viskas, kas kalba OpenAI API."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Kas pieš?",
+    "hint": "Dauguma paslaugų ima mokestį už kiekvieną paveikslėlį. Ji pirma paklausia, nebent leidai jai viską."
   },
   "fields": {
     "command": [

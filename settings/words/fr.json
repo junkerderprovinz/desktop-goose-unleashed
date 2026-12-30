@@ -353,6 +353,9 @@
   "brain": "Cerveau d’emprunt",
   "brainHint": "Un cerveau d’oie pèse à peu près un grain de raisin, alors elle en emprunte un.",
   "noBrain": "Pas de cerveau",
+  "painter": "Boîte de peinture",
+  "painterHint": "Avec un service d’images, elle peint ce que tu lui demandes.",
+  "noPainter": "Pas encore de peinture",
   "thinking": "Réflexion",
   "use": "Utiliser",
   "test": "Tester",
@@ -409,6 +412,10 @@
         "Tout ce qui parle l’API OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Qui peint ?",
+    "hint": "La plupart des services font payer chaque image. Elle demande d’abord, sauf si tu lui as tout permis."
   },
   "fields": {
     "command": [

@@ -353,6 +353,9 @@
   "brain": "Otak pinjaman",
   "brainHint": "Otak angsa cuma seberat sebutir anggur, jadi dia pinjam.",
   "noBrain": "Tanpa otak",
+  "painter": "Kotak cat",
+  "painterHint": "Dengan layanan gambar, dia melukis apa saja yang kamu minta.",
+  "noPainter": "Belum ada cat",
   "thinking": "Berpikir",
   "use": "Pakai",
   "test": "Tes",
@@ -409,6 +412,10 @@
         "Apa saja yang bisa API OpenAI."
       ]
     }
+  },
+  "painterWindow": {
+    "title": "Siapa yang melukis?",
+    "hint": "Kebanyakan layanan menagih setiap gambar. Dia tanya dulu, kecuali kamu sudah mengizinkan semuanya."
   },
   "fields": {
     "command": [
