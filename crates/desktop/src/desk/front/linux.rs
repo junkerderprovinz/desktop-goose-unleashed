@@ -15,8 +15,10 @@ x11rb::atom_manager! {
     Atoms: AtomsCookie {
         _NET_ACTIVE_WINDOW,
         _NET_CLIENT_LIST,
+        _NET_CURRENT_DESKTOP,
         _NET_FRAME_EXTENTS,
         _NET_MOVERESIZE_WINDOW,
+        _NET_WM_DESKTOP,
         _NET_WM_PID,
         _NET_WM_STATE,
         _NET_WM_STATE_ABOVE,
@@ -58,6 +60,12 @@ impl Display {
         reply.and_then(|r| r.value32().map(Iterator::collect)).unwrap_or_default()
     }
 
+    /// Many window managers do not call a window hidden that is only on another virtual desktop.
+    fn is_shown(&self, window: Window) -> bool {
+        let here = is_on(&self.values(window, self.atoms._NET_WM_DESKTOP), &self.values(self.root, self.atoms._NET_CURRENT_DESKTOP));
+        here && !self.values(window, self.atoms._NET_WM_STATE).contains(&self.atoms._NET_WM_STATE_HIDDEN)
+    }
+
     /// Both names of a window, each with a zero behind it.
     fn names(&self, window: Window) -> Vec<u8> {
         let class = self.link.get_property(false, window, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 64).ok().and_then(|c| c.reply().ok());
@@ -70,6 +78,12 @@ impl Display {
         let _ = self.link.send_event(false, self.root, mask, event);
         let _ = self.link.flush();
     }
+}
+
+/// Whether a window of this desktop is to be seen while that one is. Not every window manager has several of them.
+fn is_on(own: &[u32], current: &[u32]) -> bool {
+    const ALL: u32 = u32::MAX;
+    own.first().zip(current.first()).is_none_or(|(own, current)| own == current || *own == ALL)
 }
 
 /// GTK writes one of the names with a capital letter.
@@ -115,7 +129,7 @@ pub fn maximized(id: u64) -> bool {
 pub fn shown() -> Vec<u64> {
     let Some(d) = display() else { return Vec::new() };
     let windows = d.values(d.root, d.atoms._NET_CLIENT_LIST).into_iter();
-    windows.filter(|window| !d.values(*window, d.atoms._NET_WM_STATE).contains(&d.atoms._NET_WM_STATE_HIDDEN)).map(u64::from).collect()
+    windows.filter(|window| d.is_shown(*window)).map(u64::from).collect()
 }
 
 pub fn is_game(id: u64) -> bool {
@@ -128,9 +142,9 @@ pub fn is_game(id: u64) -> bool {
 
 pub fn full_screen(id: u64, screen: Rect) -> bool {
     display().is_some_and(|d| {
-        let state = d.values(id as Window, d.atoms._NET_WM_STATE);
-        state.contains(&d.atoms._NET_WM_STATE_FULLSCREEN)
-            && !state.contains(&d.atoms._NET_WM_STATE_HIDDEN)
+        let window = id as Window;
+        d.values(window, d.atoms._NET_WM_STATE).contains(&d.atoms._NET_WM_STATE_FULLSCREEN)
+            && d.is_shown(window)
             && rect(id).is_some_and(|rect| covers(rect, screen))
     })
 }
@@ -216,5 +230,13 @@ mod tests {
     fn a_windows_game_is_known_by_its_window() {
         assert!(is_game_name(b"steam_app_1091500\0steam_app_1091500\0"));
         assert!(!is_game_name(b"steam\0steam\0"));
+    }
+
+    #[test]
+    fn a_window_on_another_desktop_is_not_to_be_seen() {
+        assert!(is_on(&[1], &[1]));
+        assert!(is_on(&[u32::MAX], &[1]));
+        assert!(!is_on(&[2], &[1]));
+        assert!(is_on(&[], &[1]) && is_on(&[2], &[]));
     }
 }
