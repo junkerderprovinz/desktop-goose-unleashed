@@ -4,7 +4,7 @@ use std::iter;
 
 use kurbo::{Affine, Point, Rect, Size, Vec2};
 
-use crate::bubble::{Side, grip, seat};
+use crate::bubble::{Side, beside, grip, seat, side};
 use crate::canvas::{Canvas, Group, Typesetter};
 use crate::figure::{Act, Body};
 use crate::habits::{self, Habits};
@@ -166,11 +166,8 @@ impl Goose {
                 }
             }
             Input::PanelSize(size) => {
-                let first = self.panel.is_none();
                 self.panel = Some(size);
-                if first {
-                    play.with(|w| w.face_the_panel(size));
-                }
+                play.with(|w| w.face_the_panel(size));
             }
             Input::Panel(act) => play.panel(act),
             Input::Brain(task, news) => {
@@ -394,8 +391,9 @@ impl Goose {
         // Until the shell has measured it, a usual size gives it a place to appear.
         let size = self.panel.unwrap_or(Size::new(360., 260.));
         self.play.with(|w| {
-            let place = w.open.then(|| seat(w.size, &w.speaker(), size))?;
-            let grip = grip(w.size, &w.speaker(), size);
+            let side = w.open.then(|| w.side_of_the_panel(size))?;
+            let place = beside(w.size, &w.speaker(), size, side);
+            let grip = grip(w.size, &w.speaker(), size, side);
             Some(Seat { at: place.at, outline: place.outline(size).to_svg(), grip })
         })
     }
@@ -573,9 +571,17 @@ impl World {
         self.effects.push(Effect::Menu { at, name, acts });
     }
 
+    // An answer gets longer while it is read, so its panel takes a place where it has room for that from the start.
+    fn side_of_the_panel(&self, size: Size) -> Side {
+        const LONG: Size = Size::new(560., 480.);
+        let long = self.has_task().then(|| Size::new(size.width.max(LONG.width), size.height.max(LONG.height)));
+        let sides = long.into_iter().chain([size]).find_map(|size| side(self.size, &self.speaker(), size));
+        sides.unwrap_or(Side::Bottom)
+    }
+
     // Beside the panel she looks at it.
     fn face_the_panel(&mut self, size: Size) {
-        match seat(self.size, &self.speaker(), size).side {
+        match self.side_of_the_panel(size) {
             Side::Left => self.g.dir = 1.,
             Side::Right => self.g.dir = -1.,
             _ => {}
@@ -1060,6 +1066,24 @@ pub(crate) mod tests {
             done.is_some()
         }));
         assert_eq!(result, goose.play.with(|w| w.text("demoText.shoppingDone")));
+    }
+
+    #[test]
+    fn the_panel_keeps_its_place_while_an_answer_grows() {
+        let mut goose = goose(json!({}));
+        goose.play.with(|w| w.g.at = Point::new(900., 420.));
+        goose.input(Input::Menu(MenuAct::Ask));
+        let left = |goose: &mut Goose, height: f64| {
+            goose.input(Input::PanelSize(Size::new(420. + height / 4., height)));
+            goose.panel().unwrap().at.x
+        };
+        let above = left(&mut goose, 200.);
+        goose.input(Input::Panel(send("Write a shopping list")));
+        let beside = [200., 300., 450.].map(|height| left(&mut goose, height));
+        assert!(beside[0] > above + 40., "{above} {beside:?}");
+        assert_eq!(beside, [beside[0]; 3]);
+        goose.play.with(|w| w.news(crate::shell::Brain::Done(json!({ "text": "Bread" }))));
+        assert_eq!(left(&mut goose, 240.), beside[0]);
     }
 
     #[test]

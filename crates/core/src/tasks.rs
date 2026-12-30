@@ -599,6 +599,11 @@ impl World {
         self.reads() || (!self.tasks.writes && self.tasks.now.as_ref().is_some_and(|t| t.phase == Phase::Done))
     }
 
+    /// Somebody gave her a task, and the panel still shows it.
+    pub(crate) fn has_task(&self) -> bool {
+        self.tasks.now.as_ref().is_some_and(|t| matches!(t.phase, Phase::Work | Phase::Done))
+    }
+
     /// A letter lies open, and nobody is answering it.
     pub(crate) fn reads(&self) -> bool {
         !self.tasks.writes && self.tasks.letter.as_ref().is_some_and(|(_, state)| *state != "sending")

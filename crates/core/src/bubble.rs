@@ -121,6 +121,11 @@ impl Head {
 
 /// Puts a bubble above the head, or beside it where there is no room, with the tail at the mouth.
 pub(crate) fn seat(screen: Size, b: &Speaker, bubble: Size) -> Place {
+    beside(screen, b, bubble, side(screen, b, bubble).unwrap_or(Side::Bottom))
+}
+
+/// The side a bubble of that size turns to whoever it belongs to, if there is room for it anywhere.
+pub(crate) fn side(screen: Size, b: &Speaker, bubble: Size) -> Option<Side> {
     let (Size { width: w, height: h }, head) = (bubble, Head::of(b));
     let fits = |side: &Side| match side {
         Side::Left => head.right + w <= screen.width - 8.,
@@ -129,11 +134,10 @@ pub(crate) fn seat(screen: Size, b: &Speaker, bubble: Size) -> Place {
     };
     let (front, back) = if b.dir > 0. { (Side::Left, Side::Right) } else { (Side::Right, Side::Left) };
     let sides: &[Side] = if b.peek == Some(Peek::Side) { &[front] } else { &[Side::Bottom, front, back] };
-    let side = sides.iter().copied().find(fits).unwrap_or(Side::Bottom);
-    beside(screen, b, bubble, side)
+    sides.iter().copied().find(fits)
 }
 
-fn beside(screen: Size, b: &Speaker, bubble: Size, side: Side) -> Place {
+pub(crate) fn beside(screen: Size, b: &Speaker, bubble: Size, side: Side) -> Place {
     let (Size { width: w, height: h }, head) = (bubble, Head::of(b));
     if side == Side::Bottom {
         let x = (head.mouth - if b.dir > 0. { 44. } else { w - 44. }).clamp(8., (screen.width - w - 8.).max(8.));
@@ -144,10 +148,10 @@ fn beside(screen: Size, b: &Speaker, bubble: Size, side: Side) -> Place {
 }
 
 /// The corner that moves most when the bubble grows, as how far it goes for each pixel and in which direction.
-pub(crate) fn grip(screen: Size, b: &Speaker, bubble: Size) -> Vec2 {
+pub(crate) fn grip(screen: Size, b: &Speaker, bubble: Size, side: Side) -> Vec2 {
     const MORE: f64 = 16.;
-    let now = seat(screen, b, bubble);
-    let back = now.at - beside(screen, b, bubble + Size::new(MORE, MORE), now.side).at;
+    let at = |size| beside(screen, b, size, side).at;
+    let back = at(bubble) - at(bubble + Size::new(MORE, MORE));
     let way = |back: f64| if back > MORE / 2. { -back / MORE } else { 1. - back / MORE };
     Vec2::new(way(back.x), way(back.y))
 }
@@ -354,7 +358,8 @@ mod tests {
     fn a_bubble_is_pulled_larger_at_the_corner_that_gives_way() {
         let size = Size::new(200., 60.);
         let pull = |x, y, dir| {
-            let grip = grip(SCREEN, &her(x, y, dir), size);
+            let her = her(x, y, dir);
+            let grip = grip(SCREEN, &her, size, side(SCREEN, &her, size).unwrap());
             ((grip.x * 100.).round(), (grip.y * 100.).round())
         };
         assert_eq!(pull(400., 400., 1.), (100., -100.));
