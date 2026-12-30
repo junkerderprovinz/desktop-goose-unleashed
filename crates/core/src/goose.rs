@@ -664,7 +664,7 @@ pub(crate) mod tests {
 
     use super::*;
     use crate::canvas::{Block, Font, Ink, Picture, Tint};
-    use crate::shell::{Brain, Cue, Exchange, Feed, Letter, Notice, PanelAct, PanelView, Shot};
+    use crate::shell::{Brain, Cue, Exchange, Feed, Letter, Notice, PanelAct, PanelView, Parcel, Round, Shot};
 
     /// Every letter is half as wide as it is high.
     struct Ruler;
@@ -773,7 +773,7 @@ pub(crate) mod tests {
     }
 
     fn send(text: &str) -> PanelAct {
-        PanelAct::Send { text: text.into(), pictures: vec![] }
+        PanelAct::Send { text: text.into(), pictures: vec![], files: vec![] }
     }
 
     fn remembered(effects: &[Effect]) -> Option<&Exchange> {
@@ -1138,10 +1138,33 @@ pub(crate) mod tests {
         goose.input(Input::Panel(send(" ")));
         assert_eq!(goose.step(16.).iter().filter(|e| matches!(e, Effect::Panel(_))).count(), 0);
         let shot = Shot { url: "data:image/png;base64,bGFyZ2U=".into(), small: "data:image/jpeg;base64,c21hbGw=".into() };
-        goose.input(Input::Panel(PanelAct::Send { text: String::new(), pictures: vec![shot.clone()] }));
+        goose.input(Input::Panel(PanelAct::Send { text: String::new(), pictures: vec![shot.clone()], files: vec![] }));
         let effects = goose.step(16.);
-        assert!(effects.contains(&Effect::Task { id: 1, prompt: String::new(), pictures: vec![shot.url], before: vec![] }));
+        assert!(effects.contains(&Effect::Task { id: 1, prompt: String::new(), pictures: vec![shot.url], before: vec![], files: vec![] }));
         assert_eq!(shown(&effects).unwrap().pictures, [shot.small]);
+    }
+
+    fn parcel(name: &str) -> Parcel {
+        Parcel { name: name.into(), kind: "text/plain".into(), data: "SG9uaw==".into() }
+    }
+
+    #[test]
+    fn a_file_is_a_task_without_a_word_and_later_rounds_know_its_name() {
+        let mut goose = goose(json!({}));
+        goose.play.with(|w| w.tasks.demo = false);
+        goose.input(Input::Menu(MenuAct::Ask));
+        goose.input(Input::Panel(PanelAct::Send { text: String::new(), pictures: vec![], files: vec![parcel("pond.txt")] }));
+        let effects = goose.step(16.);
+        let task = Effect::Task { id: 1, prompt: String::new(), pictures: vec![], before: vec![], files: vec![parcel("pond.txt")] };
+        assert!(effects.contains(&task));
+        assert_eq!(shown(&effects).unwrap().files, ["pond.txt"]);
+        hear(&mut goose, Brain::Done(json!({ "text": "Deep." })));
+        goose.input(Input::Panel(send("How deep?")));
+        let effects = goose.step(16.);
+        assert_eq!(shown(&effects).unwrap().earlier[0].files, ["pond.txt"]);
+        let round = Round { files: vec!["pond.txt".into()], answer: "Deep.".into(), ..Round::default() };
+        let knows = |e: &Effect| matches!(e, Effect::Task { before, files, .. } if before[..] == [round.clone()] && files.is_empty());
+        assert!(effects.iter().any(knows));
     }
 
     /// News of the task she is at.
@@ -1197,7 +1220,7 @@ pub(crate) mod tests {
     fn resume(goose: &mut Goose) -> Vec<Effect> {
         let rounds = json!([
             { "at": 2, "prompt": "Where is the pond?", "pictures": ["small"], "answer": "Behind the shed." },
-            { "at": 5, "talk": 1, "from": null, "prompt": "How deep is it?", "pictures": [], "answer": "Knee-deep.", "failed": false, "note": "" },
+            { "at": 5, "talk": 1, "from": null, "prompt": "How deep is it?", "pictures": [], "files": ["depth.csv"], "answer": "Knee-deep.", "failed": false, "note": "" },
         ]);
         let act = json!({ "act": "resume", "talk": 1, "rounds": rounds });
         goose.input(Input::Panel(serde_json::from_value(act).unwrap()));
@@ -1212,6 +1235,7 @@ pub(crate) mod tests {
         let view = shown(&effects).unwrap();
         assert_eq!((view.phase, view.talk, &view.prompt[..], &view.result[..]), ("done", Some(1.), "How deep is it?", "Knee-deep."));
         assert_eq!((view.earlier.len(), &view.earlier[0].answer[..], &view.earlier[0].pictures[0][..]), (1, "Behind the shed.", "small"));
+        assert_eq!(view.files, ["depth.csv"]);
         goose.input(Input::Panel(send("And how cold?")));
         let before = vec![("Where is the pond?", "Behind the shed."), ("How deep is it?", "Knee-deep.")];
         assert_eq!(tasks(&goose.step(16.)), [("And how cold?", before)]);
@@ -1324,27 +1348,28 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_picture_waits_for_the_password_with_its_task() {
+    fn a_picture_and_a_file_wait_for_the_password_with_their_task() {
         let mut goose = goose(json!({}));
         goose.play.with(|w| w.tasks.demo = false);
         goose.input(Input::Menu(MenuAct::Ask));
         let pictures = vec![Shot { url: "data:image/png;base64,bGFyZ2U=".into(), small: String::new() }];
-        goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures }));
+        let files = vec![parcel("deep.txt")];
+        goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures, files: files.clone() }));
         hear(&mut goose, Brain::Locked);
         goose.step(16.);
         goose.input(Input::Panel(PanelAct::Password { text: "sesame".into() }));
-        let again =
-            Effect::Task { id: 2, prompt: "What is this?".into(), pictures: vec!["data:image/png;base64,bGFyZ2U=".into()], before: vec![] };
+        let pictures = vec!["data:image/png;base64,bGFyZ2U=".into()];
+        let again = Effect::Task { id: 2, prompt: "What is this?".into(), pictures, before: vec![], files };
         assert!(goose.step(16.).contains(&again));
     }
 
     #[test]
-    fn a_task_is_remembered_with_its_answer_and_its_small_pictures() {
+    fn a_task_is_remembered_with_its_answer_its_small_pictures_and_the_names_of_its_files() {
         let mut goose = goose(json!({}));
         goose.play.with(|w| w.tasks.demo = false);
         goose.input(Input::Menu(MenuAct::Ask));
         let pictures = vec![Shot { url: "large".into(), small: "small".into() }];
-        goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures }));
+        goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures, files: vec![parcel("deep.txt")] }));
         assert_eq!(remembered(&goose.step(16.)), None);
         hear(&mut goose, Brain::Done(json!({ "text": "A pond." })));
         let exchange = Exchange {
@@ -1352,6 +1377,7 @@ pub(crate) mod tests {
             talk: Some(1e12),
             prompt: "What is this?".into(),
             pictures: vec!["small".into()],
+            files: vec!["deep.txt".into()],
             answer: "A pond.".into(),
             ..Exchange::default()
         };

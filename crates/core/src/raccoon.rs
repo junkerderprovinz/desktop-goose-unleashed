@@ -959,7 +959,7 @@ mod tests {
         click(&mut raccoon, at);
         until(&mut raccoon, |r, _| r.play.with(|w| w.g.act == Act::Idle));
         assert_eq!(raccoon.play.with(|w| w.gear()), None);
-        raccoon.input(Input::Panel(PanelAct::Send { text: "Hello".into(), pictures: vec![] }));
+        raccoon.input(Input::Panel(PanelAct::Send { text: "Hello".into(), pictures: vec![], files: vec![] }));
         for gear in [Gear::Typewriter, Gear::Magnifier] {
             assert!(until(&mut raccoon, |r, _| r.play.with(|w| w.gear()) == Some(gear)), "{gear:?}");
         }

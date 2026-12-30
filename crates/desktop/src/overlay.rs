@@ -539,8 +539,8 @@ impl Overlay {
             Effect::Keep { key, value } => complain(self.store.keep(key, value)),
             // Only a server has a password, and only a web page has things lying around.
             Effect::Password(_) | Effect::Haunt => {}
-            Effect::Task { id, prompt, pictures, before } => {
-                self.brain.work(id, brain::task(&prompt, &pictures, &before, &self.store.settings()));
+            Effect::Task { id, prompt, pictures, before, files } => {
+                self.brain.work(id, brain::task(&prompt, &pictures, &before, &files, &self.store.settings()));
             }
             Effect::Remember(exchange) => complain(self.store.remember(json!(exchange))),
             Effect::Answer { id, ok, instead } => self.brain.answer(id, Verdict::of(ok, instead)),

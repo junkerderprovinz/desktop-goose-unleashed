@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use goose_brain::{Event, Host, Job, KeyFile, Problem, Secrets, Verdict, grant, work};
-use goose_core::{Brain as News, Helper, Ideas, Round, Settings};
+use goose_core::{Brain as News, Helper, Ideas, Parcel, Round, Settings};
 use serde_json::{Value, json};
 use tokio::runtime::Runtime;
 use tokio::sync::OnceCell;
@@ -146,12 +146,13 @@ async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, Verdict)>,
 }
 
 /// A task as the brain reads it, put together from the settings.
-pub fn task(prompt: &str, pictures: &[String], before: &[Round], settings: &Settings) -> Value {
+pub fn task(prompt: &str, pictures: &[String], before: &[Round], files: &[Parcel], settings: &Settings) -> Value {
     let helper = settings.helper.unwrap_or(Helper::Goose);
     json!({
         "prompt": prompt,
         "pictures": pictures,
         "before": before,
+        "files": files,
         "helper": helper,
         "name": settings.name(helper),
         "brain": thinker(settings),
@@ -190,11 +191,13 @@ mod tests {
             "brain": 2,
             "painter": { "id": 3, "client": "openai" },
         });
-        let task =
-            task("Tidy up", &[], &[Round { prompt: "Hello".into(), answer: "Honk".into() }], &serde_json::from_value(settings).unwrap());
+        let before = [Round { prompt: "Hello".into(), answer: "Honk".into(), ..Round::default() }];
+        let file = Parcel { name: "a.txt".into(), kind: "text/plain".into(), data: "SG9uaw==".into() };
+        let task = task("Tidy up", &[], &before, &[file], &serde_json::from_value(settings).unwrap());
         assert_eq!((&task["prompt"], &task["name"], &task["brain"]["client"]), (&json!("Tidy up"), &json!("Sir Booh"), &json!("codex")));
         assert_eq!(task["painter"]["client"], "openai");
-        assert_eq!(task["before"], json!([{ "prompt": "Hello", "answer": "Honk" }]));
+        assert_eq!(task["before"], json!([{ "prompt": "Hello", "files": [], "answer": "Honk" }]));
+        assert_eq!(task["files"], json!([{ "name": "a.txt", "kind": "text/plain", "data": "SG9uaw==" }]));
         assert_eq!((&task["ask"], &task["tools"], &task["sight"]), (&json!("always"), &json!([]), &json!(true)));
     }
 
@@ -258,7 +261,7 @@ mod tests {
 
     #[test]
     fn a_task_right_after_the_first_start_goes_to_claude_code() {
-        let task = task("Tidy up", &[], &[], &serde_json::from_value(json!({ "helper": "goose" })).unwrap());
+        let task = task("Tidy up", &[], &[], &[], &serde_json::from_value(json!({ "helper": "goose" })).unwrap());
         assert_eq!(task["brain"]["client"], "claude-code");
     }
 

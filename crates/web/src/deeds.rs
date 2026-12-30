@@ -20,7 +20,7 @@ pub fn deed(effect: Effect) -> Option<Value> {
         Effect::OpenLink(url) => json!(["openLink", url]),
         Effect::Keep { key, value } => json!(["keep", key, value]),
         Effect::Password(text) => json!(["password", text]),
-        Effect::Task { id, prompt, pictures, before } => json!(["task", id, prompt, pictures, before]),
+        Effect::Task { id, prompt, pictures, before, files } => json!(["task", id, prompt, pictures, before, files]),
         Effect::Remember(exchange) => json!(["remember", exchange]),
         Effect::Answer { id, ok, instead } => json!(["answer", id, ok, instead]),
         Effect::StopTask => json!(["stopTask"]),

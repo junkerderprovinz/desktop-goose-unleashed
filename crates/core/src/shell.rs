@@ -90,6 +90,8 @@ pub enum PanelAct {
         text: String,
         #[serde(default)]
         pictures: Vec<Shot>,
+        #[serde(default)]
+        files: Vec<Parcel>,
     },
     Password {
         text: String,
@@ -140,6 +142,17 @@ pub struct Made {
     pub url: String,
 }
 
+/// Any other file that goes along with a task.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Parcel {
+    pub name: String,
+    /// What the browser takes it for, such as `application/pdf`, or nothing.
+    pub kind: String,
+    /// The contents in base64.
+    pub data: String,
+}
+
 /// A task with its answer or a letter with the note that went back, as the history of the panel keeps it.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(default)]
@@ -153,6 +166,8 @@ pub struct Exchange {
     /// The task, or the title of the letter.
     pub prompt: String,
     pub pictures: Vec<String>,
+    /// The names of the files that went along.
+    pub files: Vec<String>,
     pub answer: String,
     pub made: Vec<Made>,
     pub failed: bool,
@@ -163,6 +178,8 @@ pub struct Exchange {
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 pub struct Round {
     pub prompt: String,
+    /// The names of the files that went along.
+    pub files: Vec<String>,
     pub answer: String,
 }
 
@@ -179,6 +196,7 @@ pub struct PanelView {
     pub earlier: Vec<Exchange>,
     pub prompt: String,
     pub pictures: Vec<String>,
+    pub files: Vec<String>,
     /// What was written while she works, which comes right after it.
     pub next: Option<Exchange>,
     pub log: Vec<Entry>,
@@ -465,6 +483,7 @@ pub enum Effect {
         pictures: Vec<String>,
         /// The talk it belongs to, from its beginning.
         before: Vec<Round>,
+        files: Vec<Parcel>,
     },
     /// Adds this to the history of the panel, which the shell keeps and the panel reads from there.
     Remember(Exchange),

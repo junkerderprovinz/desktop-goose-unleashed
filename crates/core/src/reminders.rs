@@ -698,7 +698,7 @@ mod tests {
         let mut goose = goose(json!({ "mode": "quiet", "calendars": [{ "id": 1 }] }));
         goose.play.with(|w| w.tasks.demo = false);
         goose.input(Input::Menu(crate::shell::MenuAct::Ask));
-        goose.input(Input::Panel(PanelAct::Send { text: "Tidy up".into(), pictures: vec![] }));
+        goose.input(Input::Panel(PanelAct::Send { text: "Tidy up".into(), pictures: vec![], files: vec![] }));
         goose
     }
 

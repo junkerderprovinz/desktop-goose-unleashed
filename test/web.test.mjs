@@ -159,6 +159,13 @@ test('what somebody wants instead of a step goes along with the no', async () =>
   assert.deepEqual(asked.at(-1), { id: '7', ok: false, instead: 'Dust off' });
 });
 
+test('the files of a task go to the brain', async () => {
+  await deed('password', 'sesame');
+  const files = [{ name: 'list.txt', kind: 'text/plain', data: 'bWlsaw==' }];
+  await deed('task', 2, 'Read it', [], [], files);
+  assert.deepEqual(asked.at(-1).files, files);
+});
+
 test('every page keeps the place somebody gave her, and the next one on duty hears of it', async () => {
   localStorage.setItem('goose-duty', JSON.stringify({ id: 'another', at: Date.now(), hidden: false }));
   tick();

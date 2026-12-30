@@ -163,9 +163,9 @@ const deeds = {
     again.forEach((ask) => ask());
   },
   remember,
-  task(id, prompt, pictures, before) {
+  task(id, prompt, pictures, before, files) {
     const { helper, brains, brain, painter, ask, folder, tools } = settings;
-    const order = { prompt, pictures, before, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), painter, ask, folder, tools };
+    const order = { prompt, pictures, before, files, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), painter, ask, folder, tools };
     task = work(order, (news) => goose.brain(id, JSON.stringify(news)));
   },
   answer: (id, ok, instead) => task.answer(id, ok, instead),
