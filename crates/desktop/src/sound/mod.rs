@@ -114,7 +114,7 @@ fn work(orders: &Receiver<Order>, mut booth: Booth, clock: &Clock) {
                 continue;
             }
             Err(RecvTimeoutError::Timeout) => {
-                device.take_if(|device| device.is_idle());
+                device.take_if(|device| device.is_idle() || device.is_broken());
                 continue;
             }
             Err(RecvTimeoutError::Disconnected) => return,
@@ -122,9 +122,7 @@ fn work(orders: &Receiver<Order>, mut booth: Booth, clock: &Clock) {
         if let Cue::Volume(wanted) = cue {
             volume = wanted;
         }
-        if device.take_if(|device| device.broken.load(Ordering::Relaxed)).is_some() {
-            clock.set(None);
-        }
+        device.take_if(|device| device.is_broken());
         let ends = matches!(cue, Cue::Volume(_) | Cue::Silence { .. } | Cue::Loop { level: 0., .. });
         if !ends && volume == 0. {
             continue;
@@ -178,6 +176,10 @@ impl Device {
         Ok(Self { mixer, broken, _stream: stream })
     }
 
+    fn is_broken(&self) -> bool {
+        self.broken.load(Ordering::Relaxed)
+    }
+
     fn is_idle(&self) -> bool {
         self.mixer.lock().unwrap().is_idle()
     }
@@ -193,6 +195,8 @@ struct Link {
 impl Link {
     fn stream<T: SizedSample + FromSample<f32>>(self, device: &cpal::Device) -> Result<cpal::Stream, cpal::Error> {
         let channels = usize::from(self.config.channels);
+        let clock = self.clock.clone();
+        let broke = move |error: cpal::Error| note(error.kind(), &self.broken, &clock);
         let fill = move |samples: &mut [T], _: &cpal::OutputCallbackInfo| {
             let mut mixer = self.mixer.lock().unwrap();
             for frame in samples.chunks_mut(channels) {
@@ -207,13 +211,16 @@ impl Link {
             }
             self.clock.set(mixer.band());
         };
-        let broke = move |error: cpal::Error| {
-            use cpal::ErrorKind::{DeviceChanged, RealtimeDenied, Xrun};
-            if !matches!(error.kind(), DeviceChanged | RealtimeDenied | Xrun) {
-                self.broken.store(true, Ordering::Relaxed);
-            }
-        };
         device.build_output_stream(self.config, fill, broke, None)
+    }
+}
+
+/// A clock nobody moves on would hold up the dance, so without a device there is no band.
+fn note(error: cpal::ErrorKind, broken: &AtomicBool, clock: &Clock) {
+    use cpal::ErrorKind::{DeviceChanged, RealtimeDenied, Xrun};
+    if !matches!(error, DeviceChanged | RealtimeDenied | Xrun) {
+        clock.set(None);
+        broken.store(true, Ordering::Relaxed);
     }
 }
 
@@ -228,6 +235,16 @@ mod tests {
         let duck = files("sounds/duck.mp3").unwrap();
         let speaker = Speaker::new(files);
         assert_eq!(speaker.honks(vec![b"not a sound".to_vec(), duck, vec![]]), [0, 2]);
+    }
+
+    #[test]
+    fn the_band_ends_with_its_device() {
+        let (broken, clock) = (AtomicBool::new(false), Clock::default());
+        clock.set(Some(3.));
+        note(cpal::ErrorKind::Xrun, &broken, &clock);
+        assert_eq!((clock.get(), broken.load(Ordering::Relaxed)), (Some(3.), false));
+        note(cpal::ErrorKind::DeviceNotAvailable, &broken, &clock);
+        assert_eq!((clock.get(), broken.load(Ordering::Relaxed)), (None, true));
     }
 
     #[cfg(target_os = "linux")]
