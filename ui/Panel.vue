@@ -86,6 +86,13 @@ function keepSize() {
   say('keep', { settings: { bubble: most.value ? [most.value] : [] } });
 }
 
+// The next question comes up right under the pointer, where a double click or a key held down would answer it unread.
+function takeOnce(e) {
+  if (e.detail < 2 && !e.repeat) return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
 const open = ref(settings.thoughts);
 function unfold() {
   open.value = !open.value;
@@ -198,7 +205,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       </div>
       <p v-if="view.draft" class="said draft">{{ view.draft }}</p>
       <p v-if="thinking" class="dots" aria-hidden="true"><i></i><i></i><i></i></p>
-      <div v-if="view.confirm" class="confirm">
+      <div v-if="view.confirm" class="confirm" @click.capture="takeOnce" @keydown.enter.capture="takeOnce">
         <strong>{{ t('confirmTitle') }}</strong>
         <p>{{ view.confirm.label }}</p>
         <p v-if="view.confirm.path" class="path">{{ view.confirm.path }}</p>

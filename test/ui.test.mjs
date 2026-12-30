@@ -180,6 +180,20 @@ test('a question waits for one of three answers', async () => {
   assert.deepEqual(acts, [{ act: 'allow' }, { act: 'deny' }, { act: 'trust' }]);
 });
 
+test('one yes answers one question, also with a double click or a key held down', async () => {
+  const { acts, find, show } = await panel({ ...work, confirm: { label: 'Writing a.txt' } });
+  const yes = () => find('.confirm .primary');
+  const click = (detail) => yes().dispatchEvent(new page.MouseEvent('click', { detail, bubbles: true, cancelable: true }));
+  const enter = (repeat) => yes().dispatchEvent(new page.KeyboardEvent('keydown', { key: 'Enter', repeat, bubbles: true, cancelable: true }));
+  click(1);
+  await show({ view: { ...work, confirm: { label: 'Delete b.txt' } } });
+  click(2);
+  assert.deepEqual(acts, [{ act: 'allow' }]);
+  assert.deepEqual([enter(true), enter(false)], [false, true]);
+  click(1);
+  assert.equal(acts.length, 2);
+});
+
 test('the end shows the result and offers a new task', async () => {
   const { acts, find, press, show } = await panel({ ...work, phase: 'done', result: 'All done', failed: false });
   assert.equal(find('.said').className, 'said result');
