@@ -6,4 +6,4 @@ section.panel, section.menu, section.picker {
   translate: none;
 }
 
-section { width: max-content; }
+body > section { width: max-content; }

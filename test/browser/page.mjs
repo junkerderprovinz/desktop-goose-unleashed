@@ -384,6 +384,25 @@ everywhere('the bubble is as large as what it shows', async (browser) => {
   await page.close();
 });
 
+everywhere('in a window of its own the whole talk stays as wide as the bubble', async (browser) => {
+  const context = await browser.newContext();
+  await publish(context, 'http://goose.test', src);
+  await context.addInitScript(() => {
+    window.__TAURI__ = { core: { invoke: async () => {} }, event: { listen: async (_, hear) => void (window.show = (payload) => hear({ payload })) } };
+  });
+  const page = await context.newPage();
+  await page.goto('http://goose.test/window.html#panel');
+  await page.waitForFunction(() => window.show);
+  const text = 'The backup ran through tonight, and every single file is where it belongs. '.repeat(4);
+  const exchange = { prompt: 'Did it work?', pictures: [], answer: text, failed: false };
+  await page.evaluate((view) => window.show({ view }), {
+    ...question, phase: 'work', prompt: 'And now?', earlier: [exchange, exchange], next: { prompt: text, pictures: [] },
+  });
+  await page.locator('.next').waitFor();
+  const [inside, all] = await page.locator('.talk').evaluate((el) => [el.clientWidth, el.scrollWidth]);
+  assert.equal(all, inside);
+});
+
 everywhere('the field grows with what is typed', async (browser, name) => {
   const { ask, frame } = await open(browser, 'http://goose.test/');
   await ask('panel', question);
