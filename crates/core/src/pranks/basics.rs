@@ -456,12 +456,16 @@ pub(crate) fn push_window(play: &Play) {
 
 pub(crate) fn tidy_up(play: &Play) {
     play.with(|w| {
-        w.around().into_iter().for_each(|id| w.stage.remove(id));
+        w.clear_away();
         w.sound("paper");
     });
 }
 
 impl World {
+    pub(crate) fn clear_away(&mut self) {
+        self.around().into_iter().for_each(|id| self.stage.remove(id));
+    }
+
     /// Whatever lies around, except for what she carries.
     pub(crate) fn around(&self) -> Vec<Id> {
         let held = self.errand.as_ref().and_then(|e| e.held);

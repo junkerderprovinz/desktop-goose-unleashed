@@ -431,6 +431,7 @@ pub(crate) fn follow(play: &Play, was: (Option<Helper>, crate::settings::Mode)) 
     let chase = play.with(|w| {
         w.g.pause = 300.;
         if w.quiet() {
+            w.clear_away();
             w.g.target = (!w.open).then(|| w.home());
         }
         w.wild() && w.settings.allows("chase") && !w.asks()
@@ -451,6 +452,7 @@ mod tests {
     use crate::Goose;
     use crate::goose::tests::{goose, middle, settings, until};
     use crate::shell::{Effect, Input, Look};
+    use crate::stage::{Depth, Kind};
 
     fn minutes(goose: &mut Goose, minutes: usize, mut each: impl FnMut(&Goose)) {
         for _ in 0..minutes * 3750 {
@@ -661,5 +663,28 @@ mod tests {
                 assert_eq!(bubble.intersect(frame).area(), 0., "{helper} at {x}, {y}");
             }
         }
+    }
+
+    #[test]
+    fn with_the_change_to_quiet_mode_she_tidies_up_without_a_sound() {
+        let litter = |goose: &Goose| {
+            goose.play.with(|w| {
+                let note = pranks::scraps::note(w);
+                w.stage.put(note, Depth::Behind, w.now)
+            })
+        };
+        let papers = |goose: &Goose| goose.play.with(|w| w.stage.count(Kind::Scrap));
+        let mut goose = goose(json!({ "mode": "normal" }));
+        litter(&goose);
+        goose.input(Input::Settings(Box::new(settings(json!({ "volume": 20 })))));
+        assert_eq!(papers(&goose), 1);
+        goose.step(16.);
+        goose.input(Input::Settings(Box::new(settings(json!({ "mode": "quiet" })))));
+        assert_eq!(papers(&goose), 0);
+        assert!(!crate::goose::tests::clips(&goose.step(16.)).contains(&"paper"));
+        litter(&goose);
+        goose.input(Input::Settings(Box::new(settings(json!({ "mode": "quiet", "volume": 30 })))));
+        goose.input(Input::Settings(Box::new(settings(json!({ "mode": "normal" })))));
+        assert_eq!(papers(&goose), 1);
     }
 }
