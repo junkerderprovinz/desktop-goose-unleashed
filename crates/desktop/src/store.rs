@@ -4,10 +4,13 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use goose_core::{Helper, Settings};
+use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
 pub const IDENTIFIER: &str = "com.junkerderprovinz.desktopgooseunleashed";
 
+const SETTINGS: &str = "settings.json";
+const MEMORY: &str = "memory.json";
 const HISTORY: &str = "history.json";
 /// The history of the panel goes back this many exchanges.
 const REMEMBERED: usize = 200;
@@ -46,10 +49,7 @@ pub struct Store {
 
 impl Store {
     pub fn open(folder: PathBuf) -> Self {
-        let read = |file: &str| fs::read(folder.join(file)).ok();
-        let settings = read("settings.json").and_then(|text| serde_json::from_slice(&text).ok()).unwrap_or_default();
-        let memory = read("memory.json").and_then(|text| serde_json::from_slice(&text).ok()).unwrap_or_default();
-        Self { folder, settings, memory }
+        Self { settings: read(&folder, SETTINGS), memory: read(&folder, MEMORY), folder }
     }
 
     /// The rest can be there before anybody has met her, because the installer lets her start with the computer.
@@ -72,7 +72,7 @@ impl Store {
 
     pub fn change(&mut self, patch: Map<String, Value>) -> io::Result<()> {
         self.settings.extend(patch);
-        self.write("settings.json", &serde_json::to_vec_pretty(&self.settings)?)
+        self.write(SETTINGS, &serde_json::to_vec_pretty(&self.settings)?)
     }
 
     pub fn memory(&self) -> &HashMap<String, String> {
@@ -81,13 +81,12 @@ impl Store {
 
     pub fn keep(&mut self, key: &str, value: String) -> io::Result<()> {
         self.memory.insert(key.into(), value);
-        self.write("memory.json", &serde_json::to_vec(&self.memory)?)
+        self.write(MEMORY, &serde_json::to_vec(&self.memory)?)
     }
 
     /// What was said in the panel, the latest last.
     pub fn history(&self) -> Vec<Value> {
-        let text = fs::read(self.folder.join(HISTORY)).unwrap_or_default();
-        serde_json::from_slice(&text).unwrap_or_default()
+        read(&self.folder, HISTORY)
     }
 
     pub fn remember(&self, exchange: Value) -> io::Result<()> {
@@ -126,9 +125,27 @@ impl Store {
         options.write(true).create(true).truncate(true);
         #[cfg(unix)]
         std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        options.open(&fresh)?.write_all(text)?;
+        let mut out = options.open(&fresh)?;
+        out.write_all(text)?;
+        // The new name can reach the disk before the text does. Her steps go into the memory every few seconds, and
+        // waiting for the disk that often would make her stumble.
+        if file != MEMORY {
+            out.sync_all()?;
+        }
+        drop(out);
         fs::rename(fresh, self.folder.join(file))
     }
+}
+
+/// What a file holds. One that makes no sense gets another name, or the next change would write over it.
+fn read<T: DeserializeOwned + Default>(folder: &Path, file: &str) -> T {
+    let path = folder.join(file);
+    let Ok(text) = fs::read(&path) else { return T::default() };
+    serde_json::from_slice(&text).unwrap_or_else(|e| {
+        eprintln!("{file} cannot be read: {e}");
+        let _ = fs::rename(&path, folder.join(format!("{file}.broken")));
+        T::default()
+    })
 }
 
 fn pile(folder: &Path) -> Vec<Vec<u8>> {
@@ -233,5 +250,23 @@ mod tests {
         assert_eq!(store.memes(Helper::Booh), [b]);
         assert!(store.memes(Helper::Goose).is_empty() && store.honks().is_empty());
         fs::remove_dir_all(store.folder).unwrap();
+    }
+
+    #[test]
+    fn a_file_nobody_can_read_is_kept_under_another_name() {
+        let folder = folder("broken");
+        fs::create_dir_all(&folder).unwrap();
+        let files = [SETTINGS, MEMORY, HISTORY];
+        for file in files {
+            fs::write(folder.join(file), format!("half of {file}")).unwrap();
+        }
+        let mut store = Store::open(folder.clone());
+        store.change(object(json!({ "volume": 40 }))).unwrap();
+        store.keep("goose-told", "[1]".into()).unwrap();
+        store.remember(json!({ "at": 1 })).unwrap();
+        for file in files {
+            assert_eq!(fs::read_to_string(folder.join(format!("{file}.broken"))).unwrap(), format!("half of {file}"));
+        }
+        fs::remove_dir_all(folder).unwrap();
     }
 }
