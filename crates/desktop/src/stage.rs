@@ -72,6 +72,7 @@ impl Stage {
         #[cfg(target_os = "linux")]
         {
             crate::desk::front::stand_apart(u64::from(window.id()) as u32);
+            cover::shape(&window, &[]);
             window.set_visible(true);
         }
         cover::take(&window, &[]);
@@ -99,7 +100,6 @@ impl Stage {
             trimmed: Instant::now(),
         };
         stage.measure(&monitor);
-        stage.open.cover(stage.screen.size().to_rect(), stage.screen.size());
         Ok(stage)
     }
 
@@ -211,7 +211,7 @@ impl Stage {
         }
     }
 
-    /// Gives back what nothing was drawn on for a while. By then the last frame there is gone from the screen.
+    /// Gives back what nothing was drawn on for a while.
     fn trim(&mut self) {
         if !cfg!(target_os = "linux") || self.trimmed.elapsed() < STILL {
             return;
@@ -264,7 +264,7 @@ impl Stage {
             self.drawn = self.next.tiles(self.scale, self.screen.size());
             self.widen();
         }
-        if self.glass.as_mut().is_some_and(|glass| glass.show(&self.next, self.scale)) {
+        if self.glass.as_mut().is_some_and(|glass| glass.show(&self.next, self.scale, &self.drawn)) {
             self.next = self.shown.replace(std::mem::take(&mut self.next)).unwrap_or_default();
             self.changed = Instant::now();
         }

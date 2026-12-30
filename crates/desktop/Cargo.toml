@@ -74,5 +74,6 @@ dbus-secret-service = "4"
 gdkx11 = "0.19"
 gtk = "0.19"
 keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+memmap2 = "0.9"
 wgpu = { version = "29.0.4", default-features = false, features = ["std", "wgsl", "vulkan", "gles"] }
-x11rb = { version = "0.14", features = ["screensaver", "shape"] }
+x11rb = { version = "0.14", features = ["screensaver", "shape", "shm"] }

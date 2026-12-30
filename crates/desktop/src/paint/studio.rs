@@ -47,12 +47,12 @@ impl Studio {
         self.album.take_screen()
     }
 
-    /// Paints the sketch, `scale` pixels to each of its units.
-    pub fn paint(&mut self, sketch: &Sketch, scale: f64, target: &wgpu::Texture) {
+    /// Paints the sketch, `scale` pixels to each of its units, with the pixel at `from` in the upper left corner.
+    pub fn paint(&mut self, sketch: &Sketch, scale: f64, from: Point, target: &wgpu::Texture) {
         let (width, height) = (target.width(), target.height());
         self.scene.reset_and_resize(width as u16, height as u16);
         self.album.turn_page();
-        self.replay(sketch, Affine::scale(scale));
+        self.replay(sketch, Affine::translate(-from.to_vec2()) * Affine::scale(scale));
 
         let mut orders = self.device.create_command_encoder(&Default::default());
         let view = target.create_view(&Default::default());
@@ -199,7 +199,7 @@ mod tests {
     use goose_core::peniko::Gradient;
     use goose_core::{Align, Canvas, Face, Font, Group, Ink, Typesetter};
 
-    use super::super::glass::card;
+    use super::super::glass::{Crop, card};
     use super::*;
     use crate::files::on_disk;
 
@@ -272,7 +272,7 @@ mod tests {
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
                 view_formats: &[],
             });
-            self.studio.paint(&sketch, scale, &texture);
+            self.studio.paint(&sketch, scale, Point::ZERO, &texture);
             let row = (width * 4).next_multiple_of(256);
             let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
                 label: None,
@@ -301,6 +301,33 @@ mod tests {
 
     fn square(x: f64, y: f64, side: f64) -> BezPath {
         Rect::new(x, y, x + side, y + side).to_path(0.1)
+    }
+
+    #[test]
+    fn a_crop_shows_the_same_as_the_whole_picture_there() {
+        let mut bench = Bench::new();
+        let draw = |c: &mut Sketch| {
+            c.fill(&square(150., 140., 90.), &RED.into());
+            c.shadow(Rect::new(290., 150., 340., 200.), 8., 10., INK);
+            c.fill(&square(400., 300., 20.), &GREEN.into());
+        };
+        let whole = bench.shoot((512, 384), 1., |c, _| draw(c));
+        let mut sketch = Sketch::default();
+        draw(&mut sketch);
+        let boxes = sketch.tiles(1., Size::new(512., 384.)).boxes();
+        let mut crop = Crop::new(bench.device.clone(), bench.queue.clone(), wgpu::TextureFormat::Rgba8Unorm);
+        for _ in 0..2 {
+            let expected: Vec<u8> = boxes
+                .iter()
+                .flat_map(|area| (area.y0 as u32..area.y1 as u32).flat_map(|y| (area.x0 as u32..area.x1 as u32).map(move |x| (x, y))))
+                .flat_map(|(x, y)| whole.at(x, y))
+                .collect();
+            let shown = crop.paint(&mut bench.studio, &sketch, 1., &boxes, <[u8]>::to_vec).unwrap();
+            assert!(shown == expected);
+        }
+        let (_, lower) = boxes.split_at(1);
+        let shown = crop.paint(&mut bench.studio, &sketch, 1., lower, <[u8]>::len).unwrap();
+        assert_eq!(shown as f64, lower.iter().map(|area| area.area() * 4.).sum::<f64>());
     }
 
     #[test]
