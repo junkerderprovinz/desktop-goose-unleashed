@@ -33,6 +33,7 @@ You need Node and Rust.
 - `acp.rs` speaks the [Agent Client Protocol](https://agentclientprotocol.com) with all other command line agents. The protocol leaves it to the agent when to ask, so the catalog names the strictest mode of each one, and she refuses an agent that will not enter it.
 - `chat.rs` gives models behind an OpenAI-compatible API four tools (list, read, write, run) and whatever is in the toolbox.
 - `painter.rs` lets a service with OpenAI's picture API make pictures. A model has that as one more tool. An agent gets it from `easel.rs`, a tool server inside the running task, and starts this program with `--easel` to reach it.
+- `attachments.rs` puts the files of a task into `attachments` in the work folder and lists their paths below the prompt. A model behind `chat.rs` reads the beginning of every text file right there. Miniassistant works on a machine of its own, so it gets the text but no path. The page takes eight things at once, four of them as pictures, with 20 MB for a file and 50 MB for all files together. The server takes 100 MB in one message, and base64 makes everything a third longer.
 
 Keys go into the keyring of the system. A server keeps them in `goose-keys.json`, a file only its user can read, and so does a Linux desktop without a keyring. Files land in `goose-work` in your home folder, on a server in the folder it was started from.
 
