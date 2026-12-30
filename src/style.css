@@ -367,8 +367,8 @@ html, body {
 .panel .history h2 { margin: 2px 0 4px; font-size: 15px; }
 .history .said { margin: 0; }
 
-.history blockquote {
-  margin: 6px 0 0;
+.history blockquote { margin: 6px 0 0; }
+.panel blockquote {
   padding-inline-start: 10px;
   border-inline-start: 3px solid var(--line);
   white-space: pre-wrap;
@@ -480,7 +480,30 @@ html, body {
   white-space: pre-wrap;
 }
 /* An answer need not be in the language of the bubble. */
-.said, .panel h2 { unicode-bidi: plaintext; }
+.said, .panel h2, .said :is(p, li, h3, h4, th, td) { unicode-bidi: plaintext; }
+
+.said :is(p, ul, ol, pre, blockquote, .table) { margin: 0 0 10px; }
+.said li :is(p, ul, ol, pre) { margin-bottom: 4px; }
+.said li + li { margin-top: 2px; }
+.said :is(ul, ol) { padding-inline-start: 22px; }
+.panel .said :is(h2, h3, h4) { margin: 16px 0 4px; font-size: 15px; }
+.panel .said > :first-child { margin-top: 0; }
+.panel .said > :last-child { margin-bottom: 0; }
+.said hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+
+.said code {
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: rgba(127, 120, 100, 0.12);
+  font: 0.88em/1.35 ui-monospace, Consolas, monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Breaking inside of words would leave a wide table with columns of single letters. */
+.said .table { overflow-x: auto; overflow-wrap: break-word; }
+.said table { border-collapse: collapse; font-size: 14px; }
+.said :is(th, td) { padding: 4px 10px; border: 1px solid var(--line); text-align: start; vertical-align: top; }
 
 .said.err { color: var(--warn); }
 
@@ -511,8 +534,6 @@ html, body {
 }
 
 .panel .letter .said { margin: 0 0 10px; }
-.panel .letter h2.said { margin: 16px 0 4px; font-size: 15px; }
-.panel .letter header + h2.said { margin-top: 0; }
 .panel form.note { flex-direction: column; align-items: stretch; gap: 0; margin-top: 4px; }
 .panel :is(.note, .stacked) textarea { flex: none; }
 .panel .note .err { margin: 8px 0 0; }
@@ -529,19 +550,18 @@ html, body {
 .confirm .row { flex-wrap: wrap; }
 
 /* Commands and paths run from left to right in every language. */
-.confirm :is(.path, pre) { direction: ltr; }
+.confirm .path, .panel pre { direction: ltr; }
 .confirm .path { font: 12px/1.35 ui-monospace, Consolas, monospace; }
 
-.confirm pre {
-  margin: 6px 0 0;
+.panel pre {
   padding: 6px 8px;
   border-radius: 8px;
   background: rgba(127, 120, 100, 0.12);
   font: 12px/1.35 ui-monospace, Consolas, monospace;
   white-space: pre-wrap;
-  max-height: 120px;
-  overflow: auto;
 }
+
+.confirm pre { margin: 6px 0 0; max-height: 120px; overflow: auto; }
 
 .panel h2 {
   font-size: 17px;

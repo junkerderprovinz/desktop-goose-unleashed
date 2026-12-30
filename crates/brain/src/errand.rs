@@ -19,8 +19,9 @@ const APPROVED: &str = "The user approves every action, so you may work anywhere
 const FREE: &str = "Nobody checks your actions before they happen. You may work anywhere you can \
     reach, but do only what the task calls for, and nothing that cannot be undone unless the task \
     asks for exactly that.";
-const BUBBLE: &str = "Your words appear in a small speech bubble that shows plain text only. Use \
-    no Markdown and no tables, and keep an answer to a few sentences unless the user asks for more.";
+const BUBBLE: &str = "Your words appear in a small speech bubble. It shows Markdown with headings, lists, \
+    links, code and small tables, but no HTML and no pictures. Format only what gets easier to read by it, and \
+    keep an answer to a few sentences unless the user asks for more.";
 /// A task can take minutes, and the user should see at once that it was understood.
 const FIRST: &str = "Before you use the first tool, say in one short sentence of your own what you \
     are about to look at or do for this request, and then get on with it. What you can answer right \

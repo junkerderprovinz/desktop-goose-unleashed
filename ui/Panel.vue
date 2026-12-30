@@ -6,8 +6,8 @@ import { sendOnEnter } from './enter.js';
 import Field from './Field.vue';
 import Grips from './Grips.vue';
 import History from './History.vue';
-import Letter from './Letter.vue';
 import { gather } from './gather.js';
+import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
@@ -28,6 +28,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['act']);
 const say = (act, more) => emit('act', { act, ...more });
+const follow = (url) => say('link', { url });
 
 const MARKS = { wait: '?', ok: '✓', skip: '○' };
 
@@ -149,7 +150,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       <button class="x" :aria-label="t('close')" @click="say('close')">×</button>
     </header>
 
-    <History v-if="past" :history="past" @link="say('link', { url: $event })" @forget="forget" />
+    <History v-if="past" :history="past" @link="follow" @forget="forget" />
 
     <template v-else-if="view.phase === 'lock'">
       <form @submit.prevent="unlock">
@@ -168,7 +169,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
     </template>
 
     <template v-else-if="view.phase === 'letter'">
-      <Letter :text="view.letter.text" @link="say('link', { url: $event })" />
+      <Said :text="view.letter.text" @link="follow" />
       <form class="note" @submit.prevent="say('read', { note: note.trim() })">
         <textarea v-model="note" rows="2" :aria-label="t('letter.note')" :placeholder="t('letter.note')" @keydown.enter="sendOnEnter"></textarea>
         <p v-if="view.letter.state === 'failed'" class="said err" role="alert">{{ t('letter.failed') }}</p>
@@ -182,7 +183,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
       <section v-for="(exchange, i) in view.earlier" :key="i" class="earlier">
         <h2 v-if="exchange.prompt">{{ exchange.prompt }}</h2>
         <Shots v-if="exchange.pictures.length" :pictures="exchange.pictures" />
-        <p :class="['said', { err: exchange.failed }]">{{ exchange.answer }}</p>
+        <Said :text="exchange.answer" :plain="exchange.failed" :class="{ err: exchange.failed }" @link="follow" />
       </section>
       <h2 v-if="view.prompt">{{ view.prompt }}</h2>
       <Shots v-if="view.pictures?.length" :pictures="view.pictures" />
@@ -190,11 +191,11 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
         <button type="button" :aria-expanded="open" @click="unfold">
           <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></svg>{{ t('thoughts') }}
         </button>
-        <p v-if="open" class="said">{{ view.thoughts }}</p>
+        <Said v-if="open" :text="view.thoughts" @link="follow" />
       </div>
       <div class="log">
         <template v-for="(entry, i) in view.log" :key="i">
-          <p v-if="entry.kind === 'say'" class="said">{{ entry.text }}</p>
+          <Said v-if="entry.kind === 'say'" :text="entry.text" @link="follow" />
           <ol v-else class="steps">
             <li :class="entry.status">
               <i><span v-if="entry.status === 'run'" class="spin"></span><template v-else>{{ MARKS[entry.status] }}</template></i>
@@ -203,7 +204,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
           </ol>
         </template>
       </div>
-      <p v-if="view.draft" class="said draft">{{ view.draft }}</p>
+      <Said v-if="view.draft" class="draft" :text="view.draft" @link="follow" />
       <p v-if="thinking" class="dots" aria-hidden="true"><i></i><i></i><i></i></p>
       <div v-if="view.confirm" class="confirm" @click.capture="takeOnce" @keydown.enter.capture="takeOnce">
         <strong>{{ t('confirmTitle') }}</strong>
@@ -216,7 +217,7 @@ watch([() => pictures.value.length, mishap], ([many, wrong]) => {
           <Act glyph="Confirm" :text="t('allow')" class="primary" @click="say('allow')" />
         </div>
       </div>
-      <p v-if="view.phase === 'done'" :class="['said', 'result', { err: view.failed }]">{{ view.result }}</p>
+      <Said v-if="view.phase === 'done'" :class="['result', { err: view.failed }]" :text="view.result" :plain="view.failed" @link="follow" />
       <section v-if="view.next" class="next">
         <small>{{ t('next') }}</small>
         <h2 v-if="view.next.prompt">{{ view.next.prompt }}</h2>

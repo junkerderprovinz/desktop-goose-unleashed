@@ -3,7 +3,7 @@ import { ref, useTemplateRef, watch } from 'vue';
 import { CONFIRM_ARMED_MS, confirmPress } from '@glimstone/core';
 import { spoken } from '../src/store.js';
 import Act from './Act.vue';
-import Letter from './Letter.vue';
+import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
@@ -50,8 +50,7 @@ function keep(e) {
         <small>{{ format.format(exchange.at) }}<template v-if="exchange.from"> · {{ exchange.from }}</template></small>
         <h2 v-if="exchange.prompt">{{ exchange.prompt }}</h2>
         <Shots v-if="exchange.pictures.length" :pictures="exchange.pictures" />
-        <Letter v-if="exchange.from" :text="exchange.answer" @link="emit('link', $event)" />
-        <p v-else :class="['said', { err: exchange.failed }]">{{ exchange.answer }}</p>
+        <Said :text="exchange.answer" :plain="exchange.failed" :class="{ err: exchange.failed }" @link="emit('link', $event)" />
         <blockquote v-if="exchange.note">{{ exchange.note }}</blockquote>
       </li>
     </ol>

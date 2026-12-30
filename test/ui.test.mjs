@@ -252,6 +252,79 @@ test('nothing an agent writes becomes part of the page', async () => {
   assert.equal(el.querySelector('img'), null);
 });
 
+const answer = (result, more) => panel({ ...work, phase: 'done', result, ...more });
+
+test('an answer shows its headings, lists, code and emphasis', async () => {
+  const { find } = await answer('# Tidy\n\nMoved **two** files, *not* ~~three~~:\n\n1. `a.txt`\n2. b\n   - c\n\n```sh\nls <dir>\n```\n\n- [x] done\n- [ ] open');
+  assert.equal(
+    find('.result').innerHTML,
+    '<h2>Tidy</h2><p>Moved <strong>two</strong> files, <em>not</em> <del>three</del>:</p>' +
+      '<ol start="1"><li><code>a.txt</code></li><li>b<ul><li>c</li></ul></li></ol>' +
+      '<pre>ls &lt;dir&gt;</pre><ul><li>☑ done</li><li>☐ open</li></ul>',
+  );
+});
+
+test('a table in an answer has its head and its columns where they were put', async () => {
+  const { el, find } = await answer('| File | Size |\n|---|--:|\n| **a** | 2 |');
+  assert.deepEqual([...el.querySelectorAll('.result th')].map((cell) => cell.textContent), ['File', 'Size']);
+  assert.equal(find('.result td strong').textContent, 'a');
+  assert.deepEqual([...el.querySelectorAll('.result td')].map((cell) => cell.style.textAlign), ['', 'right']);
+});
+
+test('a link in an answer opens outside and tells where it leads', async () => {
+  const { acts, el } = await answer('See [the shop](https://example.com/a) or https://example.com/b. ![A cat](https://example.com/c.png)');
+  const links = [...el.querySelectorAll('.result a')];
+  assert.deepEqual(links.map((a) => [a.textContent, a.title]), [
+    ['the shop', 'https://example.com/a'],
+    ['https://example.com/b', 'https://example.com/b'],
+    ['A cat', 'https://example.com/c.png'],
+  ]);
+  for (const a of links) a.click();
+  assert.deepEqual(acts.map((act) => act.url), links.map((a) => a.title));
+  assert.equal(el.querySelector('.result img'), null);
+});
+
+test('only addresses of web pages become links', async () => {
+  for (const text of ['[a](javascript:alert(1))', '[a](file:///etc/hosts)', 'me@example.com']) {
+    const { find } = await answer(text);
+    assert.equal(find('.result a'), null);
+    assert.equal(find('.result').textContent, text);
+  }
+});
+
+test('paths and single lines in an answer stay as they were written', async () => {
+  const { find } = await answer('In \\\\SERVER\\code\nand snake\\_case');
+  assert.equal(find('.result').innerHTML, '<p>In \\\\SERVER\\code<br>and snake_case</p>');
+});
+
+test('a line above a list that has only begun is no heading', async () => {
+  const { find } = await panel({ ...work, draft: 'Two things:\n-' });
+  assert.equal(find('.draft').querySelector('h2, h3'), null);
+});
+
+test('an answer that is nested without end is shown as it is', async () => {
+  const text = `${'>'.repeat(20000)}a`;
+  const { find } = await answer(text);
+  assert.equal(find('.result').textContent, text);
+});
+
+test('what went wrong is shown word for word', async () => {
+  const { find } = await answer('No access to *.txt or *.md', { failed: true });
+  assert.equal(find('.err').textContent, 'No access to *.txt or *.md');
+});
+
+test('earlier answers, thoughts, remarks and the history show the same formatting', async () => {
+  const exchange = { prompt: 'Hi', pictures: [], answer: '**bold**', failed: false };
+  const log = [{ kind: 'say', text: '**bold**' }];
+  const { el, find } = await panel({ ...work, log, draft: '**bold**', thoughts: '**bold**', earlier: [exchange] }, [{ ...exchange, at: 1 }]);
+  if (!find('.thoughts .said')) find('.thoughts button').click();
+  await nextTick();
+  assert.equal(el.querySelectorAll('strong').length, 4);
+  find('.clock').click();
+  await until(() => find('.history'));
+  assert.equal(find('.history strong').textContent, 'bold');
+});
+
 test('the outline of the bubble comes from outside and null puts the panel away', async () => {
   const { el, find, show } = await panel(ask);
   await show({ view: ask, outline: 'M0 0L9 9Z' });
@@ -288,7 +361,7 @@ const letter = { from: 'Board', title: 'Two answers', text: '# Is it done?\n\nYe
 test('a letter shows its headings and links and goes back as read', async () => {
   const { acts, el, find, press } = await panel({ phase: 'letter', letter });
   assert.equal(find('.title').textContent, 'BoardTwo answers');
-  assert.deepEqual([...el.querySelectorAll('.said')].map((p) => [p.tagName, p.textContent]), [
+  assert.deepEqual([...find('.said').children].map((p) => [p.tagName, p.textContent]), [
     ['H2', 'Is it done?'],
     ['P', 'Yes, see https://example.com/a.'],
     ['P', 'One more line.'],
