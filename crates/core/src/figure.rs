@@ -233,11 +233,15 @@ fn tween(first: u32, count: u32, k: f64) -> (u32, u32) {
 
 impl World {
     pub(crate) fn width(&self) -> f64 {
-        frame_of(self.who.unwrap_or(Helper::Goose)).width
+        self.frame().width
     }
 
     pub(crate) fn height(&self) -> f64 {
-        frame_of(self.who.unwrap_or(Helper::Goose)).height
+        self.frame().height
+    }
+
+    pub(crate) fn frame(&self) -> Size {
+        frame_of(self.who.unwrap_or(Helper::Goose))
     }
 
     pub(crate) fn middle(&self) -> f64 {

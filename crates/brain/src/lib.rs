@@ -31,7 +31,7 @@ mod wish;
 #[cfg(test)]
 mod tests;
 
-pub use calendar::{Agenda, Trouble, agenda};
+pub use calendar::{Agenda, Entry, Trouble, agenda};
 pub use chat::models;
 pub use errand::{greet, knock, work};
 pub use feed::{Letter, News, Notice, Source, news, reply};

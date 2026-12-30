@@ -262,8 +262,16 @@ async fn read(calendar: &Calendar, from: i64, to: i64, host: &Host) -> Result<Ve
 /// What is in the calendars, and which of them could not be read.
 #[derive(Debug, Serialize)]
 pub struct Agenda {
-    pub events: Vec<Appointment>,
+    pub events: Vec<Entry>,
     pub troubles: Vec<Trouble>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Entry {
+    /// The connection it comes from.
+    pub calendar: Id,
+    #[serde(flatten)]
+    pub appointment: Appointment,
 }
 
 #[derive(Debug, Serialize)]
@@ -276,18 +284,18 @@ pub struct Trouble {
 
 /// Everything between two moments, in milliseconds since 1970.
 pub async fn agenda(calendars: &[Calendar], from: i64, to: i64, host: &Host) -> Agenda {
-    let mut events: Vec<Appointment> = Vec::new();
+    let mut events = Vec::new();
     let mut troubles = Vec::new();
     let found = join_all(calendars.iter().map(|c| read(c, from, to, host))).await;
     for (calendar, found) in calendars.iter().zip(found) {
         match found {
-            Ok(found) => events.extend(found),
+            Ok(found) => events.extend(found.into_iter().map(|appointment| Entry { calendar: calendar.id.clone(), appointment })),
             Err(problem) => troubles.push(Trouble { id: calendar.id.clone(), problem }),
         }
     }
     // The same event can be in several calendars.
-    events.sort_by(|a, b| (a.start, &a.id).cmp(&(b.start, &b.id)));
-    events.dedup_by(|a, b| a.id == b.id);
+    events.sort_by(|Entry { appointment: a, .. }, Entry { appointment: b, .. }| (a.start, &a.id).cmp(&(b.start, &b.id)));
+    events.dedup_by(|a, b| a.appointment.id == b.appointment.id);
     Agenda { events, troubles }
 }
 
@@ -379,6 +387,7 @@ mod tests {
         let (agenda, seen) = day(json!([{ "id": "dav", "client": "caldav", "user": "jürgen" }])).await;
         let start = at("2027-01-04 09:00");
         let dentist = json!({
+            "calendar": "dav",
             "id": format!("dentist/{start}"),
             "title": "Dentist & coffee",
             "start": start,

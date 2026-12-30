@@ -108,11 +108,12 @@ const deeds = {
   agenda(from, to) {
     const read = async () => {
       const { calendars } = settings;
-      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to });
+      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to }).catch(() => null);
       if (got) noteTroubles(calendars, got.troubles);
-      return got;
+      const unread = (got?.troubles ?? calendars).map(({ id }) => id);
+      goose.agenda(JSON.stringify(got?.events ?? []), JSON.stringify(unread));
     };
-    agendaRead = agendaRead.then(read).catch(() => null).then((got) => goose.agenda(JSON.stringify(got?.events ?? []), got?.troubles.length === 0));
+    agendaRead = agendaRead.then(read);
   },
   feeds(feeds) {
     if (demo) return;
@@ -122,9 +123,9 @@ const deeds = {
       noteTroubles(feeds, got.troubles);
     }).catch(() => {});
   },
-  reply(feed, to, note) {
+  reply(id, feed, to, note) {
     const sent = demo ? Promise.resolve() : wish({ wish: 'reply', feed, to, note });
-    sent.then(() => goose.replied(true), () => goose.replied(false));
+    sent.then(() => goose.replied(id, true), () => goose.replied(id, false));
   },
   ideas(like) {
     if (demo) return;
@@ -136,10 +137,10 @@ const deeds = {
   keep: (key, value) => localStorage.setItem(key, value),
   password: (text) => sessionStorage.setItem('goose-password', text),
   remember,
-  task(prompt, pictures, before) {
+  task(id, prompt, pictures, before) {
     const { helper, brains, brain, ask, folder, tools } = settings;
     const order = { prompt, pictures, before, helper, name: nameOf(), brain: brains.find((b) => b.id === brain), ask, folder, tools };
-    task = work(order, (news) => goose.brain(JSON.stringify(news)));
+    task = work(order, (news) => goose.brain(id, JSON.stringify(news)));
   },
   answer: (id, ok) => task.answer(id, ok),
   stopTask: () => task?.stop(),

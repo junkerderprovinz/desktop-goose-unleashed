@@ -108,10 +108,11 @@ pub fn balance(pieces: &[Piece], width: f64, measure: &mut dyn FnMut(&str) -> f6
     fill(pieces, wide, measure)
 }
 
-/// Whether the first letter of the text belongs to a script that starts on the right.
+/// Whether the first letter of the text belongs to a script that starts on the right, or a mark in front says so.
 pub fn from_the_right(text: &str) -> bool {
-    let first = text.chars().find(|c| c.is_alphabetic());
-    first.is_some_and(|c| matches!(c, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{feff}'))
+    const MARK: char = '\u{200f}';
+    let first = text.chars().find(|c| c.is_alphabetic() || *c == MARK);
+    first.is_some_and(|c| matches!(c, MARK | '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{feff}'))
 }
 
 #[cfg(test)]
@@ -192,6 +193,7 @@ mod tests {
     fn the_first_letter_tells_where_a_line_starts() {
         assert!(from_the_right("«שלום» Honk"));
         assert!(from_the_right("12 خبز"));
+        assert!(from_the_right("\u{200f}Honk"));
         assert!(!from_the_right("Honk خبز") && !from_the_right("?!"));
     }
 }

@@ -57,6 +57,8 @@ pub(crate) struct News {
     /// When each of them is worth another look.
     due: HashMap<String, f64>,
     waiting: Vec<Item>,
+    /// What she has brought and nobody has answered yet.
+    open: Vec<Item>,
     /// The entries of each feed that need no word any more.
     known: BTreeMap<String, Vec<String>>,
     kept: String,
@@ -86,8 +88,8 @@ impl News {
             spare -= usize::from(drop);
             !drop
         });
-        let waiting = &self.waiting;
-        let is_new = |n: &Notice| !known.contains(&n.id) && !waiting.iter().any(|w| w.feed == id && w.notice.id == n.id);
+        let coming = || self.waiting.iter().chain(&self.open);
+        let is_new = |n: &Notice| !known.contains(&n.id) && !coming().any(|w| w.feed == id && w.notice.id == n.id);
         let mut new: Vec<_> = notices.into_iter().filter(is_new).collect();
         known.extend(new.drain(MOST.min(new.len())..).map(|n| n.id));
         let item = |notice| Item { feed: id.clone(), source: source.clone(), notice, from: now };
@@ -97,15 +99,32 @@ impl News {
     pub fn next(&mut self, now: f64) -> Option<Item> {
         let at = self.waiting.iter().position(|w| w.from <= now)?;
         let item = self.waiting.remove(at);
-        let known = self.known.entry(item.feed.clone()).or_default();
-        if !known.contains(&item.notice.id) {
-            known.push(item.notice.id.clone());
-        }
+        self.open.push(item.clone());
         Some(item)
     }
 
+    /// Says whether the entry was still open. With its feed it is gone from there.
+    fn close(&mut self, item: &Item) -> bool {
+        let at = self.open.iter().position(|open| open == item);
+        at.map(|at| self.open.remove(at)).is_some()
+    }
+
     pub fn later(&mut self, item: Item, now: f64) {
-        self.waiting.push(Item { from: now + LATER, ..item });
+        if self.close(&item) {
+            self.waiting.push(Item { from: now + LATER, ..item });
+        }
+    }
+
+    fn settle(&mut self, item: Item) {
+        if self.close(&item) {
+            self.known.entry(item.feed).or_default().push(item.notice.id);
+        }
+    }
+
+    /// The clock was set back to `now`, and what is due by the old one would take too long.
+    pub fn set_back(&mut self, now: f64) {
+        self.due.clear();
+        self.waiting.iter_mut().for_each(|item| item.from = item.from.min(now + LATER));
     }
 }
 
@@ -124,7 +143,13 @@ impl World {
         self.remember_news();
     }
 
-    pub(crate) fn remember_news(&mut self) {
+    /// Somebody has answered the entry, so it needs no further word.
+    pub(crate) fn settle_news(&mut self, item: Item) {
+        self.news.settle(item);
+        self.remember_news();
+    }
+
+    fn remember_news(&mut self) {
         let value = serde_json::to_string(&self.news.known).unwrap();
         if value != self.news.kept {
             self.news.kept.clone_from(&value);
@@ -145,6 +170,7 @@ impl World {
             };
             self.news.known.retain(|id, _| stays(id));
             self.news.waiting.retain(|w| stays(&w.feed));
+            self.news.open.retain(|w| stays(&w.feed));
         }
         let due = &mut self.news.due;
         let is_due = |feed: &&Value| due.get(&key(feed)).is_none_or(|at| *at <= now);
@@ -156,13 +182,12 @@ impl World {
         self.effects.push(Effect::Feeds(feeds));
     }
 
-    /// Sends the word back that goes with a letter.
-    pub(crate) fn write_back(&mut self, item: &Item, note: String) {
+    /// Sends the word back that goes with a letter. Says whether its feed is still there.
+    pub(crate) fn write_back(&mut self, id: u32, item: &Item, note: String) -> bool {
         let feed = self.settings.feeds.iter().find(|feed| key(feed) == item.feed);
-        if let (Some(feed), Some(letter)) = (feed, item.letter()) {
-            let (feed, to) = (feed.clone(), letter.reply.clone());
-            self.effects.push(Effect::Reply { feed, to, note });
-        }
+        let Some((feed, letter)) = feed.cloned().zip(item.letter()) else { return false };
+        self.effects.push(Effect::Reply { id, feed, to: letter.reply.clone(), note });
+        true
     }
 }
 
@@ -188,7 +213,12 @@ mod tests {
     }
 
     fn said(news: &mut News, now: f64) -> Vec<String> {
-        std::iter::from_fn(|| news.next(now)).map(|item| item.notice.id).collect()
+        let mut said = vec![];
+        while let Some(item) = news.next(now) {
+            said.push(item.notice.id.clone());
+            news.settle(item);
+        }
+        said
     }
 
     #[test]
@@ -214,11 +244,33 @@ mod tests {
         let mut news = News::default();
         news.take(feed(&["a"]), 0.);
         news.take(feed(&["c", "b", "a"]), 1.);
-        news.next(1.);
+        let item = news.next(1.).unwrap();
+        news.settle(item);
         let memory = [(NEWS.to_string(), serde_json::to_string(&news.known).unwrap())].into();
         let mut news = News::new(&memory);
         news.take(feed(&["c", "b", "a"]), 2.);
         assert_eq!(said(&mut news, 2.), ["c"]);
+    }
+
+    #[test]
+    fn an_entry_nobody_has_answered_comes_again_after_a_restart() {
+        for put_off in [false, true] {
+            let mut goose = goose(json!({ "mode": "quiet", "feeds": [{ "id": 1 }] }));
+            goose.input(Input::Feeds(vec![feed(&["a"])]));
+            goose.input(Input::Feeds(vec![feed(&["b", "a"])]));
+            goose.input(Input::Clock(goose.play.with(|w| w.moment)));
+            goose.step(16.);
+            if put_off {
+                goose.play.with(|w| w.answered = Some(1));
+                goose.step(16.);
+            }
+            goose.input(Input::Feeds(vec![feed(&["b", "a"])]));
+            assert_eq!(goose.play.with(|w| w.news.next(w.moment.unix)), None);
+            let memory = [(NEWS.to_string(), goose.play.with(|w| w.news.kept.clone()))].into();
+            let mut news = News::new(&memory);
+            news.take(feed(&["b", "a"]), 1.);
+            assert_eq!(said(&mut news, 1.), ["b"], "{put_off}");
+        }
     }
 
     #[test]

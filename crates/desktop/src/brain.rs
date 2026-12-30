@@ -18,8 +18,8 @@ use crate::store;
 /// How long the end of the program waits for a key ring that is still asking the user for permission.
 const FAREWELL: Duration = Duration::from_secs(2);
 
-/// Hears the news of a running task.
-pub type Ear = Arc<dyn Fn(News) + Send + Sync>;
+/// Hears the news of a running task, with the number of the task.
+pub type Ear = Arc<dyn Fn(u32, News) + Send + Sync>;
 
 /// None of its functions wait. The news of a task go to the [`Ear`].
 pub struct Brain {
@@ -36,11 +36,12 @@ impl Brain {
     }
 
     /// Starts a task with everything the settings say about it, in place of the one before.
-    pub fn work(&mut self, task: Value) {
+    pub fn work(&mut self, id: u32, task: Value) {
         self.stop();
         let (answers, given) = unbounded_channel();
         let (host, ear) = (self.host.clone(), self.ear.clone());
         let running = self.spawn(async move {
+            let ear = |news| ear(id, news);
             match serde_json::from_value(task) {
                 Ok(task) => follow(work(task, at_home(&host).await), given, &ear).await,
                 Err(e) => ear(News::Done(json!(Problem::said(e)))),
@@ -128,7 +129,7 @@ async fn at_home(host: &OnceCell<Host>) -> &Host {
     host.get_or_init(async || tokio::task::spawn_blocking(|| sight::offer(desk())).await.expect("looking around never panics")).await
 }
 
-async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ear: &Ear) {
+async fn follow(mut job: Job, mut answers: UnboundedReceiver<(String, bool)>, ear: &impl Fn(News)) {
     loop {
         tokio::select! {
             event = job.next() => {
@@ -260,7 +261,7 @@ mod tests {
 
     #[test]
     fn a_key_ring_that_still_asks_does_not_hold_up_the_end() {
-        let brain = Brain::new(Arc::new(|_| {})).unwrap();
+        let brain = Brain::new(Arc::new(|_, _| {})).unwrap();
         let (begun, waits) = std::sync::mpsc::channel();
         brain.runtime.as_ref().unwrap().spawn_blocking(move || {
             begun.send(()).unwrap();

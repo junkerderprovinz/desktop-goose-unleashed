@@ -221,6 +221,8 @@ pub struct StepEnd {
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Event {
+    /// The connection it comes from in the settings.
+    pub calendar: Value,
     pub id: String,
     pub title: String,
     pub start: f64,
@@ -308,7 +310,8 @@ pub enum Input {
     /// The size the panel takes on the screen, whenever that changes.
     PanelSize(Size),
     Panel(PanelAct),
-    Brain(Brain),
+    /// News of the task with this number, see [`Effect::Task`].
+    Brain(u32, Brain),
     /// The answer to [`Effect::AskFront`].
     Front(Option<WindowInFront>),
     /// The answer to [`Effect::AskScreenshot`]: whether [`Picture::Screen`](crate::Picture::Screen) can be drawn.
@@ -321,15 +324,15 @@ pub enum Input {
     Dark(bool),
     /// How large the memes of the current helper are that the user brought along.
     Memes(Vec<Size>),
-    /// The answer to [`Effect::Agenda`]. `complete` is false when a calendar could not be read.
+    /// The answer to [`Effect::Agenda`], with the ids of the calendars that could not be read.
     Agenda {
         events: Vec<Event>,
-        complete: bool,
+        unread: Vec<Value>,
     },
     /// The answer to [`Effect::Feeds`], without the feeds that could not be read.
     Feeds(Vec<Feed>),
-    /// The answer to [`Effect::Reply`]: whether it arrived.
-    Replied(bool),
+    /// The answer to the [`Effect::Reply`] with this number: whether it arrived.
+    Replied(u32, bool),
     /// The answer to [`Effect::Ideas`]. Without one she asks again later.
     Ideas(Ideas),
     /// How far the band has come, on every frame it plays.
@@ -385,6 +388,8 @@ pub enum Effect {
     Feeds(Vec<Value>),
     /// Sends word that a letter from this feed was read.
     Reply {
+        /// Comes back in [`Input::Replied`].
+        id: u32,
         feed: Value,
         to: String,
         note: String,
@@ -400,6 +405,8 @@ pub enum Effect {
     },
     Password(String),
     Task {
+        /// Comes back in [`Input::Brain`]. What an earlier task still has to say is of no interest.
+        id: u32,
         prompt: String,
         pictures: Vec<String>,
         /// The talk it belongs to, from its beginning.

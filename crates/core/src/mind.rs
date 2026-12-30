@@ -1,6 +1,6 @@
 //! What moves her: where to go next, how fast, and which idea comes up.
 
-use kurbo::{Point, Vec2};
+use kurbo::{Point, Size, Vec2};
 
 use crate::figure::{Act, STRIDE};
 use crate::pranks;
@@ -226,6 +226,11 @@ pub(crate) fn held(v: f64, lo: f64, hi: f64) -> f64 {
     v.min(hi).max(lo)
 }
 
+/// Where on the screen something of that size has all of its room, as near to `at` as it gets.
+pub(crate) fn kept(at: Point, size: Size, screen: Size) -> Point {
+    Point::new(held(at.x, 0., screen.width - size.width), held(at.y, 0., screen.height - size.height))
+}
+
 /// Lets her take a step, or gives her an idea once she has stood around long enough.
 pub(crate) fn live(play: &Play) {
     let idea = play.with(|w| {
@@ -378,7 +383,7 @@ pub(crate) fn follow(play: &Play, was: (Option<Helper>, crate::settings::Mode)) 
         if w.quiet() && !w.open {
             w.g.target = Some(w.corner());
         }
-        w.wild() && w.settings.allows("chase")
+        w.wild() && w.settings.allows("chase") && !w.asks()
     });
     if chase {
         rampage(play);

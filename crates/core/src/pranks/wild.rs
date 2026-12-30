@@ -20,7 +20,7 @@ use crate::script::next_frame;
 use crate::settings::Helper;
 use crate::shell::{Cue, Effect};
 use crate::stage::{Depth, Id, Kind, Node};
-use crate::words::letters;
+use crate::words::{from_the_right, letters};
 use crate::world::{Play, World};
 
 const TILT_MS: f64 = 900.;
@@ -474,7 +474,7 @@ struct Drip {
 
 /// Whether a text runs from right to left.
 pub(super) fn leftward(text: &str) -> bool {
-    text.contains(|c| matches!(c, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{fefe}'))
+    text.contains(from_the_right)
 }
 
 /// The box of every letter in a line, in the order they are written.
