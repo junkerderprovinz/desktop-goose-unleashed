@@ -4,6 +4,8 @@ use std::path::Path;
 use std::process::Command;
 use std::{env, io};
 
+use tauri::utils::platform::current_exe;
+
 use crate::desk::ID;
 
 pub fn sandboxed() -> bool {
@@ -16,7 +18,8 @@ pub fn program() -> io::Result<Vec<String>> {
     if sandboxed() {
         return Ok(["flatpak", "run", ID].map(String::from).into());
     }
-    let program = env::var_os("APPIMAGE").map_or_else(env::current_exe, |image| Ok(image.into()))?;
+    // This one was read at the start. Once a package has replaced the running program, the system calls it deleted.
+    let program = env::var_os("APPIMAGE").map_or_else(current_exe, |image| Ok(image.into()))?;
     Ok(vec![program.display().to_string()])
 }
 
