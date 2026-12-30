@@ -19,7 +19,7 @@ class Part {
   constructor(more) { Object.assign(this, more); }
   connect(to) { return (this.to = to); }
   start(...when) { this.started = when; }
-  stop(at) { this.stopped = at; }
+  stop(at) { Object.assign(this, { stopped: at, ended: true }); }
 }
 
 class Context {
@@ -44,7 +44,10 @@ class Context {
   createBufferSource() { return this.add({ playbackRate: new Param() }); }
   createBiquadFilter() { return this.add({ frequency: new Param(), Q: new Param() }); }
   createBuffer(_, length) { return { getChannelData: () => new Float32Array(length) }; }
-  async decodeAudioData(url) { return { url, duration: 2 }; }
+  async decodeAudioData(url) {
+    if (url.includes('broken')) throw new Error('no sound');
+    return { url, duration: 2 };
+  }
   playing() { return this.parts.filter((p) => p.started && p.playbackRate); }
 }
 
@@ -160,4 +163,76 @@ test('peeps, kicks and splashes need no file', async () => {
   const kick = tones.find((p) => p.frequency.steps[0][1] === 190);
   assert.deepEqual(kick.to.gain.steps, [[10, 0], [10.005, 0.45], [10.16, 0]]);
   assert.deepEqual(ctx.parts.filter((p) => p.Q).map((p) => [p.type, p.frequency.value, p.Q.value]), [['lowpass', 900, 0.7], ['bandpass', 1300, 0.6]]);
+});
+
+test('out of sight the loops are silent while everything else goes on', async () => {
+  const sound = make();
+  sound.loop('wind', 1, 0.4);
+  sound.hide(true);
+  await sound.clip('horn', 1);
+  await later();
+  const [wind, horn] = ctx.playing();
+  assert.equal(wind.to.to.gain.value, 0);
+  assert.notEqual(horn.to.to, wind.to.to);
+  sound.hide(false);
+  assert.equal(wind.to.to.gain.value, 1);
+});
+
+test('a loop that starts out of sight waits until somebody looks', async () => {
+  const sound = make();
+  sound.hide(true);
+  sound.loop('snore', 1, 0.4);
+  await later();
+  assert.equal(ctx.playing()[0].to.to.gain.value, 0);
+});
+
+test('a noise whose clip took too long to arrive stays unheard', async () => {
+  const load = globalThis.fetch;
+  const { promise, resolve } = Promise.withResolvers();
+  globalThis.fetch = (url) => promise.then(() => load(url));
+  const sound = make();
+  sound.clip('mud', 1);
+  sound.honk(1);
+  sound.bellow();
+  sound.loop('wind', 1, 0.4);
+  await later();
+  now = 4000;
+  resolve();
+  await later();
+  assert.deepEqual(ctx.playing().map((p) => p.buffer.url), ['sounds/wind.mp3']);
+});
+
+test('turning the sound off ends what is playing, but neither the loops nor the band', async () => {
+  const sound = make();
+  sound.volume(0.5);
+  sound.loop('wind', 1, 0.4);
+  await sound.band('march', 0);
+  await sound.clip('paper', 1);
+  await sound.bellow();
+  await sound.splash();
+  await later();
+  sound.volume(0);
+  const sources = ctx.parts.filter((p) => p.started);
+  const [wind, band, ...rest] = sources;
+  assert.deepEqual([wind.buffer.url, band.buffer.url], ['sounds/wind.mp3', 'sounds/march.mp3']);
+  assert.deepEqual([wind.stopped, band.stopped], [undefined, undefined]);
+  assert.ok(rest.length > 5);
+  assert.ok(rest.every((p) => p.ended));
+});
+
+test('new honks fade out the old ones', async () => {
+  const sound = make('data:audio/mp3;base64,AAAA');
+  await sound.honk(1);
+  await later();
+  sound.hush();
+  const [honk] = ctx.playing();
+  assert.equal(honk.to.gain.target.value, 0);
+  assert.ok(honk.stopped > 10);
+});
+
+test('a honk the browser cannot play gives way to one of hers', async () => {
+  const sound = make('data:audio/broken;base64,AAAA');
+  await sound.honk(1);
+  await later();
+  assert.match(ctx.playing()[0].buffer.url, /^sounds\/honk-[1-4]\.mp3$/);
 });
