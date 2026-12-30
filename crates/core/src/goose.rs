@@ -67,6 +67,7 @@ impl Goose {
             g: Body::new(at),
             stage: Stage::default(),
             bubble: None,
+            questions: 0,
             answered: None,
             errand: None,
             program: Program::default(),
@@ -143,7 +144,7 @@ impl Goose {
                 w.show_panel();
             }),
             Input::Clock(moment) => {
-                play.with(|w| w.moment = moment);
+                play.with(|w| w.tell_time(moment));
                 reminders::look(play);
             }
             Input::Pointer(at, look) => self.point(at, look),
@@ -183,7 +184,7 @@ impl Goose {
                 w.memes = sizes;
                 w.pile.clear();
             }),
-            Input::Agenda { events, complete } => play.with(|w| w.agenda(events, complete)),
+            Input::Agenda { events, unread } => play.with(|w| w.agenda(events, &unread)),
             Input::Feeds(feeds) => play.with(|w| w.hear(feeds)),
             Input::Ideas(ideas) => play.with(|w| w.take_ideas(ideas)),
             Input::Replied(id, arrived) => play.replied(id, arrived),

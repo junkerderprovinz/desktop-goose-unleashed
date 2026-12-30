@@ -226,8 +226,9 @@ impl Shell {
         self.goose.input(Input::Front(window));
     }
 
-    pub fn agenda(&mut self, events: &str, complete: bool) -> Result<(), JsError> {
-        self.goose.input(Input::Agenda { events: read::<Vec<Event>>(events)?, complete });
+    /// `unread` are the ids of the calendars that could not be read.
+    pub fn agenda(&mut self, events: &str, unread: &str) -> Result<(), JsError> {
+        self.goose.input(Input::Agenda { events: read::<Vec<Event>>(events)?, unread: read(unread)? });
         Ok(())
     }
 

@@ -108,11 +108,12 @@ const deeds = {
   agenda(from, to) {
     const read = async () => {
       const { calendars } = settings;
-      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to });
+      const got = demo ? null : await wish({ wish: 'agenda', calendars, from, to }).catch(() => null);
       if (got) noteTroubles(calendars, got.troubles);
-      return got;
+      const unread = (got?.troubles ?? calendars).map(({ id }) => id);
+      goose.agenda(JSON.stringify(got?.events ?? []), JSON.stringify(unread));
     };
-    agendaRead = agendaRead.then(read).catch(() => null).then((got) => goose.agenda(JSON.stringify(got?.events ?? []), got?.troubles.length === 0));
+    agendaRead = agendaRead.then(read);
   },
   feeds(feeds) {
     if (demo) return;

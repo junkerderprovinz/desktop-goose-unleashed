@@ -79,8 +79,11 @@ impl World {
         }
         let (now, day, like) = (self.moment.unix, self.moment.midnight, self.like());
         let batch = &self.ideas.batch;
-        let lately =
-            self.ideas.asked.as_ref().is_some_and(|(at, whom, brain)| now - at < RETRY && *whom == like && *brain == settings.brain);
+        let lately = self
+            .ideas
+            .asked
+            .as_ref()
+            .is_some_and(|(at, whom, brain)| (0. ..RETRY).contains(&(now - at)) && *whom == like && *brain == settings.brain);
         if lately || (batch.day == day && batch.like == like) {
             return;
         }
@@ -150,6 +153,7 @@ mod tests {
         assert!(first[0].memes.iter().any(|meme| meme[1] == "No bread?"));
         assert!(asked(&mut goose, 0., 9.5).is_empty());
         assert_eq!(asked(&mut goose, 0., 10.5).len(), 1, "nobody answered");
+        assert_eq!(asked(&mut goose, 0., 8.).len(), 1, "the clock was set back");
         goose.input(Input::Ideas(batch()));
         assert!(asked(&mut goose, 0., 23.).is_empty());
         let next = asked(&mut goose, 1., 1.);

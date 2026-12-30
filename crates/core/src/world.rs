@@ -46,6 +46,8 @@ pub(crate) struct World {
     pub g: Body,
     pub stage: Stage,
     pub bubble: Option<Bubble>,
+    /// How many questions she has asked.
+    pub questions: Id,
     /// Which of the buttons in the bubble was pressed.
     pub answered: Option<usize>,
     pub errand: Option<Errand>,

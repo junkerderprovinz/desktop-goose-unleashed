@@ -221,6 +221,8 @@ pub struct StepEnd {
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Event {
+    /// The connection it comes from in the settings.
+    pub calendar: Value,
     pub id: String,
     pub title: String,
     pub start: f64,
@@ -322,10 +324,10 @@ pub enum Input {
     Dark(bool),
     /// How large the memes of the current helper are that the user brought along.
     Memes(Vec<Size>),
-    /// The answer to [`Effect::Agenda`]. `complete` is false when a calendar could not be read.
+    /// The answer to [`Effect::Agenda`], with the ids of the calendars that could not be read.
     Agenda {
         events: Vec<Event>,
-        complete: bool,
+        unread: Vec<Value>,
     },
     /// The answer to [`Effect::Feeds`], without the feeds that could not be read.
     Feeds(Vec<Feed>),

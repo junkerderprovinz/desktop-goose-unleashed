@@ -9,6 +9,7 @@ use crate::figure::{art_left, frame_of};
 use crate::mind::Peek;
 use crate::motion::{ease_out, mix, part};
 use crate::settings::Helper;
+use crate::stage::Id;
 use crate::world::World;
 
 const TAIL: f64 = 16.;
@@ -170,6 +171,8 @@ pub(crate) struct Bubble {
     answers: Vec<(Block, Rect)>,
     pub size: Size,
     pub born: f64,
+    /// Which question it is, or 0 for something that wants no answer.
+    pub question: Id,
     pub until: Option<f64>,
     /// Nothing else may take its place before somebody answers.
     pub urgent: bool,
@@ -191,7 +194,7 @@ impl Bubble {
         };
         let answers: Vec<_> = labels.into_iter().map(button).collect();
         let bottom = answers.first().map_or(12. + text.size.height, |(_, rect)| rect.y1);
-        Self { text, answers, size: Size::new(inside + 36., bottom + 13.), born: w.now, until: None, urgent: false }
+        Self { text, answers, size: Size::new(inside + 36., bottom + 13.), born: w.now, question: 0, until: None, urgent: false }
     }
 
     pub fn asks(&self) -> bool {
@@ -257,6 +260,18 @@ impl World {
 
     pub(crate) fn whisper(&mut self, text: impl Into<String>, ms: f64) {
         self.bubble = Some(Bubble { until: Some(self.now + ms), ..Bubble::new(self, text.into(), &[]) });
+    }
+
+    /// Puts a question on the screen in place of whatever was said, and returns its number.
+    pub(crate) fn ask(&mut self, text: String, answers: &[String]) -> Id {
+        self.questions += 1;
+        self.bubble = Some(Bubble { question: self.questions, ..Bubble::new(self, text, answers) });
+        self.answered = None;
+        self.questions
+    }
+
+    pub(crate) fn asks(&self) -> bool {
+        self.bubble.as_ref().is_some_and(Bubble::asks)
     }
 
     pub(crate) fn silent(&self) -> bool {
