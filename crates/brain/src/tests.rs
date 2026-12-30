@@ -356,6 +356,8 @@ async fn reading_outside_of_the_work_folder_is_asked_about_and_so_is_reading_who
     }
 }
 
+mod attachments;
+
 const SHOTS: [&str; 2] = ["data:image/png;base64,Zmlyc3Q=", "data:image/jpeg;base64,c2Vjb25k"];
 
 #[tokio::test]

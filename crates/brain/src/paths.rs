@@ -65,6 +65,18 @@ pub fn quoted(word: &str) -> String {
     if word.contains(char::is_whitespace) { format!("\"{word}\"") } else { word.into() }
 }
 
+#[cfg(all(test, unix))]
+pub fn link(to: &Path, at: &Path) {
+    std::os::unix::fs::symlink(to, at).unwrap();
+}
+
+// Anybody may make a junction, a symbolic link takes an administrator.
+#[cfg(all(test, windows))]
+pub fn link(to: &Path, at: &Path) {
+    let made = std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).args([at, to]).output().unwrap();
+    assert!(made.status.success());
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -102,18 +114,6 @@ mod tests {
         assert!(inside(dir, "not-there-yet.txt"));
         assert!(!inside(dir, "link"));
         assert!(!inside(dir, "link/not-there-yet.txt"));
-    }
-
-    #[cfg(unix)]
-    fn link(to: &std::path::Path, at: &std::path::Path) {
-        std::os::unix::fs::symlink(to, at).unwrap();
-    }
-
-    // Anybody may make a junction, a symbolic link takes an administrator.
-    #[cfg(windows)]
-    fn link(to: &std::path::Path, at: &std::path::Path) {
-        let made = std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).args([at, to]).output().unwrap();
-        assert!(made.status.success());
     }
 
     #[test]

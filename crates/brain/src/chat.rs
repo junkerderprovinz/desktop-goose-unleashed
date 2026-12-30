@@ -380,11 +380,31 @@ fn image(url: &str) -> Value {
     json!({ "type": "image_url", "image_url": { "url": url } })
 }
 
-fn question(errand: &Errand) -> Value {
-    if errand.pictures.is_empty() {
-        return errand.prompt.as_str().into();
+/// The task with what the text files say that came along. The room for one result of a tool has to do for all of them.
+async fn words(errand: &Errand, hands: &mut Hands<'_>) -> String {
+    let mut words = errand.prompt.clone();
+    let texts: Vec<_> = errand.files.iter().filter_map(|file| Some((file, file.text.as_ref()?))).collect();
+    let mut room = longest(&errand.brain);
+    for (i, (file, text)) in texts.iter().enumerate() {
+        let most = room / (texts.len() - i);
+        room -= most.min(text.chars().count());
+        let part = match &file.path {
+            Some(path) => hands.leaf(real(&errand.place.dir, &json!({ "path": path })).await, text, 0, most),
+            None => cut(text.to_string(), most),
+        };
+        let ticks = part.split(|c| c != '`').map(str::len).max().unwrap_or(0);
+        let fence = "`".repeat(3.max(ticks + 1));
+        words += &format!("\n\n{} says:\n{fence}\n{part}\n{fence}", file.name);
     }
-    let words = (!errand.prompt.is_empty()).then(|| json!({ "type": "text", "text": errand.prompt }));
+    words
+}
+
+async fn question(errand: &Errand, hands: &mut Hands<'_>) -> Value {
+    let words = words(errand, hands).await;
+    if errand.pictures.is_empty() {
+        return words.into();
+    }
+    let words = (!words.is_empty()).then(|| json!({ "type": "text", "text": words }));
     errand.pictures.iter().map(|picture| image(&picture.url())).chain(words).collect()
 }
 
@@ -420,11 +440,11 @@ pub async fn work(errand: &Errand, ui: &Ui) -> Result<String, Problem> {
     if errand.hands {
         messages.push(json!({ "role": "system", "content": errand.place.about }));
     }
-    for Round { prompt, answer } in &errand.before {
+    for Round { prompt, answer, .. } in &errand.before {
         messages.push(json!({ "role": "user", "content": prompt }));
         messages.push(json!({ "role": "assistant", "content": answer }));
     }
-    messages.push(json!({ "role": "user", "content": question(errand) }));
+    messages.push(json!({ "role": "user", "content": question(errand, &mut hands).await }));
     if errand.hands {
         talk["tools"] = json!(hands.offered);
     }

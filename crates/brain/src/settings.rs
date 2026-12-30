@@ -112,6 +112,7 @@ pub struct Task {
     pub sight: bool,
     pub prompt: String,
     pub pictures: Vec<Picture>,
+    pub files: Vec<Parcel>,
     /// The talk the prompt belongs to, the oldest first.
     pub before: Vec<Round>,
 }
@@ -121,7 +122,20 @@ pub struct Task {
 #[serde(default)]
 pub struct Round {
     pub prompt: String,
+    /// The names of the files that went along.
+    pub files: Vec<String>,
     pub answer: String,
+}
+
+/// Any other file that goes along with a task.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Parcel {
+    pub name: String,
+    /// What the browser takes it for, or nothing.
+    pub kind: String,
+    /// The contents in base64.
+    pub data: String,
 }
 
 /// A picture that goes along with a task. The page packs it as `data:image/png;base64,...`.

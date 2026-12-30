@@ -2,9 +2,10 @@ use std::time::Duration;
 
 use tokio::time::timeout;
 
+use crate::attachments::{self, Attachment};
 use crate::catalog::{self, Agent, Protocol};
 use crate::easel::Easel;
-use crate::host::{Host, Place};
+use crate::host::{Host, Place, blocking};
 use crate::job::{Event, Job, Ui, Verdict};
 use crate::mcp::{self, Server};
 use crate::problem::Problem;
@@ -47,13 +48,16 @@ const TALK: usize = 24_000;
 const WORDS: usize = 4_000;
 
 /// Every task starts with a brain that remembers nothing, so an answer to it brings the end of the talk along.
-fn latest(before: &[Round]) -> Vec<Round> {
+fn latest(before: &[Round], dir: Option<&str>) -> Vec<Round> {
     let cut = |text: &str| text.chars().take(WORDS).collect::<String>();
     let mut room = TALK;
     let mut rounds = Vec::new();
-    for Round { prompt, answer } in before.iter().rev() {
-        let prompt = if prompt.is_empty() { "(a picture)" } else { prompt };
-        let round = Round { prompt: cut(prompt), answer: cut(answer) };
+    for Round { prompt, files, answer } in before.iter().rev() {
+        let prompt = if prompt.is_empty() && files.is_empty() { "(a picture)" } else { prompt };
+        let mut round = Round { prompt: cut(prompt), answer: cut(answer), ..Round::default() };
+        if !files.is_empty() {
+            round.prompt = format!("{}\n{}", round.prompt, attachments::recalled(files, dir)).trim_start().into();
+        }
         let Some(left) = room.checked_sub(round.prompt.chars().count() + round.answer.chars().count()) else { break };
         room = left;
         rounds.push(round);
@@ -63,7 +67,7 @@ fn latest(before: &[Round]) -> Vec<Round> {
 }
 
 fn talk(rounds: &[Round]) -> String {
-    let rounds: String = rounds.iter().map(|Round { prompt, answer }| format!("\nUser: {prompt}\nYou: {answer}\n")).collect();
+    let rounds: String = rounds.iter().map(|Round { prompt, answer, .. }| format!("\nUser: {prompt}\nYou: {answer}\n")).collect();
     format!("\nThe user goes on with a talk you two are having. It went like this so far:\n{rounds}")
 }
 
@@ -84,6 +88,7 @@ pub struct Errand {
     pub before: Vec<Round>,
     pub prompt: String,
     pub pictures: Vec<Picture>,
+    pub files: Vec<Attachment>,
     pub place: Place,
     pub host: Host,
 }
@@ -106,7 +111,9 @@ impl Errand {
                 place.about += &format!("\nThe user calls you {}.\n", task.name);
             }
         }
-        let mut before = latest(&task.before);
+        // Miniassistant works with tools of its own on its own machine, where a path of this one leads nowhere.
+        let dir = (task.brain.client != "miniassistant").then(|| place.dir.clone());
+        let mut before = latest(&task.before, dir.as_deref());
         if !before.is_empty() && !chat {
             place.about += &talk(&std::mem::take(&mut before));
         }
@@ -137,6 +144,11 @@ impl Errand {
         if chat {
             brain.key = host.key(&brain.id, &brain.key).await?;
         }
+        let files = blocking(move || attachments::unpack(task.files, dir.as_deref())).await?;
+        let mut prompt = task.prompt;
+        if !files.is_empty() {
+            prompt = format!("{prompt}\n\n{}", attachments::listed(&files)).trim_start().into();
+        }
         Ok(Errand {
             brain,
             painter,
@@ -146,8 +158,9 @@ impl Errand {
             tools,
             hands: true,
             before,
-            prompt: task.prompt,
+            prompt,
             pictures: task.pictures,
+            files,
             place,
             host,
         })

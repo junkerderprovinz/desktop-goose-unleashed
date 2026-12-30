@@ -165,17 +165,20 @@ pub(crate) async fn whole(response: Response) -> reqwest::Result<Reply> {
 
 /// The text of a file. One that would only come with holes is refused, or a model would write the holes back.
 pub(crate) async fn read(path: &str) -> io::Result<String> {
-    let bytes = tokio::fs::read(path).await?;
+    let text = decode(tokio::fs::read(path).await?);
+    text.ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "This file is not UTF-8."))
+}
+
+pub(crate) fn decode(bytes: Vec<u8>) -> Option<String> {
     let wide = |rest: &[u8], unit: fn([u8; 2]) -> u16| {
         let units: Vec<u16> = rest.as_chunks().0.iter().map(|pair| unit(*pair)).collect();
         String::from_utf16(&units).ok()
     };
-    let text = match &bytes[..] {
+    match &bytes[..] {
         [0xff, 0xfe, rest @ ..] => wide(rest, u16::from_le_bytes),
         [0xfe, 0xff, rest @ ..] => wide(rest, u16::from_be_bytes),
         _ => String::from_utf8(bytes).ok(),
-    };
-    text.ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "This file is not UTF-8."))
+    }
 }
 
 pub(crate) async fn write(path: &str, text: &str) -> io::Result<()> {

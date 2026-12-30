@@ -5,6 +5,7 @@
 //! All of them happen on a [`Host`].
 
 mod acp;
+mod attachments;
 mod calendar;
 mod catalog;
 mod chat;
@@ -46,7 +47,7 @@ pub use keyfile::KeyFile;
 pub use painter::painters;
 pub use problem::Problem;
 pub use registry::{Found, Needed, Way, search};
-pub use settings::{Ask, Brain, Calendar, Feed, Id, Leash, Picture, Task, Tool};
+pub use settings::{Ask, Brain, Calendar, Feed, Id, Leash, Parcel, Picture, Task, Tool};
 pub use wish::grant;
 
 /// Keeps the key of a connection, or forgets it when the value is empty.
