@@ -1,6 +1,7 @@
 //! Plays over PulseAudio and PipeWire. The server picks the output and nobody asks it what that
 //! output is like, because the crate cannot read the answer for an HDMI device with TrueHD.
 
+use std::iter;
 use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Duration;
@@ -26,7 +27,7 @@ pub fn connect() -> Option<Client> {
 pub struct Stream(PlaybackStream);
 
 impl Stream {
-    /// Calls `ended` once the server is gone or the stream is dropped.
+    /// Calls `ended` within a second of the server ending the stream, being gone or the stream being dropped.
     pub fn open(
         client: &Client,
         mut next: impl FnMut() -> Frame + Send + 'static,
@@ -45,17 +46,19 @@ impl Stream {
             ..Default::default()
         };
         let fill = move |bytes: &mut [u8]| {
-            for frame in bytes.chunks_exact_mut(size_of::<Frame>()) {
-                let [left, right] = next().map(f32::to_le_bytes);
-                frame[..4].copy_from_slice(&left);
-                frame[4..].copy_from_slice(&right);
+            let samples = iter::repeat_with(&mut next).flatten();
+            for (bytes, sample) in bytes.as_chunks_mut().0.iter_mut().zip(samples) {
+                *bytes = sample.to_le_bytes();
             }
             bytes.len()
         };
         let stream = block_on(client.create_playback_stream(params, fill.as_playback_source()))?;
         let playing = stream.clone();
         thread::spawn(move || {
-            let _ = block_on(playing.source_eof());
+            // The crate says nothing when the server ends a stream.
+            while block_on(playing.timing_info()).is_ok() {
+                thread::sleep(Duration::from_secs(1));
+            }
             ended();
         });
         Ok(Self(stream))

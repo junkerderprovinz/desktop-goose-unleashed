@@ -277,4 +277,15 @@ mod tests {
         let delay = list.split("Buffer Latency: ").nth(1).and_then(|rest| rest.split(' ').next()).unwrap();
         assert!(delay.parse::<u32>().unwrap() < 150_000, "{delay} microseconds");
     }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore = "needs PulseAudio"]
+    fn an_output_that_goes_away_breaks_the_device() {
+        let device = Device::open(1., Clock::default()).unwrap();
+        assert!(!device.is_broken());
+        let gone = std::process::Command::new("pactl").args(["unload-module", "module-null-sink"]).status().unwrap();
+        thread::sleep(Duration::from_secs(2));
+        assert!(gone.success() && device.is_broken());
+    }
 }
