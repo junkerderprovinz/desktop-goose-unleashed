@@ -642,7 +642,8 @@
   "copied": "Tersalin",
   "inside": {
     "docker": "Baris perintah Docker, yang mengelola kontainer di servermu.",
-    "uv": "Menjalankan alat yang ditulis dalam Python, misalnya yang untuk email."
+    "uv": "Program yang menjalankan alat yang ditulis dalam Python, misalnya yang untuk email.",
+    "sight": "Program yang dipakainya untuk melihat jendela di layarmu serta mengeklik dan mengetik di dalamnya."
   },
   "cannotSelf": {
     "packed": "Salinan ini datang sebagai paket, jadi versi baru juga datang sebagai paket.",

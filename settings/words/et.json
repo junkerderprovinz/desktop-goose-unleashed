@@ -642,7 +642,8 @@
   "copied": "Kopeeritud",
   "inside": {
     "docker": "Dockeri käsurida, mis haldab su serveri konteinereid.",
-    "uv": "Käivitab Pythonis kirjutatud tööriistu, näiteks e-posti oma."
+    "uv": "Programm, mis käivitab Pythonis kirjutatud tööriistu, näiteks e-posti oma.",
+    "sight": "Programm, millega ta näeb su ekraanil olevaid aknaid ning klõpsab ja kirjutab neis."
   },
   "cannotSelf": {
     "packed": "See koopia tuli paketina, seega tulevad ka uued versioonid paketina.",

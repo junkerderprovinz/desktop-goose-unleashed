@@ -642,7 +642,8 @@
   "copied": "Skopírované",
   "inside": {
     "docker": "Príkazový riadok Dockera, ktorý spravuje kontajnery na tvojom serveri.",
-    "uv": "Spúšťa nástroje napísané v Pythone, napríklad ten na e-mail."
+    "uv": "Program, ktorý spúšťa nástroje napísané v Pythone, napríklad ten na e-mail.",
+    "sight": "Program, vďaka ktorému vidí okná na tvojej obrazovke a kliká a píše v nich."
   },
   "cannotSelf": {
     "packed": "Táto kópia prišla ako balík, takže aj nové verzie chodia ako balík.",

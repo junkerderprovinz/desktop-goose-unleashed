@@ -642,7 +642,8 @@
   "copied": "Copiat",
   "inside": {
     "docker": "Linia de comandă Docker, care gestionează containerele de pe serverul tău.",
-    "uv": "Rulează unelte scrise în Python, cum ar fi cea pentru e-mail."
+    "uv": "Programul care rulează unelte scrise în Python, cum ar fi cea pentru e-mail.",
+    "sight": "Programul cu care vede ferestrele de pe ecranul tău și dă clic și scrie în ele."
   },
   "cannotSelf": {
     "packed": "Copia asta a venit ca pachet, deci și versiunile noi vin la fel.",

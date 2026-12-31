@@ -642,7 +642,8 @@
   "copied": "Disalin",
   "inside": {
     "docker": "Baris perintah Docker, yang mengurus kontena pada pelayan anda.",
-    "uv": "Menjalankan alat yang ditulis dalam Python, seperti alat untuk e-mel."
+    "uv": "Program yang menjalankan alat yang ditulis dalam Python, seperti alat untuk e-mel.",
+    "sight": "Program yang digunakannya untuk melihat tetingkap pada skrin kamu serta mengklik dan menaip di dalamnya."
   },
   "cannotSelf": {
     "packed": "Salinan ini datang sebagai pakej, jadi versi baru pun datang sebagai pakej.",

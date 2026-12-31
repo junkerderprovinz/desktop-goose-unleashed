@@ -642,7 +642,8 @@
   "copied": "Kopieret",
   "inside": {
     "docker": "Dockers kommandolinje, som styrer containerne på din server.",
-    "uv": "Kører værktøjer skrevet i Python, for eksempel det til e-mail."
+    "uv": "Programmet, som kører værktøjer skrevet i Python, for eksempel det til e-mail.",
+    "sight": "Programmet, som lader hende se vinduerne på din skærm og klikke og skrive i dem."
   },
   "cannotSelf": {
     "packed": "Denne kopi kom som pakke, så nye versioner kommer også som pakke.",

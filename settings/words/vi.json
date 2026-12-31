@@ -642,7 +642,8 @@
   "copied": "Đã chép",
   "inside": {
     "docker": "Dòng lệnh Docker, quản lý các container trên máy chủ của bạn.",
-    "uv": "Chạy các công cụ viết bằng Python, chẳng hạn công cụ email."
+    "uv": "Chương trình chạy các công cụ viết bằng Python, chẳng hạn công cụ email.",
+    "sight": "Chương trình giúp cô ấy thấy các cửa sổ trên màn hình của bạn, bấm và gõ trong đó."
   },
   "cannotSelf": {
     "packed": "Bản này đến theo gói cài, nên bản mới cũng đến theo gói cài.",

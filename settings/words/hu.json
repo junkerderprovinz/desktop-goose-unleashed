@@ -642,7 +642,8 @@
   "copied": "Kimásolva",
   "inside": {
     "docker": "A Docker parancssora, amely a szervereden futó konténereket kezeli.",
-    "uv": "Pythonban írt eszközöket futtat, például az e-mailhez valót."
+    "uv": "A program, amely a Pythonban írt eszközöket futtatja, például az e-mailhez valót.",
+    "sight": "A program, amellyel látja az ablakokat a képernyődön, és kattint meg gépel bennük."
   },
   "cannotSelf": {
     "packed": "Ez a példány csomagként érkezett, ezért az új verziók is csomagként jönnek.",

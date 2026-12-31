@@ -37,14 +37,14 @@ const version = computed(() => {
   };
 });
 
-const { inside, sightHint, sightShared } = t();
+const { inside } = t();
 const row = (name, version, repo, hint, kind = 'tool') => ({ name, version, repoUrl: `https://github.com/${repo}`, kind, hint });
 const rows = [];
 if (!desktop) {
   rows.push(row('Docker CLI', __DOCKER__, 'docker/cli', inside.docker), row('uv', __UV__, 'astral-sh/uv', inside.uv));
 } else {
   const windows = navigator.userAgent.includes('Windows');
-  rows.push(row('KnightSight', __KNIGHTSIGHT__, 'junkerderprovinz/knightsight', windows ? sightHint : sightShared));
+  rows.push(row('KnightSight', __KNIGHTSIGHT__, 'junkerderprovinz/knightsight', inside.sight));
   if (windows) rows.push(row('PommelPorter', INSTALLER, 'junkerderprovinz/pommelporter', componentsCard.installer, 'installer'));
 }
 const components = { text: componentsCard, name: NAME, rows, openUrl };

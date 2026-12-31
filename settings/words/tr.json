@@ -642,7 +642,8 @@
   "copied": "Kopyalandı",
   "inside": {
     "docker": "Sunucundaki kapsayıcıları yöneten Docker komut satırı.",
-    "uv": "E-posta aracı gibi Python ile yazılmış araçları çalıştırır."
+    "uv": "E-posta aracı gibi Python ile yazılmış araçları çalıştıran program.",
+    "sight": "Ekranındaki pencereleri görmesini, içlerinde tıklayıp yazmasını sağlayan program."
   },
   "cannotSelf": {
     "packed": "Bu kopya paket olarak geldi, yeni sürümler de paket olarak gelir.",

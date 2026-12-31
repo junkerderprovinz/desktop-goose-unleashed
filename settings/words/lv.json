@@ -642,7 +642,8 @@
   "copied": "Nokopēts",
   "inside": {
     "docker": "Docker komandrinda, kas pārvalda konteinerus tavā serverī.",
-    "uv": "Palaiž Python valodā rakstītus rīkus, piemēram, e-pasta rīku."
+    "uv": "Programma, kas palaiž Python valodā rakstītus rīkus, piemēram, e-pasta rīku.",
+    "sight": "Programma, ar kuru viņa redz logus tavā ekrānā, klikšķina un raksta tajos."
   },
   "cannotSelf": {
     "packed": "Šī kopija atnāca kā pakotne, tāpēc arī jaunās versijas nāk kā pakotnes.",

@@ -642,7 +642,8 @@
   "copied": "Kopiert",
   "inside": {
     "docker": "Kommandolinjen til Docker, som styrer containerne på serveren din.",
-    "uv": "Kjører verktøy skrevet i Python, for eksempel det for e-post."
+    "uv": "Programmet som kjører verktøy skrevet i Python, for eksempel det for e-post.",
+    "sight": "Programmet som lar henne se vinduene på skjermen din og klikke og skrive i dem."
   },
   "cannotSelf": {
     "packed": "Denne kopien kom som pakke, så nye versjoner kommer også som pakke.",

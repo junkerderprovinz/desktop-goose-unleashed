@@ -642,7 +642,8 @@
   "copied": "Nukopijuota",
   "inside": {
     "docker": "Docker komandinė eilutė, valdanti tavo serverio konteinerius.",
-    "uv": "Paleidžia Python kalba parašytus įrankius, pavyzdžiui, skirtą el. paštui."
+    "uv": "Programa, kuri paleidžia Python kalba parašytus įrankius, pavyzdžiui, skirtą el. paštui.",
+    "sight": "Programa, su kuria ji mato langus tavo ekrane, juose spusteli ir rašo."
   },
   "cannotSelf": {
     "packed": "Ši kopija atkeliavo kaip paketas, todėl ir naujos versijos ateina paketais.",

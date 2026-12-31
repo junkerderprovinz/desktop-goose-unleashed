@@ -3,7 +3,7 @@
     {
       "name": "settings",
       "mode": "npm",
-      "version": "5.5.0",
+      "version": "5.5.1",
       "package": "package.json"
     }
   ]

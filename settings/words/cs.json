@@ -642,7 +642,8 @@
   "copied": "Zkopírováno",
   "inside": {
     "docker": "Příkazový řádek Dockeru, který spravuje kontejnery na tvém serveru.",
-    "uv": "Spouští nástroje napsané v Pythonu, například ten pro e-mail."
+    "uv": "Program, který spouští nástroje napsané v Pythonu, například ten pro e-mail.",
+    "sight": "Program, díky kterému vidí okna na tvé obrazovce a kliká a píše v nich."
   },
   "cannotSelf": {
     "packed": "Tahle kopie přišla jako balíček, takže i nové verze chodí jako balíček.",

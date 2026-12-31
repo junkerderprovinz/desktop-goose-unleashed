@@ -642,7 +642,8 @@
   "copied": "Kopioitu",
   "inside": {
     "docker": "Dockerin komentorivi, joka hallitsee palvelimesi kontteja.",
-    "uv": "Käynnistää Pythonilla kirjoitettuja työkaluja, kuten sähköpostityökalun."
+    "uv": "Ohjelma, joka käynnistää Pythonilla kirjoitettuja työkaluja, kuten sähköpostityökalun.",
+    "sight": "Ohjelma, jolla hän näkee näyttösi ikkunat sekä klikkaa ja kirjoittaa niissä."
   },
   "cannotSelf": {
     "packed": "Tämä kopio tuli pakettina, joten uudet versiotkin tulevat pakettina.",

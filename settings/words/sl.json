@@ -642,7 +642,8 @@
   "copied": "Kopirano",
   "inside": {
     "docker": "Ukazna vrstica Dockerja, ki upravlja vsebnike na tvojem strežniku.",
-    "uv": "Zaganja orodja, napisana v Pythonu, na primer tisto za e-pošto."
+    "uv": "Program, ki zaganja orodja, napisana v Pythonu, na primer tisto za e-pošto.",
+    "sight": "Program, s katerim vidi okna na tvojem zaslonu ter v njih klika in piše."
   },
   "cannotSelf": {
     "packed": "Ta kopija je prišla kot paket, zato tudi nove različice pridejo kot paket.",

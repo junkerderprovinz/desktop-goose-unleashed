@@ -642,7 +642,8 @@
   "copied": "Copied",
   "inside": {
     "docker": "The Docker command line, which manages the containers on your server.",
-    "uv": "Runs tools written in Python, such as the one for email."
+    "uv": "The program that runs tools written in Python, such as the one for email.",
+    "sight": "The program that lets her see the windows on your screen and click and type in them."
   },
   "cannotSelf": {
     "packed": "This copy came as a package, so new versions come as a package too.",

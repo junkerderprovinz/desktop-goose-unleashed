@@ -642,7 +642,8 @@
   "copied": "Kopirano",
   "inside": {
     "docker": "Dockerov naredbeni redak, koji upravlja kontejnerima na tvom poslužitelju.",
-    "uv": "Pokreće alate napisane u Pythonu, na primjer onaj za e-poštu."
+    "uv": "Program koji pokreće alate napisane u Pythonu, na primjer onaj za e-poštu.",
+    "sight": "Program kojim vidi prozore na tvom zaslonu te u njima klika i piše."
   },
   "cannotSelf": {
     "packed": "Ova kopija stigla je kao paket, pa i nove verzije stižu kao paket.",

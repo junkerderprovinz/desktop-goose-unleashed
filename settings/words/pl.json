@@ -642,7 +642,8 @@
   "copied": "Skopiowane",
   "inside": {
     "docker": "Wiersz poleceń Dockera, który zarządza kontenerami na twoim serwerze.",
-    "uv": "Uruchamia narzędzia napisane w Pythonie, na przykład to do poczty."
+    "uv": "Program, który uruchamia narzędzia napisane w Pythonie, na przykład to do poczty.",
+    "sight": "Program, dzięki któremu widzi okna na twoim ekranie oraz klika i pisze w nich."
   },
   "cannotSelf": {
     "packed": "Ta kopia przyszła jako paczka, więc nowe wersje też przychodzą paczką.",

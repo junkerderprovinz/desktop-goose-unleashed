@@ -642,7 +642,8 @@
   "copied": "Afritað",
   "inside": {
     "docker": "Skipanalína Docker, sem stýrir gámunum á þjóninum þínum.",
-    "uv": "Keyrir verkfæri sem eru skrifuð í Python, til dæmis það fyrir tölvupóst."
+    "uv": "Forritið sem keyrir verkfæri skrifuð í Python, til dæmis það fyrir tölvupóst.",
+    "sight": "Forritið sem hún notar til að sjá gluggana á skjánum þínum og smella og skrifa í þá."
   },
   "cannotSelf": {
     "packed": "Þetta eintak kom sem pakki, svo nýjar útgáfur koma líka sem pakki.",

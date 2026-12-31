@@ -642,7 +642,8 @@
   "copied": "Copiado",
   "inside": {
     "docker": "A linha de comandos do Docker, que gere os contentores no teu servidor.",
-    "uv": "Executa ferramentas escritas em Python, como a do e-mail."
+    "uv": "O programa que executa ferramentas escritas em Python, como a do e-mail.",
+    "sight": "O programa com que ela vê as janelas no teu ecrã e clica e escreve nelas."
   },
   "cannotSelf": {
     "packed": "Esta cópia veio em pacote, por isso as novas versões também.",

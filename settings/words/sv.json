@@ -642,7 +642,8 @@
   "copied": "Kopierat",
   "inside": {
     "docker": "Dockers kommandorad, som sköter containrarna på din server.",
-    "uv": "Kör verktyg skrivna i Python, till exempel det för e-post."
+    "uv": "Programmet som kör verktyg skrivna i Python, till exempel det för e-post.",
+    "sight": "Programmet som låter henne se fönstren på din skärm och klicka och skriva i dem."
   },
   "cannotSelf": {
     "packed": "Den här kopian kom som paket, så nya versioner kommer också som paket.",

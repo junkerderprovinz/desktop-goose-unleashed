@@ -1,6 +1,6 @@
 {
   "name": "desktop-goose-unleashed",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,8 +17,8 @@
   },
   "devDependencies": {
     "@fontsource-variable/ibm-plex-sans": "^6.0.1",
-    "@glimstone/core": "^5.5.0",
-    "@glimstone/vue": "^5.5.0",
+    "@glimstone/core": "^5.5.1",
+    "@glimstone/vue": "^5.5.1",
     "@tauri-apps/cli": "^2",
     "@vitejs/plugin-vue": "^6.1.2",
     "@zag-js/menu": "^1.49.5",

@@ -642,7 +642,8 @@
   "copied": "Kopiert",
   "inside": {
     "docker": "Die Befehlszeile von Docker, die die Container auf deinem Server verwaltet.",
-    "uv": "Startet Werkzeuge, die in Python geschrieben sind, zum Beispiel das für E-Mails."
+    "uv": "Das Programm, das Werkzeuge startet, die in Python geschrieben sind, zum Beispiel das für E-Mails.",
+    "sight": "Das Programm, mit dem sie die Fenster auf deinem Bildschirm sieht und darin klickt und tippt."
   },
   "cannotSelf": {
     "packed": "Diese Kopie kam als Paket, neue Versionen kommen deshalb auch als Paket.",

@@ -642,7 +642,8 @@
   "copied": "Kopiatuta",
   "inside": {
     "docker": "Dockerren komando-lerroa, zure zerbitzariko edukiontziak kudeatzen dituena.",
-    "uv": "Python lengoaian idatzitako tresnak abiarazten ditu, posta elektronikokoa adibidez."
+    "uv": "Python lengoaian idatzitako tresnak abiarazten dituen programa, posta elektronikokoa adibidez.",
+    "sight": "Zure pantailako leihoak ikusteko eta haietan klik egiteko eta idazteko erabiltzen duen programa."
   },
   "cannotSelf": {
     "packed": "Kopia hau pakete gisa iritsi zen, beraz bertsio berriak ere pakete gisa datoz.",
