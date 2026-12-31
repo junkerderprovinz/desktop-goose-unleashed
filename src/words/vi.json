@@ -1,11 +1,6 @@
 {
   "ask": "Cần ta giúp gì nào?",
   "send": "Làm",
-  "examples": [
-    "Thư mục làm việc có gì?",
-    "Ghi danh sách đi chợ ra file",
-    "Dọn thư mục làm việc đi"
-  ],
   "working": "Đang làm",
   "waiting": "Đang chờ bạn",
   "confirmTitle": "Cho làm chứ?",
@@ -21,6 +16,7 @@
   "writeBack": "Viết trả lời",
   "sayInstead": "Hoặc bảo làm gì thay vào đó",
   "attach": "Đính kèm ảnh hoặc tệp",
+  "clip": "Đính kèm",
   "next": "Tiếp theo",
   "thoughts": "Suy nghĩ",
   "stop": "Dừng",

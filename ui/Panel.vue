@@ -14,7 +14,7 @@ import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
-// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, talk, earlier, prompt, pictures, files, next, log, draft, thoughts, confirm, result, failed, examples, demo, wrongPassword, letter }
+// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, talk, earlier, prompt, pictures, files, next, log, draft, thoughts, confirm, result, failed, demo, wrongPassword, letter }
 // talk = the number of the talk in the history
 // earlier = [{ prompt, pictures, files, answer, made, failed }], and next = { prompt, pictures, files } or null waits for the
 // end of the task. Of the files these are the names
@@ -69,7 +69,7 @@ function resume(rounds) {
 
 const talks = () => ['work', 'done'].includes(props.view.phase);
 const loot = gather(() => (props.view.phase === 'ask' || talks()) && !past.value, () => props.view.next);
-const { pictures, files, packing, picking, mishap } = loot;
+const { pictures, files, picking, mishap } = loot;
 
 // The history puts the field away, and what is in there has to be there again afterwards.
 const draft = ref('');
@@ -198,9 +198,6 @@ watch([() => pictures.value.length + files.value.length, mishap], ([many, wrong]
 
     <template v-else-if="view.phase === 'ask'">
       <Field v-model="draft" :loot="loot" :label="t('ask')" :button="t('send')" @send="send" />
-      <div v-if="!pictures.length && !files.length && !packing" class="chips">
-        <button v-for="(example, i) in view.examples" :key="i" type="button" @click="say('example', { i })">{{ example }}</button>
-      </div>
       <p v-if="view.demo" class="demo">{{ t('demo') }}</p>
     </template>
 

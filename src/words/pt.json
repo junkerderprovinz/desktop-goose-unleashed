@@ -1,11 +1,6 @@
 {
   "ask": "O que posso fazer por ti?",
   "send": "Vai",
-  "examples": [
-    "O que há na minha pasta de trabalho?",
-    "Escreve uma lista de compras num ficheiro",
-    "Arruma a minha pasta de trabalho"
-  ],
   "working": "Trato disso",
   "waiting": "Estou à tua espera",
   "confirmTitle": "Posso fazer isto?",
@@ -21,6 +16,7 @@
   "writeBack": "Responde",
   "sayInstead": "Ou diz o que faço em vez disso",
   "attach": "Anexar fotos ou ficheiros",
+  "clip": "Anexar",
   "next": "A seguir",
   "thoughts": "Pensamentos",
   "stop": "Parar",

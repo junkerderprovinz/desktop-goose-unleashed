@@ -1,11 +1,6 @@
 {
   "ask": "Nak saya buat apa?",
   "send": "Jom",
-  "examples": [
-    "Apa ada dalam folder kerja saya?",
-    "Tulis senarai beli-belah dalam fail",
-    "Kemaskan folder kerja saya"
-  ],
   "working": "Tengah buat",
   "waiting": "Tunggu awak",
   "confirmTitle": "Boleh saya buat?",
@@ -21,6 +16,7 @@
   "writeBack": "Tulis balasan",
   "sayInstead": "Atau tulis apa yang patut saya buat sebagai ganti",
   "attach": "Lampirkan foto atau fail",
+  "clip": "Lampirkan",
   "next": "Seterusnya",
   "thoughts": "Fikiran",
   "stop": "Henti",

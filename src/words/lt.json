@@ -1,11 +1,6 @@
 {
   "ask": "Ką tau padaryti?",
   "send": "Pirmyn",
-  "examples": [
-    "Kas yra mano darbo aplanke?",
-    "Įrašyk pirkinių sąrašą į failą",
-    "Sutvarkyk mano darbo aplanką"
-  ],
   "working": "Darau",
   "waiting": "Laukiu tavęs",
   "confirmTitle": "Ar galiu?",
@@ -21,6 +16,7 @@
   "writeBack": "Atsakyk",
   "sayInstead": "Arba parašyk, ką daryti vietoj to",
   "attach": "Pridėti nuotraukų ar failų",
+  "clip": "Pridėti",
   "next": "Toliau",
   "thoughts": "Mintys",
   "stop": "Stabdyti",

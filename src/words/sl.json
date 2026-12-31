@@ -1,11 +1,6 @@
 {
   "ask": "Kaj lahko naredim zate?",
   "send": "Gremo",
-  "examples": [
-    "Kaj je v moji delovni mapi?",
-    "Napiši nakupovalni seznam v datoteko",
-    "Pospravi mojo delovno mapo"
-  ],
   "working": "Že delam",
   "waiting": "Čakam nate",
   "confirmTitle": "Smem to narediti?",
@@ -21,6 +16,7 @@
   "writeBack": "Odgovori",
   "sayInstead": "Ali povej, kaj naj naredim namesto tega",
   "attach": "Priloži fotografije ali datoteke",
+  "clip": "Priloži",
   "next": "Naslednje",
   "thoughts": "Misli",
   "stop": "Stoj",

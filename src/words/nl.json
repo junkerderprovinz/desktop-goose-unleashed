@@ -1,11 +1,6 @@
 {
   "ask": "Wat kan ik voor je doen?",
   "send": "Gaan",
-  "examples": [
-    "Wat staat er in mijn werkmap?",
-    "Zet een boodschappenlijst in een bestand",
-    "Ruim mijn werkmap op"
-  ],
   "working": "Ben bezig",
   "waiting": "Ik wacht op je",
   "confirmTitle": "Mag ik dit?",
@@ -21,6 +16,7 @@
   "writeBack": "Schrijf terug",
   "sayInstead": "Of zeg wat ik in plaats daarvan moet doen",
   "attach": "Foto’s of bestanden toevoegen",
+  "clip": "Toevoegen",
   "next": "Hierna",
   "thoughts": "Gedachten",
   "stop": "Stop",

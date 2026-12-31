@@ -1,11 +1,6 @@
 {
   "ask": "Čo pre teba môžem urobiť?",
   "send": "Ideme",
-  "examples": [
-    "Čo mám v pracovnom priečinku?",
-    "Napíš nákupný zoznam do súboru",
-    "Uprac mi pracovný priečinok"
-  ],
   "working": "Už to robím",
   "waiting": "Čakám na teba",
   "confirmTitle": "Smiem to urobiť?",
@@ -21,6 +16,7 @@
   "writeBack": "Odpovedz",
   "sayInstead": "Alebo napíš, čo mám urobiť namiesto toho",
   "attach": "Priložiť fotky alebo súbory",
+  "clip": "Priložiť",
   "next": "Nasleduje",
   "thoughts": "Myšlienky",
   "stop": "Stop",

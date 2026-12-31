@@ -258,7 +258,6 @@ impl World {
     fn view(&self) -> PanelView {
         let idle = Task::default();
         let task = self.tasks.now.as_ref().unwrap_or(&idle);
-        let examples = || self.words.lines("examples").into_iter().flatten().collect();
         PanelView {
             phase: match task.phase {
                 _ if self.tasks.letter.is_some() => "letter",
@@ -285,7 +284,6 @@ impl World {
             confirm: task.confirm.front().map(|(_, _, question)| question.clone()),
             result: task.result.clone(),
             failed: task.failed,
-            examples: if task.phase == Phase::Ask { examples() } else { vec![] },
             demo: self.tasks.demo,
             wrong_password: self.tasks.tried,
             letter: self.tasks.letter.as_ref().map(|(item, state)| item.view(state)),
@@ -620,10 +618,6 @@ impl Play {
                     return self.close_panel();
                 }
                 self.send(&prompt, pictures, files);
-            }
-            PanelAct::Example { i } => {
-                let example = self.with(|w| w.words.lines("examples").into_iter().flatten().nth(i));
-                self.send(&example.unwrap_or_default(), vec![], vec![]);
             }
             PanelAct::Allow => self.with(|w| w.answer(true)),
             PanelAct::Deny => self.with(|w| w.answer(false)),

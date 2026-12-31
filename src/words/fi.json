@@ -1,11 +1,6 @@
 {
   "ask": "Mitä teen puolestasi?",
   "send": "Anna mennä",
-  "examples": [
-    "Mitä työkansiossani on?",
-    "Kirjoita ostoslista tiedostoon",
-    "Siivoa työkansioni"
-  ],
   "working": "Työn alla",
   "waiting": "Odotan sinua",
   "confirmTitle": "Saanko tehdä näin?",
@@ -21,6 +16,7 @@
   "writeBack": "Vastaa",
   "sayInstead": "Tai kerro, mitä teen sen sijaan",
   "attach": "Liitä kuvia tai tiedostoja",
+  "clip": "Liitä",
   "next": "Seuraavaksi",
   "thoughts": "Ajatukset",
   "stop": "Seis",

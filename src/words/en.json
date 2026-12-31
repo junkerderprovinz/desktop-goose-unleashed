@@ -1,11 +1,6 @@
 {
   "ask": "What can I do for you?",
   "send": "Go",
-  "examples": [
-    "What's in my work folder?",
-    "Write a shopping list to a file",
-    "Tidy up my work folder"
-  ],
   "working": "On it",
   "waiting": "Waiting for you",
   "confirmTitle": "May I do this?",
@@ -21,6 +16,7 @@
   "writeBack": "Write back",
   "sayInstead": "Or say what to do instead",
   "attach": "Attach photos or files",
+  "clip": "Attach",
   "next": "Up next",
   "thoughts": "Thoughts",
   "stop": "Stop",

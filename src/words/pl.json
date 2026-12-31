@@ -1,11 +1,6 @@
 {
   "ask": "W czym mogę pomóc?",
   "send": "Dawaj",
-  "examples": [
-    "Co mam w folderze roboczym?",
-    "Zapisz listę zakupów do pliku",
-    "Posprzątaj mój folder roboczy"
-  ],
   "working": "Robi się",
   "waiting": "Czekam na ciebie",
   "confirmTitle": "Mogę to zrobić?",
@@ -21,6 +16,7 @@
   "writeBack": "Odpisz",
   "sayInstead": "Albo napisz, co mam zrobić zamiast tego",
   "attach": "Dołącz zdjęcia lub pliki",
+  "clip": "Dołącz",
   "next": "Następne",
   "thoughts": "Myśli",
   "stop": "Stop",

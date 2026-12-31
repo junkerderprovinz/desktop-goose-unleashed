@@ -1,11 +1,6 @@
 {
   "ask": "Cu ce te ajut?",
   "send": "Dă-i",
-  "examples": [
-    "Ce am în dosarul de lucru?",
-    "Scrie o listă de cumpărături într-un fișier",
-    "Fă ordine în dosarul meu de lucru"
-  ],
   "working": "Mă ocup",
   "waiting": "Te aștept",
   "confirmTitle": "Am voie?",
@@ -21,6 +16,7 @@
   "writeBack": "Răspunde",
   "sayInstead": "Sau spune ce să fac în schimb",
   "attach": "Atașează poze sau fișiere",
+  "clip": "Atașează",
   "next": "Urmează",
   "thoughts": "Gânduri",
   "stop": "Stop",

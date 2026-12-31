@@ -1,11 +1,6 @@
 {
   "ask": "Hva kan jeg gjøre for deg?",
   "send": "Kjør",
-  "examples": [
-    "Hva ligger i arbeidsmappa mi?",
-    "Skriv en handleliste til en fil",
-    "Rydd i arbeidsmappa mi"
-  ],
   "working": "Holder på",
   "waiting": "Venter på deg",
   "confirmTitle": "Får jeg lov til dette?",
@@ -21,6 +16,7 @@
   "writeBack": "Skriv tilbake",
   "sayInstead": "Eller si hva jeg skal gjøre i stedet",
   "attach": "Legg ved bilder eller filer",
+  "clip": "Legg ved",
   "next": "Neste",
   "thoughts": "Tanker",
   "stop": "Stopp",

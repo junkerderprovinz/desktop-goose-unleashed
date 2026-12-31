@@ -1,11 +1,6 @@
 {
   "ask": "¿Qué hago por ti?",
   "send": "Dale",
-  "examples": [
-    "¿Qué hay en mi carpeta de trabajo?",
-    "Escribe una lista de la compra en un archivo",
-    "Ordena mi carpeta de trabajo"
-  ],
   "working": "Voy",
   "waiting": "Te estoy esperando",
   "confirmTitle": "¿Puedo hacer esto?",
@@ -21,6 +16,7 @@
   "writeBack": "Responde",
   "sayInstead": "O dime qué hago en vez de eso",
   "attach": "Adjuntar fotos o archivos",
+  "clip": "Adjuntar",
   "next": "A continuación",
   "thoughts": "Pensamientos",
   "stop": "Parar",

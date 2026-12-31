@@ -1,11 +1,6 @@
 {
   "ask": "Zer egingo dut zuretzat?",
   "send": "Aurrera",
-  "examples": [
-    "Zer dago lan karpetan?",
-    "Idatzi erosketa zerrenda fitxategi batean",
-    "Txukundu lan karpeta"
-  ],
   "working": "Horretan nabil",
   "waiting": "Zure zain",
   "confirmTitle": "Egin dezaket?",
@@ -21,6 +16,7 @@
   "writeBack": "Erantzun",
   "sayInstead": "Edo esan zer egin horren ordez",
   "attach": "Erantsi argazkiak edo fitxategiak",
+  "clip": "Erantsi",
   "next": "Hurrengoa",
   "thoughts": "Pentsamenduak",
   "stop": "Gelditu",

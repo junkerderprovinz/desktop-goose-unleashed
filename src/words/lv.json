@@ -1,11 +1,6 @@
 {
   "ask": "Ko tev izdarīt?",
   "send": "Aiziet",
-  "examples": [
-    "Kas ir manā darba mapē?",
-    "Ieraksti iepirkumu sarakstu failā",
-    "Sakārto manu darba mapi"
-  ],
   "working": "Daru",
   "waiting": "Gaidu tevi",
   "confirmTitle": "Vai drīkstu?",
@@ -21,6 +16,7 @@
   "writeBack": "Atbildi",
   "sayInstead": "Vai pasaki, ko darīt tā vietā",
   "attach": "Pievienot fotoattēlus vai failus",
+  "clip": "Pievienot",
   "next": "Nākamais",
   "thoughts": "Domas",
   "stop": "Apturēt",

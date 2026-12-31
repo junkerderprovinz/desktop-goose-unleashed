@@ -1,11 +1,6 @@
 {
   "ask": "Mit intézzek neked?",
   "send": "Rajta",
-  "examples": [
-    "Mi van a munkamappámban?",
-    "Írj bevásárlólistát egy fájlba",
-    "Tegyél rendet a munkamappámban"
-  ],
   "working": "Csinálom",
   "waiting": "Rád várok",
   "confirmTitle": "Szabad?",
@@ -21,6 +16,7 @@
   "writeBack": "Válaszolj",
   "sayInstead": "Vagy írd meg, mit csináljak helyette",
   "attach": "Fotók vagy fájlok csatolása",
+  "clip": "Csatolás",
   "next": "Ez jön",
   "thoughts": "Gondolatok",
   "stop": "Állj",

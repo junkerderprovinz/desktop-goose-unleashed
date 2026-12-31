@@ -79,15 +79,12 @@ impl Demo {
 pub(crate) async fn play(play: Play, prompt: String) {
     let round = play.with(|w| w.round());
     let mut demo = Demo { play, round, steps: 0 };
-    let examples: Vec<_> = demo.play.with(|w| w.words.lines("examples")).into_iter().flatten().collect();
-    let about = |example: usize, words: &[&str]| {
-        examples.get(example).is_some_and(|e| e.to_lowercase() == prompt) || words.iter().any(|word| prompt.contains(word))
-    };
-    let text = if about(1, &["einkauf", "shopping", "liste", "list to"]) {
+    let about = |words: &[&str]| words.iter().any(|word| prompt.contains(word));
+    let text = if about(&["einkauf", "shopping", "liste", "list to"]) {
         demo.shopping().await
-    } else if about(2, &["räum", "tidy", "clean"]) {
+    } else if about(&["räum", "tidy", "clean"]) {
         demo.tidy().await
-    } else if about(0, &["liegt", "ordner", "folder", "what is in"]) {
+    } else if about(&["liegt", "ordner", "folder", "what is in"]) {
         demo.step("Glob", json!({ "pattern": "*" }), false).await;
         demo.text("list")
     } else {

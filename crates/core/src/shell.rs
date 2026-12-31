@@ -96,9 +96,6 @@ pub enum PanelAct {
     Password {
         text: String,
     },
-    Example {
-        i: usize,
-    },
     Allow,
     Deny,
     Trust,
@@ -206,7 +203,6 @@ pub struct PanelView {
     pub confirm: Option<Question>,
     pub result: String,
     pub failed: bool,
-    pub examples: Vec<String>,
     pub demo: bool,
     pub wrong_password: bool,
     pub letter: Option<LetterView>,

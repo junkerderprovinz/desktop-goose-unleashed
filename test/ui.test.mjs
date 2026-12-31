@@ -60,7 +60,7 @@ async function open(mount, props, always) {
 const shelf = (history = []) => ({ book: { read: async () => history, clear: async () => (history = []) } });
 const panel = (view, history) => open(mountPanel, { view }, shelf(history));
 
-const ask = { phase: 'ask', name: 'Lady Honk', examples: ['Tidy up', 'Write a list'], demo: false };
+const ask = { phase: 'ask', name: 'Lady Honk', demo: false };
 const work = { phase: 'work', prompt: 'Tidy up', log: [], confirm: null };
 const step = (more) => ({ kind: 'step', label: 'Reading a.txt', status: 'ok', ...more });
 const HOSTILE = '<img src=x onerror=alert(1)>';
@@ -106,11 +106,13 @@ test('an empty wish is not sent', async () => {
   assert.deepEqual(acts, []);
 });
 
-test('examples say which one was pressed', async () => {
-  const { acts, press } = await panel(ask);
-  press('Write a list');
+test('the field for a wish has nothing below it but the button for files and the one that sends', async () => {
+  const { acts, el, press } = await panel(ask);
+  const buttons = [...el.querySelectorAll('.ask > :not(header) button')].map((b) => [b.parentElement.className, b.textContent, Boolean(b.querySelector('svg path'))]);
+  assert.deepEqual(buttons, [['row end', 'Attach', true], ['row end', 'Go', true]]);
+  assert.ok(el.querySelector('form.stacked'));
   press('×');
-  assert.deepEqual(acts, [{ act: 'example', i: 1 }, { act: 'close' }]);
+  assert.deepEqual(acts, [{ act: 'close' }]);
 });
 
 test('the password goes out as typed and a wrong one is named', async () => {
@@ -160,12 +162,12 @@ test('the log tells how each step went', async () => {
 test('what can be done with an answer stands in one line with the button that sends, each with its glyph', async () => {
   const { acts, el, press, show } = await panel({ ...work, phase: 'done', result: 'All tidy.' });
   const line = () => [...el.querySelectorAll('form .row > button')].map((b) => [b.textContent, Boolean(b.querySelector('svg path'))]);
-  assert.deepEqual(line(), [['Attach photos or files', true], ['New task', true], ['Close', true], ['Send', true]]);
+  assert.deepEqual(line(), [['Attach', true], ['New task', true], ['Close', true], ['Send', true]]);
   press('New task');
   press('Close');
   assert.deepEqual(acts, [{ act: 'new' }, { act: 'close' }]);
   await show({ view: work });
-  assert.deepEqual(line(), [['Attach photos or files', true], ['Stop', true], ['Send', true]]);
+  assert.deepEqual(line(), [['Attach', true], ['Stop', true], ['Send', true]]);
 });
 
 const made = { file: 'goose.png', url: 'data:image/png;base64,AA==' };
@@ -783,7 +785,6 @@ test('the clip opens the dialog of the system, and what is picked goes along wit
   choose(find, [file('list.txt'), image('10x10'), file('report.pdf', 'pages', 'application/pdf')]);
   assert.equal(page.document.activeElement, find('textarea'));
   await until(() => chips(el).length === 2 && find('.shots img'));
-  assert.equal(find('.chips'), null);
   press('Go');
   assert.deepEqual(acts.filter(({ act }) => act === 'send'), [{
     act: 'send',

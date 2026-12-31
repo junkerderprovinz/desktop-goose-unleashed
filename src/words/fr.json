@@ -1,11 +1,6 @@
 {
   "ask": "Je peux faire quoi pour toi ?",
   "send": "Go",
-  "examples": [
-    "Il y a quoi dans mon dossier de travail ?",
-    "Écris une liste de courses dans un fichier",
-    "Range mon dossier de travail"
-  ],
   "working": "Je m’en charge",
   "waiting": "Je t’attends",
   "confirmTitle": "J’ai le droit ?",
@@ -21,6 +16,7 @@
   "writeBack": "Réponds",
   "sayInstead": "Ou dis ce que je dois faire à la place",
   "attach": "Joindre des photos ou des fichiers",
+  "clip": "Joindre",
   "next": "À suivre",
   "thoughts": "Réflexions",
   "stop": "Stop",

@@ -1,11 +1,6 @@
 {
   "ask": "Hvað get ég gert fyrir þig?",
   "send": "Áfram",
-  "examples": [
-    "Hvað er í vinnumöppunni minni?",
-    "Skrifaðu innkaupalista í skrá",
-    "Taktu til í vinnumöppunni"
-  ],
   "working": "Í vinnslu",
   "waiting": "Bíð eftir þér",
   "confirmTitle": "Má ég þetta?",
@@ -21,6 +16,7 @@
   "writeBack": "Svaraðu",
   "sayInstead": "Eða segðu hvað ég á að gera í staðinn",
   "attach": "Hengja við myndir eða skrár",
+  "clip": "Hengja við",
   "next": "Næst",
   "thoughts": "Hugsanir",
   "stop": "Stopp",

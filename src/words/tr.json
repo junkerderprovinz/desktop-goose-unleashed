@@ -1,11 +1,6 @@
 {
   "ask": "Senin için ne yapayım?",
   "send": "Hadi",
-  "examples": [
-    "Çalışma klasörümde ne var?",
-    "Bir dosyaya alışveriş listesi yaz",
-    "Çalışma klasörümü toparla"
-  ],
   "working": "Bakıyorum",
   "waiting": "Seni bekliyorum",
   "confirmTitle": "Bunu yapabilir miyim?",
@@ -21,6 +16,7 @@
   "writeBack": "Cevap yaz",
   "sayInstead": "Ya da yerine ne yapacağımı yaz",
   "attach": "Fotoğraf veya dosya ekle",
+  "clip": "Ekle",
   "next": "Sırada",
   "thoughts": "Düşünceler",
   "stop": "Durdur",

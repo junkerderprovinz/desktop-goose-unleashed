@@ -1,11 +1,6 @@
 {
   "ask": "Que queres que faga?",
   "send": "Veña",
-  "examples": [
-    "Que hai no cartafol de traballo?",
-    "Escribe unha lista da compra nun ficheiro",
-    "Ordena o cartafol de traballo"
-  ],
   "working": "Estou niso",
   "waiting": "Estou agardando por ti",
   "confirmTitle": "Podo facer isto?",
@@ -21,6 +16,7 @@
   "writeBack": "Responde",
   "sayInstead": "Ou dime que fago en vez diso",
   "attach": "Anexar fotos ou ficheiros",
+  "clip": "Anexar",
   "next": "A continuación",
   "thoughts": "Pensamentos",
   "stop": "Parar",

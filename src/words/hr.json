@@ -1,11 +1,6 @@
 {
   "ask": "Što mogu učiniti za tebe?",
   "send": "Kreni",
-  "examples": [
-    "Što je u mojoj radnoj mapi?",
-    "Napiši popis za kupnju u datoteku",
-    "Pospremi moju radnu mapu"
-  ],
   "working": "Radim na tome",
   "waiting": "Čekam tebe",
   "confirmTitle": "Smijem li ovo?",
@@ -21,6 +16,7 @@
   "writeBack": "Odgovori",
   "sayInstead": "Ili reci što da napravim umjesto toga",
   "attach": "Priloži fotografije ili datoteke",
+  "clip": "Priloži",
   "next": "Slijedi",
   "thoughts": "Misli",
   "stop": "Stani",

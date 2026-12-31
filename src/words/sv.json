@@ -1,11 +1,6 @@
 {
   "ask": "Vad kan jag göra för dig?",
   "send": "Kör",
-  "examples": [
-    "Vad finns i min arbetsmapp?",
-    "Skriv en inköpslista till en fil",
-    "Städa min arbetsmapp"
-  ],
   "working": "Håller på",
   "waiting": "Väntar på dig",
   "confirmTitle": "Får jag göra det här?",
@@ -21,6 +16,7 @@
   "writeBack": "Skriv tillbaka",
   "sayInstead": "Eller säg vad jag ska göra i stället",
   "attach": "Bifoga bilder eller filer",
+  "clip": "Bifoga",
   "next": "Näst på tur",
   "thoughts": "Tankar",
   "stop": "Stopp",

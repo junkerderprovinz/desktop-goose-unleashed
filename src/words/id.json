@@ -1,11 +1,6 @@
 {
   "ask": "Mau dibantu apa?",
   "send": "Gas",
-  "examples": [
-    "Ada apa di folder kerjaku?",
-    "Tulis daftar belanja ke file",
-    "Rapikan folder kerjaku"
-  ],
   "working": "Lagi dikerjakan",
   "waiting": "Menunggu kamu",
   "confirmTitle": "Boleh kulakukan?",
@@ -21,6 +16,7 @@
   "writeBack": "Tulis balasan",
   "sayInstead": "Atau bilang apa gantinya",
   "attach": "Lampirkan foto atau file",
+  "clip": "Lampirkan",
   "next": "Berikutnya",
   "thoughts": "Pemikiran",
   "stop": "Stop",

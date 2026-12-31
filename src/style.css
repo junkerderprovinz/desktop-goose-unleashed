@@ -274,18 +274,15 @@ html, body {
 }
 
 .panel form button { white-space: nowrap; }
-.panel .clip { padding-inline: 11px; }
-.panel .clip span { display: none; }
-.panel form:not(.note, .stacked) .row { margin: 0; margin-inline-start: auto; }
-/* A small bubble with a long word on the button has the field in a line of its own. */
-.panel .ask form { flex-wrap: wrap; }
-.panel .ask textarea { flex: 1 1 110px; min-width: 0; }
 
-/* Pulled small, the bubble has room for one word beside the other glyphs, or for two if there is only the clip. */
+/* The words go one after the other as the bubble gets smaller, but two buttons alone always have room for theirs. */
 .panel form.stacked { flex-direction: column; align-items: stretch; gap: 0; container-type: inline-size; }
 .panel :is(.stacked, .confirm) button { padding-inline: 11px; }
+@container (max-width: 510px) {
+  .stacked .clip:not(:nth-last-child(2)) span { display: none; }
+}
 @container (max-width: 365px) {
-  .stacked .act:not(.primary, .clip + :nth-last-child(2)) span {
+  .stacked .act:not(.primary, .clip, .clip + :nth-last-child(2)) span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -294,7 +291,7 @@ html, body {
   }
 }
 @container (max-width: 300px) {
-  .stacked .act:not(.primary) span { display: none; }
+  .stacked .act:not(.primary, .clip) span { display: none; }
   .stacked .row { gap: 6px; }
   .panel .stacked button { padding-inline: 8px; }
 }
@@ -445,19 +442,6 @@ html, body {
 }
 
 .panel button.armed { background: var(--warn); color: #fff; }
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.panel .chips button {
-  padding: 5px 11px;
-  font-size: 13px;
-  font-weight: 500;
-}
 
 .demo {
   margin: 8px 0 0;

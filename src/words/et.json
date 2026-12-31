@@ -1,11 +1,6 @@
 {
   "ask": "Mida ma sinu heaks teen?",
   "send": "Lase käia",
-  "examples": [
-    "Mis mu töökaustas on?",
-    "Kirjuta ostunimekiri faili",
-    "Korista mu töökaust ära"
-  ],
   "working": "Käsil",
   "waiting": "Ootan sind",
   "confirmTitle": "Kas tohib?",
@@ -21,6 +16,7 @@
   "writeBack": "Kirjuta vastu",
   "sayInstead": "Või ütle, mida selle asemel teha",
   "attach": "Lisa fotosid või faile",
+  "clip": "Lisa",
   "next": "Järgmisena",
   "thoughts": "Mõtted",
   "stop": "Stopp",

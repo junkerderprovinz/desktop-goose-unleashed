@@ -38,7 +38,7 @@ const dashboard = `<!doctype html><title>Dashboard</title>
 const inner = `<!doctype html><body style="margin: 0; height: 300px; background: #cde" onclick="parent.inside = (parent.inside ?? 0) + 1">A frame of the page`;
 
 const settings = { helper: 'goose', language: 'en', night: false, sound: false };
-const question = { phase: 'ask', name: 'Lady Honk', prompt: '', log: [], examples: ['Tidy up'], demo: false };
+const question = { phase: 'ask', name: 'Lady Honk', prompt: '', log: [], demo: false };
 const src = join(root, 'src');
 
 async function open(browser, address, { saved = settings, ...options } = {}) {
@@ -563,6 +563,10 @@ everywhere('the buttons below the field stay in one line in the smallest bubble'
       assert.equal(inside, room, `${language} ${view.phase}`);
       const tops = await frame.locator('.talk form .act').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
       assert.equal(new Set(tops).size, 1, `${language} ${view.phase}`);
+      const field = await frame.locator('.talk textarea').boundingBox();
+      const buttons = await frame.locator('.talk form .row').boundingBox();
+      assert.ok(field.y + field.height <= buttons.y, `${language} ${view.phase}`);
+      if (view === question) assert.ok(await frame.locator('.talk form .act span').evaluateAll((all) => all.every((el) => el.offsetWidth > 1)), language);
     }
     await page.context().close();
   }

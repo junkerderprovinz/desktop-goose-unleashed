@@ -1,11 +1,6 @@
 {
   "ask": "Què vols que faci?",
   "send": "Som-hi",
-  "examples": [
-    "Què hi ha a la carpeta de feina?",
-    "Escriu una llista de la compra en un fitxer",
-    "Endreça la carpeta de feina"
-  ],
   "working": "Hi soc",
   "waiting": "T’estic esperant",
   "confirmTitle": "Ho puc fer?",
@@ -21,6 +16,7 @@
   "writeBack": "Respon",
   "sayInstead": "O digues què he de fer en lloc d’això",
   "attach": "Adjunta fotos o fitxers",
+  "clip": "Adjunta",
   "next": "A continuació",
   "thoughts": "Pensaments",
   "stop": "Atura",

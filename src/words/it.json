@@ -1,11 +1,6 @@
 {
   "ask": "Cosa faccio per te?",
   "send": "Vai",
-  "examples": [
-    "Cosa c’è nella mia cartella di lavoro?",
-    "Scrivi una lista della spesa in un file",
-    "Riordina la mia cartella di lavoro"
-  ],
   "working": "Ci penso io",
   "waiting": "Aspetto te",
   "confirmTitle": "Posso farlo?",
@@ -21,6 +16,7 @@
   "writeBack": "Rispondi",
   "sayInstead": "Oppure dimmi cosa fare invece",
   "attach": "Allega foto o file",
+  "clip": "Allega",
   "next": "Poi",
   "thoughts": "Pensieri",
   "stop": "Ferma",

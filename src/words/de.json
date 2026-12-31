@@ -1,11 +1,6 @@
 {
   "ask": "Was soll ich für dich tun?",
   "send": "Los",
-  "examples": [
-    "Was liegt im Arbeitsordner?",
-    "Schreib eine Einkaufsliste in eine Datei",
-    "Räum den Arbeitsordner auf"
-  ],
   "working": "Bin dran",
   "waiting": "Ich warte auf dich",
   "confirmTitle": "Darf ich das?",
@@ -21,6 +16,7 @@
   "writeBack": "Antworten",
   "sayInstead": "Oder sag, was ich stattdessen tun soll",
   "attach": "Fotos oder Dateien anhängen",
+  "clip": "Anhängen",
   "next": "Kommt als Nächstes",
   "thoughts": "Gedanken",
   "stop": "Stopp",

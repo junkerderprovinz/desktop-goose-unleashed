@@ -1,11 +1,6 @@
 {
   "ask": "Hvad kan jeg gøre for dig?",
   "send": "Kør",
-  "examples": [
-    "Hvad ligger der i min arbejdsmappe?",
-    "Skriv en indkøbsseddel til en fil",
-    "Ryd op i min arbejdsmappe"
-  ],
   "working": "Er i gang",
   "waiting": "Venter på dig",
   "confirmTitle": "Må jeg godt det her?",
@@ -21,6 +16,7 @@
   "writeBack": "Skriv tilbage",
   "sayInstead": "Eller skriv, hvad jeg skal gøre i stedet",
   "attach": "Vedhæft billeder eller filer",
+  "clip": "Vedhæft",
   "next": "Det næste",
   "thoughts": "Tanker",
   "stop": "Stop",
