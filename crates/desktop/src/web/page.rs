@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write, stdin, stdout};
 use std::sync::{Arc, Mutex};
-use std::thread;
+use std::{mem, thread};
 
 use serde_json::Value;
 use tauri::ipc::{InvokeBody, InvokeResolver};
@@ -68,8 +68,9 @@ pub fn run(kind: Kind, context: Context) {
             let window = open(app, kind, &title, &settings)?;
             let handle = app.handle().clone();
             thread::spawn(move || {
+                let mut spot = Spot::default();
                 for order in orders {
-                    obey(&handle, &window, &desk, order);
+                    obey(&handle, &window, &mut spot, &desk, order);
                 }
                 handle.exit(0);
             });
@@ -127,37 +128,64 @@ fn open(app: &App, kind: Kind, title: &str, settings: &Value) -> tauri::Result<W
     Ok(window)
 }
 
-#[cfg(target_os = "linux")]
-fn zoom(window: &WebviewWindow, scale: f64) -> tauri::Result<()> {
-    window.set_zoom(scale / window.scale_factor()?)
+/// Where the window belongs, and whether it is up there.
+#[derive(Default)]
+struct Spot {
+    /// The place GTK has not come round to. A newer one takes it over, so a window that is pulled larger never runs
+    /// after places that are out of date.
+    #[cfg(target_os = "linux")]
+    next: Arc<Mutex<Option<Place>>>,
+    up: bool,
 }
 
-#[cfg(not(target_os = "linux"))]
-fn zoom(_: &WebviewWindow, _: f64) -> tauri::Result<()> {
+#[cfg(target_os = "linux")]
+fn put(window: &WebviewWindow, spot: &Spot, place: Place) -> tauri::Result<()> {
+    if spot.next.lock().unwrap().replace(place).is_some() {
+        return Ok(());
+    }
+    let (own, next) = (window.clone(), spot.next.clone());
+    window.run_on_main_thread(move || {
+        let place = next.lock().unwrap().take();
+        if let Some(Err(e)) = place.map(|place| move_to(&own, place)) {
+            eprintln!("{e}");
+        }
+    })
+}
+
+/// Size and position go to the X server in one request. Sent one after the other they overtake each other, and the
+/// side that should stay where it is jumps.
+#[cfg(target_os = "linux")]
+fn move_to(window: &WebviewWindow, place: Place) -> tauri::Result<()> {
+    use gtk::cairo::{RectangleInt, Region};
+    use gtk::prelude::{GtkWindowExt, WidgetExt};
+
+    let scale = window.scale_factor()?;
+    window.set_zoom(place.scale / scale)?;
+    let at = PhysicalPosition::new(place.x, place.y).to_logical::<i32>(scale);
+    let size = PhysicalSize::new(place.width, place.height).to_logical::<i32>(scale);
+    let own = window.gtk_window()?;
+    own.resize(size.width, size.height);
+    match own.window().filter(|_| own.is_visible()) {
+        Some(shown) => shown.move_resize(at.x, at.y, size.width, size.height),
+        None => own.move_(at.x, at.y),
+    }
+    // The margin takes no clicks. On X11 a window can say so once and for all, without a word about the pointer,
+    // which is hard to come by under Wayland.
+    let margin = MARGIN * place.scale / scale;
+    let inner = |side: i32| (f64::from(side) - 2. * margin) as i32;
+    let page = RectangleInt::new(margin as i32, margin as i32, inner(size.width), inner(size.height));
+    own.input_shape_combine_region(Some(&Region::create_rectangle(&page)));
     Ok(())
 }
 
-/// The margin takes no clicks. On X11 a window can say so once and for all, without a word about the pointer,
-/// which is hard to come by under Wayland.
-#[cfg(target_os = "linux")]
-fn cut_margin(window: &WebviewWindow, place: Place) {
-    use gtk::cairo::{RectangleInt, Region};
-    use gtk::prelude::WidgetExt;
-
-    let scale = window.scale_factor().unwrap_or(1.);
-    let margin = MARGIN * place.scale / scale;
-    let inner = |side: u32| (f64::from(side) / scale - 2. * margin) as i32;
-    let page = RectangleInt::new(margin as i32, margin as i32, inner(place.width), inner(place.height));
-    let own = window.clone();
-    let _ = window.run_on_main_thread(move || {
-        if let Ok(window) = own.gtk_window() {
-            window.input_shape_combine_region(Some(&Region::create_rectangle(&page)));
-        }
-    });
-}
-
 #[cfg(not(target_os = "linux"))]
-fn cut_margin(_: &WebviewWindow, _: Place) {}
+fn put(window: &WebviewWindow, _: &Spot, place: Place) -> tauri::Result<()> {
+    let size = PhysicalSize::new(place.width, place.height);
+    window.set_size(size)?;
+    window.set_position(PhysicalPosition::new(place.x, place.y))?;
+    // On the way to a screen with another scale Windows changes the size.
+    window.set_size(size)
+}
 
 /// KWin lets no program take the focus from the window somebody works in, except for a pager.
 #[cfg(target_os = "linux")]
@@ -215,21 +243,18 @@ fn theme(wanted: &Value) -> Option<Theme> {
     }
 }
 
-fn obey(app: &AppHandle, window: &WebviewWindow, desk: &Mutex<Desk>, order: Order) {
+fn obey(app: &AppHandle, window: &WebviewWindow, spot: &mut Spot, desk: &Mutex<Desk>, order: Order) {
     let done = match order {
         Order::Open { .. } => Ok(()),
         Order::Place { at: place, focus } => {
-            let size = PhysicalSize::new(place.width, place.height);
-            let moved = zoom(window, place.scale)
-                .and_then(|()| window.set_size(size))
-                .and_then(|()| window.set_position(PhysicalPosition::new(place.x, place.y)))
-                // On the way to a screen with another scale Windows changes the size.
-                .and_then(|()| window.set_size(size));
-            cut_margin(window, place);
-            if window.is_visible().unwrap_or(false) { moved } else { moved.and_then(|()| come_up(window, focus)) }
+            let moved = put(window, spot, place);
+            if mem::replace(&mut spot.up, true) { moved } else { moved.and_then(|()| come_up(window, focus)) }
         }
         Order::LetThrough(on) => window.set_ignore_cursor_events(on),
-        Order::Hide => window.hide(),
+        Order::Hide => {
+            *spot = Spot::default();
+            window.hide()
+        }
         // A window that is just closing has no answer to the last question.
         Order::Front => window
             .unminimize()

@@ -7,6 +7,7 @@ import { nextTick } from 'vue';
 const page = new Window();
 Object.assign(globalThis, { window: page, document: page.document, localStorage: page.localStorage, FormData: page.FormData });
 for (const name of ['Document', 'Element', 'HTMLElement', 'SVGElement', 'MathMLElement', 'Node', 'ShadowRoot']) globalThis[name] = page[name];
+globalThis.CSS = { supports: () => true };
 // A real one would keep the test running.
 globalThis.BroadcastChannel = class {
   postMessage() {}
@@ -692,7 +693,7 @@ async function pull(grip, selector, x, y, zoom) {
 test('the free corner pulls the bubble larger, whichever corner that is', async () => {
   const right = await pull([1, -1], '.corner', 40, -30);
   assert.deepEqual(right.size, ['400px', '230px']);
-  assert.deepEqual(right.acts, [{ act: 'keep', settings: { bubble: [400] } }]);
+  assert.deepEqual(right.acts, [{ act: 'keep', settings: { bubble: [400, 230] } }]);
   assert.deepEqual((await pull([-1, 0.5], '.corner', -40, 30)).size, ['400px', '260px']);
 });
 
@@ -730,7 +731,7 @@ test('a bubble that was pulled keeps that size only until it shows something els
   assert.deepEqual(size(), ['450px', '', '']);
   await pull('.grip.y');
   assert.deepEqual(size(), ['450px', '', '290px']);
-  assert.deepEqual(acts.at(-1), { act: 'keep', settings: { bubble: [450] } });
+  assert.deepEqual(acts.at(-1), { act: 'keep', settings: { bubble: [450, 290] } });
   await show({ view: { ...work, phase: 'done', result: 'Tidy.' }, grip: [1, 1] });
   assert.deepEqual(size(), ['450px', '', '290px']);
 });
@@ -749,6 +750,30 @@ test('a bubble somebody pulled has a button that fits it to its text again', asy
   assert.deepEqual(acts.at(-1), { act: 'keep', settings: { bubble: [] } });
   assert.equal(find('.fit'), null);
   assert.equal(page.document.activeElement, find('textarea'));
+});
+
+test('the field for a wish opens as tall as it was left, and nothing else does', async () => {
+  const { acts, find, show } = await open(mountPanel, { view: ask, grip: [1, 1] }, shelf());
+  const size = () => ['--most', '--high'].map((name) => find('.talk').style.getPropertyValue(name));
+  layOut(find('.talk'));
+  find('.corner').dispatchEvent(new page.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  await nextTick();
+  assert.deepEqual(acts.at(-1), { act: 'keep', settings: { bubble: [null, 224] } });
+  await show({ view: work, grip: [1, 1] });
+  assert.deepEqual(size(), ['', '']);
+  find('.corner').dispatchEvent(new page.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  await nextTick();
+  assert.deepEqual(acts.at(-1), { act: 'keep', settings: { bubble: [384, 224] } });
+  await show({ view: ask, grip: [1, 1] });
+  assert.deepEqual(size(), ['384px', '224px']);
+});
+
+test('a field left tall comes back that way with the next start', async () => {
+  change({ bubble: [420, 300] });
+  const { find } = await panel(ask);
+  change({ bubble: [] });
+  assert.deepEqual(['--most', '--high'].map((name) => find('.talk').style.getPropertyValue(name)), ['420px', '300px']);
+  assert.ok(find('.fit'));
 });
 
 test('a width kept from before can be given up from the history too', async () => {

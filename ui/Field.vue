@@ -5,6 +5,7 @@ import Files from './Files.vue';
 import Quote from './Quote.vue';
 import Shots from './Shots.vue';
 import { sendOnEnter } from './enter.js';
+import { vGrow } from './grow.js';
 import { t } from './text.js';
 
 // loot = what `gather` returns, and name = what the helper is called
@@ -60,7 +61,7 @@ function send(e) {
   <Shots v-if="pictures.length" loose :pictures="pictures.map((picture) => picture.small)" @remove="takeOut('pictures', $event)" />
   <Files v-if="files.length" loose :names="files.map((file) => file.name)" @remove="takeOut('files', $event)" />
   <form :class="['stacked', { over }]" @submit.prevent="send">
-    <textarea ref="field" v-model="draft" v-focus name="q" :rows="rows" :aria-label="label" :placeholder="hint ? label : null" @keydown.enter="sendOnEnter"></textarea>
+    <textarea ref="field" v-model="draft" v-focus v-grow name="q" :rows="rows" :aria-label="label" :placeholder="hint ? label : null" @keydown.enter="sendOnEnter"></textarea>
     <input ref="dialog" type="file" multiple hidden @change="picked" @cancel="picked" />
     <div class="row end">
       <Act glyph="File" :text="t('clip')" :aria-label="t('attach')" :title="t('attach')" class="clip" type="button" @click="pick" />

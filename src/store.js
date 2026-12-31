@@ -66,7 +66,7 @@ const defaults = {
   steps: true,
   sleepy: true,
   ideas: false,
-  // The widest the speech bubble gets, once somebody pulled at it.
+  // The widest the speech bubble gets and the height of the one a wish is written in, once somebody pulled at it.
   bubble: [],
   // Whether the thoughts above an answer lie open.
   thoughts: false,

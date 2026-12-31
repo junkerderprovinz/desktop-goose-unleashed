@@ -385,6 +385,42 @@ everywhere('the bubble is as large as what it shows', async (browser) => {
   await page.close();
 });
 
+everywhere('the field takes all the room of a bubble that was pulled taller', async (browser) => {
+  const { ask, frame, set, page } = await open(browser, 'http://goose.test/', { saved: { ...settings, bubble: [500, 420] } });
+  await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+  await ask('panel', question);
+  const field = frame.locator('.talk textarea');
+  await field.waitFor();
+  assert.equal(await frame.locator('.talk').evaluate((el) => el.offsetHeight), 420);
+  const [tall, below] = await field.evaluate((el) => [el.offsetHeight, el.closest('.talk').getBoundingClientRect().bottom - el.form.getBoundingClientRect().bottom]);
+  assert.ok(tall > 250, `${tall}`);
+  assert.ok(below < 30, `${below}`);
+  await page.close();
+});
+
+everywhere('the field grows with its text in a browser that leaves that to the page', async (browser) => {
+  const { ask, frame, set, page } = await open(browser, 'http://goose.test/');
+  await frame.evaluate(() => (CSS.supports = () => false));
+  await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+  await ask('panel', question);
+  const field = frame.locator('.talk textarea');
+  await field.waitFor();
+  await field.evaluate((el) => {
+    const sheet = document.createElement('style');
+    sheet.textContent = '.panel textarea { field-sizing: fixed !important }';
+    el.getRootNode().append(sheet);
+  });
+  const look = () => field.evaluate((el) => [el.offsetHeight, el.scrollHeight - el.clientHeight]);
+  const [empty] = await look();
+  await field.fill('Tidy up the downloads.\n'.repeat(5));
+  const [full, hidden] = await look();
+  assert.ok(full > empty + 40, `${empty} ${full}`);
+  assert.equal(hidden, 0);
+  await field.fill('');
+  assert.equal((await look())[0], empty);
+  await page.close();
+});
+
 everywhere('in a window of its own the whole talk stays as wide as the bubble', async (browser) => {
   const context = await browser.newContext();
   await publish(context, 'http://goose.test', src);

@@ -9,6 +9,7 @@ import Grips from './Grips.vue';
 import History from './History.vue';
 import { numberOf } from '../src/talks.js';
 import { gather } from './gather.js';
+import { vGrow } from './grow.js';
 import Made from './Made.vue';
 import Quote from './Quote.vue';
 import Said from './Said.js';
@@ -101,9 +102,12 @@ const unlock = (e) => say('password', { text: new FormData(e.target).get('passwo
 // Without a task she asks for it on her own, and must not catch what is typed into the page around her.
 const vFocus = { mounted: (el, { value }) => value && el.focus() };
 
-// What somebody pulled at keeps that size as long as it is there. After that only the width counts, as a limit.
-const size = ref([]);
+// What somebody pulled at keeps that size as long as it is there. After that the width counts as a limit, and the height
+// only for the field a wish is written in, because a short answer would leave most of it empty.
 const most = ref(settings.bubble[0]);
+const tall = ref(settings.bubble[1]);
+const kept = () => (props.view.phase === 'ask' && tall.value ? [undefined, tall.value] : []);
+const size = ref(kept());
 const look = computed(() => {
   const [wide, high] = size.value;
   const px = (n) => n && `${n}px`;
@@ -111,8 +115,11 @@ const look = computed(() => {
 });
 
 function keepSize() {
-  most.value = size.value.length ? (size.value[0] ?? most.value) : undefined;
-  say('keep', { settings: { bubble: most.value ? [most.value] : [] } });
+  const [wide, high] = size.value;
+  if (!size.value.length) most.value = tall.value = undefined;
+  most.value = wide ?? most.value;
+  if (props.view.phase === 'ask') tall.value = high ?? tall.value;
+  say('keep', { settings: { bubble: tall.value ? [most.value ?? null, tall.value] : most.value ? [most.value] : [] } });
 }
 
 const pulled = computed(() => Boolean(most.value) || size.value.some(Boolean));
@@ -141,7 +148,7 @@ watch(() => props.view.phase, (phase, before) => {
   note.value = '';
   // She may get done with a task in the middle of a sentence.
   if (talks() && ['work', 'done'].includes(before)) return;
-  size.value = [];
+  size.value = kept();
   // An old talk came back or a letter is answered, and what was typed may be meant for that.
   if (phase === 'done' || about.value) return;
   draft.value = '';
@@ -221,7 +228,7 @@ watch([() => pictures.value.length + files.value.length, mishap], ([many, wrong]
     <template v-else-if="view.phase === 'letter'">
       <Said :text="view.letter.text" @link="follow" />
       <form class="note" @submit.prevent="say('read', { note: note.trim() })">
-        <textarea v-model="note" rows="2" :aria-label="t('letter.note')" :placeholder="t('letter.note')" @keydown.enter="sendOnEnter"></textarea>
+        <textarea v-model="note" v-grow rows="2" :aria-label="t('letter.note')" :placeholder="t('letter.note')" @keydown.enter="sendOnEnter"></textarea>
         <p v-if="view.letter.state === 'failed'" class="said err" role="alert">{{ t('letter.failed') }}</p>
         <div class="row end">
           <Act v-bind="note.trim() ? { glyph: 'SendTest', text: t('letter.send') } : { glyph: 'Confirm', text: t('letter.read') }" class="primary" type="submit" :disabled="view.letter.state === 'sending'" />

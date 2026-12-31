@@ -7,12 +7,12 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const VERSION = '1.2.3';
+const VERSION = '1.2.4';
 const FILES = {
-  'darwin-arm64': ['macos-universal', '86f3970ffed3f692db4bb408c57187c2ac1cbba06e68bb9e6b2628faace48009'],
-  'darwin-x64': ['macos-universal', '86f3970ffed3f692db4bb408c57187c2ac1cbba06e68bb9e6b2628faace48009'],
-  'linux-arm64': ['linux-arm64', '4e2ff531db674bcb5d3090682001511e3e0f80a29e08b6fdee780a9b165600e8'],
-  'linux-x64': ['linux-amd64', 'da90736f6e76b19f64858f538c119c5e612d23f1f5aaebb3f0cc994929a7837e'],
+  'darwin-arm64': ['macos-universal', '593f1b0864aff9415a7f3b70fb38cf9848bffe0da9ee77a477212964d9c8b793'],
+  'darwin-x64': ['macos-universal', '593f1b0864aff9415a7f3b70fb38cf9848bffe0da9ee77a477212964d9c8b793'],
+  'linux-arm64': ['linux-arm64', '3bb7b754f62f240fe2495b6127637a21f88afda2b81e9cb91234f200a8addb93'],
+  'linux-x64': ['linux-amd64', 'ed70d32088c298453afa4809d5c1e97621bb902b7d371917dccb719eda28f0dd'],
 };
 
 const [name, sum] = FILES[`${process.platform}-${process.arch}`];
