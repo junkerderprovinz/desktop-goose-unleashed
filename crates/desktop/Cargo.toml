@@ -69,11 +69,11 @@ objc2-core-graphics = { version = "0.3", default-features = false, features = ["
 wgpu = { version = "29.0.4", default-features = false, features = ["std", "wgsl", "metal"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-cpal = { version = "0.18", features = ["pulseaudio"] }
 dbus-secret-service = "4"
 gdkx11 = "0.19"
 gtk = "0.19"
 keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
 memmap2 = "0.9"
+pulseaudio = "0.3"
 wgpu = { version = "29.0.4", default-features = false, features = ["std", "wgsl", "vulkan", "gles"] }
 x11rb = { version = "0.14", features = ["screensaver", "shape", "shm"] }

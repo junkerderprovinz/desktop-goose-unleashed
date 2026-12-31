@@ -4,8 +4,11 @@ mod booth;
 mod clip;
 mod mixer;
 mod noise;
+#[cfg(target_os = "linux")]
+mod pulse;
 mod squash;
 
+use std::any::Any;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -148,24 +151,20 @@ fn work(orders: &Receiver<Order>, mut booth: Booth, clock: &Clock) {
 struct Device {
     mixer: Arc<Mutex<Mixer>>,
     broken: Arc<AtomicBool>,
-    _stream: cpal::Stream,
+    _stream: Box<dyn Any>,
 }
 
 impl Device {
     fn open(volume: f64, clock: Clock) -> Result<Self, Box<dyn std::error::Error>> {
-        let host = cpal::default_host();
-        let device = host.default_output_device().ok_or("there is no output device")?;
-        let format = device.default_output_config()?;
-        let config = format.config();
-        // Left to themselves, PulseAudio and PipeWire keep two seconds of sound in advance.
         #[cfg(target_os = "linux")]
-        let config = match host.id() {
-            cpal::HostId::PulseAudio => cpal::StreamConfig { buffer_size: cpal::BufferSize::Fixed(config.sample_rate / 25), ..config },
-            _ => config,
-        };
+        if let Some(server) = pulse::connect() {
+            return Self::on(&server, volume, clock);
+        }
+        let device = cpal::default_host().default_output_device().ok_or("there is no output device")?;
+        let format = device.default_output_config()?;
         let mixer = Arc::new(Mutex::new(Mixer::new(format.sample_rate().into(), volume)));
         let broken = Arc::new(AtomicBool::new(false));
-        let link = Link { config, mixer: mixer.clone(), broken: broken.clone(), clock };
+        let link = Link { config: format.config(), mixer: mixer.clone(), broken: broken.clone(), clock };
         let stream = match format.sample_format() {
             SampleFormat::F32 => link.stream::<f32>(&device),
             SampleFormat::I16 => link.stream::<i16>(&device),
@@ -173,7 +172,23 @@ impl Device {
             other => return Err(format!("the device wants {other}").into()),
         }?;
         stream.play()?;
-        Ok(Self { mixer, broken, _stream: stream })
+        Ok(Self { mixer, broken, _stream: Box::new(stream) })
+    }
+
+    #[cfg(target_os = "linux")]
+    fn on(server: &pulseaudio::Client, volume: f64, clock: Clock) -> Result<Self, Box<dyn std::error::Error>> {
+        let mixer = Arc::new(Mutex::new(Mixer::new(pulse::RATE.into(), volume)));
+        let broken = Arc::new(AtomicBool::new(false));
+        let (source, beat) = (mixer.clone(), clock.clone());
+        let next = move || {
+            let mut mixer = source.lock().unwrap();
+            let frame = mixer.next();
+            beat.set(mixer.band());
+            frame
+        };
+        let end = broken.clone();
+        let stream = pulse::Stream::open(server, next, move || fail(&end, &clock))?;
+        Ok(Self { mixer, broken, _stream: Box::new(stream) })
     }
 
     fn is_broken(&self) -> bool {
@@ -215,13 +230,17 @@ impl Link {
     }
 }
 
-/// A clock nobody moves on would hold up the dance, so without a device there is no band.
 fn note(error: cpal::ErrorKind, broken: &AtomicBool, clock: &Clock) {
     use cpal::ErrorKind::{DeviceChanged, RealtimeDenied, Xrun};
     if !matches!(error, DeviceChanged | RealtimeDenied | Xrun) {
-        clock.set(None);
-        broken.store(true, Ordering::Relaxed);
+        fail(broken, clock);
     }
+}
+
+/// A clock nobody moves on would hold up the dance, so without a device there is no band.
+fn fail(broken: &AtomicBool, clock: &Clock) {
+    clock.set(None);
+    broken.store(true, Ordering::Relaxed);
 }
 
 #[cfg(test)]
