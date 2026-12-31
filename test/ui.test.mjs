@@ -697,18 +697,22 @@ test('the free corner pulls the bubble larger, whichever corner that is', async 
   assert.deepEqual((await pull([-1, 0.5], '.corner', -40, 30)).size, ['400px', '260px']);
 });
 
-test('a pointer that did not move leaves the bubble as large as it is', async () => {
+test('the bubble follows only a pointer that moved, also when several moves arrive as one', async () => {
   const { find } = await open(mountPanel, { view: ask, grip: [1, 1] }, shelf());
   const box = find('.talk');
   layOut(box);
   const el = find('.corner');
   el.setPointerCapture = () => {};
-  const move = (to, by) => ({ pointerType: 'mouse', screenX: to, screenY: to, movementX: by, movementY: by });
-  for (const [type, at] of [['pointerdown', move(0, 0)], ['pointermove', move(90, 90)], ['pointermove', move(40, 0)]]) {
-    el.dispatchEvent(Object.assign(new page.Event(type), { button: 0, ...at }));
-  }
-  await nextTick();
-  assert.deepEqual(['--wide', '--high'].map((name) => box.style.getPropertyValue(name)), ['450px', '290px']);
+  const point = async (type, to, by, merged = []) => {
+    const move = (to, by) => ({ button: 0, pointerType: 'mouse', screenX: to, screenY: to, movementX: by, movementY: by });
+    el.dispatchEvent(Object.assign(new page.Event(type), move(to, by), { getCoalescedEvents: () => merged.map((one) => move(...one)) }));
+    await nextTick();
+    return ['--wide', '--high'].map((name) => box.style.getPropertyValue(name));
+  };
+  await point('pointerdown', 0, 0);
+  assert.deepEqual(await point('pointermove', 90, 90), ['450px', '290px']);
+  assert.deepEqual(await point('pointermove', 40, 0), ['450px', '290px']);
+  assert.deepEqual(await point('pointermove', 40, 0, [[95, 5], [100, 5], [40, 0]]), ['460px', '300px']);
 });
 
 test('the corner stays under the pointer on a page that is zoomed', async () => {
