@@ -40,7 +40,11 @@ function pull(e, x, y) {
   const over = new AbortController();
   const { signal } = over;
   el.setPointerCapture(e.pointerId);
-  el.addEventListener('pointermove', (to) => grow(from, [x ? (to.screenX - screenX) / gx : null, y ? (to.screenY - screenY) / gy : null]), { signal });
+  el.addEventListener('pointermove', (to) => {
+    // WebKitGTK repeats the pointer after the window moved, counted from where the window was before.
+    if (to.pointerType === 'mouse' && !to.movementX && !to.movementY) return;
+    grow(from, [x ? (to.screenX - screenX) / gx : null, y ? (to.screenY - screenY) / gy : null]);
+  }, { signal });
   const end = () => {
     over.abort();
     if (size.value.some(Boolean)) settle();

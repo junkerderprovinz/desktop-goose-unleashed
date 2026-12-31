@@ -697,6 +697,20 @@ test('the free corner pulls the bubble larger, whichever corner that is', async 
   assert.deepEqual((await pull([-1, 0.5], '.corner', -40, 30)).size, ['400px', '260px']);
 });
 
+test('a pointer that did not move leaves the bubble as large as it is', async () => {
+  const { find } = await open(mountPanel, { view: ask, grip: [1, 1] }, shelf());
+  const box = find('.talk');
+  layOut(box);
+  const el = find('.corner');
+  el.setPointerCapture = () => {};
+  const move = (to, by) => ({ pointerType: 'mouse', screenX: to, screenY: to, movementX: by, movementY: by });
+  for (const [type, at] of [['pointerdown', move(0, 0)], ['pointermove', move(90, 90)], ['pointermove', move(40, 0)]]) {
+    el.dispatchEvent(Object.assign(new page.Event(type), { button: 0, ...at }));
+  }
+  await nextTick();
+  assert.deepEqual(['--wide', '--high'].map((name) => box.style.getPropertyValue(name)), ['450px', '290px']);
+});
+
 test('the corner stays under the pointer on a page that is zoomed', async () => {
   assert.deepEqual((await pull([1, -0.5], '.corner', 50, -50, () => 1.25)).size, ['400px', '280px']);
 });
