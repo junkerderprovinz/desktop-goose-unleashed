@@ -64,7 +64,7 @@ Yes, at four in the morning.</content>
 </entry>
 ```
 
-A blank line starts a new paragraph, and a line that starts with `# ` is a heading. When the user presses Read, she posts `{"note": ""}` to the address, or whatever the user wrote into the field below. She only does so when the address has the same origin as the feed.
+A blank line starts a new paragraph, and a line that starts with `# ` is a heading. When the user presses Read, she posts `{"note": ""}` to the address, or whatever the user wrote into the field below. A letter whose entry leaves the feed closes by itself. She only posts when the address has the same origin as the feed.
 
 ## On a server
 

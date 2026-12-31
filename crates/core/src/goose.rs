@@ -187,7 +187,7 @@ impl Goose {
             }
             Input::Memes(sizes) => lay_out(play, sizes),
             Input::Agenda { events, unread } => play.with(|w| w.agenda(events, &unread)),
-            Input::Feeds(feeds) => play.with(|w| w.hear(feeds)),
+            Input::Feeds(feeds) => play.hear(feeds),
             Input::Ideas(ideas) => play.with(|w| w.take_ideas(ideas)),
             Input::Replied(id, arrived) => play.replied(id, arrived),
             Input::Band(beat) => play.with(|w| w.band = beat),
@@ -897,12 +897,15 @@ pub(crate) mod tests {
         effects.iter().filter_map(|e| if let Effect::Sound(Cue::Clip { name, .. }) = e { Some(name.as_str()) } else { None }).collect()
     }
 
-    pub(crate) fn letter(goose: &mut Goose) {
+    fn answer() -> Notice {
         let letter = Letter { text: "# Is it done?\n\nYes.".into(), reply: "https://example.com/reply/7".into() };
-        let notice = Notice { id: "7".into(), title: "An answer".into(), letter: Some(letter), ..Notice::default() };
+        Notice { id: "7".into(), title: "An answer".into(), letter: Some(letter), ..Notice::default() }
+    }
+
+    pub(crate) fn letter(goose: &mut Goose) {
         let feed = |notices| Input::Feeds(vec![Feed { id: 4.into(), source: "Board".into(), notices, again: 0. }]);
         goose.input(feed(vec![]));
-        goose.input(feed(vec![notice]));
+        goose.input(feed(vec![answer()]));
         goose.input(Input::Clock(Moment { unix: 1e12, minute: 720, ..Moment::default() }));
         let effects = goose.step(16.);
         assert_eq!(shown(&effects).expect("a panel without a click").phase, "letter");
@@ -932,6 +935,30 @@ pub(crate) mod tests {
         goose.input(Input::Replied(1, true));
         assert!(goose.panel().is_none());
         assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_none()));
+    }
+
+    #[test]
+    fn a_letter_taken_back_by_its_feed_closes_for_good() {
+        let mut goose = letter_reader();
+        letter(&mut goose);
+        let feed = |notices| Input::Feeds(vec![Feed { id: 4.into(), source: "Board".into(), notices, again: 0. }]);
+        goose.input(Input::Feeds(vec![]));
+        assert!(goose.panel().is_some());
+        goose.input(feed(vec![]));
+        assert!(goose.panel().is_none());
+        goose.input(feed(vec![answer()]));
+        assert!(goose.play.with(|w| w.news.next(w.moment.unix + 600_000.).is_none()));
+    }
+
+    #[test]
+    fn a_letter_somebody_is_answering_stays_open_when_its_feed_drops_it() {
+        for act in [PanelAct::Writes { on: true }, PanelAct::Read { note: "Good".into() }] {
+            let mut goose = letter_reader();
+            letter(&mut goose);
+            goose.input(Input::Panel(act));
+            goose.input(Input::Feeds(vec![Feed { id: 4.into(), source: "Board".into(), notices: vec![], again: 0. }]));
+            assert!(goose.panel().is_some());
+        }
     }
 
     #[test]

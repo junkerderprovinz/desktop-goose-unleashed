@@ -9,7 +9,7 @@ use crate::figure::Act;
 use crate::mind::kept;
 use crate::news::Item;
 use crate::settings::Settings;
-use crate::shell::{Brain, Effect, Entry, Exchange, LetterView, PanelAct, PanelView, Parcel, Question, Quote, Round, Shot, Wish};
+use crate::shell::{Brain, Effect, Entry, Exchange, Feed, LetterView, PanelAct, PanelView, Parcel, Question, Quote, Round, Shot, Wish};
 use crate::stage::Id;
 use crate::world::{Play, World};
 
@@ -525,6 +525,20 @@ impl Play {
         self.with(|w| w.tasks.letter = Some((item, "open")));
         self.open_panel();
         self.with(|w| w.act(Act::Honk, Some(2600.)));
+    }
+
+    /// A letter that was dealt with elsewhere leaves its feed and need not lie open any longer.
+    pub(crate) fn hear(&self, feeds: Vec<Feed>) {
+        let settled = self.with(|w| {
+            let idle = !w.tasks.writes;
+            let gone = |item: &Item| feeds.iter().any(|feed| item.is_gone_from(feed));
+            let letter = w.tasks.letter.take_if(|(item, state)| idle && *state == "open" && gone(item));
+            w.hear(feeds);
+            letter.map(|(item, _)| w.settle_news(item)).is_some()
+        });
+        if settled {
+            self.close_panel();
+        }
     }
 
     /// The word that goes with a letter arrived, or it did not. By then the letter may be closed.

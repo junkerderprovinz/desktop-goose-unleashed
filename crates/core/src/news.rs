@@ -45,6 +45,12 @@ impl Item {
         self.notice.letter.as_ref()
     }
 
+    /// Whether its feed has dropped it.
+    pub fn is_gone_from(&self, feed: &Feed) -> bool {
+        let id = feed.id.to_string();
+        id == self.feed && feed.notices.iter().all(|n| n.id != self.notice.id)
+    }
+
     pub fn view(&self, state: &'static str) -> LetterView {
         let text = self.letter().map(|l| l.text.clone()).unwrap_or_default();
         LetterView { from: self.source.clone(), title: self.notice.title.clone(), text, state }
