@@ -398,6 +398,18 @@ everywhere('the field takes all the room of a bubble that was pulled taller', as
   await page.close();
 });
 
+everywhere('a long text scrolls in the field of a pulled bubble and leaves the buttons in sight', async (browser) => {
+  const { ask, frame, set, page } = await open(browser, 'http://goose.test/', { saved: { ...settings, bubble: [500, 420] } });
+  await set({ seat: [20, 20, 'M0 0L9 9Z', 1, 1] });
+  await ask('panel', question);
+  const field = frame.locator('.talk textarea');
+  await field.fill('Tidy up the downloads.\n'.repeat(30));
+  const hidden = await field.evaluate((el) => [el, el.closest('.talk')].map((box) => box.scrollHeight - box.clientHeight));
+  assert.ok(hidden[0] > 100, `${hidden}`);
+  assert.equal(hidden[1], 0);
+  await page.close();
+});
+
 everywhere('the field grows with its text in a browser that leaves that to the page', async (browser) => {
   const { ask, frame, set, page } = await open(browser, 'http://goose.test/');
   await frame.evaluate(() => (CSS.supports = () => false));
