@@ -397,7 +397,7 @@ everywhere('in a window of its own the whole talk stays as wide as the bubble', 
   const text = 'The backup ran through tonight, and every single file is where it belongs. '.repeat(4);
   const exchange = { prompt: 'Did it work?', pictures: [], answer: text, failed: false };
   await page.evaluate((view) => window.show({ view }), {
-    ...question, phase: 'work', prompt: 'And now?', earlier: [exchange, exchange], next: { prompt: text, pictures: [] },
+    ...question, phase: 'work', prompt: 'And now?', earlier: [exchange, exchange], next: { prompt: text, pictures: [], files: [] },
   });
   await page.locator('.next').waitFor();
   const [inside, all] = await page.locator('.talk').evaluate((el) => [el.clientWidth, el.scrollWidth]);
