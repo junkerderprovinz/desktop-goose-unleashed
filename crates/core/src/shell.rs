@@ -86,13 +86,7 @@ impl MenuAct {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "act", rename_all = "lowercase")]
 pub enum PanelAct {
-    Send {
-        text: String,
-        #[serde(default)]
-        pictures: Vec<Shot>,
-        #[serde(default)]
-        files: Vec<Parcel>,
-    },
+    Send(Wish),
     Password {
         text: String,
     },
@@ -118,6 +112,28 @@ pub enum PanelAct {
         url: String,
     },
     Close,
+}
+
+/// Something she is told, with everything that goes along.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Wish {
+    pub text: String,
+    /// The message it answers.
+    pub about: Option<Quote>,
+    pub pictures: Vec<Shot>,
+    pub files: Vec<Parcel>,
+}
+
+/// A message from the history that somebody answers.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Quote {
+    /// Whoever wrote the letter. What was said in a talk has nobody here.
+    pub from: Option<String>,
+    /// Whether the user said it.
+    pub own: bool,
+    pub text: String,
 }
 
 /// A picture that goes along with a task. Both sizes are data URLs.
@@ -160,6 +176,8 @@ pub struct Exchange {
     pub talk: Option<f64>,
     /// Whoever wrote the letter. A task has nobody here.
     pub from: Option<String>,
+    /// The message the task answers.
+    pub about: Option<Quote>,
     /// The task, or the title of the letter.
     pub prompt: String,
     pub pictures: Vec<String>,
@@ -191,6 +209,7 @@ pub struct PanelView {
     pub talk: Option<f64>,
     /// What was said before this task.
     pub earlier: Vec<Exchange>,
+    pub about: Option<Quote>,
     pub prompt: String,
     pub pictures: Vec<String>,
     pub files: Vec<String>,

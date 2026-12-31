@@ -41,6 +41,10 @@
     "heavy": "Met {name} erbij is het meer dan 50 MB. Stuur eerst de andere.",
     "broken": "Ik kan {name} niet lezen."
   },
+  "quote": {
+    "you": "Jij",
+    "remove": "Citaat weghalen"
+  },
   "history": {
     "title": "Geschiedenis",
     "none": "Hier staat nog niets. Vraag me iets.",

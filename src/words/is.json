@@ -41,6 +41,10 @@
     "heavy": "Með {name} verður þetta yfir 50 MB. Sendu hitt fyrst.",
     "broken": "Ég get ekki lesið {name}."
   },
+  "quote": {
+    "you": "Þú",
+    "remove": "Fjarlægja tilvitnun"
+  },
   "history": {
     "title": "Saga",
     "none": "Hér er ekkert enn. Spurðu mig að einhverju.",

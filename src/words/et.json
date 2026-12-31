@@ -41,6 +41,10 @@
     "heavy": "Koos failiga {name} saab üle 50 MB. Saada teised enne ära.",
     "broken": "Ma ei saa faili {name} lugeda."
   },
+  "quote": {
+    "you": "Sina",
+    "remove": "Eemalda tsitaat"
+  },
   "history": {
     "title": "Ajalugu",
     "none": "Siin pole veel midagi. Küsi minult midagi.",

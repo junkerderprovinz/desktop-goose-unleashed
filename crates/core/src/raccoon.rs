@@ -893,7 +893,7 @@ mod tests {
     use super::*;
     use crate::canvas::{Block, Ink};
     use crate::goose::tests::{click, clips, goose, letter, middle, until};
-    use crate::shell::{PanelAct, WindowInFront};
+    use crate::shell::{PanelAct, WindowInFront, Wish};
     use crate::stage::Kind;
     use crate::{Effect, Goose, Input};
 
@@ -959,7 +959,7 @@ mod tests {
         click(&mut raccoon, at);
         until(&mut raccoon, |r, _| r.play.with(|w| w.g.act == Act::Idle));
         assert_eq!(raccoon.play.with(|w| w.gear()), None);
-        raccoon.input(Input::Panel(PanelAct::Send { text: "Hello".into(), pictures: vec![], files: vec![] }));
+        raccoon.input(Input::Panel(PanelAct::Send(Wish { text: "Hello".into(), ..Wish::default() })));
         for gear in [Gear::Typewriter, Gear::Magnifier] {
             assert!(until(&mut raccoon, |r, _| r.play.with(|w| w.gear()) == Some(gear)), "{gear:?}");
         }

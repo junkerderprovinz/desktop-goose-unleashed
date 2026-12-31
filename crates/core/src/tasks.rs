@@ -9,7 +9,7 @@ use crate::figure::Act;
 use crate::mind::kept;
 use crate::news::Item;
 use crate::settings::Settings;
-use crate::shell::{Brain, Effect, Entry, Exchange, LetterView, PanelAct, PanelView, Parcel, Question, Round, Shot};
+use crate::shell::{Brain, Effect, Entry, Exchange, LetterView, PanelAct, PanelView, Parcel, Question, Quote, Round, Shot, Wish};
 use crate::stage::Id;
 use crate::world::{Play, World};
 
@@ -22,13 +22,8 @@ enum Phase {
     Done,
 }
 
-/// Something she was told, not yet sent.
-#[derive(Default)]
-struct Wish {
-    text: String,
-    pictures: Vec<Shot>,
-    files: Vec<Parcel>,
-}
+/// How much a brain is told of the message somebody answers.
+const QUOTED: usize = 2000;
 
 /// A word back to a letter that has not arrived yet.
 struct Note {
@@ -43,9 +38,7 @@ struct Task {
     talk: Option<f64>,
     /// The talk this task goes on with.
     earlier: Vec<Exchange>,
-    prompt: String,
-    pictures: Vec<Shot>,
-    files: Vec<Parcel>,
+    wish: Wish,
     /// Written while she works, and no answer to a question.
     next: Option<Wish>,
     log: Vec<Entry>,
@@ -91,16 +84,23 @@ impl Tasks {
     }
 }
 
+impl Wish {
+    fn is_empty(&self) -> bool {
+        self.text.is_empty() && self.pictures.is_empty() && self.files.is_empty()
+    }
+}
+
 impl Task {
     fn exchange(&self, at: f64) -> Exchange {
         let told = self.log.iter().filter_map(|entry| if let Entry::Told { text } = entry { Some(&text[..]) } else { None });
-        let words: Vec<_> = iter::once(&self.prompt[..]).filter(|prompt| !prompt.is_empty()).chain(told).collect();
+        let words: Vec<_> = iter::once(&self.wish.text[..]).filter(|prompt| !prompt.is_empty()).chain(told).collect();
         Exchange {
             at,
             talk: self.talk,
+            about: self.wish.about.clone(),
             prompt: words.join("\n"),
-            pictures: small(&self.pictures),
-            files: names(&self.files),
+            pictures: small(&self.wish.pictures),
+            files: names(&self.wish.files),
             answer: self.result.clone(),
             made: self.log.iter().filter_map(|entry| if let Entry::Picture(made) = entry { Some(made.clone()) } else { None }).collect(),
             failed: self.failed,
@@ -113,7 +113,26 @@ impl Task {
 fn round(exchange: &Exchange) -> Round {
     let made = exchange.made.iter().map(|made| format!("\n[You made the picture {}]", made.file));
     let answer = iter::once(exchange.answer.clone()).chain(made).collect();
-    Round { prompt: exchange.prompt.clone(), files: exchange.files.clone(), answer }
+    Round { prompt: told(exchange.about.as_ref(), &exchange.prompt), files: exchange.files.clone(), answer }
+}
+
+/// What a brain reads of a wish, first the message it answers.
+fn told(about: Option<&Quote>, text: &str) -> String {
+    let Some(Quote { from, own, text: message }) = about else { return text.into() };
+    let whose = match from {
+        Some(from) => format!("The user answers this message from {from}:"),
+        None if *own => "The user comes back to their own words:".into(),
+        None => "The user answers what you said here:".into(),
+    };
+    format!("{whose}\n{}\n{text}", cite(message)).trim_end().into()
+}
+
+fn cite(text: &str) -> String {
+    let mut cut: String = text.chars().take(QUOTED).collect();
+    if cut.len() < text.len() {
+        cut.push('…');
+    }
+    cut.lines().map(|line| format!("> {line}\n")).collect()
 }
 
 fn small(pictures: &[Shot]) -> Vec<String> {
@@ -269,10 +288,12 @@ impl World {
             name: self.who.map(|who| self.settings.name(who).to_owned()).unwrap_or_default(),
             talk: task.talk,
             earlier: task.earlier.clone(),
-            prompt: task.prompt.clone(),
-            pictures: small(&task.pictures),
-            files: names(&task.files),
+            about: task.wish.about.clone(),
+            prompt: task.wish.text.clone(),
+            pictures: small(&task.wish.pictures),
+            files: names(&task.wish.files),
             next: task.next.as_ref().map(|wish| Exchange {
+                about: wish.about.clone(),
                 prompt: wish.text.clone(),
                 pictures: small(&wish.pictures),
                 files: names(&wish.files),
@@ -369,11 +390,12 @@ impl World {
 
     /// A text while she works turns down whatever she asks and goes to the brain with that no, or it waits for the end of
     /// the task.
-    fn interject(&mut self, text: &str, pictures: Vec<Shot>, files: Vec<Parcel>) {
+    fn interject(&mut self, wish: Wish) {
         let task = self.tasks.now.as_mut().unwrap();
         let asked = mem::take(&mut task.confirm);
-        // A no has no room for pictures and files, and the demo cannot read.
-        let instead = (!asked.is_empty() && pictures.is_empty() && files.is_empty() && !self.tasks.demo).then(|| text.to_owned());
+        // A no has room for nothing but words, and the demo cannot read.
+        let bare = wish.about.is_none() && wish.pictures.is_empty() && wish.files.is_empty();
+        let instead = (!asked.is_empty() && bare && !self.tasks.demo).then(|| wish.text.clone());
         for step in asked.iter().filter_map(|(_, step, _)| *step) {
             if let Entry::Step { status, .. } = &mut task.log[step] {
                 *status = "skip";
@@ -381,11 +403,13 @@ impl World {
         }
         if let Some(text) = instead.clone() {
             task.log.push(Entry::Told { text });
+        } else if let Some(next) = &mut task.next {
+            let quote = wish.about.map(|about| format!("\n{}\n", cite(&about.text))).unwrap_or_default();
+            next.text = format!("{}\n{quote}{}", next.text, wish.text).trim().into();
+            next.pictures.extend(wish.pictures);
+            next.files.extend(wish.files);
         } else {
-            let next = task.next.get_or_insert_default();
-            next.text = format!("{}\n{text}", next.text).trim().into();
-            next.pictures.extend(pictures);
-            next.files.extend(files);
+            task.next = Some(wish);
         }
         if !asked.is_empty() {
             task.refused = instead.is_none();
@@ -551,29 +575,30 @@ impl Play {
         });
     }
 
-    fn send(&self, text: &str, pictures: Vec<Shot>, files: Vec<Parcel>) {
-        let text = text.trim();
-        if text.is_empty() && pictures.is_empty() && files.is_empty() {
+    fn send(&self, mut wish: Wish) {
+        wish.text = wish.text.trim().into();
+        if wish.is_empty() {
             return;
         }
+        let words = wish.text.to_lowercase();
         let demo = self.with(|w| {
             if w.round().is_some() {
-                w.interject(text, pictures, files);
+                w.interject(wish);
                 return false;
             }
             let mut last = w.tasks.now.take().unwrap_or_default();
             if last.phase == Phase::Done {
                 last.earlier.push(last.exchange(w.moment.unix));
             }
-            let whole = pictures.iter().map(|picture| picture.url.clone()).collect();
+            let prompt = told(wish.about.as_ref(), &wish.text);
+            let pictures = wish.pictures.iter().map(|picture| picture.url.clone()).collect();
+            let files = wish.files.clone();
             let before = last.earlier.iter().map(round).collect();
             w.tasks.now = Some(Task {
                 phase: Phase::Work,
                 talk: last.talk.or(Some(w.moment.unix)),
                 earlier: last.earlier,
-                prompt: text.into(),
-                pictures,
-                files: files.clone(),
+                wish,
                 next: last.next,
                 ..Task::default()
             });
@@ -585,20 +610,20 @@ impl Play {
             if w.settings.brains.is_empty() {
                 w.done(&serde_json::json!({ "problem": "noBrain" }));
             } else {
-                w.effects.push(Effect::Task { id: w.tasks.round, prompt: text.into(), pictures: whole, before, files });
+                w.effects.push(Effect::Task { id: w.tasks.round, prompt, pictures, before, files });
             }
             false
         });
         if demo {
-            self.aside(crate::demo::play(self.clone(), text.to_lowercase()));
+            self.aside(crate::demo::play(self.clone(), words));
         }
     }
 
     /// Goes on with what was written while she was at work.
     pub(crate) fn carry_on(&self) {
         let next = self.with(|w| w.tasks.now.as_mut().filter(|t| t.phase == Phase::Done)?.next.take());
-        if let Some(Wish { text, pictures, files }) = next {
-            self.send(&text, pictures, files);
+        if let Some(wish) = next {
+            self.send(wish);
         }
     }
 
@@ -607,17 +632,17 @@ impl Play {
             return;
         }
         match act {
-            PanelAct::Send { text, pictures, files } => self.send(&text, pictures, files),
+            PanelAct::Send(wish) => self.send(wish),
             PanelAct::Password { text } => {
-                let (prompt, pictures, files) = self.with(|w| {
+                let wish = self.with(|w| {
                     (w.tasks.tried, w.tasks.begged) = (true, false);
                     w.effects.push(Effect::Password(text));
-                    w.tasks.now.as_ref().map(|task| (task.prompt.clone(), task.pictures.clone(), task.files.clone())).unwrap_or_default()
+                    w.tasks.now.as_ref().map(|task| task.wish.clone()).unwrap_or_default()
                 });
-                if prompt.is_empty() && pictures.is_empty() && files.is_empty() {
+                if wish.is_empty() {
                     return self.close_panel();
                 }
-                self.send(&prompt, pictures, files);
+                self.send(wish);
             }
             PanelAct::Allow => self.with(|w| w.answer(true)),
             PanelAct::Deny => self.with(|w| w.answer(false)),
@@ -683,9 +708,12 @@ impl World {
             phase: Phase::Done,
             talk: Some(talk),
             earlier: rounds,
-            prompt: last.prompt,
-            pictures: last.pictures.into_iter().map(|small| Shot { small, ..Shot::default() }).collect(),
-            files: last.files.into_iter().map(|name| Parcel { name, ..Parcel::default() }).collect(),
+            wish: Wish {
+                text: last.prompt,
+                about: last.about,
+                pictures: last.pictures.into_iter().map(|small| Shot { small, ..Shot::default() }).collect(),
+                files: last.files.into_iter().map(|name| Parcel { name, ..Parcel::default() }).collect(),
+            },
             result: last.answer,
             log: last.made.into_iter().map(Entry::Picture).collect(),
             failed: last.failed,

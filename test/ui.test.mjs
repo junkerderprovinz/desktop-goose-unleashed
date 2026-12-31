@@ -439,11 +439,128 @@ test('an old talk goes on with one click and all its rounds, also one without a 
   assert.equal(page.document.activeElement, find('textarea'));
 });
 
-test('a letter in the history can be read at once and has nothing to go on with', async () => {
+test('a letter in the history can be read at once and is no talk to go on with', async () => {
   const { rows: [, letter], resume } = await history(ask);
   assert.equal(resume(letter), null);
   assert.equal(letter.querySelector('.said').textContent, 'Answer 3');
   assert.equal(letter.querySelector('blockquote').textContent, 'Thanks');
+});
+
+const answers = (row) => [...row.querySelectorAll('.answer')];
+const quoted = (el) => [...el.querySelectorAll('.about')].map((about) => [about.querySelector('small').textContent, about.querySelector('p').textContent]);
+
+test('every message in the history can be answered', async () => {
+  const { rows } = await history(ask);
+  assert.deepEqual(rows.map((row) => answers(row).map((b) => b.textContent)), [[], ['Write back'], []]);
+  rows[0].querySelector('.fold').click();
+  await nextTick();
+  assert.equal(answers(rows[0]).length, 4);
+  assert.ok(answers(rows[0]).every((b) => b.querySelector('svg path')));
+});
+
+test('the answer to a message goes out with it and into its talk', async () => {
+  const { acts, find, rows, show, press } = await history(ask);
+  rows[0].querySelector('.fold').click();
+  await nextTick();
+  answers(rows[0])[1].click();
+  assert.deepEqual(acts.splice(0), [{ act: 'resume', talk: 1, rounds: [past()[0], past()[3]] }]);
+  await show({ view: { ...done, name: 'Lady Honk', talk: 1 } });
+  assert.deepEqual(quoted(find('.reply')), [['Lady Honk', 'Answer 1']]);
+  assert.equal(page.document.activeElement, find('textarea'));
+  assert.deepEqual(acts.splice(0), [{ act: 'writes', on: true }]);
+  find('textarea').value = 'Since when?';
+  press('Send');
+  assert.deepEqual(acts.splice(0, 1), [{ act: 'send', text: 'Since when?', about: { from: null, own: false, text: '**Answer 1**' } }]);
+  await nextTick();
+  assert.equal(find('.reply .about'), null);
+});
+
+test('own words and those of the talk in the bubble can be answered too', async () => {
+  const { acts, find, rows } = await history({ ...work, talk: 1 });
+  rows[0].querySelector('.fold').click();
+  await nextTick();
+  answers(rows[0])[0].click();
+  await nextTick();
+  assert.equal(find('.history'), null);
+  assert.deepEqual(acts, [{ act: 'writes', on: true }]);
+  assert.deepEqual(quoted(find('.reply')), [['You', 'Question 1']]);
+});
+
+test('the answer to a letter begins a talk of its own', async () => {
+  const { acts, find, rows, show, press } = await history({ ...done, talk: 1 });
+  answers(rows[1])[0].click();
+  assert.deepEqual(acts.splice(0), [{ act: 'new' }]);
+  await show({ view: ask });
+  acts.length = 0;
+  assert.deepEqual(quoted(find('.ask')), [['Board', 'News\nAnswer 3']]);
+  find('textarea').value = 'Since when?';
+  press('Go');
+  assert.deepEqual(acts, [{ act: 'send', text: 'Since when?', about: { from: 'Board', own: false, text: 'News\n\n**Answer 3**' } }]);
+});
+
+test('while she works neither a letter nor another talk can be answered', async () => {
+  const { rows } = await history({ ...work, talk: 1 });
+  rows[0].querySelector('.fold').click();
+  rows[2].querySelector('.fold').click();
+  await nextTick();
+  assert.deepEqual(rows.map((row) => answers(row).map((b) => b.disabled)), [[false, false, false, false], [true], [true, true]]);
+});
+
+/** Picks the answer of the talk that rested longest. */
+async function refer({ el, find }) {
+  find('.clock').click();
+  await until(() => find('.history'));
+  const row = el.querySelector('.history > li:last-child');
+  row.querySelector('.fold').click();
+  await nextTick();
+  answers(row)[1].click();
+  await nextTick();
+}
+
+test('the message to answer can be taken out again', async () => {
+  const bubble = await panel({ ...done, talk: 2 }, past());
+  await refer(bubble);
+  bubble.find('.reply .about button').click();
+  await nextTick();
+  assert.equal(bubble.find('.about'), null);
+  assert.equal(page.document.activeElement, bubble.find('textarea'));
+  assert.deepEqual(bubble.acts, [{ act: 'writes', on: true }, { act: 'writes', on: false }]);
+});
+
+test('a new task forgets which message was to be answered', async () => {
+  const bubble = await panel({ ...done, talk: 2 }, past());
+  await refer(bubble);
+  bubble.press('New task');
+  await bubble.show({ view: ask });
+  assert.equal(bubble.find('.about'), null);
+});
+
+test('a message without words goes by its files or pictures', async () => {
+  const bare = [said(1, { prompt: '', files: ['a.pdf', 'b.txt'], answer: '', made: [{ file: 'goose.png' }] }), said(2, { prompt: '', pictures: ['data:,a'] })];
+  for (const [row, at, words] of [[1, 0, 'a.pdf, b.txt'], [1, 1, 'goose.png'], [0, 0, 'Your picture']]) {
+    const { find, rows, show } = await history(ask, bare);
+    rows[row].querySelector('.fold').click();
+    await nextTick();
+    answers(rows[row])[at].click();
+    await show({ view: { ...done, talk: 2 - row } });
+    assert.equal(quoted(find('.reply'))[0][1], words);
+  }
+});
+
+test('the bubble and the history show which message was answered, in plain words', async () => {
+  const about = { from: 'Board', own: false, text: '# News\n\n- **It** [froze](https://example.com)\n- `today`\n\n| a | b |\n|---|---|\n| c | d |' };
+  const words = ['Board', 'News\nIt froze\ntoday\na b\nc d'];
+  const round = said(1, { about });
+  const view = { ...work, about, earlier: [round], next: { prompt: 'And?', pictures: [], files: [], about } };
+  const { el, find } = await panel(view, [round, said(2, { talk: 1, about })]);
+  assert.deepEqual(quoted(el), [words, words, words]);
+  assert.equal(find('.about button'), null);
+  find('.clock').click();
+  await until(() => find('.history'));
+  assert.deepEqual(quoted(find('.history')), [words]);
+  find('.history .fold').click();
+  await nextTick();
+  assert.deepEqual(quoted(find('.history')), [words, words]);
 });
 
 test('while she works no other talk can go on', async () => {

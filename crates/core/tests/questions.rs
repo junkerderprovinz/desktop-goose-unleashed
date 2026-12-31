@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use goose_core::kurbo::Size;
 use goose_core::{
-    Brain, Effect, Font, Goose, Input, MenuAct, Moment, PanelAct, PanelView, Parcel, Question, Shot, Start, StepEnd, Typesetter,
+    Brain, Effect, Font, Goose, Input, MenuAct, Moment, PanelAct, PanelView, Parcel, Question, Shot, Start, StepEnd, Typesetter, Wish,
 };
 use serde_json::{Value, json};
 
@@ -35,7 +35,7 @@ fn at_work() -> Goose {
     let her = goose.reach()[0].center();
     goose.input(Input::Press(her));
     goose.input(Input::Release(her));
-    goose.input(Input::Panel(PanelAct::Send { text: "Tidy up".into(), pictures: vec![], files: vec![] }));
+    goose.input(Input::Panel(PanelAct::Send(Wish { text: "Tidy up".into(), ..Wish::default() })));
     goose.step(16.);
     goose
 }
@@ -108,7 +108,7 @@ fn thoughts_stay_with_their_answer_in_paragraphs_and_out_of_the_history() {
     let effects = goose.step(16.);
     assert!(!format!("{:?}", effects.iter().find(|e| matches!(e, Effect::Remember(_))).unwrap()).contains("room"));
     assert_eq!(shown(effects).thoughts, "Which room?\n\nThis one.");
-    goose.input(Input::Panel(PanelAct::Send { text: "And now?".into(), pictures: vec![], files: vec![] }));
+    goose.input(Input::Panel(PanelAct::Send(Wish { text: "And now?".into(), ..Wish::default() })));
     assert_eq!(shown(goose.step(16.)).thoughts, "");
 }
 
@@ -153,7 +153,7 @@ fn ask(goose: &mut Goose, id: &str, title: &str) {
 }
 
 fn send(goose: &mut Goose, text: &str) -> Vec<Effect> {
-    goose.input(Input::Panel(PanelAct::Send { text: text.into(), pictures: vec![], files: vec![] }));
+    goose.input(Input::Panel(PanelAct::Send(Wish { text: text.into(), ..Wish::default() })));
     goose.step(16.)
 }
 
@@ -230,7 +230,7 @@ fn a_text_with_pictures_turns_the_step_down_and_follows_as_a_whole_after_the_tas
     let mut goose = at_work();
     ask(&mut goose, "7", "Delete");
     let shot = Shot { url: "large".into(), small: "small".into() };
-    goose.input(Input::Panel(PanelAct::Send { text: "Only these".into(), pictures: vec![shot], files: vec![] }));
+    goose.input(Input::Panel(PanelAct::Send(Wish { text: "Only these".into(), pictures: vec![shot], ..Wish::default() })));
     let effects = goose.step(16.);
     assert_eq!(refusals(&effects), [("7", None)]);
     let next = shown(effects).next.unwrap();
@@ -246,7 +246,7 @@ fn files_sent_during_a_question_turn_the_step_down_and_wait_together_for_the_end
     ask(&mut goose, "7", "Delete");
     let hand = |goose: &mut Goose, text: &str, name: &str| {
         let file = Parcel { name: name.into(), kind: "text/plain".into(), data: "SG9uaw==".into() };
-        goose.input(Input::Panel(PanelAct::Send { text: text.into(), pictures: vec![], files: vec![file] }));
+        goose.input(Input::Panel(PanelAct::Send(Wish { text: text.into(), files: vec![file], ..Wish::default() })));
         goose.step(16.)
     };
     assert_eq!(refusals(&hand(&mut goose, "Only these", "old.txt")), [("7", None)]);

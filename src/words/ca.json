@@ -41,6 +41,10 @@
     "heavy": "Amb {name} ja són més de 50 MB. Envia primer els altres.",
     "broken": "No puc llegir {name}."
   },
+  "quote": {
+    "you": "Tu",
+    "remove": "Treu la cita"
+  },
   "history": {
     "title": "Historial",
     "none": "Encara no hi ha res. Pregunta’m alguna cosa.",

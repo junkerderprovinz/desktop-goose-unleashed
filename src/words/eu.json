@@ -41,6 +41,10 @@
     "heavy": "{name} gehituta 50 MB baino gehiago dira. Bidali besteak lehenbizi.",
     "broken": "Ezin dut {name} irakurri."
   },
+  "quote": {
+    "you": "Zu",
+    "remove": "Kendu aipua"
+  },
   "history": {
     "title": "Historia",
     "none": "Oraindik ez dago ezer hemen. Galdetu zerbait.",

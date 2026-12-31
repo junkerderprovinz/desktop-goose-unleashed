@@ -41,6 +41,10 @@
     "heavy": "Ar {name} sanāk vairāk nekā 50 MB. Vispirms nosūti pārējos.",
     "broken": "Es nevaru izlasīt {name}."
   },
+  "quote": {
+    "you": "Tu",
+    "remove": "Noņemt citātu"
+  },
   "history": {
     "title": "Vēsture",
     "none": "Te vēl nekā nav. Pajautā man kaut ko.",

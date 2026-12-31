@@ -41,6 +41,10 @@
     "heavy": "Z {name} wychodzi ponad 50 MB. Wyślij najpierw pozostałe.",
     "broken": "Nie mogę odczytać {name}."
   },
+  "quote": {
+    "you": "Ty",
+    "remove": "Usuń cytat"
+  },
   "history": {
     "title": "Historia",
     "none": "Na razie nic tu nie ma. Zapytaj mnie o coś.",

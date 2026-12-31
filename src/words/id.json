@@ -41,6 +41,10 @@
     "heavy": "Dengan {name} jadinya lebih dari 50 MB. Kirim yang lain dulu.",
     "broken": "Aku tidak bisa membaca {name}."
   },
+  "quote": {
+    "you": "Kamu",
+    "remove": "Buang kutipan"
+  },
   "history": {
     "title": "Riwayat",
     "none": "Belum ada apa-apa di sini. Tanya aku sesuatu.",

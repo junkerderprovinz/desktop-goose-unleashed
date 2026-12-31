@@ -10,14 +10,16 @@ import History from './History.vue';
 import { numberOf } from '../src/talks.js';
 import { gather } from './gather.js';
 import Made from './Made.vue';
+import Quote from './Quote.vue';
 import Said from './Said.js';
 import Shots from './Shots.vue';
 import { t } from './text.js';
 
-// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, talk, earlier, prompt, pictures, files, next, log, draft, thoughts, confirm, result, failed, demo, wrongPassword, letter }
+// view = { phase: 'lock'|'ask'|'work'|'done'|'letter', name, talk, earlier, about, prompt, pictures, files, next, log, draft, thoughts, confirm, result, failed, demo, wrongPassword, letter }
 // talk = the number of the talk in the history
-// earlier = [{ prompt, pictures, files, answer, made, failed }], and next = { prompt, pictures, files } or null waits for the
-// end of the task. Of the files these are the names
+// about = { from, own, text } or null is the message from the history that the task answers
+// earlier = [{ about, prompt, pictures, files, answer, made, failed }], and next = { about, prompt, pictures, files } or null
+// waits for the end of the task. Of the files these are the names
 // log = [{ kind: 'step'|'say'|'told'|'picture', label, text, status: 'run'|'wait'|'ok'|'skip', unasked, file, url }]
 // draft = what there is of the answer so far, and thoughts = what the brain says to itself on the way
 // confirm = { label, path, detail, note } or null
@@ -67,6 +69,13 @@ function resume(rounds) {
   else say('resume', { talk, rounds });
 }
 
+function answer(rounds, message) {
+  about.value = message;
+  if (!message.from) resume(rounds);
+  else if (props.view.phase === 'ask') past.value = null;
+  else say('new');
+}
+
 const talks = () => ['work', 'done'].includes(props.view.phase);
 const loot = gather(() => (props.view.phase === 'ask' || talks()) && !past.value, () => props.view.next);
 const { pictures, files, picking, mishap } = loot;
@@ -74,10 +83,18 @@ const { pictures, files, picking, mishap } = loot;
 // The history puts the field away, and what is in there has to be there again afterwards.
 const draft = ref('');
 const note = ref('');
+// The message the next wish answers.
+const about = shallowRef(null);
 
 function send(wish) {
-  say('send', wish);
+  say('send', about.value ? { ...wish, about: about.value } : wish);
   draft.value = '';
+  about.value = null;
+}
+
+function startOver() {
+  about.value = null;
+  say('new');
 }
 const unlock = (e) => say('password', { text: new FormData(e.target).get('password') });
 
@@ -125,15 +142,15 @@ watch(() => props.view.phase, (phase, before) => {
   // She may get done with a task in the middle of a sentence.
   if (talks() && ['work', 'done'].includes(before)) return;
   size.value = [];
-  // An old talk came back, and what was typed may be meant for it.
-  if (phase === 'done') return;
+  // An old talk came back or a letter is answered, and what was typed may be meant for that.
+  if (phase === 'done' || about.value) return;
   draft.value = '';
   loot.clear();
 });
 // Whoever looks something up still has to see the question or the answer that comes in.
 watch([() => props.view.phase, () => Boolean(props.view.confirm), () => props.view.talk], () => (past.value = null));
 // She stays as long as something is not sent yet, or is still being picked.
-const writes = () => (talks() ? Boolean(draft.value || pictures.value.length || files.value.length || picking.value) : note.value !== '');
+const writes = () => (talks() ? Boolean(draft.value || about.value || pictures.value.length || files.value.length || picking.value) : note.value !== '');
 watch(writes, (on) => (talks() || props.view.phase === 'letter') && say('writes', { on }));
 
 // The steps are followed to the last one, but an answer is read from its first line. Whoever scrolls away from one that
@@ -151,10 +168,10 @@ watch([() => JSON.stringify(props.view), () => talk.value, () => past.value], ([
   settle();
 }, { flush: 'post' });
 
-// A picture that was made belongs to the answer, so that begins there.
+// A picture that was made belongs to the answer, so that begins there. With a message to answer the field matters more.
 function settle() {
   const el = talk.value;
-  const start = el.querySelector(props.view.phase === 'done' ? '.log .made, .result' : '.draft');
+  const start = !about.value && el.querySelector(props.view.phase === 'done' ? '.log .made, .result' : '.draft');
   el.scrollTop = start?.offsetTop - el.querySelector('header').offsetHeight || el.scrollHeight;
   left = el.scrollTop;
 }
@@ -186,7 +203,7 @@ watch([() => pictures.value.length + files.value.length, mishap], ([many, wrong]
       <button class="x" :aria-label="t('close')" @click="say('close')">×</button>
     </header>
 
-    <History v-if="past" :history="past" :talk="view.talk" :busy="view.phase === 'work' && heading.text" @resume="resume" @link="follow" @forget="forget" />
+    <History v-if="past" :history="past" :name="view.name" :talk="view.talk" :busy="view.phase === 'work' && heading.text" @resume="resume" @answer="answer" @link="follow" @forget="forget" />
 
     <template v-else-if="view.phase === 'lock'">
       <form @submit.prevent="unlock">
@@ -197,7 +214,7 @@ watch([() => pictures.value.length + files.value.length, mishap], ([many, wrong]
     </template>
 
     <template v-else-if="view.phase === 'ask'">
-      <Field v-model="draft" :loot="loot" :label="t('ask')" :button="t('send')" @send="send" />
+      <Field v-model="draft" v-model:about="about" :name="view.name" :loot="loot" :label="t('ask')" :button="t('send')" @send="send" />
       <p v-if="view.demo" class="demo">{{ t('demo') }}</p>
     </template>
 
@@ -214,12 +231,14 @@ watch([() => pictures.value.length + files.value.length, mishap], ([many, wrong]
 
     <template v-else>
       <section v-for="(exchange, i) in view.earlier" :key="i" class="earlier">
+        <Quote v-if="exchange.about" :about="exchange.about" :name="view.name" />
         <h2 v-if="exchange.prompt">{{ exchange.prompt }}</h2>
         <Shots v-if="exchange.pictures.length" :pictures="exchange.pictures" />
         <Files v-if="exchange.files?.length" :names="exchange.files" />
         <Made v-for="made in exchange.made" :key="made.file" :made="made" />
         <Said :text="exchange.answer" :plain="exchange.failed" :class="{ err: exchange.failed }" @link="follow" />
       </section>
+      <Quote v-if="view.about" :about="view.about" :name="view.name" />
       <h2 v-if="view.prompt">{{ view.prompt }}</h2>
       <Shots v-if="view.pictures?.length" :pictures="view.pictures" />
       <Files v-if="view.files?.length" :names="view.files" />
@@ -259,15 +278,16 @@ watch([() => pictures.value.length + files.value.length, mishap], ([many, wrong]
       <Said v-if="view.phase === 'done'" :class="['result', { err: view.failed }]" :text="view.result" :plain="view.failed" @link="follow" />
       <section v-if="view.next" class="next">
         <small>{{ t('next') }}</small>
+        <Quote v-if="view.next.about" :about="view.next.about" :name="view.name" />
         <h2 v-if="view.next.prompt">{{ view.next.prompt }}</h2>
         <Shots v-if="view.next.pictures.length" :pictures="view.next.pictures" />
         <Files v-if="view.next.files.length" :names="view.next.files" />
       </section>
       <div class="reply">
-        <Field v-model="draft" hint :rows="1" :loot="loot" :label="t(view.confirm ? 'sayInstead' : 'writeBack')" :button="t('letter.send')" @send="send">
+        <Field v-model="draft" v-model:about="about" :name="view.name" hint :rows="1" :loot="loot" :label="t(view.confirm ? 'sayInstead' : 'writeBack')" :button="t('letter.send')" @send="send">
           <Act v-if="view.phase === 'work'" glyph="Stop" :text="t('stop')" :title="t('stop')" type="button" @click="say('stop')" />
           <template v-else>
-            <Act glyph="Add" :text="t('newTask')" :title="t('newTask')" type="button" @click="say('new')" />
+            <Act glyph="Add" :text="t('newTask')" :title="t('newTask')" type="button" @click="startOver" />
             <Act glyph="Close" :text="t('close')" :title="t('close')" type="button" @click="say('close')" />
           </template>
         </Field>

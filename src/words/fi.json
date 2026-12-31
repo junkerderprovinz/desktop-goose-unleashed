@@ -41,6 +41,10 @@
     "heavy": "Tiedoston {name} kanssa tulee yli 50 Mt. Lähetä muut ensin.",
     "broken": "En pysty lukemaan tiedostoa {name}."
   },
+  "quote": {
+    "you": "Sinä",
+    "remove": "Poista lainaus"
+  },
   "history": {
     "title": "Historia",
     "none": "Täällä ei ole vielä mitään. Kysy minulta jotain.",

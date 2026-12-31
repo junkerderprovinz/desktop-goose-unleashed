@@ -2,20 +2,23 @@
 import { useTemplateRef } from 'vue';
 import Act from './Act.vue';
 import Files from './Files.vue';
+import Quote from './Quote.vue';
 import Shots from './Shots.vue';
 import { sendOnEnter } from './enter.js';
 import { t } from './text.js';
 
-// loot = what `gather` returns
+// loot = what `gather` returns, and name = what the helper is called
 const props = defineProps({
   loot: { type: Object, required: true },
   label: { type: String, required: true },
   button: { type: String, required: true },
   rows: { type: Number, default: 2 },
   hint: Boolean,
+  name: String,
 });
 const emit = defineEmits(['send']);
 const draft = defineModel({ type: String, required: true });
+const about = defineModel('about', { type: Object });
 
 const { pictures, files, packing, picking, mishap, over } = props.loot;
 const field = useTemplateRef('field');
@@ -24,6 +27,11 @@ const vFocus = { mounted: (el) => el.focus({ preventScroll: true }) };
 
 function takeOut(pile, i) {
   props.loot.drop(pile, i);
+  field.value.focus();
+}
+
+function letGo() {
+  about.value = null;
   field.value.focus();
 }
 
@@ -48,6 +56,7 @@ function send(e) {
 </script>
 
 <template>
+  <Quote v-if="about" loose :about="about" :name="name" @remove="letGo" />
   <Shots v-if="pictures.length" loose :pictures="pictures.map((picture) => picture.small)" @remove="takeOut('pictures', $event)" />
   <Files v-if="files.length" loose :names="files.map((file) => file.name)" @remove="takeOut('files', $event)" />
   <form :class="['stacked', { over }]" @submit.prevent="send">

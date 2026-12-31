@@ -41,6 +41,10 @@
     "heavy": "With {name} that makes over 50 MB. Send the others first.",
     "broken": "I cannot read {name}."
   },
+  "quote": {
+    "you": "You",
+    "remove": "Remove quote"
+  },
   "history": {
     "title": "History",
     "none": "Nothing here yet. Ask me something.",

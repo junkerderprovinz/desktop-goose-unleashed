@@ -41,6 +41,10 @@
     "heavy": "Cu {name} se fac peste 50 MB. Trimite-le întâi pe celelalte.",
     "broken": "Nu pot citi {name}."
   },
+  "quote": {
+    "you": "Tu",
+    "remove": "Scoate citatul"
+  },
   "history": {
     "title": "Istoric",
     "none": "Încă nu e nimic aici. Întreabă-mă ceva.",

@@ -592,7 +592,7 @@ everywhere('what was said stays on the page until a second press empties the his
 });
 
 everywhere('an old talk fits into the history at every width and goes on from there', async (browser) => {
-  const talk = { at: 1e12, talk: 5, from: null, prompt: 'Where did you put the keys to the shed? '.repeat(9), pictures: [], answer: 'In the pond.', failed: false, note: '' };
+  const talk = { at: 1e12, talk: 5, from: null, prompt: 'Where did you put the keys to the shed? '.repeat(9), pictures: [], answer: 'In the pond.', failed: false, note: '', about: { from: 'https://goose.test/'.repeat(9), own: false, text: 'Under_the_old_bench'.repeat(9) } };
   for (const language of ['de', 'ar']) {
     for (const width of [280, 360, 700]) {
       const { frame, ask, set, told, page } = await open(browser, 'http://goose.test/', { saved: { ...settings, language, bubble: [width] } });
@@ -607,6 +607,10 @@ everywhere('an old talk fits into the history at every width and goes on from th
       const beside = title.x + title.width <= button.x || button.x + button.width <= title.x;
       assert.ok(beside || title.y + title.height <= button.y, `${language} ${width}`);
       assert.ok(title.height < 60, `${title.height}`);
+      await frame.locator('.fold').click();
+      await frame.locator('.history .answer').first().waitFor();
+      const [wide, space] = await frame.locator('.talk').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+      assert.equal(wide, space, `unfolded ${language} ${width}`);
       await frame.locator('.history .act').click();
       const [, json] = (await told()).find(([name]) => name === 'panel');
       assert.deepEqual(JSON.parse(json), { act: 'resume', talk: 5, rounds: [talk] });

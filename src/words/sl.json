@@ -41,6 +41,10 @@
     "heavy": "Z {name} je to več kot 50 MB. Najprej pošlji druge.",
     "broken": "Ne morem prebrati {name}."
   },
+  "quote": {
+    "you": "Ti",
+    "remove": "Odstrani navedek"
+  },
   "history": {
     "title": "Zgodovina",
     "none": "Tu še ni ničesar. Vprašaj me kaj.",

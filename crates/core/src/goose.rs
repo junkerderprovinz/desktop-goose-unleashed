@@ -664,7 +664,7 @@ pub(crate) mod tests {
 
     use super::*;
     use crate::canvas::{Block, Font, Ink, Picture, Tint};
-    use crate::shell::{Brain, Cue, Exchange, Feed, Letter, Notice, PanelAct, PanelView, Parcel, Round, Shot};
+    use crate::shell::{Brain, Cue, Exchange, Feed, Letter, Notice, PanelAct, PanelView, Parcel, Round, Shot, Wish};
 
     /// Every letter is half as wide as it is high.
     struct Ruler;
@@ -773,7 +773,7 @@ pub(crate) mod tests {
     }
 
     fn send(text: &str) -> PanelAct {
-        PanelAct::Send { text: text.into(), pictures: vec![], files: vec![] }
+        PanelAct::Send(Wish { text: text.into(), ..Wish::default() })
     }
 
     fn remembered(effects: &[Effect]) -> Option<&Exchange> {
@@ -1138,7 +1138,7 @@ pub(crate) mod tests {
         goose.input(Input::Panel(send(" ")));
         assert_eq!(goose.step(16.).iter().filter(|e| matches!(e, Effect::Panel(_))).count(), 0);
         let shot = Shot { url: "data:image/png;base64,bGFyZ2U=".into(), small: "data:image/jpeg;base64,c21hbGw=".into() };
-        goose.input(Input::Panel(PanelAct::Send { text: String::new(), pictures: vec![shot.clone()], files: vec![] }));
+        goose.input(Input::Panel(PanelAct::Send(Wish { pictures: vec![shot.clone()], ..Wish::default() })));
         let effects = goose.step(16.);
         assert!(effects.contains(&Effect::Task { id: 1, prompt: String::new(), pictures: vec![shot.url], before: vec![], files: vec![] }));
         assert_eq!(shown(&effects).unwrap().pictures, [shot.small]);
@@ -1153,7 +1153,7 @@ pub(crate) mod tests {
         let mut goose = goose(json!({}));
         goose.play.with(|w| w.tasks.demo = false);
         goose.input(Input::Menu(MenuAct::Ask));
-        goose.input(Input::Panel(PanelAct::Send { text: String::new(), pictures: vec![], files: vec![parcel("pond.txt")] }));
+        goose.input(Input::Panel(PanelAct::Send(Wish { files: vec![parcel("pond.txt")], ..Wish::default() })));
         let effects = goose.step(16.);
         let task = Effect::Task { id: 1, prompt: String::new(), pictures: vec![], before: vec![], files: vec![parcel("pond.txt")] };
         assert!(effects.contains(&task));
@@ -1214,6 +1214,100 @@ pub(crate) mod tests {
         goose.input(Input::Panel(PanelAct::New));
         goose.input(Input::Panel(send("Tidy up")));
         assert_eq!(tasks(&goose.step(16.)), [("Tidy up", vec![])]);
+    }
+
+    /// Sends an answer to one message out of the history, the way the panel does.
+    fn refer(goose: &mut Goose, about: Value, text: &str) -> Vec<Effect> {
+        let act = json!({ "act": "send", "text": text, "about": about });
+        goose.input(Input::Panel(serde_json::from_value(act).unwrap()));
+        goose.step(16.)
+    }
+
+    #[test]
+    fn an_answer_to_a_message_tells_the_brain_which_one_it_means_and_who_wrote_it() {
+        for (about, told) in [
+            (json!({ "from": "Board", "text": "Pond\n\nIt froze." }), "The user answers this message from Board:\n> Pond\n> \n> It froze."),
+            (json!({ "text": "It froze." }), "The user answers what you said here:\n> It froze."),
+            (json!({ "own": true, "text": "It froze." }), "The user comes back to their own words:\n> It froze."),
+        ] {
+            let mut goose = answered();
+            goose.input(Input::Panel(PanelAct::New));
+            assert_eq!(tasks(&refer(&mut goose, about, "Since when?")), [(&format!("{told}\n\nSince when?")[..], vec![])]);
+        }
+    }
+
+    #[test]
+    fn a_very_long_message_is_cut_where_the_brain_is_told_of_it() {
+        let mut goose = answered();
+        goose.input(Input::Panel(PanelAct::New));
+        let effects = refer(&mut goose, json!({ "text": "ä".repeat(9000) }), "Why?");
+        let prompt = tasks(&effects)[0].0;
+        assert!(prompt.ends_with("ä…\n\nWhy?"));
+        assert_eq!(prompt.matches('ä').count(), 2000);
+    }
+
+    #[test]
+    fn the_message_that_was_answered_stays_with_the_answer() {
+        let about = json!({ "from": null, "own": false, "text": "Behind the shed." });
+        let of = |view: &PanelView| serde_json::to_value(view).unwrap();
+        let mut goose = answered();
+        goose.input(Input::Panel(PanelAct::New));
+        let view = of(shown(&refer(&mut goose, about.clone(), "Which one?")).unwrap());
+        assert_eq!((&view["about"], &view["prompt"]), (&about, &json!("Which one?")));
+        hear(&mut goose, Brain::Done(json!({ "text": "The red one." })));
+        let kept = serde_json::to_value(remembered(&goose.step(16.)).unwrap()).unwrap();
+        assert_eq!((&kept["about"], &kept["prompt"]), (&about, &json!("Which one?")));
+
+        let told = "The user answers what you said here:\n> Behind the shed.\n\nWhich one?";
+        goose.input(Input::Panel(send("Thanks")));
+        let effects = goose.step(16.);
+        assert_eq!(tasks(&effects), [("Thanks", vec![(told, "The red one.")])]);
+        let view = of(shown(&effects).unwrap());
+        assert_eq!((&view["about"], &view["earlier"][0]["about"]), (&Value::Null, &about));
+        hear(&mut goose, Brain::Done(json!({ "text": "Honk." })));
+
+        goose.input(Input::Panel(PanelAct::New));
+        let act = json!({ "act": "resume", "talk": 1, "rounds": [kept] });
+        goose.input(Input::Panel(serde_json::from_value(act).unwrap()));
+        assert_eq!(of(shown(&goose.step(16.)).unwrap())["about"], about);
+        goose.input(Input::Panel(send("And now?")));
+        assert_eq!(tasks(&goose.step(16.)), [("And now?", vec![(told, "The red one.")])]);
+    }
+
+    #[test]
+    fn an_answer_to_a_message_waits_for_the_password_together_with_it() {
+        let mut goose = answered();
+        refer(&mut goose, json!({ "text": "Yes." }), "Really?");
+        hear(&mut goose, Brain::Locked);
+        goose.step(16.);
+        goose.input(Input::Panel(PanelAct::Password { text: "sesame".into() }));
+        assert_eq!(tasks(&goose.step(16.))[0].0, "The user answers what you said here:\n> Yes.\n\nReally?");
+    }
+
+    #[test]
+    fn answers_to_messages_wait_while_she_works_and_keep_what_they_mean() {
+        let mut goose = answered();
+        goose.input(Input::Panel(send("And tomorrow?")));
+        goose.step(16.);
+        let next = |effects: &[Effect]| serde_json::to_value(&shown(effects).unwrap().next).unwrap();
+        let waits = next(&refer(&mut goose, json!({ "text": "Yes." }), "Really?"));
+        assert_eq!((&waits["about"]["text"], &waits["prompt"]), (&json!("Yes."), &json!("Really?")));
+        let waits = next(&refer(&mut goose, json!({ "own": true, "text": "Is it raining?" }), "I mean now"));
+        assert_eq!((&waits["about"]["text"], &waits["prompt"]), (&json!("Yes."), &json!("Really?\n\n> Is it raining?\n\nI mean now")));
+        hear(&mut goose, Brain::Done(json!({ "text": "No." })));
+        let told = "The user answers what you said here:\n> Yes.\n\nReally?\n\n> Is it raining?\n\nI mean now";
+        assert_eq!(tasks(&goose.step(16.))[0].0, told);
+    }
+
+    #[test]
+    fn an_answer_to_a_message_turns_a_question_down_and_follows_after_the_task() {
+        let mut goose = answered();
+        goose.input(Input::Panel(send("Tidy up")));
+        hear(&mut goose, Brain::Confirm("7".into(), json!({ "title": "Delete" })));
+        goose.step(16.);
+        let effects = refer(&mut goose, json!({ "text": "Yes." }), "Really?");
+        assert!(effects.contains(&Effect::Answer { id: "7".into(), ok: false, instead: None }));
+        assert_eq!(serde_json::to_value(&shown(&effects).unwrap().next).unwrap()["about"]["text"], "Yes.");
     }
 
     /// Has an old talk brought back, the way the panel asks for it.
@@ -1354,7 +1448,7 @@ pub(crate) mod tests {
         goose.input(Input::Menu(MenuAct::Ask));
         let pictures = vec![Shot { url: "data:image/png;base64,bGFyZ2U=".into(), small: String::new() }];
         let files = vec![parcel("deep.txt")];
-        goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures, files: files.clone() }));
+        goose.input(Input::Panel(PanelAct::Send(Wish { text: "What is this?".into(), pictures, files: files.clone(), ..Wish::default() })));
         hear(&mut goose, Brain::Locked);
         goose.step(16.);
         goose.input(Input::Panel(PanelAct::Password { text: "sesame".into() }));
@@ -1369,7 +1463,12 @@ pub(crate) mod tests {
         goose.play.with(|w| w.tasks.demo = false);
         goose.input(Input::Menu(MenuAct::Ask));
         let pictures = vec![Shot { url: "large".into(), small: "small".into() }];
-        goose.input(Input::Panel(PanelAct::Send { text: "What is this?".into(), pictures, files: vec![parcel("deep.txt")] }));
+        goose.input(Input::Panel(PanelAct::Send(Wish {
+            text: "What is this?".into(),
+            pictures,
+            files: vec![parcel("deep.txt")],
+            ..Wish::default()
+        })));
         assert_eq!(remembered(&goose.step(16.)), None);
         hear(&mut goose, Brain::Done(json!({ "text": "A pond." })));
         let exchange = Exchange {

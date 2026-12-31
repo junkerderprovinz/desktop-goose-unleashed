@@ -465,7 +465,7 @@ mod tests {
     use super::*;
     use crate::Goose;
     use crate::goose::tests::{click, goose, middle, settings, until};
-    use crate::shell::{Feed, Input, Letter, Notice, PanelAct};
+    use crate::shell::{Feed, Input, Letter, Notice, PanelAct, Wish};
 
     fn at(minute: u32) -> Moment {
         Moment { unix: 1e12 + f64::from(minute) * MINUTE, midnight: 1e12, minute, ..Moment::default() }
@@ -698,7 +698,7 @@ mod tests {
         let mut goose = goose(json!({ "mode": "quiet", "calendars": [{ "id": 1 }] }));
         goose.play.with(|w| w.tasks.demo = false);
         goose.input(Input::Menu(crate::shell::MenuAct::Ask));
-        goose.input(Input::Panel(PanelAct::Send { text: "Tidy up".into(), pictures: vec![], files: vec![] }));
+        goose.input(Input::Panel(PanelAct::Send(Wish { text: "Tidy up".into(), ..Wish::default() })));
         goose
     }
 

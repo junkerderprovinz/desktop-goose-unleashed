@@ -41,6 +41,10 @@
     "heavy": "{name} fájllal együtt több mint 50 MB lenne. Küldd el előbb a többit.",
     "broken": "Nem tudom elolvasni ezt: {name}."
   },
+  "quote": {
+    "you": "Te",
+    "remove": "Idézet eltávolítása"
+  },
   "history": {
     "title": "Előzmények",
     "none": "Itt még nincs semmi. Kérdezz tőlem valamit.",

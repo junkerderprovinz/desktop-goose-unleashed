@@ -41,6 +41,10 @@
     "heavy": "加上 {name} 就超过 50 MB 了。先把其他的发过来。",
     "broken": "我读不了 {name}。"
   },
+  "quote": {
+    "you": "你",
+    "remove": "移除引用"
+  },
   "history": {
     "title": "历史记录",
     "none": "这里还什么都没有。问我点什么吧。",

@@ -41,6 +41,10 @@
     "heavy": "Med {name} blir det over 50 MB. Send de andre først.",
     "broken": "Jeg kan ikke lese {name}."
   },
+  "quote": {
+    "you": "Du",
+    "remove": "Fjern sitatet"
+  },
   "history": {
     "title": "Historikk",
     "none": "Her er det ingenting ennå. Spør meg om noe.",

@@ -41,6 +41,10 @@
     "heavy": "Uz {name} to je više od 50 MB. Prvo pošalji ostale.",
     "broken": "Ne mogu pročitati {name}."
   },
+  "quote": {
+    "you": "Ti",
+    "remove": "Ukloni citat"
+  },
   "history": {
     "title": "Povijest",
     "none": "Ovdje još nema ničega. Pitaj me nešto.",

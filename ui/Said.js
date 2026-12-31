@@ -53,11 +53,28 @@ function draw(tokens, open, depth = 0) {
   });
 }
 
+const read = (text) => new Lexer({ gfm: true, breaks: true, tokenizer: new Reader() }).lex(text);
+
+function gist({ type, tokens, items, header, rows, text }) {
+  if (type === 'table') return [header, ...rows].map((row) => row.map(gist).join(' ')).join('\n');
+  if (items) return `\n${items.map(gist).join('\n')}\n`;
+  if (tokens) return tokens.map(gist).join('');
+  return ['space', 'br', 'hr'].includes(type) ? '\n' : type === 'checkbox' ? '' : text;
+}
+
+/** The text without any marks, each paragraph and each item on a line of its own. */
+export function words(text) {
+  try {
+    return read(text).map(gist).join('\n').replace(/\s*\n\s*/g, '\n').trim();
+  } catch {
+    return text;
+  }
+}
+
 export default function Said({ text, plain }, { emit }) {
   if (plain) return h('p', { class: 'said' }, text);
   try {
-    const tokens = new Lexer({ gfm: true, breaks: true, tokenizer: new Reader() }).lex(text);
-    return h('div', { class: 'said' }, draw(tokens, (url) => emit('link', url)));
+    return h('div', { class: 'said' }, draw(read(text), (url) => emit('link', url)));
   } catch {
     return h('p', { class: 'said' }, text);
   }

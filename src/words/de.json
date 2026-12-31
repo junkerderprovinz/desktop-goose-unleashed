@@ -41,6 +41,10 @@
     "heavy": "Mit {name} werden es über 50 MB. Schick die anderen zuerst.",
     "broken": "{name} kann ich nicht lesen."
   },
+  "quote": {
+    "you": "Du",
+    "remove": "Zitat entfernen"
+  },
   "history": {
     "title": "Verlauf",
     "none": "Hier steht noch nichts. Frag mich was.",

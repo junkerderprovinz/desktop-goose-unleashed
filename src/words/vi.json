@@ -41,6 +41,10 @@
     "heavy": "Thêm {name} là hơn 50 MB. Gửi mấy cái kia trước đi.",
     "broken": "Ta không đọc được {name}."
   },
+  "quote": {
+    "you": "Bạn",
+    "remove": "Bỏ trích dẫn"
+  },
   "history": {
     "title": "Lịch sử",
     "none": "Ở đây chưa có gì. Hỏi ta gì đi.",

@@ -41,6 +41,10 @@
     "heavy": "S {name} je to vyše 50 MB. Pošli najprv tie ostatné.",
     "broken": "{name} sa mi nedarí prečítať."
   },
+  "quote": {
+    "you": "Ty",
+    "remove": "Odobrať citát"
+  },
   "history": {
     "title": "História",
     "none": "Zatiaľ tu nič nie je. Niečo sa ma opýtaj.",

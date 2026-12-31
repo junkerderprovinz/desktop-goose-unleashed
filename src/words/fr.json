@@ -41,6 +41,10 @@
     "heavy": "Avec {name}, on dépasse 50 Mo. Envoie d’abord les autres.",
     "broken": "Je n’arrive pas à lire {name}."
   },
+  "quote": {
+    "you": "Toi",
+    "remove": "Retirer la citation"
+  },
   "history": {
     "title": "Historique",
     "none": "Rien ici pour l’instant. Demande-moi quelque chose.",

@@ -41,6 +41,10 @@
     "heavy": "{name} ile 50 MB’yi geçiyor. Önce diğerlerini gönder.",
     "broken": "{name} okunamıyor."
   },
+  "quote": {
+    "you": "Sen",
+    "remove": "Alıntıyı çıkar"
+  },
   "history": {
     "title": "Geçmiş",
     "none": "Burada henüz bir şey yok. Bana bir şey sor.",

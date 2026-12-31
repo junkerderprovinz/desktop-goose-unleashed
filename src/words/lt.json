@@ -41,6 +41,10 @@
     "heavy": "Su {name} būtų daugiau nei 50 MB. Pirma išsiųsk kitus.",
     "broken": "Nepavyksta perskaityti {name}."
   },
+  "quote": {
+    "you": "Tu",
+    "remove": "Pašalinti citatą"
+  },
   "history": {
     "title": "Istorija",
     "none": "Čia dar nieko nėra. Paklausk manęs ko nors.",

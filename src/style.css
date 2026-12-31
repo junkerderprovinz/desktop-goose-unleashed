@@ -441,6 +441,54 @@ html, body {
   white-space: pre-wrap;
 }
 
+.panel .about {
+  position: relative;
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.about small { display: block; font-size: 12px; color: var(--muted); }
+.about p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  unicode-bidi: plaintext;
+  white-space: pre-line;
+}
+.about:has(button) { padding-inline-end: 32px; }
+.panel .about button {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  font-size: 15px;
+  line-height: 1;
+}
+.panel .about button:hover { filter: none; background: #ece9e2; }
+
+.panel .answer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-block: 2px 10px;
+  margin-inline-start: -6px;
+  padding-block: 3px;
+  padding-inline: 6px 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.panel .answer:not(:disabled):hover { filter: none; background: #ece9e2; color: #23211d; }
+.panel .answer svg { position: static; flex: none; width: 14px; height: 14px; }
+.panel .answer path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .answer svg { scale: -1 1; }
+
 .panel button.armed { background: var(--warn); color: #fff; }
 
 .demo {
