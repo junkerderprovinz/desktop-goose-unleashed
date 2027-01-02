@@ -926,7 +926,8 @@
       "scroll": "Fletti í glugga",
       "type": "Skrifa í glugga",
       "key": "Ýti á takka í glugga",
-      "wait": "Bíð eftir einhverju í glugga"
+      "wait": "Bíð eftir einhverju í glugga",
+      "start": "Ræsi forrit"
     },
     "other": "Nota {tool}"
   },

@@ -927,7 +927,8 @@
       "scroll": "Desprazando unha xanela",
       "type": "Escribindo nunha xanela",
       "key": "Premendo teclas nunha xanela",
-      "wait": "Agardando algo nunha xanela"
+      "wait": "Agardando algo nunha xanela",
+      "start": "Abrindo un programa"
     },
     "other": "Usando {tool}"
   },

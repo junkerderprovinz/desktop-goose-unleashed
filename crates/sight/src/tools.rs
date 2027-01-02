@@ -103,6 +103,20 @@ pub fn list(picks: bool) -> Vec<Value> {
             ),
         ),
     ]);
+    if !picks {
+        let program = json!({
+            "program": { "type": "string", "description": "A program such as firefox, or the full path to one" },
+            "args": { "type": "array", "items": { "type": "string" }, "description": "Arguments for the program" },
+            "url": { "type": "string", "description": "A page to open instead of a program, with its scheme such as https://" },
+        });
+        tools.push(tool(
+            "start",
+            "Starts a program or opens a page on the own desk, a second desktop the person opens in KnightSight, so that you work \
+             there while they keep their screen. It works while that desk is open and nothing on their screen is shared. Look once \
+             the window has had time to show. Takes a program or a url, not both.",
+            schema(&[&program, &after], &[]),
+        ));
+    }
     tools
 }
 
@@ -121,6 +135,7 @@ pub fn call(
         },
         "look" => look(computer, &input["window"]),
         "click" | "scroll" | "type" | "key" => act(computer, name, input),
+        "start" if computer.windows().is_none() => act(computer, name, input),
         "wait" => return wait(computer, input, report).map(Some),
         _ => return Ok(None),
     }))

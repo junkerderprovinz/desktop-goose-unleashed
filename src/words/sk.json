@@ -927,7 +927,8 @@
       "scroll": "Posúvam v okne",
       "type": "Píšem do okna",
       "key": "Stláčam klávesy v okne",
-      "wait": "Čakám na niečo v okne"
+      "wait": "Čakám na niečo v okne",
+      "start": "Spúšťam program"
     },
     "other": "Používam {tool}"
   },

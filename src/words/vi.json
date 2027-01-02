@@ -926,7 +926,8 @@
       "scroll": "Đang cuộn trong một cửa sổ",
       "type": "Đang gõ vào một cửa sổ",
       "key": "Đang nhấn phím trong một cửa sổ",
-      "wait": "Đang chờ gì đó trong một cửa sổ"
+      "wait": "Đang chờ gì đó trong một cửa sổ",
+      "start": "Đang mở một chương trình"
     },
     "other": "Đang dùng {tool}"
   },

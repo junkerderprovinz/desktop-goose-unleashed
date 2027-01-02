@@ -927,7 +927,8 @@
       "scroll": "Slenku lange",
       "type": "Rašau lange",
       "key": "Spaudžiu klavišus lange",
-      "wait": "Laukiu kažko lange"
+      "wait": "Laukiu kažko lange",
+      "start": "Paleidžiu programą"
     },
     "other": "Naudoju: {tool}"
   },

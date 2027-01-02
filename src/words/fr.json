@@ -926,7 +926,8 @@
       "scroll": "Défilement dans une fenêtre",
       "type": "Saisie dans une fenêtre",
       "key": "Appui sur des touches dans une fenêtre",
-      "wait": "J’attends quelque chose dans une fenêtre"
+      "wait": "J’attends quelque chose dans une fenêtre",
+      "start": "Je lance un programme"
     },
     "other": "Utilisation de {tool}"
   },

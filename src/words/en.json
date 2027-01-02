@@ -926,7 +926,8 @@
       "scroll": "Scrolling in a window",
       "type": "Typing into a window",
       "key": "Pressing keys in a window",
-      "wait": "Waiting for something in a window"
+      "wait": "Waiting for something in a window",
+      "start": "Starting a program"
     },
     "other": "Using {tool}"
   },

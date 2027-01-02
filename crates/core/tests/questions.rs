@@ -376,6 +376,18 @@ fn what_she_does_in_a_window_is_said_in_words_whichever_way_the_brain_names_it()
 }
 
 #[test]
+fn before_a_program_starts_the_question_shows_all_of_it() {
+    let start = |input: Value| {
+        let asked = question(json!({ "tool": "mcp__knightsight__start", "input": input }));
+        (asked.label, asked.detail.unwrap())
+    };
+    let label = "Starting a program".to_owned();
+    assert_eq!(start(json!({ "program": "sh", "args": ["-c", "rm notes.txt"] })), (label.clone(), "sh -c rm notes.txt".into()));
+    assert_eq!(start(json!({ "program": "gedit" })), (label.clone(), "gedit".into()));
+    assert_eq!(start(json!({ "url": "https://example.org/a" })), (label, "https://example.org/a".into()));
+}
+
+#[test]
 fn a_tool_that_only_mentions_the_windows_keeps_its_own_title() {
     for title in ["Type notes about knightsight", "knightsight: steps", "other: click"] {
         assert_eq!(question(json!({ "title": title, "detail": "x" })).label, title);

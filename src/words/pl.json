@@ -927,7 +927,8 @@
       "scroll": "Przewijam w oknie",
       "type": "Piszę w oknie",
       "key": "Naciskam klawisze w oknie",
-      "wait": "Czekam na coś w oknie"
+      "wait": "Czekam na coś w oknie",
+      "start": "Uruchamiam program"
     },
     "other": "Używam {tool}"
   },

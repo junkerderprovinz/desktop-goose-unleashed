@@ -927,7 +927,8 @@
       "scroll": "Kerin aknas",
       "type": "Kirjutan aknasse",
       "key": "Vajutan aknas klahve",
-      "wait": "Ootan aknas midagi"
+      "wait": "Ootan aknas midagi",
+      "start": "Käivitan programmi"
     },
     "other": "Kasutan: {tool}"
   },

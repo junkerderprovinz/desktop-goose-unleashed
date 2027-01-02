@@ -926,7 +926,8 @@
       "scroll": "Scorro in una finestra",
       "type": "Scrivo in una finestra",
       "key": "Premo dei tasti in una finestra",
-      "wait": "Aspetto qualcosa in una finestra"
+      "wait": "Aspetto qualcosa in una finestra",
+      "start": "Avvio un programma"
     },
     "other": "Uso {tool}"
   },

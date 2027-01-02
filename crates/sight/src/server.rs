@@ -167,9 +167,20 @@ mod tests {
     fn the_list_of_windows_is_only_offered_where_the_brain_picks_one() {
         assert_eq!(Fake::default().offers(), ["windows", "look", "click", "scroll", "type", "key", "wait"]);
         let mut shared = Fake { shared: true, ..Fake::default() };
-        assert_eq!(shared.offers(), ["look", "click", "scroll", "type", "key", "wait"]);
+        assert_eq!(shared.offers(), ["look", "click", "scroll", "type", "key", "wait", "start"]);
         let heard = shared.hear(&[json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": "windows" } })]);
         assert_eq!(heard[0]["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn a_program_starts_only_where_knightsight_has_a_desk_for_it() {
+        let input = json!({ "program": "gedit", "args": ["a.txt"] });
+        let mut shared = Fake { shared: true, ..Fake::default() };
+        assert_eq!(text(&shared.call("start", input.clone())), "Done.");
+        assert_eq!(shared.asked, [json!({ "cmd": "start", "program": "gedit", "args": ["a.txt"] })]);
+        let mut fake = Fake::default();
+        assert!(fake.call("start", input).is_null());
+        assert!(fake.asked.is_empty());
     }
 
     #[test]

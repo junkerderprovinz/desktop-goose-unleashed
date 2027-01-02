@@ -926,7 +926,8 @@
       "scroll": "Rullar i ett fönster",
       "type": "Skriver i ett fönster",
       "key": "Trycker på tangenter i ett fönster",
-      "wait": "Väntar på något i ett fönster"
+      "wait": "Väntar på något i ett fönster",
+      "start": "Startar ett program"
     },
     "other": "Använder {tool}"
   },

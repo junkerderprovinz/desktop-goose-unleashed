@@ -926,7 +926,8 @@
       "scroll": "Menatal dalam satu tetingkap",
       "type": "Menaip dalam satu tetingkap",
       "key": "Menekan kekunci dalam satu tetingkap",
-      "wait": "Menunggu sesuatu dalam satu tetingkap"
+      "wait": "Menunggu sesuatu dalam satu tetingkap",
+      "start": "Membuka satu program"
     },
     "other": "Menggunakan {tool}"
   },

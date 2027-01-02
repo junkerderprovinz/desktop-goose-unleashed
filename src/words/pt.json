@@ -926,7 +926,8 @@
       "scroll": "A deslocar numa janela",
       "type": "A escrever numa janela",
       "key": "A premir teclas numa janela",
-      "wait": "À espera de algo numa janela"
+      "wait": "À espera de algo numa janela",
+      "start": "A abrir um programa"
     },
     "other": "A usar {tool}"
   },

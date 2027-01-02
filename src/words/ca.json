@@ -927,7 +927,8 @@
       "scroll": "Desplaçant una finestra",
       "type": "Escrivint en una finestra",
       "key": "Prement tecles en una finestra",
-      "wait": "Esperant alguna cosa en una finestra"
+      "wait": "Esperant alguna cosa en una finestra",
+      "start": "Obrint un programa"
     },
     "other": "Fent servir {tool}"
   },

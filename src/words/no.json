@@ -926,7 +926,8 @@
       "scroll": "Ruller i et vindu",
       "type": "Skriver i et vindu",
       "key": "Trykker på taster i et vindu",
-      "wait": "Venter på noe i et vindu"
+      "wait": "Venter på noe i et vindu",
+      "start": "Starter et program"
     },
     "other": "Bruker {tool}"
   },

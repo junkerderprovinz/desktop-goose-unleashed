@@ -926,7 +926,8 @@
       "scroll": "In een venster scrollen",
       "type": "In een venster typen",
       "key": "Toetsen indrukken in een venster",
-      "wait": "Op iets wachten in een venster"
+      "wait": "Op iets wachten in een venster",
+      "start": "Een programma starten"
     },
     "other": "{tool} gebruiken"
   },

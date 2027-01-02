@@ -927,7 +927,8 @@
       "scroll": "Bir pencerede kaydırılıyor",
       "type": "Bir pencereye yazılıyor",
       "key": "Bir pencerede tuşlara basılıyor",
-      "wait": "Bir pencerede bir şey bekleniyor"
+      "wait": "Bir pencerede bir şey bekleniyor",
+      "start": "Bir program başlatılıyor"
     },
     "other": "{tool} kullanılıyor"
   },

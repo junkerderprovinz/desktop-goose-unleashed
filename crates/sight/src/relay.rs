@@ -10,6 +10,7 @@ use crate::tools::Computer;
 
 const STARTED: &str = "KnightSight has just opened on the person's screen. Ask them to choose a window there and to click Start \
     sharing, then go on.";
+const NO_DESK: &str = "KnightSight has just opened on the person's screen. Ask them to open the own desk there, then go on.";
 
 pub struct Relay<F> {
     pub address: SocketAddr,
@@ -22,7 +23,7 @@ impl<F: FnMut() -> io::Result<()>> Computer for Relay<F> {
         let refused = |why: String, delivered| Reply { error: Some(why), delivered, ..Reply::default() };
         let Ok(stream) = TcpStream::connect(self.address) else {
             return match (self.start)() {
-                Ok(()) => refused(STARTED.into(), None),
+                Ok(()) => refused(if request["cmd"] == "start" { NO_DESK } else { STARTED }.into(), None),
                 Err(e) => refused(format!("KnightSight does not start: {e}."), None),
             };
         };
@@ -78,6 +79,8 @@ mod tests {
         let reply = Relay { address: nobody(), start }.ask(&json!({ "cmd": "look" }));
         assert!(!reply.ok && reply.error.unwrap().contains("Start sharing"));
         assert_eq!(started, 1);
+        let reply = Relay { address: nobody(), start: || Ok(()) }.ask(&json!({ "cmd": "start", "program": "gedit" }));
+        assert!(reply.error.unwrap().contains("own desk"));
     }
 
     #[test]

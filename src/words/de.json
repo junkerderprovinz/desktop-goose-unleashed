@@ -927,7 +927,8 @@
       "scroll": "Scrolle in einem Fenster",
       "type": "Tippe in ein Fenster",
       "key": "Drücke Tasten in einem Fenster",
-      "wait": "Warte auf etwas in einem Fenster"
+      "wait": "Warte auf etwas in einem Fenster",
+      "start": "Starte ein Programm"
     },
     "other": "Nutze {tool}"
   },

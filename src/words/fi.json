@@ -927,7 +927,8 @@
       "scroll": "Vieritän ikkunassa",
       "type": "Kirjoitan ikkunaan",
       "key": "Painan näppäimiä ikkunassa",
-      "wait": "Odotan jotain ikkunassa"
+      "wait": "Odotan jotain ikkunassa",
+      "start": "Käynnistän ohjelmaa"
     },
     "other": "Käytän: {tool}"
   },

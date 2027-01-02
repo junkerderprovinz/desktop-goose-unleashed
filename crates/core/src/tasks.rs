@@ -197,7 +197,7 @@ fn known_as(client: &str) -> Option<&'static str> {
 /// The tool that sees or uses a window behind a name such as `mcp__knightsight__click` or
 /// `knightsight: click`. Every kind of brain spells it in its own way.
 fn sight(name: &str) -> Option<&'static str> {
-    const TOOLS: [&str; 7] = ["windows", "look", "click", "scroll", "type", "key", "wait"];
+    const TOOLS: [&str; 8] = ["windows", "look", "click", "scroll", "type", "key", "wait", "start"];
     let name = name.to_lowercase();
     let mut words: Vec<&str> = name.split(|c: char| !c.is_alphanumeric()).collect();
     words.retain(|word| !matches!(*word, "" | "mcp" | "tool" | "server"));
@@ -221,7 +221,11 @@ impl World {
             let said = text(&action["detail"]);
             let given = said.as_deref().and_then(|said| serde_json::from_str(said).ok());
             let input: Option<&Value> = given.as_ref().or(action.get("input"));
-            let detail = input.map_or(said.clone(), |input| ["text", "keys"].into_iter().find_map(|key| text(&input[key])));
+            let detail = input.map_or(said.clone(), |input| {
+                let args = input["args"].as_array().into_iter().flatten().filter_map(Value::as_str);
+                let program = input["program"].as_str().map(|program| [program].into_iter().chain(args).collect::<Vec<_>>().join(" "));
+                program.or_else(|| ["text", "keys", "url"].into_iter().find_map(|key| text(&input[key])))
+            });
             return Question { label, detail, ..Question::default() };
         }
         let other = |tool: &str| self.words.text("tool.other", &[("tool", tool)]);

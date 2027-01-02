@@ -926,7 +926,8 @@
       "scroll": "Derulez într-o fereastră",
       "type": "Scriu într-o fereastră",
       "key": "Apăs taste într-o fereastră",
-      "wait": "Aștept ceva într-o fereastră"
+      "wait": "Aștept ceva într-o fereastră",
+      "start": "Pornesc un program"
     },
     "other": "Folosesc {tool}"
   },

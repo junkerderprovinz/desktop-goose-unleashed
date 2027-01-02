@@ -927,7 +927,8 @@
       "scroll": "Görgetek egy ablakban",
       "type": "Gépelek egy ablakba",
       "key": "Billentyűket nyomok egy ablakban",
-      "wait": "Várok valamire egy ablakban"
+      "wait": "Várok valamire egy ablakban",
+      "start": "Elindítok egy programot"
     },
     "other": "Ezt használom: {tool}"
   },
