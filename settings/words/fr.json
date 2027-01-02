@@ -1,6 +1,6 @@
 {
   "title": "Réglages",
-  "unsaved": "Tes changements ne sont pas enregistrés : {reason}",
+  "unsaved": "Vos changements ne sont pas enregistrés : {reason}",
   "groups": {
     "basics": "Les bases",
     "pest": "Casse-pieds",
@@ -17,17 +17,17 @@
     "app": "Appli",
     "info": "Infos"
   },
-  "helper": "Qui va t’embêter ?",
+  "helper": "Qui va vous embêter ?",
   "gooseSub": "Une oie. Bruyante, mouillée et sûre d’avoir raison.",
   "boohSub": "Un fantôme. Mort depuis des siècles, et pourtant d’excellente humeur.",
   "raccoonSub": "Un raton laveur. Se lave les mains avant chaque crime, et après.",
   "name": "Nom",
-  "nameHint": "Appelle-les comme tu veux. Aucun n’écoute, de toute façon.",
+  "nameHint": "Appelez-les comme vous voulez. Aucun n’écoute, de toute façon.",
   "mode": "Jusqu’où ça peut aller ?",
   "modes": {
     "quiet": [
       "Calme",
-      "Reste dans son coin et ne parle que pour les rendez-vous et les choses utiles. Tu voulais de l’ennui."
+      "Reste dans son coin et ne parle que pour les rendez-vous et les choses utiles. Vous vouliez de l’ennui."
     ],
     "normal": [
       "Normal",
@@ -35,13 +35,13 @@
     ],
     "steroids": [
       "Sous stéroïdes",
-      "Couteau, menaces, chasse à ton pointeur. Enregistre ton travail d’abord."
+      "Couteau, menaces, chasse à votre pointeur. Enregistrez votre travail d’abord."
     ]
   },
   "modesBooh": {
     "quiet": [
       "Calme",
-      "Hante son coin et ne parle que pour les rendez-vous et les choses utiles. Tu voulais de l’ennui."
+      "Hante son coin et ne parle que pour les rendez-vous et les choses utiles. Vous vouliez de l’ennui."
     ],
     "normal": [
       "Normal",
@@ -49,13 +49,13 @@
     ],
     "steroids": [
       "Sous stéroïdes",
-      "Traque ton pointeur et triple de taille. Enregistre ton travail d’abord."
+      "Traque votre pointeur et triple de taille. Enregistrez votre travail d’abord."
     ]
   },
   "modesRaccoon": {
     "quiet": [
       "Calme",
-      "Reste dans son coin, les mains jointes, et ne parle que pour les rendez-vous et les choses utiles. Tu voulais de l’ennui."
+      "Reste dans son coin, les mains jointes, et ne parle que pour les rendez-vous et les choses utiles. Vous vouliez de l’ennui."
     ],
     "normal": [
       "Normal",
@@ -63,7 +63,7 @@
     ],
     "steroids": [
       "Sous stéroïdes",
-      "Braque ton pointeur et tout ce qui n’est pas cloué. Enregistre ton travail d’abord."
+      "Braque votre pointeur et tout ce qui n’est pas cloué. Enregistrez votre travail d’abord."
     ]
   },
   "pranks": "Bêtises autorisées",
@@ -77,7 +77,7 @@
   "prank": {
     "shout": [
       "Crier sans raison",
-      "Il y a une raison, on ne te la dit pas."
+      "Il y a une raison, on ne vous la dit pas."
     ],
     "note": [
       "Traîner des mots",
@@ -97,7 +97,7 @@
     ],
     "peckRaccoon": [
       "Se laver les mains",
-      "Sur ton bureau, à fond. Il ne dira pas ce qu’il y avait dessus."
+      "Sur votre bureau, à fond. Il ne dira pas ce qu’il y avait dessus."
     ],
     "twirl": [
       "Pirouettes",
@@ -109,7 +109,7 @@
     ],
     "mouse": [
       "Voler le pointeur",
-      "Tu le récupères. Un jour."
+      "Vous le récupérez. Un jour."
     ],
     "windows": [
       "Pousser les fenêtres",
@@ -125,15 +125,15 @@
     ],
     "fetch": [
       "Rapporter des trucs",
-      "Tu lances, elle décide si elle court."
+      "Vous lancez, elle décide si elle court."
     ],
     "fetchRaccoon": [
       "Rapporter des trucs",
-      "Tu lances, il décide si tu le récupères."
+      "Vous lancez, il décide si vous le récupérez."
     ],
     "feather": [
       "Perdre des plumes",
-      "Tu peux les garder. Elle en a d’autres."
+      "Vous pouvez les garder. Elle en a d’autres."
     ],
     "nap": [
       "Dormir au boulot",
@@ -165,7 +165,7 @@
     ],
     "dialog": [
       "Questions importantes",
-      "Un des boutons ne t’aime pas."
+      "Un des boutons ne vous aime pas."
     ],
     "visit": [
       "Recevoir de la visite",
@@ -205,14 +205,14 @@
     ],
     "vanish": [
       "Se volatiliser",
-      "Et réapparaître pile là où tu regardes."
+      "Et réapparaître pile là où vous regardez."
     ],
     "fog": [
       "Écrire sur la buée",
-      "Il souffle sur ton écran et appelle ça de la littérature."
+      "Il souffle sur votre écran et appelle ça de la littérature."
     ],
     "giggle": [
-      "Ricaner dans ton dos",
+      "Ricaner dans votre dos",
       "S’approche du pointeur en douce et refuse de dire pourquoi."
     ],
     "crack": [
@@ -221,7 +221,7 @@
     ],
     "hostage": [
       "Prendre le pointeur en otage",
-      "Avec demande de rançon. Un clic et tu le récupères."
+      "Avec demande de rançon. Un clic et vous le récupérez."
     ],
     "army": [
       "Armée d’oies",
@@ -248,12 +248,12 @@
       "Des objets s’élèvent, font un tour et atterrissent ailleurs."
     ],
     "behind": [
-      "Derrière toi",
+      "Derrière vous",
       "Des lettres tremblantes en travers de l’écran. Puis des ricanements."
     ],
     "editor": [
       "Hanter l’éditeur",
-      "Une fenêtre de texte tape toute seule « Bouh bouh bouh ». Tes fichiers restent intacts."
+      "Une fenêtre de texte tape toute seule « Bouh bouh bouh ». Vos fichiers restent intacts."
     ],
     "castle": [
       "Conquérir un château",
@@ -261,7 +261,7 @@
     ],
     "party": [
       "Fête secrète",
-      "Lumière éteinte, il danse la polka. Allume, et il traînait juste là."
+      "Lumière éteinte, il danse la polka. Allumez, et il traînait juste là."
     ],
     "tub": [
       "Faire la lessive",
@@ -269,15 +269,15 @@
     ],
     "bin": [
       "Plonger dans la corbeille",
-      "La tête la première. Toque et il regarde dehors."
+      "La tête la première. Toquez et il regarde dehors."
     ],
     "shells": [
       "Jouer au bonneteau",
       "Trois gobelets, une noix et un raton laveur dont il faut se méfier."
     ],
     "climb": [
-      "Grimper sur ta fenêtre",
-      "Il s’assoit là-haut et suit le mouvement quand tu la déplaces."
+      "Grimper sur votre fenêtre",
+      "Il s’assoit là-haut et suit le mouvement quand vous la déplacez."
     ],
     "glass": [
       "Peindre sur la vitre",
@@ -293,7 +293,7 @@
     ],
     "heist": [
       "Le grand casse",
-      "Cinq ratons laveurs embarquent une image de ta fenêtre. Lady Honk les poursuit, en uniforme."
+      "Cinq ratons laveurs embarquent une image de votre fenêtre. Lady Honk les poursuit, en uniforme."
     ],
     "avalanche": [
       "Avalanche d’ordures",
@@ -309,10 +309,10 @@
     ],
     "coffee": [
       "Cinq cafés",
-      "Il monte aux murs et traverse le plafond, plus vite que tes yeux. Puis il dort."
+      "Il monte aux murs et traverse le plafond, plus vite que vos yeux. Puis il dort."
     ]
   },
-  "show": "Montre",
+  "show": "Montrez",
   "ownMemes": {
     "goose": "Mèmes pour l’oie",
     "booh": "Mèmes pour Sir Booh",
@@ -328,7 +328,7 @@
   "ideas": "Idées fraîches",
   "ideasHint": "Le cerveau branché invente de nouveaux mots et de nouveaux mèmes une fois par jour. Ceux d’origine restent dans le lot.",
   "clearMemes": "Jeter les {count}",
-  "quietNotice": "Le mode calme a coupé toutes les bêtises. Ce que tu réactives reste permis. La bouderie est offerte.",
+  "quietNotice": "Le mode calme a coupé toutes les bêtises. Ce que vous réactivez reste permis. La bouderie est offerte.",
   "quietAction": "Revenir à la normale",
   "sound": "Boucan",
   "soundOn": "Faire du bruit",
@@ -345,8 +345,8 @@
   },
   "night": "Heures calmes",
   "nightHint": "Bec fermé pendant ces heures.",
-  "ownHonk": "Ton propre honk",
-  "ownHonkHint": "Elle chante ce que tu lui donnes à manger. S’il y en a plusieurs, elle alterne. Un mégaoctet en tout, maximum.",
+  "ownHonk": "Votre propre honk",
+  "ownHonkHint": "Elle chante ce que vous lui donnez à manger. S’il y en a plusieurs, elle alterne. Un mégaoctet en tout, maximum.",
   "chooseHonk": "Choisir des fichiers",
   "dropHonk": "Reprendre le sien",
   "badHonk": "Elle n’arrive pas à avaler ça",
@@ -354,7 +354,7 @@
   "brainHint": "Un cerveau d’oie pèse à peu près un grain de raisin, alors elle en emprunte un.",
   "noBrain": "Pas de cerveau",
   "painter": "Boîte de peinture",
-  "painterHint": "Avec un service d’images, elle peint ce que tu lui demandes.",
+  "painterHint": "Avec un service d’images, elle peint ce que vous lui demandez.",
   "noPainter": "Pas encore de peinture",
   "thinking": "Réflexion",
   "use": "Utiliser",
@@ -369,7 +369,7 @@
   "noFeeds": "Pas de flux, pas de potins",
   "feedWindow": {
     "title": "Que doit-elle suivre ?",
-    "hint": "Elle regarde toutes les cinq minutes et ne te dit que ce qui est nouveau.",
+    "hint": "Elle regarde toutes les cinq minutes et ne vous dit que ce qui est nouveau.",
     "groups": {
       "address": "Avec une adresse"
     },
@@ -385,7 +385,7 @@
     }
   },
   "entriesFound": "Entrées dans le flux : {n}",
-  "locked": "Clique sur ton assistant et donne-lui d’abord le mot de passe.",
+  "locked": "Cliquez sur votre assistant et donnez-lui d’abord le mot de passe.",
   "window": {
     "search": "Chercher",
     "none": "Rien qui s’appelle {query}",
@@ -396,11 +396,11 @@
   },
   "brainWindow": {
     "title": "Qui réfléchit ?",
-    "hint": "Choisis à qui emprunter le cerveau. Tu peux en brancher plusieurs et alterner.",
+    "hint": "Choisissezsez à qui emprunter le cerveau. Vous pouvez en brancher plusieurs et alterner.",
     "groups": {
       "installed": "Déjà sur cet ordinateur",
       "key": "Avec une clé",
-      "local": "Tourne chez toi"
+      "local": "Tourne chez vous"
     },
     "kinds": {
       "own": [
@@ -415,12 +415,12 @@
   },
   "painterWindow": {
     "title": "Qui peint ?",
-    "hint": "La plupart des services font payer chaque image. Elle demande d’abord, sauf si tu lui as tout permis."
+    "hint": "La plupart des services font payer chaque image. Elle demande d’abord, sauf si vous lui avez tout permis."
   },
   "fields": {
     "command": [
       "Commande",
-      "Ce que tu taperais dans un terminal."
+      "Ce que vous taperiez dans un terminal."
     ],
     "address": [
       "Adresse"
@@ -440,55 +440,55 @@
     ],
     "link": [
       "Lien",
-      "Qui l’a peut lire avec toi, alors il est mis sous clé."
+      "Qui l’a peut lire avec vous, alors il est mis sous clé."
     ],
     "email": [
       "Adresse e-mail"
     ],
     "imap": [
       "Courrier entrant",
-      "Le serveur IMAP de ton fournisseur."
+      "Le serveur IMAP de votre fournisseur."
     ],
     "smtp": [
       "Courrier sortant",
-      "Le serveur SMTP de ton fournisseur."
+      "Le serveur SMTP de votre fournisseur."
     ],
     "writeTo": [
       "Peut écrire à",
-      "Un astérisque, c’est tout le monde. Sépare les adresses par des virgules, ou laisse vide et elle ne fait que lire."
+      "Un astérisque, c’est tout le monde. Séparez les adresses par des virgules, ou laissez vide et elle ne fait que lire."
     ]
   },
   "modelPlaceholder": "Le premier qui vient",
-  "modelPick": "Choisis",
+  "modelPick": "Choisissez",
   "keyKept": "Déjà sous clé",
   "loose": {
     "some": "{name} ne demande pas pour tout. Ce qu’il fait sans demander est marqué dans la bulle.",
-    "never": "{name} ne demande jamais. Il fait, et tu découvres après.",
+    "never": "{name} ne demande jamais. Il fait, et vous découvrez après.",
     "own": "Demander d’abord ou non, c’est l’agent qui décide.",
     "noTools": "{name} n’a pas accès à la boîte à outils."
   },
   "tools": "Boîte à outils",
   "toolsHint": "Ce qu’elle peut utiliser en plus de son bec. Parle MCP.",
-  "sightHint": "Elle voit les fenêtres sur ton écran et peut y cliquer et y écrire.",
-  "sightShared": "Elle voit la fenêtre que tu partages dans KnightSight et peut y cliquer et y écrire.",
+  "sightHint": "Elle voit les fenêtres sur votre écran et peut y cliquer et y écrire.",
+  "sightShared": "Elle voit la fenêtre que vous partagez dans KnightSight et peut y cliquer et y écrire.",
   "noTools": "Boîte à outils vide",
   "toolWindow": {
     "title": "Elle peut utiliser quoi ?",
-    "hint": "N’importe quel serveur MCP marche, comme tes notes, ta maison connectée ou tes dépôts.",
+    "hint": "N’importe quel serveur MCP marche, comme vos notes, votre maison connectée ou vos dépôts.",
     "groups": {
       "ready": "Prêts à l’emploi",
-      "mcp": "Les tiens",
+      "mcp": "Les vôtres",
       "best": "Le plus proche",
       "found": "Dans l’annuaire MCP"
     },
     "kinds": {
       "mail": [
         "E-mail",
-        "Lit ton courrier et y répond. Beaucoup de fournisseurs veulent un mot de passe d’application pour ça."
+        "Lit votre courrier et y répond. Beaucoup de fournisseurs veulent un mot de passe d’application pour ça."
       ],
       "github": [
         "GitHub",
-        "Avec un jeton d’accès pris dans tes paramètres GitHub."
+        "Avec un jeton d’accès pris dans vos paramètres GitHub."
       ],
       "browser": [
         "Navigateur",
@@ -496,7 +496,7 @@
       ],
       "knightsight": [
         "KnightSight",
-        "Regarde une fenêtre que tu partages, clique et écrit dedans. La commande a besoin du chemin vers ton knightsight-mcp.mjs."
+        "Regarde une fenêtre que vous partagez, clique et écrit dedans. La commande a besoin du chemin vers votre knightsight-mcp.mjs."
       ],
       "server": [
         "Par le réseau",
@@ -509,7 +509,7 @@
     },
     "search": "Chercher ici et dans l’annuaire MCP",
     "looking": "Fouille l’annuaire",
-    "stranger": "N’importe qui peut publier dans l’annuaire. Ne branche que ce en quoi tu as confiance.",
+    "stranger": "N’importe qui peut publier dans l’annuaire. Ne branchez que ce en quoi vous avez confiance.",
     "needs": "A besoin de {name} sur cet ordinateur."
   },
   "leash": "Laisse",
@@ -524,11 +524,11 @@
   "neverHint": "Alors tout se fait tout de suite, même supprimer.",
   "folder": "Parc à oie",
   "folderHint": "Les nouveaux fichiers atterrissent ici. Elle peut en sortir si une tâche l’exige.",
-  "calendars": "Tes calendriers",
+  "calendars": "Vos calendriers",
   "noCalendars": "Pas de calendrier, pas de rendez-vous",
   "add": "Connecter",
   "calendarWindow": {
-    "title": "Il est où, ton calendrier ?",
+    "title": "Il est où, votre calendrier ?",
     "hint": "Elle ne fait que lire.",
     "groups": {
       "account": "Avec un compte",
@@ -541,7 +541,7 @@
       ],
       "outlook": [
         "Outlook",
-        "Avec le lien ICS qu’Outlook sur le web donne quand tu publies le calendrier."
+        "Avec le lien ICS qu’Outlook sur le web donne quand vous publiez le calendrier."
       ],
       "icloud": [
         "iCloud",
@@ -553,7 +553,7 @@
       ],
       "gmx": [
         "GMX",
-        "Avec ton adresse e-mail et un mot de passe d’application."
+        "Avec votre adresse e-mail et un mot de passe d’application."
       ],
       "yahoo": [
         "Yahoo",
@@ -588,13 +588,13 @@
   "specialDays": "Jours spéciaux",
   "specialDaysHint": "Un chapeau de fête le vendredi après-midi, une citrouille à Halloween, un bonnet à Noël, et à la Saint-Martin l’oie se cache.",
   "steps": "Podomètre",
-  "stepsHint": "Le soir, tu apprends la distance que ton assistant a parcourue sur ton écran.",
+  "stepsHint": "Le soir, vous apprenez la distance que votre assistant a parcourue sur votre écran.",
   "sleepy": "Me réveiller",
-  "sleepyHint": "Si le pointeur ne bouge pas pendant dix minutes, ton assistant s’approche et toque à la vitre.",
+  "sleepyHint": "Si le pointeur ne bouge pas pendant dix minutes, votre assistant s’approche et toque à la vitre.",
   "stubborn": "Revenir si ignoré",
-  "stubbornHint": "Toutes les cinq minutes, jusqu’à ce que tu cèdes.",
+  "stubbornHint": "Toutes les cinq minutes, jusqu’à ce que vous cédiez.",
   "digest": "La journée sur un mot",
-  "digestHint": "Le matin, un mot avec tous tes rendez-vous.",
+  "digestHint": "Le matin, un mot avec tous vos rendez-vous.",
   "tryIt": "Embête-moi",
   "useful": "Choses utiles",
   "usefulHint": "Ça marche aussi en mode calme.",
@@ -603,7 +603,7 @@
   "breaks": "Faire une pause",
   "breaksHint": "Après 90 minutes sans quitter ta chaise.",
   "home": "Fin de journée",
-  "homeHint": "À cette heure, on commence à te fixer.",
+  "homeHint": "À cette heure, on commence à vous fixer.",
   "display": "Affichage",
   "language": "Langue",
   "learning": "Elle ne la parle pas encore bien. En attendant, elle cacarde en anglais.",
@@ -626,24 +626,24 @@
   "accent": "Couleur d’accent",
   "start": "Au démarrage",
   "autostart": "Lancer avec l’ordinateur",
-  "autostartHint": "Pour être là avant toi.",
+  "autostartHint": "Pour être là avant vous.",
   "fullscreen": "Se cacher en plein écran",
-  "fullscreenHint": "Pas d’oie dans ton film ni dans ta présentation.",
+  "fullscreenHint": "Pas d’oie dans votre film ni dans votre présentation.",
   "fullscreenWayland": "Sous Wayland, elle ne remarque que les applis qui passent par XWayland.",
-  "desktopApp": "Sur ton ordinateur",
-  "serverApp": "Sur ton serveur",
+  "desktopApp": "Sur votre ordinateur",
+  "serverApp": "Sur votre serveur",
   "soon": "Encore dans l’œuf",
-  "serverAppHint": "Sur un serveur, elle s’installe sur ton tableau de bord et travaille dans le conteneur.",
+  "serverAppHint": "Sur un serveur, elle s’installe sur votre tableau de bord et travaille dans le conteneur.",
   "desktopAppHint": "Chaque téléchargement est la dernière version.",
   "source": "Code source",
   "copyCommand": "Copier la commande",
-  "dockerHint": "Un clic copie la commande de lancement. Mets ton mot de passe, ton adresse et ton dossier :",
+  "dockerHint": "Un clic copie la commande de lancement. Mettez votre mot de passe, votre adresse et votre dossier :",
   "copy": "Copier",
   "copied": "Copié",
   "inside": {
-    "docker": "La ligne de commande de Docker, qui gère les conteneurs de ton serveur.",
+    "docker": "La ligne de commande de Docker, qui gère les conteneurs de votre serveur.",
     "uv": "Le programme qui lance les outils écrits en Python, comme celui pour les e-mails.",
-    "sight": "Le programme avec lequel elle voit les fenêtres sur ton écran, y clique et y écrit."
+    "sight": "Le programme avec lequel elle voit les fenêtres sur votre écran, y clique et y écrit."
   },
   "cannotSelf": {
     "packed": "Cette copie est venue en paquet, les nouvelles versions aussi.",
@@ -651,14 +651,14 @@
   },
   "help": {
     "title": "Aide",
-    "report": "Un problème, une envie ou une idée ? N’hésite pas à ouvrir une issue sur GitHub, ou à passer dire bonjour sur Discord.",
+    "report": "Un problème, une envie ou une idée ? N’hésitez pas à ouvrir une issue sur GitHub, ou à passer dire bonjour sur Discord.",
     "repoButton": "GitHub",
     "discordButton": "Discord"
   },
   "about": {
     "title": "À propos",
     "body": "Je forge Desktop Goose Unleashed tout seul, sur mon temps libre, à un bureau qui a connu de meilleurs châteaux. Je suis un simple chevalier sans trésor bien rempli, et mes applications ne me rapportent pas la moindre pièce. Chaque ligne de code, chaque traduction et chaque bug que je corrige naît de mes heures libres.",
-    "coffee": "Si Desktop Goose Unleashed te rend de bons services, lance une pièce à ton chevalier. Ça aide vraiment, ça garde le feu de la forge allumé et ça paie le café ou le cola. Selon l’humeur.",
+    "coffee": "Si Desktop Goose Unleashed vous rend de bons services, lancez une pièce à votre chevalier. Ça aide vraiment, ça garde le feu de la forge allumé et ça paie le café ou le cola. Selon l’humeur.",
     "coffeeButton": "Offrir un café",
     "paypalButton": "PayPal",
     "cryptoButton": "Crypto"

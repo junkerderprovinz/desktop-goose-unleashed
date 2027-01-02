@@ -1,6 +1,6 @@
 {
   "title": "Tetapan",
-  "unsaved": "Perubahan kamu tak disimpan: {reason}",
+  "unsaved": "Perubahan anda tak disimpan: {reason}",
   "groups": {
     "basics": "Asas",
     "pest": "Gangguan",
@@ -17,7 +17,7 @@
     "app": "Aplikasi",
     "info": "Info"
   },
-  "helper": "Siapa nak kacau awak?",
+  "helper": "Siapa nak kacau anda?",
   "gooseSub": "Seekor angsa. Bising, basah dan yakin dia betul.",
   "boohSub": "Seekor hantu. Dah mati berabad-abad, tapi mood tetap ceria.",
   "raccoonSub": "Seekor rakun. Basuh tangan sebelum setiap jenayah, dan selepasnya juga.",
@@ -27,7 +27,7 @@
   "modes": {
     "quiet": [
       "Senyap",
-      "Duduk di sudut dan bersuara hanya untuk temu janji dan benda berguna. Awak yang nak bosan."
+      "Duduk di sudut dan bersuara hanya untuk temu janji dan benda berguna. Anda yang nak bosan."
     ],
     "normal": [
       "Biasa",
@@ -35,13 +35,13 @@
     ],
     "steroids": [
       "Atas steroid",
-      "Pisau, ugutan, memburu kursor awak. Simpan kerja dulu."
+      "Pisau, ugutan, memburu kursor anda. Simpan kerja dulu."
     ]
   },
   "modesBooh": {
     "quiet": [
       "Senyap",
-      "Menghantu di sudut dan bersuara hanya untuk temu janji dan benda berguna. Awak yang nak bosan."
+      "Menghantu di sudut dan bersuara hanya untuk temu janji dan benda berguna. Anda yang nak bosan."
     ],
     "normal": [
       "Biasa",
@@ -49,13 +49,13 @@
     ],
     "steroids": [
       "Atas steroid",
-      "Memburu kursor awak dan kembang tiga kali ganda. Simpan kerja dulu."
+      "Memburu kursor anda dan kembang tiga kali ganda. Simpan kerja dulu."
     ]
   },
   "modesRaccoon": {
     "quiet": [
       "Senyap",
-      "Duduk di sudut sambil berpeluk tangan dan bersuara hanya untuk temu janji dan benda berguna. Awak yang nak bosan."
+      "Duduk di sudut sambil berpeluk tangan dan bersuara hanya untuk temu janji dan benda berguna. Anda yang nak bosan."
     ],
     "normal": [
       "Biasa",
@@ -63,7 +63,7 @@
     ],
     "steroids": [
       "Atas steroid",
-      "Rompak kursor awak dan apa saja yang tak dipaku. Simpan kerja dulu."
+      "Rompak kursor anda dan apa saja yang tak dipaku. Simpan kerja dulu."
     ]
   },
   "pranks": "Nakal yang dibenarkan",
@@ -77,7 +77,7 @@
   "prank": {
     "shout": [
       "Menjerit tanpa sebab",
-      "Ada sebabnya, cuma awak tak diberitahu."
+      "Ada sebabnya, cuma anda tak diberitahu."
     ],
     "note": [
       "Heret nota masuk",
@@ -97,7 +97,7 @@
     ],
     "peckRaccoon": [
       "Basuh tangan",
-      "Atas desktop awak, bersih-bersih. Dia takkan beritahu apa yang melekat tadi."
+      "Atas desktop anda, bersih-bersih. Dia takkan beritahu apa yang melekat tadi."
     ],
     "twirl": [
       "Berpusing balet",
@@ -109,7 +109,7 @@
     ],
     "mouse": [
       "Curi kursor",
-      "Awak akan dapat balik. Suatu hari nanti."
+      "Anda akan dapat balik. Suatu hari nanti."
     ],
     "windows": [
       "Tolak tetingkap",
@@ -125,11 +125,11 @@
     ],
     "fetch": [
       "Ambil kayu",
-      "Awak baling, dia tentukan nak lari atau tak."
+      "Anda baling, dia tentukan nak lari atau tak."
     ],
     "fetchRaccoon": [
       "Ambil barang",
-      "Awak baling, dia tentukan awak dapat balik atau tak."
+      "Anda baling, dia tentukan anda dapat balik atau tak."
     ],
     "feather": [
       "Gugurkan bulu",
@@ -165,7 +165,7 @@
     ],
     "dialog": [
       "Tanya soalan penting",
-      "Salah satu butang tak suka awak."
+      "Salah satu butang tak suka anda."
     ],
     "visit": [
       "Terima tetamu",
@@ -205,14 +205,14 @@
     ],
     "vanish": [
       "Lesap begitu saja",
-      "Dan muncul betul-betul di tempat awak pandang."
+      "Dan muncul betul-betul di tempat anda pandang."
     ],
     "fog": [
       "Tulis atas cermin berwap",
-      "Dia hembus skrin awak dan panggil itu sastera."
+      "Dia hembus skrin anda dan panggil itu sastera."
     ],
     "giggle": [
-      "Mengekek di belakang awak",
+      "Mengekek di belakang anda",
       "Menyelinap ke kursor dan tak mahu cakap sebab."
     ],
     "crack": [
@@ -248,12 +248,12 @@
       "Barang terapung, berpusing sekali dan mendarat di tempat lain."
     ],
     "behind": [
-      "Belakang awak",
+      "Belakang anda",
       "Huruf menggigil melintang skrin. Lepas itu mengekek."
     ],
     "editor": [
       "Hantui editor",
-      "Tetingkap teks menaip “Boo boo boo” sendiri. Fail awak tak disentuh."
+      "Tetingkap teks menaip “Boo boo boo” sendiri. Fail anda tak disentuh."
     ],
     "castle": [
       "Tawan istana",
@@ -276,8 +276,8 @@
       "Tiga cawan, sebiji kacang dan seekor rakun yang tak boleh dipercayai."
     ],
     "climb": [
-      "Panjat tetingkap awak",
-      "Dia duduk di atas dan tumpang sekali bila awak gerakkan."
+      "Panjat tetingkap anda",
+      "Dia duduk di atas dan tumpang sekali bila anda gerakkan."
     ],
     "glass": [
       "Melukis atas kaca",
@@ -293,7 +293,7 @@
     ],
     "heist": [
       "Rompakan besar",
-      "Lima ekor rakun angkut gambar tetingkap awak. Lady Honk kejar mereka, lengkap beruniform."
+      "Lima ekor rakun angkut gambar tetingkap anda. Lady Honk kejar mereka, lengkap beruniform."
     ],
     "avalanche": [
       "Runtuhan sampah",
@@ -309,7 +309,7 @@
     ],
     "coffee": [
       "Minum lima kopi",
-      "Panjat dinding dan lintas siling, lebih laju daripada mata awak. Lepas tu dia tidur."
+      "Panjat dinding dan lintas siling, lebih laju daripada mata anda. Lepas tu dia tidur."
     ]
   },
   "show": "Tunjuk",
@@ -328,7 +328,7 @@
   "ideas": "Idea segar",
   "ideasHint": "Otak yang disambung mereka nota dan meme baru sekali sehari. Yang sedia ada tetap ikut serta.",
   "clearMemes": "Buang {count}",
-  "quietNotice": "Mod senyap dah matikan semua nakal. Apa yang awak hidupkan semula tetap dibenarkan. Merajuk tu percuma.",
+  "quietNotice": "Mod senyap dah matikan semua nakal. Apa yang anda hidupkan semula tetap dibenarkan. Merajuk tu percuma.",
   "quietAction": "Balik ke biasa",
   "sound": "Bising",
   "soundOn": "Buat bising",
@@ -345,8 +345,8 @@
   },
   "night": "Waktu senyap",
   "nightHint": "Paruh terkatup antara masa-masa ini.",
-  "ownHonk": "Ngak awak sendiri",
-  "ownHonkHint": "Dia nyanyi apa saja yang awak suap. Kalau banyak, dia bergilir. Jumlah maksimum satu megabait.",
+  "ownHonk": "Ngak anda sendiri",
+  "ownHonkHint": "Dia nyanyi apa saja yang anda suap. Kalau banyak, dia bergilir. Jumlah maksimum satu megabait.",
   "chooseHonk": "Pilih fail",
   "dropHonk": "Balik ke suara dia",
   "badHonk": "Dia tak boleh telan yang itu",
@@ -385,7 +385,7 @@
     }
   },
   "entriesFound": "Entri dalam suapan: {n}",
-  "locked": "Klik pembantu awak dan beritahu kata laluan dulu.",
+  "locked": "Klik pembantu anda dan beritahu kata laluan dulu.",
   "window": {
     "search": "Cari",
     "none": "Tak ada yang bernama {query}",
@@ -400,7 +400,7 @@
     "groups": {
       "installed": "Sudah ada dalam komputer ini",
       "key": "Dengan kunci",
-      "local": "Berjalan di tempat awak"
+      "local": "Berjalan di tempat anda"
     },
     "kinds": {
       "own": [
@@ -420,7 +420,7 @@
   "fields": {
     "command": [
       "Arahan",
-      "Apa yang awak akan taip dalam terminal."
+      "Apa yang anda akan taip dalam terminal."
     ],
     "address": [
       "Alamat"
@@ -447,11 +447,11 @@
     ],
     "imap": [
       "Mel masuk",
-      "Pelayan IMAP penyedia kamu."
+      "Pelayan IMAP penyedia anda."
     ],
     "smtp": [
       "Mel keluar",
-      "Pelayan SMTP penyedia kamu."
+      "Pelayan SMTP penyedia anda."
     ],
     "writeTo": [
       "Boleh menulis kepada",
@@ -463,32 +463,32 @@
   "keyKept": "Sudah disimpan berkunci",
   "loose": {
     "some": "{name} tak tanya pasal semua benda. Apa yang dibuat tanpa tanya akan ditanda dalam gelembung.",
-    "never": "{name} tak pernah tanya. Terus buat, awak tengok lepas itu.",
+    "never": "{name} tak pernah tanya. Terus buat, anda tengok lepas itu.",
     "own": "Nak tanya dulu atau tidak, terpulang pada ejen ini.",
     "noTools": "{name} tak boleh capai kotak alat."
   },
   "tools": "Kotak alat",
   "toolsHint": "Apa dia boleh guna selain paruh. Bercakap MCP.",
-  "sightHint": "Dia nampak tetingkap pada skrin kamu dan boleh mengklik serta menaip di dalamnya.",
-  "sightShared": "Dia nampak tetingkap yang kamu kongsi dalam KnightSight dan boleh mengklik serta menaip di dalamnya.",
+  "sightHint": "Dia nampak tetingkap pada skrin anda dan boleh mengklik serta menaip di dalamnya.",
+  "sightShared": "Dia nampak tetingkap yang anda kongsi dalam KnightSight dan boleh mengklik serta menaip di dalamnya.",
   "noTools": "Kotak alat kosong",
   "toolWindow": {
     "title": "Dia boleh guna apa?",
-    "hint": "Mana-mana pelayan MCP boleh, contohnya nota, rumah pintar atau repositori awak.",
+    "hint": "Mana-mana pelayan MCP boleh, contohnya nota, rumah pintar atau repositori anda.",
     "groups": {
       "ready": "Sedia digunakan",
-      "mcp": "Kamu punya",
+      "mcp": "Anda punya",
       "best": "Paling hampir",
       "found": "Daripada direktori MCP"
     },
     "kinds": {
       "mail": [
         "E-mel",
-        "Membaca mel kamu dan membalasnya. Banyak penyedia mahukan kata laluan aplikasi untuk itu."
+        "Membaca mel anda dan membalasnya. Banyak penyedia mahukan kata laluan aplikasi untuk itu."
       ],
       "github": [
         "GitHub",
-        "Dengan token akses daripada tetapan GitHub kamu."
+        "Dengan token akses daripada tetapan GitHub anda."
       ],
       "browser": [
         "Pelayar",
@@ -496,7 +496,7 @@
       ],
       "knightsight": [
         "KnightSight",
-        "Melihat tetingkap yang kamu kongsi, mengklik dan menaip di dalamnya. Arahannya perlukan laluan ke knightsight-mcp.mjs kamu."
+        "Melihat tetingkap yang anda kongsi, mengklik dan menaip di dalamnya. Arahannya perlukan laluan ke knightsight-mcp.mjs anda."
       ],
       "server": [
         "Melalui rangkaian",
@@ -509,7 +509,7 @@
     },
     "search": "Cari di sini dan dalam direktori MCP",
     "looking": "Menyelongkar direktori",
-    "stranger": "Sesiapa sahaja boleh menerbitkan dalam direktori. Sambung yang kamu percaya sahaja.",
+    "stranger": "Sesiapa sahaja boleh menerbitkan dalam direktori. Sambung yang anda percaya sahaja.",
     "needs": "Perlukan {name} pada komputer ini."
   },
   "leash": "Tali",
@@ -524,11 +524,11 @@
   "neverHint": "Semuanya dibuat terus, termasuk memadam.",
   "folder": "Kandang main",
   "folderHint": "Fail baru jatuh di sini. Dia boleh keluar kalau tugas perlukan.",
-  "calendars": "Kalendar awak",
+  "calendars": "Kalendar anda",
   "noCalendars": "Tak ada kalendar, tak ada temu janji",
   "add": "Sambung",
   "calendarWindow": {
-    "title": "Kalendar awak di mana?",
+    "title": "Kalendar anda di mana?",
     "hint": "Dia baca saja.",
     "groups": {
       "account": "Dengan akaun",
@@ -541,7 +541,7 @@
       ],
       "outlook": [
         "Outlook",
-        "Dengan pautan ICS yang awak dapat di Outlook di web bila terbitkan kalendar."
+        "Dengan pautan ICS yang anda dapat di Outlook di web bila terbitkan kalendar."
       ],
       "icloud": [
         "iCloud",
@@ -588,11 +588,11 @@
   "specialDays": "Hari istimewa",
   "specialDaysHint": "Topi parti petang Jumaat, labu masa Halloween, topi Santa masa Krismas, dan pada Hari St Martin si angsa menyorok.",
   "steps": "Pengira langkah",
-  "stepsHint": "Petang nanti diberitahu sejauh mana ia merayau di skrin awak hari ini.",
+  "stepsHint": "Petang nanti diberitahu sejauh mana ia merayau di skrin anda hari ini.",
   "sleepy": "Kejutkan saya",
   "sleepyHint": "Kalau kursor tak bergerak sepuluh minit, ia datang dekat dan ketuk kaca.",
   "stubborn": "Datang lagi kalau diabaikan",
-  "stubbornHint": "Setiap lima minit, sampai awak mengalah.",
+  "stubbornHint": "Setiap lima minit, sampai anda mengalah.",
   "digest": "Hari ini atas sekeping nota",
   "digestHint": "Pagi-pagi bawa nota berisi semua temu janji.",
   "tryIt": "Kacau saya sekarang",
@@ -603,7 +603,7 @@
   "breaks": "Rehat sekejap",
   "breaksHint": "Selepas 90 minit tak bangun dari kerusi.",
   "home": "Habis kerja",
-  "homeHint": "Pada waktu ini ia mula merenung awak.",
+  "homeHint": "Pada waktu ini ia mula merenung anda.",
   "display": "Paparan",
   "language": "Bahasa",
   "learning": "Dia belum fasih bahasa itu. Buat masa ini dia ngak dalam bahasa Inggeris.",
@@ -626,14 +626,14 @@
   "accent": "Warna aksen",
   "start": "Masa mula",
   "autostart": "Mula bersama komputer",
-  "autostartHint": "Supaya ia sampai sebelum awak.",
+  "autostartHint": "Supaya ia sampai sebelum anda.",
   "fullscreen": "Menyorok dalam skrin penuh",
-  "fullscreenHint": "Tak ada angsa dalam filem atau pembentangan awak.",
+  "fullscreenHint": "Tak ada angsa dalam filem atau pembentangan anda.",
   "fullscreenWayland": "Dalam Wayland, dia hanya perasan aplikasi yang berjalan melalui XWayland.",
-  "desktopApp": "Pada komputer awak",
-  "serverApp": "Pada pelayan awak",
+  "desktopApp": "Pada komputer anda",
+  "serverApp": "Pada pelayan anda",
   "soon": "Masih dalam telur",
-  "serverAppHint": "Pada pelayan, dia duduk atas papan pemuka awak dan bekerja dalam kontena.",
+  "serverAppHint": "Pada pelayan, dia duduk atas papan pemuka anda dan bekerja dalam kontena.",
   "desktopAppHint": "Setiap muat turun ialah keluaran terbaru.",
   "source": "Kod sumber",
   "copyCommand": "Salin arahan",
@@ -643,7 +643,7 @@
   "inside": {
     "docker": "Baris perintah Docker, yang mengurus kontena pada pelayan anda.",
     "uv": "Program yang menjalankan alat yang ditulis dalam Python, seperti alat untuk e-mel.",
-    "sight": "Program yang digunakannya untuk melihat tetingkap pada skrin kamu serta mengklik dan menaip di dalamnya."
+    "sight": "Program yang digunakannya untuk melihat tetingkap pada skrin anda serta mengklik dan menaip di dalamnya."
   },
   "cannotSelf": {
     "packed": "Salinan ini datang sebagai pakej, jadi versi baru pun datang sebagai pakej.",
@@ -658,7 +658,7 @@
   "about": {
     "title": "Perihal",
     "body": "Saya menempa Desktop Goose Unleashed seorang diri, pada masa lapang, di meja yang pernah melihat istana yang lebih baik. Saya hanya kesateria biasa tanpa perbendaharaan yang penuh, dan aplikasi saya tidak menghasilkan walau satu syiling pun. Setiap baris kod, setiap terjemahan dan setiap pepijat yang saya baiki lahir daripada waktu lapang saya.",
-    "coffee": "Kalau Desktop Goose Unleashed berkhidmat dengan baik untuk awak, lemparkan syiling kepada kesateria awak. Ia benar-benar membantu, memastikan api di bengkel tempa terus menyala dan membayar kopi atau kola. Bergantung pada mood.",
+    "coffee": "Kalau Desktop Goose Unleashed berkhidmat dengan baik untuk anda, lemparkan syiling kepada kesateria anda. Ia benar-benar membantu, memastikan api di bengkel tempa terus menyala dan membayar kopi atau kola. Bergantung pada mood.",
     "coffeeButton": "Belanja saya kopi",
     "paypalButton": "PayPal",
     "cryptoButton": "Kripto"
