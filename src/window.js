@@ -6,8 +6,9 @@ const { invoke } = window.__TAURI__.core;
 const kind = location.hash.slice(1);
 const el = document.querySelector('section');
 el.className = kind;
-// WebKit leaves the zoom of the page out of everything it says about the screen and the window.
-const zoom = () => outerWidth / innerWidth;
+// WebKit leaves the zoom of the page out of everything it says about the screen and the window. On a Mac, where nothing
+// is zoomed, it takes the window for 0 wide.
+const zoom = () => (outerWidth || innerWidth) / innerWidth;
 
 // The window follows the size of the page and not the other way round.
 function takeRoom() {

@@ -24,6 +24,12 @@ test('the bubble has the room of the screen, however far the page is zoomed', ()
   assert.deepEqual(room(), ['819.2px', '614.4px']);
 });
 
+test('a web view that does not know its window counts as not zoomed', () => {
+  Object.assign(globalThis, { outerWidth: 0, innerWidth: 440 });
+  page.dispatchEvent(new page.Event('resize'));
+  assert.equal(document.documentElement.style.getPropertyValue('--room-x'), '1024px');
+});
+
 test('Escape that only drops a word of Japanese leaves the window open', () => {
   const press = (more) => document.body.dispatchEvent(Object.defineProperties(new page.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }), more));
   press({ isComposing: { value: true } });
